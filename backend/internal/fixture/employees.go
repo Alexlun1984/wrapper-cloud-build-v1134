@@ -112,6 +112,12 @@ func (store *EmployeeStore) Get(id string) (json.RawMessage, bool) {
 	return append(json.RawMessage(nil), store.employees[index].raw...), true
 }
 
+// GetEmployee implements the employee repository used by HTTP handlers.
+func (store *EmployeeStore) GetEmployee(id string) (json.RawMessage, bool, error) {
+	payload, ok := store.Get(id)
+	return payload, ok, nil
+}
+
 // AssessmentHistory returns the review history embedded in an employee DTO.
 func (store *EmployeeStore) AssessmentHistory(id string) (json.RawMessage, bool) {
 	store.mu.RLock()
@@ -125,6 +131,12 @@ func (store *EmployeeStore) AssessmentHistory(id string) (json.RawMessage, bool)
 		history = json.RawMessage("[]")
 	}
 	return append(json.RawMessage(nil), history...), true
+}
+
+// EmployeeAssessmentHistory implements the employee repository used by HTTP handlers.
+func (store *EmployeeStore) EmployeeAssessmentHistory(id string) (json.RawMessage, bool, error) {
+	payload, ok := store.AssessmentHistory(id)
+	return payload, ok, nil
 }
 
 // List returns employees matching query and scope while preserving fixture order.
@@ -173,6 +185,15 @@ func (store *EmployeeStore) Summary() EmployeeSummary {
 		}
 	}
 	return summary
+}
+
+// ListEmployees returns the filtered items and the unfiltered HR counters together.
+func (store *EmployeeStore) ListEmployees(filter EmployeeFilter) ([]json.RawMessage, EmployeeSummary, error) {
+	items, err := store.List(filter)
+	if err != nil {
+		return nil, EmployeeSummary{}, err
+	}
+	return items, store.Summary(), nil
 }
 
 // ApplyPracticeReview updates the employee projection after a successful in-memory task mutation.
