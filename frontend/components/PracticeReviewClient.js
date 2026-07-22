@@ -10,10 +10,14 @@ import { Icon } from "./Icons";
 
 export function PracticeReviewClient({ task }) {
   const [checked, setChecked] = useState(() => Object.fromEntries(task.criteria.map((criterion) => [criterion.id, criterion.passed])));
+  const [score, setScore] = useState(() => task.currentReview?.score ?? Math.round((task.criteria.filter((criterion) => criterion.passed).length / task.criteria.length) * 100));
   const [comment, setComment] = useState(task.draftComment);
   const [revisionReason, setRevisionReason] = useState("");
+  const [cancellationReason, setCancellationReason] = useState("");
+  const [showCancellation, setShowCancellation] = useState(false);
   const [version, setVersion] = useState(task.version);
-  const [hasReview, setHasReview] = useState(Boolean(task.currentReview));
+  const [hasReview, setHasReview] = useState(task.currentReview?.decision === PracticeDecision.CONFIRMED);
+  const [lastDecision, setLastDecision] = useState(task.currentReview?.decision ?? null);
   const [operation, setOperation] = useState(() => requestState.idle());
   const checkedCount = useMemo(() => Object.values(checked).filter(Boolean).length, [checked]);
   const isPending = operation.status === OperationStatus.PENDING;
@@ -25,13 +29,37 @@ export function PracticeReviewClient({ task }) {
       const response = await developmentRepository.submitPracticeReview(task.id, {
         decision,
         criteria: task.criteria.map((criterion) => ({ id: criterion.id, passed: Boolean(checked[criterion.id]) })),
+        score: score === "" ? Number.NaN : Number(score),
         comment,
         revisionReason: hasReview ? revisionReason : undefined,
         expectedVersion: version,
       }, task.assignedReviewer);
       setVersion(response.data.version);
-      setHasReview(true);
+      setHasReview(response.data.effectiveDecision === PracticeDecision.CONFIRMED);
+      setLastDecision(response.data.effectiveDecision);
       setRevisionReason("");
+      setOperation(requestState.completed(response.data));
+    } catch (error) {
+      const message = toErrorMessage(error);
+      setOperation(error instanceof RepositoryError && error.code === ErrorCode.CONFLICT
+        ? requestState.conflict(message)
+        : requestState.failed(message));
+    }
+  }
+
+  async function cancelConfirmation() {
+    if (isPending) return;
+    setOperation(requestState.pending());
+    try {
+      const response = await developmentRepository.cancelPracticeConfirmation(task.id, {
+        reason: cancellationReason,
+        expectedVersion: version,
+      }, task.assignedReviewer);
+      setVersion(response.data.version);
+      setHasReview(false);
+      setLastDecision(null);
+      setShowCancellation(false);
+      setCancellationReason("");
       setOperation(requestState.completed(response.data));
     } catch (error) {
       const message = toErrorMessage(error);
@@ -68,6 +96,12 @@ export function PracticeReviewClient({ task }) {
           ))}
         </div>
 
+        <label className="score-field">
+          <span>Оценка мастера</span>
+          <span className="score-input-wrap"><input type="number" min="0" max="100" step="1" value={score} onChange={(event) => setScore(event.target.value)} /><strong>/ 100</strong></span>
+          <small>Целое число от 0 до 100. Итог при противоречии — наименьшая действующая оценка.</small>
+        </label>
+
         <label className="comment-field">
           <span>Комментарий проверяющего</span>
           <textarea rows="4" value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Обязательно, если проверка не пройдена" />
@@ -80,13 +114,23 @@ export function PracticeReviewClient({ task }) {
           <small>Предыдущая версия остаётся в неизменяемой истории проверки.</small>
         </label>}
 
+        {showCancellation && <div className="cancellation-panel">
+          <label className="comment-field">
+            <span>Причина отмены подтверждения</span>
+            <textarea rows="2" value={cancellationReason} onChange={(event) => setCancellationReason(event.target.value)} placeholder="Обязательная причина отмены" />
+            <small>Подтверждение будет отменено, а действие останется в аудите.</small>
+          </label>
+          <div className="cancellation-actions"><button className="button button-secondary" type="button" disabled={isPending} onClick={() => setShowCancellation(false)}>Не отменять</button><button className="button button-ghost" type="button" disabled={isPending} onClick={cancelConfirmation}>Подтвердить отмену</button></div>
+        </div>}
+
         {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем решение в mock-репозитории…</span></div>}
         {(operation.status === OperationStatus.FAILED || operation.status === OperationStatus.CONFLICT) && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.error}</span></div>}
-        {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.data.effectiveDecision === PracticeDecision.CONFIRMED ? "Практика подтверждена" : "Проверка не пройдена"}. Итоговая оценка: {operation.data.effectiveScore}/100. Версия {operation.data.version}.</span></div>}
+        {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.data.cancelled ? `Подтверждение отменено. Версия ${operation.data.version}.` : <>{operation.data.effectiveDecision === PracticeDecision.CONFIRMED ? "Практика подтверждена" : "Проверка не пройдена"}. Итоговая оценка: {operation.data.effectiveScore}/100. {operation.data.nextAttempt ? `Создана новая попытка № ${operation.data.nextAttempt.attemptNumber} (${operation.data.nextAttempt.id}).` : ""} Версия {operation.data.version}.</>}</span></div>}
 
         <div className="review-actions" aria-busy={isPending}>
-          <button className="button button-ghost" type="button" disabled={isPending} onClick={() => submit(PracticeDecision.CHECK_FAILED)}>Проверка не пройдена</button>
-          <button className="button button-primary" type="button" disabled={isPending} onClick={() => submit(PracticeDecision.CONFIRMED)}>{isPending ? "Сохранение…" : "Подтвердить"} <Icon name="check" size={17} /></button>
+          {hasReview && !showCancellation && <button className="button button-ghost" type="button" disabled={isPending} onClick={() => setShowCancellation(true)}>Отменить подтверждение</button>}
+          <button className="button button-ghost" type="button" disabled={isPending || showCancellation || lastDecision === PracticeDecision.CHECK_FAILED} onClick={() => submit(PracticeDecision.CHECK_FAILED)}>Проверка не пройдена</button>
+          <button className="button button-primary" type="button" disabled={isPending || showCancellation || lastDecision === PracticeDecision.CHECK_FAILED} onClick={() => submit(PracticeDecision.CONFIRMED)}>{isPending ? "Сохранение…" : "Подтвердить"} <Icon name="check" size={17} /></button>
         </div>
       </section>
 
@@ -104,7 +148,7 @@ export function PracticeReviewClient({ task }) {
         <section className="panel compact-panel reviewer-card">
           <span className="eyebrow">Проверяющий</span>
           <div className="reviewer"><span className="employee-avatar">M2</span><div><strong>{task.assignedReviewer.displayName}</strong><span>Роль: мастер · {task.kitCode}</span></div></div>
-          <p>Подтверждение доступно только мастеру. Автор, время, версия критериев и изменения оценки попадают в аудит.</p>
+          <p>Проверка доступна только назначенному мастеру. Оценка 0–100, автор, время, версия, изменение и отмена попадают в аудит.</p>
         </section>
       </aside>
     </div>
