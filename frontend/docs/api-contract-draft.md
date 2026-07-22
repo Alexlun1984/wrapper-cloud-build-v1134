@@ -1,0 +1,97 @@
+# Черновой API-контракт frontend ↔ backend
+
+Версия: `development-draft-2026-07-22`. Это предложение frontend для согласования с backend и владельцем процесса, не утверждённый OpenAPI.
+
+## Методы repository и будущие endpoints
+
+| Метод UI | Предлагаемый endpoint | Назначение |
+|---|---|---|
+| `getMyDevelopment()` | `GET /me/development` | Мой этап и следующая практика |
+| `getEmployees(filters)` | `GET /employees?query=&scope=` | Список HR и метрики |
+| `getEmployee(id)` | `GET /employees/{id}` | Карточка сотрудника |
+| `getPracticalTask(id)` | `GET /practical-tasks/{id}` | Данные проверки практики |
+| `submitPracticeReview(id, input, actor)` | `POST /practical-tasks/{id}/reviews` | Подтверждение или непройденная проверка |
+
+Каждый mock-ответ имеет одинаковую оболочку:
+
+```json
+{
+  "data": {},
+  "meta": {
+    "contractVersion": "development-draft-2026-07-22",
+    "requestId": "mock-request-0001",
+    "generatedAt": "2026-07-22T09:00:00.000Z",
+    "source": "mock"
+  }
+}
+```
+
+## Статусы
+
+- этап: `not_started`, `in_progress`, `blocked`, `overdue`, `ready_for_review`, `completed`;
+- практика: `not_required`, `assigned`, `in_progress`, `awaiting_review`, `confirmed`, `check_failed`;
+- аттестация: `not_ready`, `ready`, `scheduled`, `passed`, `failed`;
+- риск: `no_risk`, `attention_required`, `at_risk`;
+- операция UI: `idle`, `loading`, `success`, `empty`, `pending`, `completed`, `failed`, `conflict`.
+
+Коды передаются на английском, русские подписи строятся на frontend. Даты передаются в ISO 8601, коэффициенты — числами.
+
+## Подтверждение практики
+
+Пример запроса:
+
+```json
+{
+  "decision": "check_failed",
+  "criteria": [
+    { "id": "safe", "passed": true },
+    { "id": "surface", "passed": true },
+    { "id": "folds", "passed": false },
+    { "id": "edges", "passed": true }
+  ],
+  "comment": "На правой кромке обнаружен залом.",
+  "expectedVersion": 1
+}
+```
+
+Правила:
+
+1. Решение принимает только пользователь с ролью `master`. Backend должен получать роль из проверенного токена, а не доверять полю клиента.
+2. Отдельного решения `rejected` нет: допустимы только `confirmed` и `check_failed`.
+3. Для `confirmed` должны быть выполнены все обязательные критерии.
+4. Для `check_failed` обязателен комментарий минимум из 10 символов.
+5. Подтверждённую оценку можно изменить; требуется причина, а предыдущая версия сохраняется в аудите.
+6. При нескольких действующих противоречивых оценках итогом считается минимальная.
+7. После двух непройденных проверок сотрудник получает статус `at_risk`.
+8. Следующий коэффициент доступен только при `attestation.status = passed`.
+9. `expectedVersion` защищает от перезаписи чужих изменений. Несовпадение возвращает `409 version_conflict`.
+
+Пример успешного результата операции:
+
+```json
+{
+  "data": {
+    "operationId": "mock-operation-0001",
+    "status": "completed",
+    "entityId": "PT-2026-019",
+    "version": 2,
+    "effectiveScore": 75,
+    "effectiveDecision": "check_failed"
+  },
+  "meta": {
+    "contractVersion": "development-draft-2026-07-22",
+    "requestId": "mock-request-0005",
+    "generatedAt": "2026-07-22T09:05:00.000Z",
+    "source": "mock"
+  }
+}
+```
+
+## Ошибки
+
+| HTTP | Код | Когда |
+|---|---|---|
+| `403` | `forbidden` | Подтверждает не мастер |
+| `404` | `not_found` | Сотрудник или задание не найдено |
+| `409` | `version_conflict` | Устарела версия карточки |
+| `422` | `validation_error` | Нарушены критерии, комментарий или причина изменения |
