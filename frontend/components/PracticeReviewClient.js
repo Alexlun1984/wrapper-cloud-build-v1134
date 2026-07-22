@@ -21,6 +21,7 @@ export function PracticeReviewClient({ task }) {
   const [operation, setOperation] = useState(() => requestState.idle());
   const checkedCount = useMemo(() => Object.values(checked).filter(Boolean).length, [checked]);
   const isPending = operation.status === OperationStatus.PENDING;
+  const isReadOnly = developmentRepository.isReadOnly;
 
   async function submit(decision) {
     if (isPending) return;
@@ -105,7 +106,7 @@ export function PracticeReviewClient({ task }) {
         <label className="comment-field">
           <span>Комментарий проверяющего</span>
           <textarea rows="4" value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Обязательно, если проверка не пройдена" />
-          <small>Обязателен для результата «проверка не пройдена». Данные сохраняются только в mock-репозитории.</small>
+          <small>Обязателен для результата «проверка не пройдена».</small>
         </label>
 
         {hasReview && <label className="comment-field revision-field">
@@ -123,14 +124,15 @@ export function PracticeReviewClient({ task }) {
           <div className="cancellation-actions"><button className="button button-secondary" type="button" disabled={isPending} onClick={() => setShowCancellation(false)}>Не отменять</button><button className="button button-ghost" type="button" disabled={isPending} onClick={cancelConfirmation}>Подтвердить отмену</button></div>
         </div>}
 
-        {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем решение в mock-репозитории…</span></div>}
+        {isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Подключён API v0.1 только для чтения. Подтверждение станет доступно после согласования авторизации, аудита и записи.</span></div>}
+        {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем решение…</span></div>}
         {(operation.status === OperationStatus.FAILED || operation.status === OperationStatus.CONFLICT) && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.error}</span></div>}
         {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.data.cancelled ? `Подтверждение отменено. Версия ${operation.data.version}.` : <>{operation.data.effectiveDecision === PracticeDecision.CONFIRMED ? "Практика подтверждена" : "Проверка не пройдена"}. Итоговая оценка: {operation.data.effectiveScore}/100. {operation.data.nextAttempt ? `Создана новая попытка № ${operation.data.nextAttempt.attemptNumber} (${operation.data.nextAttempt.id}).` : ""} Версия {operation.data.version}.</>}</span></div>}
 
         <div className="review-actions" aria-busy={isPending}>
-          {hasReview && !showCancellation && <button className="button button-ghost" type="button" disabled={isPending} onClick={() => setShowCancellation(true)}>Отменить подтверждение</button>}
-          <button className="button button-ghost" type="button" disabled={isPending || showCancellation || lastDecision === PracticeDecision.CHECK_FAILED} onClick={() => submit(PracticeDecision.CHECK_FAILED)}>Проверка не пройдена</button>
-          <button className="button button-primary" type="button" disabled={isPending || showCancellation || lastDecision === PracticeDecision.CHECK_FAILED} onClick={() => submit(PracticeDecision.CONFIRMED)}>{isPending ? "Сохранение…" : "Подтвердить"} <Icon name="check" size={17} /></button>
+          {hasReview && !showCancellation && <button className="button button-ghost" type="button" disabled={isPending || isReadOnly} onClick={() => setShowCancellation(true)}>Отменить подтверждение</button>}
+          <button className="button button-ghost" type="button" disabled={isPending || isReadOnly || showCancellation || lastDecision === PracticeDecision.CHECK_FAILED} onClick={() => submit(PracticeDecision.CHECK_FAILED)}>Проверка не пройдена</button>
+          <button className="button button-primary" type="button" disabled={isPending || isReadOnly || showCancellation || lastDecision === PracticeDecision.CHECK_FAILED} onClick={() => submit(PracticeDecision.CONFIRMED)}>{isPending ? "Сохранение…" : "Подтвердить"} <Icon name="check" size={17} /></button>
         </div>
       </section>
 

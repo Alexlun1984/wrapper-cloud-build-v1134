@@ -1,19 +1,20 @@
 # Черновой API-контракт frontend ↔ backend
 
-Версия: `development-draft-2026-07-22-v2`. Это предложение frontend для согласования с backend и владельцем процесса, не утверждённый OpenAPI.
+Версия DTO: `development-draft-2026-07-22-v2`. Read-only часть зафиксирована как API v0.1 в `../../docs/openapi-v0.1.yaml`; write-операции ниже остаются предложением для согласования.
 
 ## Методы repository и будущие endpoints
 
 | Метод UI | Предлагаемый endpoint | Назначение |
 |---|---|---|
-| `getMyDevelopment()` | `GET /me/development` | Мой этап и следующая практика |
-| `getEmployees(filters)` | `GET /employees?query=&scope=` | Список HR и метрики |
-| `getEmployee(id)` | `GET /employees/{id}` | Карточка сотрудника |
-| `getPracticalTask(id)` | `GET /practical-tasks/{id}` | Данные проверки практики |
-| `submitPracticeReview(id, input, actor)` | `POST /practical-tasks/{id}/reviews` | Подтверждение или непройденная проверка |
-| `cancelPracticeConfirmation(id, input, actor)` | `POST /practical-tasks/{id}/confirmation-cancellations` | Аудируемая отмена подтверждения |
-| `recordAttestation(employeeId, input, actor)` | `POST /employees/{id}/attestations` | Мастер фиксирует результат аттестации |
-| `changeCoefficient(employeeId, input, actor)` | `POST /employees/{id}/coefficient-changes` | HR изменяет коэффициент |
+| `getMyDevelopment()` | `GET /api/v1/employees/{id}/current-stage` | Мой этап и следующая практика; временный ID до появления авторизации |
+| `getEmployees(filters)` | `GET /api/v1/employees?query=&scope=` | Список HR и метрики; реализовано в API v0.1 |
+| `getEmployee(id)` | `GET /api/v1/employees/{id}` | Карточка сотрудника; реализовано в API v0.1 |
+| `getAssessmentHistory(id)` | `GET /api/v1/employees/{id}/assessment-history` | История оценок; реализовано в API v0.1 |
+| `getPracticalTask(id)` | `GET /api/v1/practical-tasks/{id}` | Данные проверки практики; реализовано в API v0.1 |
+| `submitPracticeReview(id, input, actor)` | `POST /api/v1/practical-tasks/{id}/reviews` | Подтверждение или непройденная проверка |
+| `cancelPracticeConfirmation(id, input, actor)` | `POST /api/v1/practical-tasks/{id}/confirmation-cancellations` | Аудируемая отмена подтверждения |
+| `recordAttestation(employeeId, input, actor)` | `POST /api/v1/employees/{id}/attestations` | Мастер фиксирует результат аттестации |
+| `changeCoefficient(employeeId, input, actor)` | `POST /api/v1/employees/{id}/coefficient-changes` | HR изменяет коэффициент |
 
 Каждый mock-ответ имеет одинаковую оболочку:
 
@@ -28,6 +29,31 @@
   }
 }
 ```
+
+Реализованный ответ `GET /api/v1/employees` сохраняет эту оболочку:
+
+```json
+{
+  "data": {
+    "items": [],
+    "total": 0,
+    "summary": {
+      "total": 10,
+      "risk": 6,
+      "overdue": 1,
+      "readyAfterAttestation": 1
+    }
+  },
+  "meta": {
+    "contractVersion": "development-draft-2026-07-22-v2",
+    "requestId": "local-0001",
+    "generatedAt": "2026-07-22T09:00:00Z",
+    "source": "fixture"
+  }
+}
+```
+
+Поддерживаются `scope=all|risk|ready` и поиск `query` по ID, имени, филиалу, этапу и сценарию.
 
 ## Статусы
 

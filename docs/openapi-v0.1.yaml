@@ -1,0 +1,201 @@
+openapi: 3.1.0
+info:
+  title: Wrapper Development API
+  version: 0.1.0
+  description: >-
+    Read-only integration contract for the four frontend screens. Responses are
+    currently backed by anonymized fixtures. Authentication and write operations
+    are intentionally outside v0.1.
+servers:
+  - url: http://localhost:8080/api/v1
+paths:
+  /employees:
+    get:
+      operationId: listEmployees
+      summary: HR employee list and aggregate counters
+      parameters:
+        - name: query
+          in: query
+          schema: { type: string }
+        - name: scope
+          in: query
+          schema:
+            type: string
+            enum: [all, risk, ready]
+            default: all
+      responses:
+        "200":
+          description: Filtered employee collection
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployeeListEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /employees/{employeeId}:
+    get:
+      operationId: getEmployee
+      summary: Full employee card for HR
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      responses:
+        "200":
+          description: Employee card
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployeeEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /employees/{employeeId}/current-stage:
+    get:
+      operationId: getCurrentStage
+      summary: Employee development state and the next practical task
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      responses:
+        "200":
+          description: Data for the my-stage screen
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CurrentStageEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /employees/{employeeId}/assessment-history:
+    get:
+      operationId: getAssessmentHistory
+      summary: Immutable assessment history embedded in the employee fixture
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      responses:
+        "200":
+          description: Assessment history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssessmentHistoryEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /practical-tasks/{taskId}:
+    get:
+      operationId: getPracticalTask
+      summary: Practical-task confirmation screen data
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Practical task
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PracticalTaskEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+components:
+  parameters:
+    EmployeeId:
+      name: employeeId
+      in: path
+      required: true
+      schema: { type: string }
+  responses:
+    BadRequest:
+      description: Invalid filter value
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    NotFound:
+      description: Entity not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  schemas:
+    Meta:
+      type: object
+      required: [contractVersion, requestId, generatedAt, source]
+      properties:
+        contractVersion: { type: string }
+        requestId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        source: { type: string, enum: [fixture] }
+    Employee:
+      type: object
+      required: [id, displayName, stage, coefficient, practice, risk, nextStep]
+      properties:
+        id: { type: string }
+        displayName: { type: string }
+        branchId: { type: string }
+        stage: { type: object, additionalProperties: true }
+        coefficient: { type: object, additionalProperties: true }
+        practice: { type: object, additionalProperties: true }
+        risk: { type: object, additionalProperties: true }
+        nextStep: { type: object, additionalProperties: true }
+        reviewHistory:
+          type: array
+          items: { type: object, additionalProperties: true }
+      additionalProperties: true
+    PracticalTask:
+      type: object
+      required: [id, employee, attemptNumber, status, criteria, assignedReviewer, version]
+      additionalProperties: true
+    Summary:
+      type: object
+      required: [total, risk, overdue, readyAfterAttestation]
+      properties:
+        total: { type: integer, minimum: 0 }
+        risk: { type: integer, minimum: 0 }
+        overdue: { type: integer, minimum: 0 }
+        readyAfterAttestation: { type: integer, minimum: 0 }
+    EmployeeListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, total, summary]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Employee" }
+            total: { type: integer, minimum: 0 }
+            summary: { $ref: "#/components/schemas/Summary" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    EmployeeEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/Employee" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    CurrentStageEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [employee, nextPracticeTask]
+          properties:
+            employee: { $ref: "#/components/schemas/Employee" }
+            nextPracticeTask:
+              oneOf:
+                - { $ref: "#/components/schemas/PracticalTask" }
+                - { type: "null" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    AssessmentHistoryEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: { type: object, additionalProperties: true }
+        meta: { $ref: "#/components/schemas/Meta" }
+    PracticalTaskEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/PracticalTask" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    ErrorEnvelope:
+      type: object
+      required: [error, meta]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+        meta: { $ref: "#/components/schemas/Meta" }

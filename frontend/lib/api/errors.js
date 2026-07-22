@@ -5,6 +5,8 @@ export const ErrorCode = Object.freeze({
   FORBIDDEN: "forbidden",
   VALIDATION: "validation_error",
   CONFLICT: "version_conflict",
+  NETWORK: "network_error",
+  UNSUPPORTED: "operation_not_available",
 });
 
 export class RepositoryError extends Error {

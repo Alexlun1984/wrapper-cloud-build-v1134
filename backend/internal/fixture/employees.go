@@ -41,6 +41,7 @@ type employeeProjection struct {
 	NextStep struct {
 		Scenario string `json:"scenario"`
 	} `json:"nextStep"`
+	ReviewHistory json.RawMessage `json:"reviewHistory"`
 }
 
 type employeeRecord struct {
@@ -51,6 +52,7 @@ type employeeRecord struct {
 // EmployeeStore is an immutable in-memory view over synthetic JSON fixtures.
 type EmployeeStore struct {
 	employees []employeeRecord
+	byID      map[string]int
 }
 
 // LoadEmployees reads and validates employee fixtures from disk.
@@ -89,7 +91,34 @@ func NewEmployeeStore(payload []byte) (*EmployeeStore, error) {
 		records = append(records, employeeRecord{raw: append(json.RawMessage(nil), raw...), projection: projection})
 	}
 
-	return &EmployeeStore{employees: records}, nil
+	byID := make(map[string]int, len(records))
+	for index, record := range records {
+		byID[record.projection.ID] = index
+	}
+
+	return &EmployeeStore{employees: records, byID: byID}, nil
+}
+
+// Get returns a defensive copy of a full employee DTO.
+func (store *EmployeeStore) Get(id string) (json.RawMessage, bool) {
+	index, exists := store.byID[id]
+	if !exists {
+		return nil, false
+	}
+	return append(json.RawMessage(nil), store.employees[index].raw...), true
+}
+
+// AssessmentHistory returns the review history embedded in an employee DTO.
+func (store *EmployeeStore) AssessmentHistory(id string) (json.RawMessage, bool) {
+	index, exists := store.byID[id]
+	if !exists {
+		return nil, false
+	}
+	history := store.employees[index].projection.ReviewHistory
+	if len(history) == 0 || string(history) == "null" {
+		history = json.RawMessage("[]")
+	}
+	return append(json.RawMessage(nil), history...), true
 }
 
 // List returns employees matching query and scope while preserving fixture order.

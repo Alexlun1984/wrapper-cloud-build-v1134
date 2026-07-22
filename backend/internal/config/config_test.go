@@ -13,6 +13,9 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.EmployeesFixturePath != "../data/fixtures/employees.json" {
 		t.Fatalf("fixture path = %q", cfg.EmployeesFixturePath)
 	}
+	if cfg.PracticalTasksFixturePath != "../data/fixtures/practical-tasks.json" {
+		t.Fatalf("task fixture path = %q", cfg.PracticalTasksFixturePath)
+	}
 }
 
 func TestLoadRejectsInvalidPort(t *testing.T) {
@@ -33,18 +36,19 @@ func TestLoadRejectsInvalidPort(t *testing.T) {
 
 func TestLoadReadsOverrides(t *testing.T) {
 	values := map[string]string{
-		"PORT":                   "9090",
-		"ENV":                    "test",
-		"APP_VERSION":            "1.0.0",
-		"CONTRACT_VERSION":       "contract-test",
-		"EMPLOYEES_FIXTURE_PATH": "employees-test.json",
-		"ALLOWED_ORIGIN":         "http://example.test",
+		"PORT":                         "9090",
+		"ENV":                          "test",
+		"APP_VERSION":                  "1.0.0",
+		"CONTRACT_VERSION":             "contract-test",
+		"EMPLOYEES_FIXTURE_PATH":       "employees-test.json",
+		"PRACTICAL_TASKS_FIXTURE_PATH": "tasks-test.json",
+		"ALLOWED_ORIGIN":               "http://example.test",
 	}
 	cfg, err := load(func(key string) string { return values[key] })
 	if err != nil {
 		t.Fatalf("load overrides: %v", err)
 	}
-	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" {
+	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" || cfg.PracticalTasksFixturePath != "tasks-test.json" {
 		t.Fatalf("unexpected overrides: %+v", cfg)
 	}
 }

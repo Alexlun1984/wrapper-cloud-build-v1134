@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/mockRepository.test.mjs"
+    "test": "node --test tests/mockRepository.test.mjs tests/httpRepository.test.mjs"
   },
   "dependencies": {
     "next": "16.2.10",

@@ -53,6 +53,25 @@ func TestEmployeeStoreSummary(t *testing.T) {
 	}
 }
 
+func TestEmployeeStoreGetAndAssessmentHistory(t *testing.T) {
+	store, err := NewEmployeeStore([]byte(`[
+	  {"id":"EMP-1","displayName":"Сотрудник-01","reviewHistory":[{"id":"REVIEW-1"}]}
+	]`))
+	if err != nil {
+		t.Fatalf("new store: %v", err)
+	}
+	if _, ok := store.Get("EMP-1"); !ok {
+		t.Fatal("employee must exist")
+	}
+	history, ok := store.AssessmentHistory("EMP-1")
+	if !ok || !containsJSONField(history, `"id":"REVIEW-1"`) {
+		t.Fatalf("unexpected history: %s", history)
+	}
+	if _, ok := store.Get("EMP-404"); ok {
+		t.Fatal("unknown employee must not exist")
+	}
+}
+
 func TestEmployeeStoreRejectsInvalidData(t *testing.T) {
 	if _, err := NewEmployeeStore([]byte(`[]`)); err == nil {
 		t.Fatal("empty fixture must fail")
