@@ -19,6 +19,9 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.AuthMode != "dev_static" || cfg.DevMasterID != "MASTER-02" || cfg.DevMasterToken == "" {
 		t.Fatalf("unexpected auth defaults: %+v", cfg)
 	}
+	if cfg.StorageMode != "duckdb" || cfg.DatabasePath != "../data/wrapper.duckdb" || !cfg.SeedFixtures || cfg.TenantID != "TENANT-DEMO" {
+		t.Fatalf("unexpected storage defaults: %+v", cfg)
+	}
 }
 
 func TestLoadRejectsInvalidPort(t *testing.T) {
@@ -50,12 +53,16 @@ func TestLoadReadsOverrides(t *testing.T) {
 		"DEV_MASTER_TOKEN":             "test-master-token-123",
 		"DEV_MASTER_ID":                "MASTER-TEST",
 		"DEV_MASTER_NAME":              "Тестовый мастер",
+		"STORAGE_MODE":                 "fixture",
+		"DATABASE_PATH":                "test.duckdb",
+		"TENANT_ID":                    "TENANT-TEST",
+		"SEED_FIXTURES":                "false",
 	}
 	cfg, err := load(func(key string) string { return values[key] })
 	if err != nil {
 		t.Fatalf("load overrides: %v", err)
 	}
-	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" || cfg.PracticalTasksFixturePath != "tasks-test.json" || cfg.DevMasterID != "MASTER-TEST" {
+	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" || cfg.PracticalTasksFixturePath != "tasks-test.json" || cfg.DevMasterID != "MASTER-TEST" || cfg.StorageMode != "fixture" || cfg.SeedFixtures {
 		t.Fatalf("unexpected overrides: %+v", cfg)
 	}
 }
@@ -66,6 +73,9 @@ func TestLoadRejectsUnsafeAuthenticationConfiguration(t *testing.T) {
 		{"DEV_MASTER_TOKEN": "short"},
 		{"ENV": "production"},
 		{"DEV_MASTER_ID": " "},
+		{"STORAGE_MODE": "unknown"},
+		{"TENANT_ID": " "},
+		{"SEED_FIXTURES": "sometimes"},
 	}
 	for _, values := range tests {
 		_, err := load(func(key string) string { return values[key] })
