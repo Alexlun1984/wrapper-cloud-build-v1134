@@ -5,14 +5,15 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
-/** HTTP adapter for API v0.2. Practice writes use temporary development actor headers. */
+/** HTTP adapter for API v0.2. Practice writes use a temporary development Bearer token. */
 export class HttpDevelopmentRepository {
-  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch }=} options */
+  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string }=} options */
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API_URL).replace(/\/$/, "");
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
+    this.apiToken = options.apiToken ?? "";
     this.isReadOnly = false;
-    this.usesDevelopmentActorHeaders = true;
+    this.usesDevelopmentBearerToken = true;
   }
 
   listEmployeeIds() {
@@ -25,7 +26,7 @@ export class HttpDevelopmentRepository {
 
   /**
    * @param {string} path
-   * @param {{ method?: string, body?: unknown, actor?: import("./contracts.js").ReviewActor }=} options
+   * @param {{ method?: string, body?: unknown, authenticated?: boolean }=} options
    */
   async request(path, options = {}) {
     if (typeof this.fetchImpl !== "function") {
@@ -36,11 +37,7 @@ export class HttpDevelopmentRepository {
       /** @type {Record<string, string>} */
       const headers = { Accept: "application/json" };
       if (options.body !== undefined) headers["Content-Type"] = "application/json";
-      if (options.actor) {
-        headers["X-Actor-ID"] = options.actor.id;
-        headers["X-Actor-Role"] = options.actor.role;
-        headers["X-Actor-Name"] = options.actor.displayName;
-      }
+      if (options.authenticated && this.apiToken) headers.Authorization = `Bearer ${this.apiToken}`;
       response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method: options.method ?? "GET",
         headers,
@@ -104,11 +101,11 @@ export class HttpDevelopmentRepository {
    * @param {import("./contracts.js").PracticeReviewInput} input
    * @param {import("./contracts.js").ReviewActor} actor
    */
-  submitPracticeReview(id, input, actor) {
+  submitPracticeReview(id, input, _actor) {
     return this.request(`/practical-tasks/${encodeURIComponent(id)}/reviews`, {
       method: "POST",
       body: input,
-      actor,
+      authenticated: true,
     });
   }
 
@@ -117,11 +114,11 @@ export class HttpDevelopmentRepository {
    * @param {import("./contracts.js").ConfirmationCancellationInput} input
    * @param {import("./contracts.js").ReviewActor} actor
    */
-  cancelPracticeConfirmation(id, input, actor) {
+  cancelPracticeConfirmation(id, input, _actor) {
     return this.request(`/practical-tasks/${encodeURIComponent(id)}/confirmation-cancellations`, {
       method: "POST",
       body: input,
-      actor,
+      authenticated: true,
     });
   }
 
