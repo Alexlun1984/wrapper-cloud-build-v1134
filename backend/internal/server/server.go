@@ -1,0 +1,58 @@
+package server
+
+import (
+	"errors"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/wearminsk-collab/wrapper/backend/internal/config"
+	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
+	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
+)
+
+// New builds the HTTP server with current public routes.
+func New(cfg config.Config, employees *fixture.EmployeeStore) *http.Server {
+	mux := http.NewServeMux()
+	mux.Handle("/health", withCORS(cfg.AllowedOrigin, &handler.HealthHandler{
+		Version: cfg.Version,
+		Env:     cfg.Env,
+	}))
+	mux.Handle("/api/v1/employees", withCORS(cfg.AllowedOrigin, &handler.EmployeesHandler{
+		Store:           employees,
+		ContractVersion: cfg.ContractVersion,
+	}))
+
+	return &http.Server{
+		Addr:              ":" + strconv.Itoa(cfg.Port),
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+}
+
+func withCORS(allowedOrigin string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-ID")
+		w.Header().Set("Vary", "Origin")
+
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// ListenAndServe starts the server and normalizes the shutdown result.
+func ListenAndServe(srv *http.Server) error {
+	err := srv.ListenAndServe()
+	if errors.Is(err, http.ErrServerClosed) {
+		return nil
+	}
+	return err
+}

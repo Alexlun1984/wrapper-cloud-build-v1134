@@ -1,0 +1,135 @@
+[
+  {
+    "id": "PT-2026-019",
+    "rootTaskId": "PT-2026-019",
+    "employee": {
+      "id": "EMP-TEST-009",
+      "displayName": "Сотрудник-09"
+    },
+    "kitCode": "K3.1",
+    "title": "Оклейка целого капота",
+    "attemptNumber": 2,
+    "status": "awaiting_review",
+    "statusLabel": "На проверке",
+    "assignedAt": "2026-07-18",
+    "dueAt": "2026-07-23T18:00:00+03:00",
+    "criteriaVersion": "K3.1-v1",
+    "evidence": [
+      {
+        "id": "PT-2026-019-EVIDENCE-1",
+        "type": "image",
+        "label": "Общий вид",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "id": "PT-2026-019-EVIDENCE-2",
+        "type": "image",
+        "label": "Левая кромка",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "id": "PT-2026-019-EVIDENCE-3",
+        "type": "image",
+        "label": "Правая кромка",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "id": "PT-2026-019-EVIDENCE-4",
+        "type": "video",
+        "label": "Процесс, 00:42",
+        "mimeType": "video/mp4"
+      }
+    ],
+    "criteria": [
+      {
+        "id": "safe",
+        "label": "Безопасность и подготовка рабочего места соблюдены",
+        "required": true,
+        "passed": true
+      },
+      {
+        "id": "surface",
+        "label": "Поверхность подготовлена по стандарту",
+        "required": true,
+        "passed": true
+      },
+      {
+        "id": "folds",
+        "label": "На рабочей поверхности нет складок и заломов",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "edges",
+        "label": "Кромки обработаны по критериям K3.1",
+        "required": true,
+        "passed": true
+      }
+    ],
+    "draftComment": "На правой кромке виден залом. Нужна локальная переделка и повторная фотография.",
+    "assignedReviewer": {
+      "id": "MASTER-02",
+      "role": "master",
+      "displayName": "Мастер-02"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-2026-002",
+    "rootTaskId": "PT-2026-002",
+    "employee": {
+      "id": "EMP-TEST-002",
+      "displayName": "Сотрудник-02"
+    },
+    "kitCode": "K3.1",
+    "title": "Учебная оклейка целого капота",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-20",
+    "dueAt": "2026-07-23T17:00:00+03:00",
+    "criteriaVersion": "K3.1-v1",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "safe",
+        "label": "Безопасность и подготовка рабочего места соблюдены",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "surface",
+        "label": "Поверхность подготовлена по стандарту",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "folds",
+        "label": "На рабочей поверхности нет складок и заломов",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "edges",
+        "label": "Кромки обработаны по критериям K3.1",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "MASTER-02",
+      "role": "master",
+      "displayName": "Мастер-02"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  }
+]

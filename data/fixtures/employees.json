@@ -1,0 +1,770 @@
+[
+  {
+    "id": "EMP-TEST-001",
+    "displayName": "Сотрудник-01",
+    "branchId": "MSQ-01",
+    "employmentStatus": "сотрудник",
+    "jobTitle": "оклейщик",
+    "stage": {
+      "title": "Организационный онбординг",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 10,
+      "plannedEndDate": "2026-08-20",
+      "position": 1,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 0,
+      "target": 1.05,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Не требуется",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не открыта"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "—",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Открыть первый обязательный модуль",
+      "owner": "HR",
+      "scenario": "Новый сотрудник"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-001-SKILL-1",
+        "name": "Безопасность и стандарты",
+        "statusLabel": "Назначено"
+      },
+      {
+        "id": "EMP-TEST-001-SKILL-2",
+        "name": "Подготовка поверхности",
+        "statusLabel": "Не начато"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  },
+  {
+    "id": "EMP-TEST-002",
+    "displayName": "Сотрудник-02",
+    "branchId": "MSQ-01",
+    "employmentStatus": "стажёр",
+    "jobTitle": "оклейщик",
+    "stage": {
+      "title": "Первый месяц адаптации",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 68,
+      "plannedEndDate": "2026-07-28",
+      "position": 2,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 0,
+      "target": 1.05,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Целый капот запланирован",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Закрыта"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "—",
+      "owner": "Сотрудник",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Выполнить практику «целый капот» 23.07",
+      "owner": "Сотрудник",
+      "scenario": "Идёт по плану"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-002-SKILL-1",
+        "name": "Базовые элементы",
+        "statusLabel": "Подтверждено"
+      },
+      {
+        "id": "EMP-TEST-002-SKILL-2",
+        "name": "Целый капот",
+        "statusLabel": "В работе"
+      },
+      {
+        "id": "EMP-TEST-002-SKILL-3",
+        "name": "Самостоятельность",
+        "statusLabel": "Развивается"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-TEST-002-REVIEW-1",
+        "reviewedAt": "2026-07-16",
+        "taskTitle": "Базовая подготовка",
+        "decision": "confirmed",
+        "decisionLabel": "Подтверждено",
+        "score": 100,
+        "reviewerId": "MASTER-01"
+      }
+    ],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  },
+  {
+    "id": "EMP-TEST-003",
+    "displayName": "Сотрудник-03",
+    "branchId": "MSQ-01",
+    "employmentStatus": "стажёр",
+    "jobTitle": "оклейщик",
+    "stage": {
+      "title": "Первый месяц адаптации",
+      "status": "overdue",
+      "statusLabel": "Просрочен",
+      "progressPercent": 82,
+      "plannedEndDate": "2026-07-15",
+      "position": 2,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 0,
+      "target": 1.05,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Базовый комплект получен",
+      "status": "awaiting_review",
+      "statusLabel": "На проверке",
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Закрыта"
+    },
+    "risk": {
+      "status": "at_risk",
+      "statusLabel": "В зоне риска",
+      "severity": "high",
+      "reason": "Этап просрочен на 6 дней",
+      "owner": "HR",
+      "isInRiskZone": true,
+      "source": "development_signal"
+    },
+    "nextStep": {
+      "description": "Уточнить причину и согласовать новый план",
+      "owner": "HR",
+      "scenario": "Просрочил этап"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-003-SKILL-1",
+        "name": "Базовые элементы",
+        "statusLabel": "На проверке"
+      },
+      {
+        "id": "EMP-TEST-003-SKILL-2",
+        "name": "Соблюдение сроков",
+        "statusLabel": "Требует внимания"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  },
+  {
+    "id": "EMP-TEST-004",
+    "displayName": "Сотрудник-04",
+    "branchId": "MSQ-01",
+    "employmentStatus": "стажёр",
+    "jobTitle": "оклейщик",
+    "stage": {
+      "title": "Подготовка к K3.1",
+      "status": "blocked",
+      "statusLabel": "Заблокирован",
+      "progressPercent": 75,
+      "plannedEndDate": "2026-07-25",
+      "position": 2,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 0,
+      "target": 1.05,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Не получена",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Закрыта"
+    },
+    "risk": {
+      "status": "at_risk",
+      "statusLabel": "В зоне риска",
+      "severity": "high",
+      "reason": "Нет подходящего объекта для практики «целый капот»",
+      "owner": "HR",
+      "isInRiskZone": true,
+      "source": "development_signal"
+    },
+    "nextStep": {
+      "description": "Запросить практику у планировщика",
+      "owner": "HR",
+      "scenario": "Не получил нужной практики"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-004-SKILL-1",
+        "name": "Базовые элементы",
+        "statusLabel": "Подтверждено"
+      },
+      {
+        "id": "EMP-TEST-004-SKILL-2",
+        "name": "Целый капот",
+        "statusLabel": "Нет практики"
+      },
+      {
+        "id": "EMP-TEST-004-SKILL-3",
+        "name": "Самостоятельность",
+        "statusLabel": "В работе"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-TEST-004-REVIEW-1",
+        "reviewedAt": "2026-07-11",
+        "taskTitle": "Базовый комплект",
+        "decision": "confirmed",
+        "decisionLabel": "Подтверждено",
+        "score": 100,
+        "reviewerId": "MASTER-02"
+      }
+    ],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  },
+  {
+    "id": "EMP-TEST-005",
+    "displayName": "Сотрудник-05",
+    "branchId": "MSQ-01",
+    "employmentStatus": "сотрудник",
+    "jobTitle": "оклейщик",
+    "stage": {
+      "title": "Подтверждение K2.1",
+      "status": "blocked",
+      "statusLabel": "Заблокирован",
+      "progressPercent": 90,
+      "plannedEndDate": "2026-07-29",
+      "position": 2,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 0,
+      "target": 1.05,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "K2.1 получена",
+      "status": "check_failed",
+      "statusLabel": "Проверка не пройдена",
+      "failedChecks": 2
+    },
+    "shift": {
+      "statusLabel": "Закрыта"
+    },
+    "risk": {
+      "status": "at_risk",
+      "statusLabel": "В зоне риска",
+      "severity": "high",
+      "reason": "Не пройдены 2 проверки",
+      "owner": "HR",
+      "isInRiskZone": true,
+      "source": "failed_checks"
+    },
+    "nextStep": {
+      "description": "Назначить разбор с мастером",
+      "owner": "HR",
+      "scenario": "Дважды не прошёл проверку"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-005-SKILL-1",
+        "name": "Последовательность подготовки",
+        "statusLabel": "Требует развития"
+      },
+      {
+        "id": "EMP-TEST-005-SKILL-2",
+        "name": "Обработка кромок",
+        "statusLabel": "Требует развития"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-TEST-005-REVIEW-1",
+        "reviewedAt": "2026-07-08",
+        "taskTitle": "K2.1",
+        "decision": "check_failed",
+        "decisionLabel": "Не пройдено",
+        "score": 0,
+        "reviewerId": "MASTER-01"
+      },
+      {
+        "id": "EMP-TEST-005-REVIEW-2",
+        "reviewedAt": "2026-07-16",
+        "taskTitle": "K2.1",
+        "decision": "check_failed",
+        "decisionLabel": "Не пройдено",
+        "score": 0,
+        "reviewerId": "MASTER-01"
+      }
+    ],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  },
+  {
+    "id": "EMP-TEST-006",
+    "displayName": "Сотрудник-06",
+    "branchId": "MSQ-02",
+    "employmentStatus": "сотрудник",
+    "jobTitle": "оклейщик",
+    "stage": {
+      "title": "Подтверждение K3.1",
+      "status": "ready_for_review",
+      "statusLabel": "Готов к проверке",
+      "progressPercent": 95,
+      "plannedEndDate": "2026-07-27",
+      "position": 2,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 1.05,
+      "target": 1.1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Целый капот получен",
+      "status": "awaiting_review",
+      "statusLabel": "На проверке",
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Закрыта"
+    },
+    "risk": {
+      "status": "attention_required",
+      "statusLabel": "Требует внимания",
+      "severity": "medium",
+      "reason": "Два мастера дали противоречивые оценки",
+      "owner": "HR",
+      "isInRiskZone": true,
+      "source": "development_signal"
+    },
+    "nextStep": {
+      "description": "Эскалировать старшему мастеру",
+      "owner": "HR",
+      "scenario": "Противоречивые оценки"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-006-SKILL-1",
+        "name": "Целый капот",
+        "statusLabel": "Спорная оценка"
+      },
+      {
+        "id": "EMP-TEST-006-SKILL-2",
+        "name": "Качество кромок",
+        "statusLabel": "Спорная оценка"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-TEST-006-REVIEW-1",
+        "reviewedAt": "2026-07-20",
+        "taskTitle": "K3.1",
+        "decision": "confirmed",
+        "decisionLabel": "Подтверждено",
+        "score": 100,
+        "reviewerId": "MASTER-02"
+      },
+      {
+        "id": "EMP-TEST-006-REVIEW-2",
+        "reviewedAt": "2026-07-20",
+        "taskTitle": "K3.1",
+        "decision": "check_failed",
+        "decisionLabel": "Переделка",
+        "score": 70,
+        "reviewerId": "MASTER-03"
+      }
+    ],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  },
+  {
+    "id": "EMP-TEST-007",
+    "displayName": "Сотрудник-07",
+    "branchId": "MSQ-01",
+    "employmentStatus": "сотрудник",
+    "jobTitle": "оклейщик",
+    "stage": {
+      "title": "Работа на реальном проекте",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 55,
+      "plannedEndDate": "2026-08-05",
+      "position": 2,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 1.05,
+      "target": 1.1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Премиальный сегмент запланирован",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не закрыта"
+    },
+    "risk": {
+      "status": "attention_required",
+      "statusLabel": "Требует внимания",
+      "severity": "watch",
+      "reason": "Смена от 20.07 не закрыта",
+      "owner": "Сотрудник",
+      "isInRiskZone": true,
+      "source": "development_signal"
+    },
+    "nextStep": {
+      "description": "Закрыть смену и подтвердить факт",
+      "owner": "Сотрудник",
+      "scenario": "Забыл закрыть смену"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-007-SKILL-1",
+        "name": "Работа на реальном объекте",
+        "statusLabel": "В работе"
+      },
+      {
+        "id": "EMP-TEST-007-SKILL-2",
+        "name": "Сменная дисциплина",
+        "statusLabel": "Требует внимания"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  },
+  {
+    "id": "EMP-TEST-008",
+    "displayName": "Сотрудник-08",
+    "branchId": "MSQ-02",
+    "employmentStatus": "сотрудник",
+    "jobTitle": "оклейщик",
+    "stage": {
+      "title": "Переход к 1,10",
+      "status": "completed",
+      "statusLabel": "Завершён",
+      "progressPercent": 100,
+      "plannedEndDate": "2026-07-24",
+      "position": 2,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 1.05,
+      "target": 1.1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "passed",
+        "statusLabel": "Аттестация пройдена",
+        "score": 100,
+        "comment": "Синтетическая аттестация пройдена",
+        "recordedBy": "MASTER-03",
+        "version": 1
+      },
+      "eligibleAfterAttestation": true
+    },
+    "practice": {
+      "summary": "Премиальный автомобиль получен",
+      "status": "confirmed",
+      "statusLabel": "Подтверждено",
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Закрыта"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "—",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Передать на решение о коэффициенте",
+      "owner": "HR",
+      "scenario": "Готов к следующему коэффициенту"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-008-SKILL-1",
+        "name": "Премиальный сегмент",
+        "statusLabel": "Подтверждено"
+      },
+      {
+        "id": "EMP-TEST-008-SKILL-2",
+        "name": "Самостоятельность",
+        "statusLabel": "Подтверждено"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-TEST-008-REVIEW-1",
+        "reviewedAt": "2026-07-18",
+        "taskTitle": "Премиальный сегмент",
+        "decision": "confirmed",
+        "decisionLabel": "Подтверждено",
+        "score": 100,
+        "reviewerId": "MASTER-03"
+      }
+    ],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  },
+  {
+    "id": "EMP-TEST-009",
+    "displayName": "Сотрудник-09",
+    "branchId": "MSQ-01",
+    "employmentStatus": "сотрудник",
+    "jobTitle": "оклейщик",
+    "stage": {
+      "title": "Подтверждение K3.1",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 88,
+      "plannedEndDate": "2026-07-30",
+      "position": 2,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 1.05,
+      "target": 1.1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Целый капот получен",
+      "status": "check_failed",
+      "statusLabel": "Проверка не пройдена",
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Закрыта"
+    },
+    "risk": {
+      "status": "attention_required",
+      "statusLabel": "Требует внимания",
+      "severity": "watch",
+      "reason": "Назначена локальная переделка правой кромки",
+      "owner": "Сотрудник",
+      "isInRiskZone": true,
+      "source": "development_signal"
+    },
+    "nextStep": {
+      "description": "Исправить дефект и отправить доказательство",
+      "owner": "Сотрудник",
+      "scenario": "Переделка после первой попытки"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-009-SKILL-1",
+        "name": "Целый капот",
+        "statusLabel": "Переделка"
+      },
+      {
+        "id": "EMP-TEST-009-SKILL-2",
+        "name": "Обработка кромок",
+        "statusLabel": "Требует внимания"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-TEST-009-REVIEW-1",
+        "reviewedAt": "2026-07-21",
+        "taskTitle": "K3.1",
+        "decision": "check_failed",
+        "decisionLabel": "Переделка",
+        "score": 70,
+        "reviewerId": "MASTER-02"
+      }
+    ],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  },
+  {
+    "id": "EMP-TEST-010",
+    "displayName": "Сотрудник-10",
+    "branchId": "MSQ-02",
+    "employmentStatus": "сотрудник",
+    "jobTitle": "мастер / наставник",
+    "stage": {
+      "title": "Развитие наставничества",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 40,
+      "plannedEndDate": "2026-09-15",
+      "position": 2,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 1.15,
+      "target": 1.2,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Наставничество в процессе",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Закрыта"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "—",
+      "owner": "Руководитель",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Провести разбор работы стажёра",
+      "owner": "Руководитель",
+      "scenario": "Опытный сотрудник без риска"
+    },
+    "skills": [
+      {
+        "id": "EMP-TEST-010-SKILL-1",
+        "name": "Обратная связь",
+        "statusLabel": "В работе"
+      },
+      {
+        "id": "EMP-TEST-010-SKILL-2",
+        "name": "Наставничество",
+        "statusLabel": "В работе"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-21T14:30:00+03:00"
+  }
+]
