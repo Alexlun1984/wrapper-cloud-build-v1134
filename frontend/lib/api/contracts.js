@@ -20,7 +20,7 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-22-v2";
  * @property {string} contractVersion
  * @property {string} requestId
  * @property {string} generatedAt
- * @property {"mock"} source
+ * @property {"mock" | "fixture"} source
  */
 
 /**

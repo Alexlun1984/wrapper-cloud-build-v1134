@@ -1,3 +1,14 @@
-// Единая точка подключения данных для UI.
-// После появления backend здесь достаточно заменить mock на HTTP-реализацию.
-export { developmentRepository } from "./mockRepository.js";
+// Единая точка подключения данных для UI. По умолчанию используется mock;
+// NEXT_PUBLIC_DATA_SOURCE=api включает read-only HTTP API v0.1.
+import { HttpDevelopmentRepository } from "./httpRepository.js";
+import { developmentRepository as mockDevelopmentRepository } from "./mockRepository.js";
+
+const configuredSource = (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "mock").trim().toLowerCase();
+if (!["mock", "api"].includes(configuredSource)) {
+  throw new Error(`NEXT_PUBLIC_DATA_SOURCE должен быть mock или api, получено: ${configuredSource}`);
+}
+
+export const repositoryDataSource = configuredSource;
+export const developmentRepository = configuredSource === "api"
+  ? new HttpDevelopmentRepository({ baseUrl: process.env.NEXT_PUBLIC_API_URL })
+  : mockDevelopmentRepository;
