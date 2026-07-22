@@ -12,7 +12,7 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees *fixture.EmployeeStore) *http.Server {
+func New(cfg config.Config, employees *fixture.EmployeeStore, tasks *fixture.PracticalTaskStore) *http.Server {
 	mux := http.NewServeMux()
 	mux.Handle("/health", withCORS(cfg.AllowedOrigin, &handler.HealthHandler{
 		Version: cfg.Version,
@@ -20,6 +20,23 @@ func New(cfg config.Config, employees *fixture.EmployeeStore) *http.Server {
 	}))
 	mux.Handle("/api/v1/employees", withCORS(cfg.AllowedOrigin, &handler.EmployeesHandler{
 		Store:           employees,
+		ContractVersion: cfg.ContractVersion,
+	}))
+	mux.Handle("/api/v1/employees/{id}", withCORS(cfg.AllowedOrigin, &handler.EmployeeHandler{
+		Store:           employees,
+		ContractVersion: cfg.ContractVersion,
+	}))
+	mux.Handle("/api/v1/employees/{id}/current-stage", withCORS(cfg.AllowedOrigin, &handler.CurrentStageHandler{
+		Employees:       employees,
+		Tasks:           tasks,
+		ContractVersion: cfg.ContractVersion,
+	}))
+	mux.Handle("/api/v1/employees/{id}/assessment-history", withCORS(cfg.AllowedOrigin, &handler.AssessmentHistoryHandler{
+		Store:           employees,
+		ContractVersion: cfg.ContractVersion,
+	}))
+	mux.Handle("/api/v1/practical-tasks/{id}", withCORS(cfg.AllowedOrigin, &handler.PracticalTaskHandler{
+		Store:           tasks,
 		ContractVersion: cfg.ContractVersion,
 	}))
 
