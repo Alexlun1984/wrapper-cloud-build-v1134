@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"time"
-
-	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 )
 
 type rawResponse struct {
@@ -26,8 +24,9 @@ type currentStageResponse struct {
 
 // EmployeeHandler serves a full HR employee card DTO.
 type EmployeeHandler struct {
-	Store           *fixture.EmployeeStore
+	Store           EmployeeRepository
 	ContractVersion string
+	Source          string
 	Now             func() time.Time
 }
 
@@ -35,26 +34,38 @@ func (h *EmployeeHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !allowGet(w, r) {
 		return
 	}
-	employee, ok := h.Store.Get(r.PathValue("id"))
+	employee, ok, err := h.Store.GetEmployee(r.PathValue("id"))
+	if err != nil {
+		h.writeInternalError(w, r)
+		return
+	}
 	if !ok {
 		h.writeNotFound(w, r, "employee", r.PathValue("id"))
 		return
 	}
-	writeJSON(w, http.StatusOK, rawResponse{Data: employee, Meta: newResponseMeta(h.ContractVersion, h.Now, r)})
+	writeJSON(w, http.StatusOK, rawResponse{Data: employee, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
+}
+
+func (h *EmployeeHandler) writeInternalError(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusInternalServerError, errorResponse{
+		Error: errorBody{Code: "internal_error", Message: "cannot load employee"},
+		Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+	})
 }
 
 func (h *EmployeeHandler) writeNotFound(w http.ResponseWriter, r *http.Request, entity, id string) {
 	writeJSON(w, http.StatusNotFound, errorResponse{
 		Error: errorBody{Code: "not_found", Message: fmt.Sprintf("%s %q not found", entity, id)},
-		Meta:  newResponseMeta(h.ContractVersion, h.Now, r),
+		Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 	})
 }
 
 // CurrentStageHandler serves the DTO required by the "my stage" screen.
 type CurrentStageHandler struct {
-	Employees       *fixture.EmployeeStore
-	Tasks           *fixture.PracticalTaskStore
+	Employees       EmployeeRepository
+	Tasks           PracticalTaskRepository
 	ContractVersion string
+	Source          string
 	Now             func() time.Time
 }
 
@@ -63,28 +74,43 @@ func (h *CurrentStageHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	id := r.PathValue("id")
-	employee, ok := h.Employees.Get(id)
-	if !ok {
-		writeJSON(w, http.StatusNotFound, errorResponse{
-			Error: errorBody{Code: "not_found", Message: fmt.Sprintf("employee %q not found", id)},
-			Meta:  newResponseMeta(h.ContractVersion, h.Now, r),
+	employee, ok, err := h.Employees.GetEmployee(id)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, errorResponse{
+			Error: errorBody{Code: "internal_error", Message: "cannot load current stage"},
+			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 		})
 		return
 	}
-	task, ok := h.Tasks.NextForEmployee(id)
+	if !ok {
+		writeJSON(w, http.StatusNotFound, errorResponse{
+			Error: errorBody{Code: "not_found", Message: fmt.Sprintf("employee %q not found", id)},
+			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+		})
+		return
+	}
+	task, ok, err := h.Tasks.NextPracticalTaskForEmployee(id)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, errorResponse{
+			Error: errorBody{Code: "internal_error", Message: "cannot load next practical task"},
+			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+		})
+		return
+	}
 	if !ok {
 		task = json.RawMessage("null")
 	}
 	writeJSON(w, http.StatusOK, currentStageResponse{
 		Data: currentStageData{Employee: employee, NextPracticeTask: task},
-		Meta: newResponseMeta(h.ContractVersion, h.Now, r),
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 	})
 }
 
 // AssessmentHistoryHandler serves the immutable review history shown in the HR card.
 type AssessmentHistoryHandler struct {
-	Store           *fixture.EmployeeStore
+	Store           EmployeeRepository
 	ContractVersion string
+	Source          string
 	Now             func() time.Time
 }
 
@@ -93,21 +119,29 @@ func (h *AssessmentHistoryHandler) ServeHTTP(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	id := r.PathValue("id")
-	history, ok := h.Store.AssessmentHistory(id)
-	if !ok {
-		writeJSON(w, http.StatusNotFound, errorResponse{
-			Error: errorBody{Code: "not_found", Message: fmt.Sprintf("employee %q not found", id)},
-			Meta:  newResponseMeta(h.ContractVersion, h.Now, r),
+	history, ok, err := h.Store.EmployeeAssessmentHistory(id)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, errorResponse{
+			Error: errorBody{Code: "internal_error", Message: "cannot load assessment history"},
+			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 		})
 		return
 	}
-	writeJSON(w, http.StatusOK, rawResponse{Data: history, Meta: newResponseMeta(h.ContractVersion, h.Now, r)})
+	if !ok {
+		writeJSON(w, http.StatusNotFound, errorResponse{
+			Error: errorBody{Code: "not_found", Message: fmt.Sprintf("employee %q not found", id)},
+			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+		})
+		return
+	}
+	writeJSON(w, http.StatusOK, rawResponse{Data: history, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
 }
 
 // PracticalTaskHandler serves the confirmation screen DTO.
 type PracticalTaskHandler struct {
-	Store           *fixture.PracticalTaskStore
+	Store           PracticalTaskRepository
 	ContractVersion string
+	Source          string
 	Now             func() time.Time
 }
 
@@ -116,15 +150,22 @@ func (h *PracticalTaskHandler) ServeHTTP(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	id := r.PathValue("id")
-	task, ok := h.Store.Get(id)
-	if !ok {
-		writeJSON(w, http.StatusNotFound, errorResponse{
-			Error: errorBody{Code: "not_found", Message: fmt.Sprintf("practical task %q not found", id)},
-			Meta:  newResponseMeta(h.ContractVersion, h.Now, r),
+	task, ok, err := h.Store.GetPracticalTask(id)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, errorResponse{
+			Error: errorBody{Code: "internal_error", Message: "cannot load practical task"},
+			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 		})
 		return
 	}
-	writeJSON(w, http.StatusOK, rawResponse{Data: task, Meta: newResponseMeta(h.ContractVersion, h.Now, r)})
+	if !ok {
+		writeJSON(w, http.StatusNotFound, errorResponse{
+			Error: errorBody{Code: "not_found", Message: fmt.Sprintf("practical task %q not found", id)},
+			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+		})
+		return
+	}
+	writeJSON(w, http.StatusOK, rawResponse{Data: task, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
 }
 
 func allowGet(w http.ResponseWriter, r *http.Request) bool {
