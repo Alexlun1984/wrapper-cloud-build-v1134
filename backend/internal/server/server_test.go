@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -41,6 +42,36 @@ func TestServerRegistersEmployeesAndCORS(t *testing.T) {
 	}
 	if srv.ReadHeaderTimeout == 0 || srv.WriteTimeout == 0 {
 		t.Fatal("server timeouts must be configured")
+	}
+}
+
+func TestServerRegistersPracticeWriteRoutes(t *testing.T) {
+	employees, err := fixture.NewEmployeeStore([]byte(`[
+      {"id":"EMP-1","displayName":"Сотрудник-01","practice":{"status":"awaiting_review","failedChecks":0},"risk":{"isInRiskZone":false,"source":"none"},"reviewHistory":[]}
+    ]`))
+	if err != nil {
+		t.Fatalf("new employee store: %v", err)
+	}
+	tasks, err := fixture.NewPracticalTaskStore([]byte(`[
+      {
+        "id":"PT-1","employee":{"id":"EMP-1"},"attemptNumber":1,"status":"awaiting_review",
+        "evidence":[{"id":"E-1","type":"image"}],"criteria":[{"id":"safe","required":true,"passed":false}],
+        "assignedReviewer":{"id":"MASTER-1","role":"master","displayName":"Мастер-01"},
+        "assessments":[],"reviewHistory":[],"auditTrail":[],"currentReview":null,"version":1
+      }
+    ]`))
+	if err != nil {
+		t.Fatalf("new task store: %v", err)
+	}
+	srv := New(config.Config{Port: 8080, ContractVersion: "contract-v0.2", AllowedOrigin: "http://localhost:3000"}, employees, tasks)
+	body := []byte(`{"decision":"confirmed","criteria":[{"id":"safe","passed":true}],"score":90,"comment":"","expectedVersion":1}`)
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/practical-tasks/PT-1/reviews", bytes.NewReader(body))
+	request.Header.Set("X-Actor-ID", "MASTER-1")
+	request.Header.Set("X-Actor-Role", "master")
+	recorder := httptest.NewRecorder()
+	srv.Handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
 }
 
