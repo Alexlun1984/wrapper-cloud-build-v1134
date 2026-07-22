@@ -5,16 +5,14 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
-/**
- * Read-only HTTP adapter for API v0.1. Write methods intentionally fail until
- * authentication, authorization, audit and persistence contracts are approved.
- */
+/** HTTP adapter for API v0.2. Practice writes use temporary development actor headers. */
 export class HttpDevelopmentRepository {
   /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch }=} options */
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API_URL).replace(/\/$/, "");
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
-    this.isReadOnly = true;
+    this.isReadOnly = false;
+    this.usesDevelopmentActorHeaders = true;
   }
 
   listEmployeeIds() {
@@ -25,16 +23,28 @@ export class HttpDevelopmentRepository {
     return getFixturePracticalTaskIds();
   }
 
-  /** @param {string} path */
-  async request(path) {
+  /**
+   * @param {string} path
+   * @param {{ method?: string, body?: unknown, actor?: import("./contracts.js").ReviewActor }=} options
+   */
+  async request(path, options = {}) {
     if (typeof this.fetchImpl !== "function") {
       throw new RepositoryError(ErrorCode.NETWORK, "Fetch недоступен в текущем окружении.", 0);
     }
     let response;
     try {
+      /** @type {Record<string, string>} */
+      const headers = { Accept: "application/json" };
+      if (options.body !== undefined) headers["Content-Type"] = "application/json";
+      if (options.actor) {
+        headers["X-Actor-ID"] = options.actor.id;
+        headers["X-Actor-Role"] = options.actor.role;
+        headers["X-Actor-Name"] = options.actor.displayName;
+      }
       response = await this.fetchImpl(`${this.baseUrl}${path}`, {
-        method: "GET",
-        headers: { Accept: "application/json" },
+        method: options.method ?? "GET",
+        headers,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
         cache: "no-store",
       });
     } catch (error) {
@@ -89,12 +99,30 @@ export class HttpDevelopmentRepository {
     return this.request(`/practical-tasks/${encodeURIComponent(id)}`);
   }
 
-  submitPracticeReview() {
-    return this.unsupportedWrite();
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").PracticeReviewInput} input
+   * @param {import("./contracts.js").ReviewActor} actor
+   */
+  submitPracticeReview(id, input, actor) {
+    return this.request(`/practical-tasks/${encodeURIComponent(id)}/reviews`, {
+      method: "POST",
+      body: input,
+      actor,
+    });
   }
 
-  cancelPracticeConfirmation() {
-    return this.unsupportedWrite();
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").ConfirmationCancellationInput} input
+   * @param {import("./contracts.js").ReviewActor} actor
+   */
+  cancelPracticeConfirmation(id, input, actor) {
+    return this.request(`/practical-tasks/${encodeURIComponent(id)}/confirmation-cancellations`, {
+      method: "POST",
+      body: input,
+      actor,
+    });
   }
 
   recordAttestation() {
@@ -108,7 +136,7 @@ export class HttpDevelopmentRepository {
   unsupportedWrite() {
     return Promise.reject(new RepositoryError(
       ErrorCode.UNSUPPORTED,
-      "API v0.1 работает только на чтение. Операция записи пока недоступна.",
+      "Операция ещё не входит в API v0.2.",
       501,
     ));
   }

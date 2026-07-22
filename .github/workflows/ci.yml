@@ -89,4 +89,4 @@ jobs:
         env:
           REDOCLY_TELEMETRY: off
           REDOCLY_SUPPRESS_UPDATE_NOTICE: "true"
-        run: npx --yes @redocly/cli@2.39.0 lint --extends minimal docs/openapi-v0.1.yaml
+        run: npx --yes @redocly/cli@2.39.0 lint --extends minimal docs/openapi-v0.1.yaml docs/openapi-v0.2.yaml

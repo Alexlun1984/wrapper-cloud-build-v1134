@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 )
 
 var ErrInvalidScope = errors.New("scope must be one of: all, risk, ready")
@@ -49,8 +50,9 @@ type employeeRecord struct {
 	projection employeeProjection
 }
 
-// EmployeeStore is an immutable in-memory view over synthetic JSON fixtures.
+// EmployeeStore is a concurrency-safe in-memory view over synthetic JSON fixtures.
 type EmployeeStore struct {
+	mu        sync.RWMutex
 	employees []employeeRecord
 	byID      map[string]int
 }
@@ -101,6 +103,8 @@ func NewEmployeeStore(payload []byte) (*EmployeeStore, error) {
 
 // Get returns a defensive copy of a full employee DTO.
 func (store *EmployeeStore) Get(id string) (json.RawMessage, bool) {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
 	index, exists := store.byID[id]
 	if !exists {
 		return nil, false
@@ -110,6 +114,8 @@ func (store *EmployeeStore) Get(id string) (json.RawMessage, bool) {
 
 // AssessmentHistory returns the review history embedded in an employee DTO.
 func (store *EmployeeStore) AssessmentHistory(id string) (json.RawMessage, bool) {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
 	index, exists := store.byID[id]
 	if !exists {
 		return nil, false
@@ -123,6 +129,8 @@ func (store *EmployeeStore) AssessmentHistory(id string) (json.RawMessage, bool)
 
 // List returns employees matching query and scope while preserving fixture order.
 func (store *EmployeeStore) List(filter EmployeeFilter) ([]json.RawMessage, error) {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
 	scope := strings.ToLower(strings.TrimSpace(filter.Scope))
 	if scope == "" {
 		scope = "all"
@@ -150,6 +158,8 @@ func (store *EmployeeStore) List(filter EmployeeFilter) ([]json.RawMessage, erro
 
 // Summary calculates unfiltered counters used by the HR list header.
 func (store *EmployeeStore) Summary() EmployeeSummary {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
 	summary := EmployeeSummary{Total: len(store.employees)}
 	for _, employee := range store.employees {
 		if employee.projection.Risk.IsInRiskZone {
@@ -163,6 +173,118 @@ func (store *EmployeeStore) Summary() EmployeeSummary {
 		}
 	}
 	return summary
+}
+
+// ApplyPracticeReview updates the employee projection after a successful in-memory task mutation.
+// It keeps the HR list consistent with the practice screen until durable storage is introduced.
+func (store *EmployeeStore) ApplyPracticeReview(id, previousStatus, effectiveDecision string) error {
+	if previousStatus == effectiveDecision {
+		return nil
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	index, exists := store.byID[id]
+	if !exists {
+		return fmt.Errorf("employee %q not found", id)
+	}
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return err
+	}
+	practice := ensureObject(document, "practice")
+	risk := ensureObject(document, "risk")
+
+	switch effectiveDecision {
+	case PracticeDecisionConfirmed:
+		practice["status"] = "confirmed"
+		practice["statusLabel"] = "Подтверждено"
+		practice["failedChecks"] = 0
+		if risk["source"] == "failed_checks" {
+			risk["status"] = "no_risk"
+			risk["statusLabel"] = "Без риска"
+			risk["severity"] = "safe"
+			risk["reason"] = "—"
+			risk["owner"] = "—"
+			risk["isInRiskZone"] = false
+			risk["source"] = "none"
+		}
+	case PracticeDecisionCheckFailed:
+		failedChecks := jsonInteger(practice["failedChecks"]) + 1
+		practice["failedChecks"] = failedChecks
+		practice["status"] = "assigned"
+		practice["statusLabel"] = "Назначено"
+		if failedChecks >= 2 {
+			risk["status"] = "at_risk"
+			risk["statusLabel"] = "В зоне риска"
+			risk["severity"] = "high"
+			risk["reason"] = fmt.Sprintf("Не пройдены %d проверки", failedChecks)
+			risk["owner"] = "HR"
+			risk["isInRiskZone"] = true
+			risk["source"] = "failed_checks"
+		}
+	default:
+		return fmt.Errorf("unsupported practice decision %q", effectiveDecision)
+	}
+	return store.replaceEmployeeLocked(index, document)
+}
+
+// ApplyPracticeCancellation returns the employee practice to the awaiting-review state.
+func (store *EmployeeStore) ApplyPracticeCancellation(id string) error {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	index, exists := store.byID[id]
+	if !exists {
+		return fmt.Errorf("employee %q not found", id)
+	}
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return err
+	}
+	practice := ensureObject(document, "practice")
+	practice["status"] = "awaiting_review"
+	practice["statusLabel"] = "На проверке"
+	return store.replaceEmployeeLocked(index, document)
+}
+
+func decodeEmployeeDocument(raw json.RawMessage) (map[string]any, error) {
+	var document map[string]any
+	if err := json.Unmarshal(raw, &document); err != nil {
+		return nil, fmt.Errorf("decode employee document: %w", err)
+	}
+	return document, nil
+}
+
+func ensureObject(document map[string]any, key string) map[string]any {
+	if existing, ok := document[key].(map[string]any); ok {
+		return existing
+	}
+	created := make(map[string]any)
+	document[key] = created
+	return created
+}
+
+func jsonInteger(value any) int {
+	switch number := value.(type) {
+	case float64:
+		return int(number)
+	case int:
+		return number
+	default:
+		return 0
+	}
+}
+
+func (store *EmployeeStore) replaceEmployeeLocked(index int, document map[string]any) error {
+	payload, err := json.Marshal(document)
+	if err != nil {
+		return fmt.Errorf("encode employee document: %w", err)
+	}
+	var projection employeeProjection
+	if err := json.Unmarshal(payload, &projection); err != nil {
+		return fmt.Errorf("project employee document: %w", err)
+	}
+	store.employees[index] = employeeRecord{raw: payload, projection: projection}
+	return nil
 }
 
 func matchesQuery(employee employeeProjection, query string) bool {

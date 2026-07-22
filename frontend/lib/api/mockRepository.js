@@ -99,6 +99,7 @@ export class MockDevelopmentRepository {
     this.latencyMs = options.latencyMs ?? 120;
     this.state = createMockDataSet();
     this.isReadOnly = false;
+    this.usesDevelopmentActorHeaders = false;
   }
 
   async pause() {

@@ -22,6 +22,7 @@ export function PracticeReviewClient({ task }) {
   const checkedCount = useMemo(() => Object.values(checked).filter(Boolean).length, [checked]);
   const isPending = operation.status === OperationStatus.PENDING;
   const isReadOnly = developmentRepository.isReadOnly;
+  const usesDevelopmentActorHeaders = developmentRepository.usesDevelopmentActorHeaders;
 
   async function submit(decision) {
     if (isPending) return;
@@ -124,7 +125,8 @@ export function PracticeReviewClient({ task }) {
           <div className="cancellation-actions"><button className="button button-secondary" type="button" disabled={isPending} onClick={() => setShowCancellation(false)}>Не отменять</button><button className="button button-ghost" type="button" disabled={isPending} onClick={cancelConfirmation}>Подтвердить отмену</button></div>
         </div>}
 
-        {isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Подключён API v0.1 только для чтения. Подтверждение станет доступно после согласования авторизации, аудита и записи.</span></div>}
+        {isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Текущий источник данных работает только для чтения.</span></div>}
+        {usesDevelopmentActorHeaders && operation.status === OperationStatus.IDLE && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Dev-режим API v0.2: результат сохраняется в памяти backend и сбросится после его перезапуска. Идентификатор мастера пока передаётся без настоящей авторизации.</span></div>}
         {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем решение…</span></div>}
         {(operation.status === OperationStatus.FAILED || operation.status === OperationStatus.CONFLICT) && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.error}</span></div>}
         {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.data.cancelled ? `Подтверждение отменено. Версия ${operation.data.version}.` : <>{operation.data.effectiveDecision === PracticeDecision.CONFIRMED ? "Практика подтверждена" : "Проверка не пройдена"}. Итоговая оценка: {operation.data.effectiveScore}/100. {operation.data.nextAttempt ? `Создана новая попытка № ${operation.data.nextAttempt.attemptNumber} (${operation.data.nextAttempt.id}).` : ""} Версия {operation.data.version}.</>}</span></div>}

@@ -1,0 +1,108 @@
+package handler
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
+)
+
+func newWriteStores(t *testing.T) (*fixture.EmployeeStore, *fixture.PracticalTaskStore) {
+	t.Helper()
+	employees, err := fixture.NewEmployeeStore([]byte(`[
+      {"id":"EMP-1","displayName":"Сотрудник-01","practice":{"status":"awaiting_review","failedChecks":0},"risk":{"isInRiskZone":false,"source":"none"},"reviewHistory":[]}
+    ]`))
+	if err != nil {
+		t.Fatalf("employees: %v", err)
+	}
+	tasks, err := fixture.NewPracticalTaskStore([]byte(`[
+      {
+        "id":"PT-1","employee":{"id":"EMP-1","displayName":"Сотрудник-01"},"attemptNumber":1,
+        "status":"awaiting_review","evidence":[{"id":"E-1","type":"image"}],
+        "criteria":[{"id":"safe","required":true,"passed":false}],
+        "assignedReviewer":{"id":"MASTER-1","role":"master","displayName":"Мастер-01"},
+        "assessments":[],"reviewHistory":[],"auditTrail":[],"currentReview":null,"version":1
+      }
+    ]`))
+	if err != nil {
+		t.Fatalf("tasks: %v", err)
+	}
+	return employees, tasks
+}
+
+func reviewRequest(t *testing.T, body any) *http.Request {
+	t.Helper()
+	payload, err := json.Marshal(body)
+	if err != nil {
+		t.Fatalf("marshal body: %v", err)
+	}
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/practical-tasks/PT-1/reviews", bytes.NewReader(payload))
+	request.SetPathValue("id", "PT-1")
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("X-Actor-ID", "MASTER-1")
+	request.Header.Set("X-Actor-Role", "master")
+	request.Header.Set("X-Actor-Name", "Мастер-01")
+	return request
+}
+
+func TestPracticeReviewHandlerCreatesReview(t *testing.T) {
+	employees, tasks := newWriteStores(t)
+	fixedNow := time.Date(2026, time.July, 22, 15, 0, 0, 0, time.UTC)
+	handler := &PracticeReviewHandler{
+		Tasks: tasks, Employees: employees, ContractVersion: "contract-v0.2", Now: func() time.Time { return fixedNow },
+	}
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, reviewRequest(t, map[string]any{
+		"decision": "confirmed", "criteria": []map[string]any{{"id": "safe", "passed": true}},
+		"score": 94, "comment": "", "expectedVersion": 1,
+	}))
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+	var response practiceOperationResponse
+	if err := json.NewDecoder(recorder.Body).Decode(&response); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+	if response.Data.EffectiveScore != 94 || response.Data.Version != 2 {
+		t.Fatalf("unexpected response: %+v", response.Data)
+	}
+	payload, ok := tasks.Get("PT-1")
+	if !ok || !containsPayload(payload, `"status":"confirmed"`) {
+		t.Fatalf("task was not updated: %s", payload)
+	}
+}
+
+func TestPracticeReviewHandlerMapsAuthorizationAndValidationErrors(t *testing.T) {
+	employees, tasks := newWriteStores(t)
+	handler := &PracticeReviewHandler{Tasks: tasks, Employees: employees, ContractVersion: "contract-v0.2"}
+	validBody := map[string]any{
+		"decision": "confirmed", "criteria": []map[string]any{{"id": "safe", "passed": true}},
+		"score": 94, "comment": "", "expectedVersion": 1,
+	}
+
+	unauthorized := reviewRequest(t, validBody)
+	unauthorized.Header.Del("X-Actor-ID")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, unauthorized)
+	if recorder.Code != http.StatusUnauthorized {
+		t.Fatalf("unauthorized status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+
+	invalid := reviewRequest(t, map[string]any{
+		"decision": "confirmed", "criteria": []map[string]any{{"id": "safe", "passed": true}},
+		"score": 101, "comment": "", "expectedVersion": 1,
+	})
+	recorder = httptest.NewRecorder()
+	handler.ServeHTTP(recorder, invalid)
+	if recorder.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("validation status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+}
+
+func containsPayload(payload []byte, fragment string) bool {
+	return bytes.Contains(payload, []byte(fragment))
+}

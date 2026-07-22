@@ -39,6 +39,16 @@ func New(cfg config.Config, employees *fixture.EmployeeStore, tasks *fixture.Pra
 		Store:           tasks,
 		ContractVersion: cfg.ContractVersion,
 	}))
+	mux.Handle("/api/v1/practical-tasks/{id}/reviews", withCORS(cfg.AllowedOrigin, &handler.PracticeReviewHandler{
+		Tasks:           tasks,
+		Employees:       employees,
+		ContractVersion: cfg.ContractVersion,
+	}))
+	mux.Handle("/api/v1/practical-tasks/{id}/confirmation-cancellations", withCORS(cfg.AllowedOrigin, &handler.PracticeCancellationHandler{
+		Tasks:           tasks,
+		Employees:       employees,
+		ContractVersion: cfg.ContractVersion,
+	}))
 
 	return &http.Server{
 		Addr:              ":" + strconv.Itoa(cfg.Port),
@@ -54,7 +64,7 @@ func withCORS(allowedOrigin string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-ID")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-ID, X-Actor-ID, X-Actor-Role, X-Actor-Name")
 		w.Header().Set("Vary", "Origin")
 
 		if r.Method == http.MethodOptions {
