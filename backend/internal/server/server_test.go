@@ -63,11 +63,14 @@ func TestServerRegistersPracticeWriteRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new task store: %v", err)
 	}
-	srv := New(config.Config{Port: 8080, ContractVersion: "contract-v0.2", AllowedOrigin: "http://localhost:3000"}, employees, tasks)
+	srv := New(config.Config{
+		Port: 8080, ContractVersion: "contract-v0.2", AllowedOrigin: "http://localhost:3000",
+		DevMasterToken: "test-master-token", DevMasterID: "MASTER-1", DevMasterName: "Мастер-01",
+	}, employees, tasks)
 	body := []byte(`{"decision":"confirmed","criteria":[{"id":"safe","passed":true}],"score":90,"comment":"","expectedVersion":1}`)
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/practical-tasks/PT-1/reviews", bytes.NewReader(body))
-	request.Header.Set("X-Actor-ID", "MASTER-1")
-	request.Header.Set("X-Actor-Role", "master")
+	request.Header.Set("Authorization", "Bearer test-master-token")
+	request.Header.Set("X-Actor-ID", "SPOOFED-ACTOR")
 	recorder := httptest.NewRecorder()
 	srv.Handler.ServeHTTP(recorder, request)
 	if recorder.Code != http.StatusCreated {

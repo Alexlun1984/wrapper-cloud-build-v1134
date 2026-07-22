@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
@@ -14,6 +15,9 @@ import (
 // New builds the HTTP server with current public routes.
 func New(cfg config.Config, employees *fixture.EmployeeStore, tasks *fixture.PracticalTaskStore) *http.Server {
 	mux := http.NewServeMux()
+	authenticator := auth.NewStaticTokenAuthenticator(cfg.DevMasterToken, auth.Actor{
+		ID: cfg.DevMasterID, Role: "master", DisplayName: cfg.DevMasterName,
+	})
 	mux.Handle("/health", withCORS(cfg.AllowedOrigin, &handler.HealthHandler{
 		Version: cfg.Version,
 		Env:     cfg.Env,
@@ -42,11 +46,13 @@ func New(cfg config.Config, employees *fixture.EmployeeStore, tasks *fixture.Pra
 	mux.Handle("/api/v1/practical-tasks/{id}/reviews", withCORS(cfg.AllowedOrigin, &handler.PracticeReviewHandler{
 		Tasks:           tasks,
 		Employees:       employees,
+		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
 	}))
 	mux.Handle("/api/v1/practical-tasks/{id}/confirmation-cancellations", withCORS(cfg.AllowedOrigin, &handler.PracticeCancellationHandler{
 		Tasks:           tasks,
 		Employees:       employees,
+		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
 	}))
 
@@ -64,7 +70,7 @@ func withCORS(allowedOrigin string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-ID, X-Actor-ID, X-Actor-Role, X-Actor-Name")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-ID")
 		w.Header().Set("Vary", "Origin")
 
 		if r.Method == http.MethodOptions {
