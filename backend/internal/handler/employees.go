@@ -83,9 +83,13 @@ func (h *EmployeesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *EmployeesHandler) meta(r *http.Request) responseMeta {
+	return newResponseMeta(h.ContractVersion, h.Now, r)
+}
+
+func newResponseMeta(contractVersion string, nowOverride func() time.Time, r *http.Request) responseMeta {
 	now := time.Now
-	if h.Now != nil {
-		now = h.Now
+	if nowOverride != nil {
+		now = nowOverride
 	}
 	timestamp := now().UTC()
 	requestID := r.Header.Get("X-Request-ID")
@@ -93,7 +97,7 @@ func (h *EmployeesHandler) meta(r *http.Request) responseMeta {
 		requestID = fmt.Sprintf("local-%d", timestamp.UnixNano())
 	}
 	return responseMeta{
-		ContractVersion: h.ContractVersion,
+		ContractVersion: contractVersion,
 		RequestID:       requestID,
 		GeneratedAt:     timestamp.Format(time.RFC3339Nano),
 		Source:          "fixture",
