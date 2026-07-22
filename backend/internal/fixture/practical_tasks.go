@@ -14,8 +14,8 @@ import (
 const (
 	PracticeDecisionConfirmed   = "confirmed"
 	PracticeDecisionCheckFailed = "check_failed"
-	minimumReasonLength          = 10
-	defaultNextAttemptWindow     = 72 * time.Hour
+	minimumReasonLength         = 10
+	defaultNextAttemptWindow    = 72 * time.Hour
 )
 
 // PracticeError is a domain error that can be mapped to a stable API error.
@@ -73,36 +73,36 @@ type PracticeAssessment struct {
 }
 
 type PracticalTask struct {
-	ID               string                 `json:"id"`
-	RootTaskID       string                 `json:"rootTaskId,omitempty"`
-	Employee         TaskEmployee           `json:"employee"`
-	KitCode          string                 `json:"kitCode,omitempty"`
-	Title            string                 `json:"title,omitempty"`
-	AttemptNumber    int                    `json:"attemptNumber"`
-	Status           string                 `json:"status"`
-	StatusLabel      string                 `json:"statusLabel,omitempty"`
-	AssignedAt       string                 `json:"assignedAt,omitempty"`
-	DueAt            string                 `json:"dueAt,omitempty"`
-	CriteriaVersion  string                 `json:"criteriaVersion,omitempty"`
-	Evidence         []PracticeEvidence     `json:"evidence"`
-	Criteria         []PracticeCriterion    `json:"criteria"`
-	DraftComment     string                 `json:"draftComment,omitempty"`
-	AssignedReviewer ReviewActor            `json:"assignedReviewer,omitempty"`
-	Assessments      []PracticeAssessment   `json:"assessments"`
-	ReviewHistory    []map[string]any        `json:"reviewHistory"`
-	AuditTrail       []map[string]any        `json:"auditTrail"`
-	CurrentReview    *PracticeAssessment     `json:"currentReview"`
-	Version          int                    `json:"version"`
-	NextAttemptID    string                 `json:"nextAttemptId,omitempty"`
+	ID               string               `json:"id"`
+	RootTaskID       string               `json:"rootTaskId,omitempty"`
+	Employee         TaskEmployee         `json:"employee"`
+	KitCode          string               `json:"kitCode,omitempty"`
+	Title            string               `json:"title,omitempty"`
+	AttemptNumber    int                  `json:"attemptNumber"`
+	Status           string               `json:"status"`
+	StatusLabel      string               `json:"statusLabel,omitempty"`
+	AssignedAt       string               `json:"assignedAt,omitempty"`
+	DueAt            string               `json:"dueAt,omitempty"`
+	CriteriaVersion  string               `json:"criteriaVersion,omitempty"`
+	Evidence         []PracticeEvidence   `json:"evidence"`
+	Criteria         []PracticeCriterion  `json:"criteria"`
+	DraftComment     string               `json:"draftComment,omitempty"`
+	AssignedReviewer ReviewActor          `json:"assignedReviewer,omitempty"`
+	Assessments      []PracticeAssessment `json:"assessments"`
+	ReviewHistory    []map[string]any     `json:"reviewHistory"`
+	AuditTrail       []map[string]any     `json:"auditTrail"`
+	CurrentReview    *PracticeAssessment  `json:"currentReview"`
+	Version          int                  `json:"version"`
+	NextAttemptID    string               `json:"nextAttemptId,omitempty"`
 }
 
 type PracticeReviewInput struct {
-	Decision       string                   `json:"decision"`
-	Criteria       []PracticeCriterionInput `json:"criteria"`
-	Score          int                      `json:"score"`
-	Comment        string                   `json:"comment"`
-	RevisionReason string                   `json:"revisionReason,omitempty"`
-	ExpectedVersion int                     `json:"expectedVersion"`
+	Decision        string                   `json:"decision"`
+	Criteria        []PracticeCriterionInput `json:"criteria"`
+	Score           int                      `json:"score"`
+	Comment         string                   `json:"comment"`
+	RevisionReason  string                   `json:"revisionReason,omitempty"`
+	ExpectedVersion int                      `json:"expectedVersion"`
 }
 
 type ConfirmationCancellationInput struct {
@@ -117,16 +117,16 @@ type NextAttempt struct {
 }
 
 type PracticeOperationResult struct {
-	OperationID      string       `json:"operationId"`
-	Status           string       `json:"status"`
-	EntityID         string       `json:"entityId"`
-	Version          int          `json:"version"`
-	EffectiveScore   int          `json:"effectiveScore,omitempty"`
-	EffectiveDecision string      `json:"effectiveDecision,omitempty"`
-	NextAttempt      *NextAttempt `json:"nextAttempt,omitempty"`
-	Cancelled        bool         `json:"cancelled,omitempty"`
-	EmployeeID       string       `json:"-"`
-	PreviousStatus   string       `json:"-"`
+	OperationID       string       `json:"operationId"`
+	Status            string       `json:"status"`
+	EntityID          string       `json:"entityId"`
+	Version           int          `json:"version"`
+	EffectiveScore    int          `json:"effectiveScore,omitempty"`
+	EffectiveDecision string       `json:"effectiveDecision,omitempty"`
+	NextAttempt       *NextAttempt `json:"nextAttempt,omitempty"`
+	Cancelled         bool         `json:"cancelled,omitempty"`
+	EmployeeID        string       `json:"-"`
+	PreviousStatus    string       `json:"-"`
 }
 
 // PracticalTaskStore is a concurrency-safe in-memory store loaded from synthetic fixtures.
@@ -421,7 +421,7 @@ func (store *PracticalTaskStore) CancelConfirmation(id string, input Confirmatio
 
 func validateReviewActor(task *PracticalTask, actor ReviewActor) error {
 	if actor.ID == "" || actor.Role == "" {
-		return practiceError("unauthorized", "Для операции нужны X-Actor-ID и X-Actor-Role.")
+		return practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
 	if actor.Role != "master" {
 		return practiceError("forbidden", "Проверять практику может только мастер.")
