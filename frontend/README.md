@@ -1,6 +1,6 @@
 # Next.js API-ready stub — развитие оклейщика
 
-Кликабельный фронтенд-прототип без сетевых запросов, авторизации и базы данных. Исходные данные синтетические, а экраны получают их через асинхронный repository-интерфейс.
+Кликабельный фронтенд-прототип с переключаемым источником данных. По умолчанию используются синтетические данные в памяти; для интеграционной проверки четыре экрана могут читать те же DTO из Go API v0.1.
 
 ## Экраны
 
@@ -20,8 +20,8 @@ npm run dev
 
 ## Границы stub
 
-- чтение и запись выполняются через `MockDevelopmentRepository` в памяти браузера/процесса;
-- запросов к API и записи в БД нет;
+- в mock-режиме чтение и запись выполняются через `MockDevelopmentRepository` в памяти браузера/процесса;
+- в API-режиме доступны только операции чтения; записи в БД нет;
 - авторизации, ролей доступа, облачной инфраструктуры и AI-операций нет;
 - роль пользователя пока передаётся синтетически, но repository проверяет, что практику подтверждает только назначенный мастер;
 - непройденная проверка создаёт новую попытку, а успешная попытка снимает риск от двух неудач;
@@ -35,10 +35,18 @@ npm run dev
 - `lib/api/statuses.js` — стабильные коды статусов и бизнес-правила;
 - `lib/api/adapters.js` — перевод старых fixtures в API-ready DTO с ISO-датами;
 - `lib/api/mockRepository.js` — асинхронные методы чтения и проверки практики;
+- `lib/api/httpRepository.js` — read-only HTTP-адаптер API v0.1;
 - `lib/api/repository.js` — единая точка подключения данных для UI;
 - `lib/api/requestState.js` — состояния `loading`, `empty`, `pending`, `failed`, `conflict`, `completed`;
 - `docs/api-contract-draft.md` — черновой контракт для согласования с backend.
 
 ## Подключение бэкенда
 
-Компоненты импортируют только `lib/api/repository.js`. После утверждения OpenAPI в этом файле можно заменить mock на HTTP-реализацию, сохранив методы `getMyDevelopment`, `getEmployees`, `getEmployee`, `getPracticalTask`, `submitPracticeReview`, `cancelPracticeConfirmation`, `recordAttestation` и `changeCoefficient`.
+Компоненты импортируют только `lib/api/repository.js`. Для подключения Go API добавьте переменные окружения до запуска/build:
+
+```dotenv
+NEXT_PUBLIC_DATA_SOURCE=api
+NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
+```
+
+Без `NEXT_PUBLIC_DATA_SOURCE=api` приложение продолжает работать на mock. Write-методы в HTTP-адаптере намеренно возвращают `operation_not_available` до согласования авторизации, аудита и хранения.
