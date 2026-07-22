@@ -46,11 +46,42 @@ test("HTTP repository использует read-only detail endpoints", async ()
   ]);
 });
 
-test("HTTP repository преобразует API-ошибки и блокирует запись", async () => {
+test("HTTP repository преобразует API-ошибки", async () => {
   const repository = new HttpDevelopmentRepository({
     fetchImpl: async () => jsonResponse({ error: { code: "not_found", message: "Нет сотрудника" }, meta: {} }, 404),
   });
 
   await assert.rejects(repository.getEmployee("EMP-404"), (error) => error.code === "not_found" && error.status === 404);
-  await assert.rejects(repository.submitPracticeReview(), (error) => error.code === "operation_not_available" && error.status === 501);
+});
+
+test("HTTP repository отправляет подтверждение и отмену с dev-идентификатором мастера", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { operationId: "op-1", status: "completed", version: 2 }, meta: {} }, 201);
+    },
+  });
+  const actor = { id: "MASTER-02", role: "master", displayName: "Мастер-02" };
+  const review = {
+    decision: "confirmed",
+    criteria: [{ id: "safe", passed: true }],
+    score: 92,
+    comment: "",
+    expectedVersion: 1,
+  };
+
+  await repository.submitPracticeReview("PT/1", review, actor);
+  await repository.cancelPracticeConfirmation("PT/1", { reason: "Подтверждено ошибочно", expectedVersion: 2 }, actor);
+
+  assert.equal(repository.isReadOnly, false);
+  assert.deepEqual(requests.map((item) => item.url), [
+    "http://api.test/api/v1/practical-tasks/PT%2F1/reviews",
+    "http://api.test/api/v1/practical-tasks/PT%2F1/confirmation-cancellations",
+  ]);
+  assert.equal(requests[0].options.method, "POST");
+  assert.equal(requests[0].options.headers["X-Actor-ID"], "MASTER-02");
+  assert.equal(requests[0].options.headers["X-Actor-Role"], "master");
+  assert.deepEqual(JSON.parse(requests[0].options.body), review);
 });
