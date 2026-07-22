@@ -4,16 +4,21 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 )
 
 const (
 	defaultPort                  = 8080
 	defaultEnv                   = "development"
-	defaultVersion               = "0.2.0"
+	defaultVersion               = "0.2.1"
 	defaultContractVersion       = "development-draft-2026-07-22-v2"
 	defaultEmployeesFixture      = "../data/fixtures/employees.json"
 	defaultPracticalTasksFixture = "../data/fixtures/practical-tasks.json"
 	defaultAllowedOrigin         = "http://localhost:3000"
+	defaultAuthMode              = "dev_static"
+	defaultDevMasterToken        = "local-master-02-token"
+	defaultDevMasterID           = "MASTER-02"
+	defaultDevMasterName         = "Мастер-02"
 )
 
 // Config holds runtime settings loaded from environment variables.
@@ -25,6 +30,10 @@ type Config struct {
 	EmployeesFixturePath      string
 	PracticalTasksFixturePath string
 	AllowedOrigin             string
+	AuthMode                  string
+	DevMasterToken            string
+	DevMasterID               string
+	DevMasterName             string
 }
 
 // Load reads configuration from the process environment.
@@ -45,7 +54,7 @@ func load(getenv func(string) string) (Config, error) {
 		return Config{}, fmt.Errorf("PORT must be between 1 and 65535, got %d", port)
 	}
 
-	return Config{
+	cfg := Config{
 		Port:                      port,
 		Env:                       valueOrDefault(getenv("ENV"), defaultEnv),
 		Version:                   valueOrDefault(getenv("APP_VERSION"), defaultVersion),
@@ -53,7 +62,34 @@ func load(getenv func(string) string) (Config, error) {
 		EmployeesFixturePath:      valueOrDefault(getenv("EMPLOYEES_FIXTURE_PATH"), defaultEmployeesFixture),
 		PracticalTasksFixturePath: valueOrDefault(getenv("PRACTICAL_TASKS_FIXTURE_PATH"), defaultPracticalTasksFixture),
 		AllowedOrigin:             valueOrDefault(getenv("ALLOWED_ORIGIN"), defaultAllowedOrigin),
-	}, nil
+		AuthMode:                  valueOrDefault(getenv("AUTH_MODE"), defaultAuthMode),
+		DevMasterToken:            valueOrDefault(getenv("DEV_MASTER_TOKEN"), defaultDevMasterToken),
+		DevMasterID:               valueOrDefault(getenv("DEV_MASTER_ID"), defaultDevMasterID),
+		DevMasterName:             valueOrDefault(getenv("DEV_MASTER_NAME"), defaultDevMasterName),
+	}
+	if err := validate(cfg); err != nil {
+		return Config{}, err
+	}
+	return cfg, nil
+}
+
+func validate(cfg Config) error {
+	if cfg.AuthMode != "dev_static" {
+		return fmt.Errorf("AUTH_MODE %q is unsupported; expected dev_static", cfg.AuthMode)
+	}
+	if strings.EqualFold(cfg.Env, "production") {
+		return fmt.Errorf("AUTH_MODE dev_static is not allowed when ENV=production; configure a trusted identity provider first")
+	}
+	if len(cfg.DevMasterToken) < 16 {
+		return fmt.Errorf("DEV_MASTER_TOKEN must contain at least 16 characters")
+	}
+	if fields := strings.Fields(cfg.DevMasterToken); len(fields) != 1 || fields[0] != cfg.DevMasterToken {
+		return fmt.Errorf("DEV_MASTER_TOKEN must not contain whitespace")
+	}
+	if strings.TrimSpace(cfg.DevMasterID) == "" || strings.TrimSpace(cfg.DevMasterName) == "" {
+		return fmt.Errorf("DEV_MASTER_ID and DEV_MASTER_NAME must not be empty")
+	}
+	return nil
 }
 
 func valueOrDefault(value, fallback string) string {
