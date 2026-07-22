@@ -239,6 +239,8 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 .form-notice { display: flex; align-items: flex-start; gap: 10px; margin-top: 15px; padding: 12px 14px; font-size: 12px; }
 .notice-error { color: var(--red); background: var(--red-bg); }
 .notice-success { color: var(--green); background: var(--green-bg); }
+.notice-pending { color: var(--blue-700); background: var(--blue-100); }
+.revision-field { padding: 15px; border-left: 2px solid var(--amber); background: #fffaf1; }
 .review-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
 .review-aside { display: grid; gap: 20px; align-content: start; }
 .detail-list { display: grid; gap: 11px; margin: 17px 0 0; }
@@ -247,6 +249,20 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 
 .empty-state { display: grid; justify-items: start; padding: 40px; }
 .empty-state p { color: var(--muted); }
+.state-error > svg { color: var(--red); }
+.state-error .button { margin-top: 12px; }
+.state-spinner { width: 17px; height: 17px; flex: 0 0 auto; border: 2px solid #b9dbe2; border-top-color: var(--blue-700); border-radius: 50%; animation: state-spin .75s linear infinite; }
+.state-loading-header { display: grid; gap: 12px; margin-bottom: 26px; }
+.state-loading-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 18px; }
+.skeleton { display: block; overflow: hidden; background: #e8eef0; }
+.skeleton::after { display: block; width: 45%; height: 100%; content: ""; background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); animation: skeleton-slide 1.2s ease-in-out infinite; }
+.skeleton-eyebrow { width: 110px; height: 10px; }
+.skeleton-title { width: min(360px, 70%); height: 38px; }
+.skeleton-text { width: min(520px, 90%); height: 16px; }
+.skeleton-panel { min-height: 260px; border: 1px solid var(--line); }
+
+@keyframes state-spin { to { transform: rotate(360deg); } }
+@keyframes skeleton-slide { from { transform: translateX(-120%); } to { transform: translateX(240%); } }
 
 @media (max-width: 1120px) {
   .stage-hero { grid-template-columns: 1fr 230px; }
@@ -273,6 +289,7 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
   .dashboard-grid { grid-template-columns: 1fr; }
   .list-toolbar { align-items: stretch; flex-direction: column; }
   .result-count { align-self: flex-end; }
+  .state-loading-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
