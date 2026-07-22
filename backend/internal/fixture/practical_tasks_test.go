@@ -63,7 +63,7 @@ func validReviewInput() PracticeReviewInput {
 	return PracticeReviewInput{
 		Decision: PracticeDecisionConfirmed,
 		Criteria: []PracticeCriterionInput{{ID: "safe", Passed: true}, {ID: "edges", Passed: true}},
-		Score: 91, ExpectedVersion: 1,
+		Score:    91, ExpectedVersion: 1,
 	}
 }
 
