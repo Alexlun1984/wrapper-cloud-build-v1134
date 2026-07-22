@@ -8,8 +8,17 @@ import (
 	"testing"
 	"time"
 
+	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 )
+
+const testMasterToken = "test-master-token"
+
+func testAuthenticator() auth.Authenticator {
+	return auth.NewStaticTokenAuthenticator(testMasterToken, auth.Actor{
+		ID: "MASTER-1", Role: "master", DisplayName: "Мастер-01",
+	})
+}
 
 func newWriteStores(t *testing.T) (*fixture.EmployeeStore, *fixture.PracticalTaskStore) {
 	t.Helper()
@@ -43,9 +52,7 @@ func reviewRequest(t *testing.T, body any) *http.Request {
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/practical-tasks/PT-1/reviews", bytes.NewReader(payload))
 	request.SetPathValue("id", "PT-1")
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("X-Actor-ID", "MASTER-1")
-	request.Header.Set("X-Actor-Role", "master")
-	request.Header.Set("X-Actor-Name", "Мастер-01")
+	request.Header.Set("Authorization", "Bearer "+testMasterToken)
 	return request
 }
 
@@ -53,7 +60,7 @@ func TestPracticeReviewHandlerCreatesReview(t *testing.T) {
 	employees, tasks := newWriteStores(t)
 	fixedNow := time.Date(2026, time.July, 22, 15, 0, 0, 0, time.UTC)
 	handler := &PracticeReviewHandler{
-		Tasks: tasks, Employees: employees, ContractVersion: "contract-v0.2", Now: func() time.Time { return fixedNow },
+		Tasks: tasks, Employees: employees, Authenticator: testAuthenticator(), ContractVersion: "contract-v0.2", Now: func() time.Time { return fixedNow },
 	}
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, reviewRequest(t, map[string]any{
@@ -78,18 +85,21 @@ func TestPracticeReviewHandlerCreatesReview(t *testing.T) {
 
 func TestPracticeReviewHandlerMapsAuthorizationAndValidationErrors(t *testing.T) {
 	employees, tasks := newWriteStores(t)
-	handler := &PracticeReviewHandler{Tasks: tasks, Employees: employees, ContractVersion: "contract-v0.2"}
+	handler := &PracticeReviewHandler{Tasks: tasks, Employees: employees, Authenticator: testAuthenticator(), ContractVersion: "contract-v0.2"}
 	validBody := map[string]any{
 		"decision": "confirmed", "criteria": []map[string]any{{"id": "safe", "passed": true}},
 		"score": 94, "comment": "", "expectedVersion": 1,
 	}
 
 	unauthorized := reviewRequest(t, validBody)
-	unauthorized.Header.Del("X-Actor-ID")
+	unauthorized.Header.Del("Authorization")
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, unauthorized)
 	if recorder.Code != http.StatusUnauthorized {
 		t.Fatalf("unauthorized status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+	if challenge := recorder.Header().Get("WWW-Authenticate"); challenge != "Bearer" {
+		t.Fatalf("WWW-Authenticate = %q", challenge)
 	}
 
 	invalid := reviewRequest(t, map[string]any{

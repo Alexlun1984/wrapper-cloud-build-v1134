@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 )
 
@@ -21,6 +22,7 @@ type practiceOperationResponse struct {
 type PracticeReviewHandler struct {
 	Tasks           *fixture.PracticalTaskStore
 	Employees       *fixture.EmployeeStore
+	Authenticator   auth.Authenticator
 	ContractVersion string
 	Now             func() time.Time
 }
@@ -29,13 +31,18 @@ func (h *PracticeReviewHandler) ServeHTTP(w http.ResponseWriter, r *http.Request
 	if !allowPost(w, r) {
 		return
 	}
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		h.writeError(w, r, err)
+		return
+	}
 	var input fixture.PracticeReviewInput
 	if err := decodeWriteBody(w, r, &input); err != nil {
 		h.writeError(w, r, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
 		return
 	}
 	now := currentTime(h.Now)
-	result, err := h.Tasks.SubmitReview(r.PathValue("id"), input, actorFromHeaders(r), now)
+	result, err := h.Tasks.SubmitReview(r.PathValue("id"), input, actor, now)
 	if err != nil {
 		h.writeError(w, r, err)
 		return
@@ -58,6 +65,7 @@ func (h *PracticeReviewHandler) writeError(w http.ResponseWriter, r *http.Reques
 type PracticeCancellationHandler struct {
 	Tasks           *fixture.PracticalTaskStore
 	Employees       *fixture.EmployeeStore
+	Authenticator   auth.Authenticator
 	ContractVersion string
 	Now             func() time.Time
 }
@@ -66,12 +74,17 @@ func (h *PracticeCancellationHandler) ServeHTTP(w http.ResponseWriter, r *http.R
 	if !allowPost(w, r) {
 		return
 	}
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Now, err)
+		return
+	}
 	var input fixture.ConfirmationCancellationInput
 	if err := decodeWriteBody(w, r, &input); err != nil {
 		writePracticeError(w, r, h.ContractVersion, h.Now, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
 		return
 	}
-	result, err := h.Tasks.CancelConfirmation(r.PathValue("id"), input, actorFromHeaders(r), currentTime(h.Now))
+	result, err := h.Tasks.CancelConfirmation(r.PathValue("id"), input, actor, currentTime(h.Now))
 	if err != nil {
 		writePracticeError(w, r, h.ContractVersion, h.Now, err)
 		return
@@ -86,12 +99,14 @@ func (h *PracticeCancellationHandler) ServeHTTP(w http.ResponseWriter, r *http.R
 	})
 }
 
-func actorFromHeaders(r *http.Request) fixture.ReviewActor {
-	return fixture.ReviewActor{
-		ID:          r.Header.Get("X-Actor-ID"),
-		Role:        r.Header.Get("X-Actor-Role"),
-		DisplayName: r.Header.Get("X-Actor-Name"),
+func authenticatedReviewActor(r *http.Request, authenticator auth.Authenticator) (fixture.ReviewActor, error) {
+	actor, err := auth.AuthenticateRequest(r, authenticator)
+	if err != nil {
+		return fixture.ReviewActor{}, &fixture.PracticeError{
+			Code: "unauthorized", Message: "Нужен действующий Bearer-токен.",
+		}
 	}
+	return fixture.ReviewActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName}, nil
 }
 
 func currentTime(nowOverride func() time.Time) time.Time {
@@ -128,6 +143,7 @@ func writePracticeError(w http.ResponseWriter, r *http.Request, contractVersion 
 		switch code {
 		case "unauthorized":
 			status = http.StatusUnauthorized
+			w.Header().Set("WWW-Authenticate", "Bearer")
 		case "forbidden":
 			status = http.StatusForbidden
 		case "not_found":
