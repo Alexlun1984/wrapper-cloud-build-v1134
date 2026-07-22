@@ -10,5 +10,8 @@ if (!["mock", "api"].includes(configuredSource)) {
 
 export const repositoryDataSource = configuredSource;
 export const developmentRepository = configuredSource === "api"
-  ? new HttpDevelopmentRepository({ baseUrl: process.env.NEXT_PUBLIC_API_URL })
+  ? new HttpDevelopmentRepository({
+    baseUrl: process.env.NEXT_PUBLIC_API_URL,
+    apiToken: process.env.NEXT_PUBLIC_API_TOKEN,
+  })
   : mockDevelopmentRepository;

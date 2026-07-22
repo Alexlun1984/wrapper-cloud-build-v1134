@@ -16,6 +16,9 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.PracticalTasksFixturePath != "../data/fixtures/practical-tasks.json" {
 		t.Fatalf("task fixture path = %q", cfg.PracticalTasksFixturePath)
 	}
+	if cfg.AuthMode != "dev_static" || cfg.DevMasterID != "MASTER-02" || cfg.DevMasterToken == "" {
+		t.Fatalf("unexpected auth defaults: %+v", cfg)
+	}
 }
 
 func TestLoadRejectsInvalidPort(t *testing.T) {
@@ -43,12 +46,31 @@ func TestLoadReadsOverrides(t *testing.T) {
 		"EMPLOYEES_FIXTURE_PATH":       "employees-test.json",
 		"PRACTICAL_TASKS_FIXTURE_PATH": "tasks-test.json",
 		"ALLOWED_ORIGIN":               "http://example.test",
+		"AUTH_MODE":                    "dev_static",
+		"DEV_MASTER_TOKEN":             "test-master-token-123",
+		"DEV_MASTER_ID":                "MASTER-TEST",
+		"DEV_MASTER_NAME":              "Тестовый мастер",
 	}
 	cfg, err := load(func(key string) string { return values[key] })
 	if err != nil {
 		t.Fatalf("load overrides: %v", err)
 	}
-	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" || cfg.PracticalTasksFixturePath != "tasks-test.json" {
+	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" || cfg.PracticalTasksFixturePath != "tasks-test.json" || cfg.DevMasterID != "MASTER-TEST" {
 		t.Fatalf("unexpected overrides: %+v", cfg)
+	}
+}
+
+func TestLoadRejectsUnsafeAuthenticationConfiguration(t *testing.T) {
+	tests := []map[string]string{
+		{"AUTH_MODE": "unknown"},
+		{"DEV_MASTER_TOKEN": "short"},
+		{"ENV": "production"},
+		{"DEV_MASTER_ID": " "},
+	}
+	for _, values := range tests {
+		_, err := load(func(key string) string { return values[key] })
+		if err == nil {
+			t.Fatalf("configuration must fail: %+v", values)
+		}
 	}
 }

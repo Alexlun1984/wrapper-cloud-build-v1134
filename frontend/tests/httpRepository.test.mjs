@@ -54,10 +54,11 @@ test("HTTP repository преобразует API-ошибки", async () => {
   await assert.rejects(repository.getEmployee("EMP-404"), (error) => error.code === "not_found" && error.status === 404);
 });
 
-test("HTTP repository отправляет подтверждение и отмену с dev-идентификатором мастера", async () => {
+test("HTTP repository отправляет подтверждение и отмену с dev Bearer-токеном", async () => {
   const requests = [];
   const repository = new HttpDevelopmentRepository({
     baseUrl: "http://api.test/api/v1",
+    apiToken: "test-master-token",
     fetchImpl: async (url, options) => {
       requests.push({ url: String(url), options });
       return jsonResponse({ data: { operationId: "op-1", status: "completed", version: 2 }, meta: {} }, 201);
@@ -81,7 +82,8 @@ test("HTTP repository отправляет подтверждение и отм�
     "http://api.test/api/v1/practical-tasks/PT%2F1/confirmation-cancellations",
   ]);
   assert.equal(requests[0].options.method, "POST");
-  assert.equal(requests[0].options.headers["X-Actor-ID"], "MASTER-02");
-  assert.equal(requests[0].options.headers["X-Actor-Role"], "master");
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-master-token");
+  assert.equal(requests[0].options.headers["X-Actor-ID"], undefined);
+  assert.equal(requests[0].options.headers["X-Actor-Role"], undefined);
   assert.deepEqual(JSON.parse(requests[0].options.body), review);
 });
