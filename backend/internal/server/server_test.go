@@ -29,7 +29,7 @@ func TestServerRegistersEmployeesAndCORS(t *testing.T) {
 		Env:             "test",
 		ContractVersion: "contract-test",
 		AllowedOrigin:   "http://localhost:3000",
-	}, store, tasks)
+	}, store, tasks, fixture.NewPracticeWorkflow(tasks, store))
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/employees", nil)
 	rec := httptest.NewRecorder()
@@ -66,7 +66,7 @@ func TestServerRegistersPracticeWriteRoutes(t *testing.T) {
 	srv := New(config.Config{
 		Port: 8080, ContractVersion: "contract-v0.2", AllowedOrigin: "http://localhost:3000",
 		DevMasterToken: "test-master-token", DevMasterID: "MASTER-1", DevMasterName: "Мастер-01",
-	}, employees, tasks)
+	}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees))
 	body := []byte(`{"decision":"confirmed","criteria":[{"id":"safe","passed":true}],"score":90,"comment":"","expectedVersion":1}`)
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/practical-tasks/PT-1/reviews", bytes.NewReader(body))
 	request.Header.Set("Authorization", "Bearer test-master-token")
@@ -91,7 +91,7 @@ func TestServerRegistersReadOnlyDetailRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new task store: %v", err)
 	}
-	srv := New(config.Config{Port: 8080, ContractVersion: "contract-test", AllowedOrigin: "http://localhost:3000"}, employees, tasks)
+	srv := New(config.Config{Port: 8080, ContractVersion: "contract-test", AllowedOrigin: "http://localhost:3000"}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees))
 
 	for _, path := range []string{
 		"/api/v1/employees/EMP-1",
