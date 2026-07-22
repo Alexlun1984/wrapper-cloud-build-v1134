@@ -1,0 +1,143 @@
+package duckdbstore
+
+import (
+	"context"
+	"database/sql"
+	"embed"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	_ "github.com/duckdb/duckdb-go/v2"
+)
+
+//go:embed migrations/*.sql
+var migrationFiles embed.FS
+
+type Options struct {
+	DatabasePath string
+	TenantID     string
+}
+
+// Store is the single-process DuckDB operational store described by the pilot architecture.
+type Store struct {
+	db       *sql.DB
+	tenantID string
+	writeMu  sync.Mutex
+}
+
+func Open(ctx context.Context, options Options) (*Store, error) {
+	if strings.TrimSpace(options.DatabasePath) == "" {
+		return nil, fmt.Errorf("database path must not be empty")
+	}
+	if strings.TrimSpace(options.TenantID) == "" {
+		return nil, fmt.Errorf("tenant id must not be empty")
+	}
+	if options.DatabasePath != ":memory:" {
+		parent := filepath.Dir(options.DatabasePath)
+		if parent != "." {
+			if err := os.MkdirAll(parent, 0o750); err != nil {
+				return nil, fmt.Errorf("create database directory: %w", err)
+			}
+		}
+	}
+	db, err := sql.Open("duckdb", options.DatabasePath)
+	if err != nil {
+		return nil, fmt.Errorf("open DuckDB: %w", err)
+	}
+	// The architecture deliberately has one controlled writer process.
+	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
+	if err := db.PingContext(ctx); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("ping DuckDB: %w", err)
+	}
+	store := &Store{db: db, tenantID: options.TenantID}
+	if err := store.migrate(ctx); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	return store, nil
+}
+
+func (store *Store) Close() error {
+	if store == nil || store.db == nil {
+		return nil
+	}
+	return store.db.Close()
+}
+
+func (store *Store) Ping(ctx context.Context) error {
+	return store.db.PingContext(ctx)
+}
+
+func (store *Store) migrate(ctx context.Context) error {
+	if _, err := store.db.ExecContext(ctx, `
+		CREATE TABLE IF NOT EXISTS schema_migrations (
+			version INTEGER PRIMARY KEY,
+			name VARCHAR NOT NULL,
+			applied_at TIMESTAMPTZ NOT NULL
+		)`); err != nil {
+		return fmt.Errorf("create migration table: %w", err)
+	}
+	entries, err := fs.ReadDir(migrationFiles, "migrations")
+	if err != nil {
+		return fmt.Errorf("read embedded migrations: %w", err)
+	}
+	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".sql") {
+			continue
+		}
+		prefix, _, ok := strings.Cut(entry.Name(), "_")
+		if !ok {
+			return fmt.Errorf("migration %q has no numeric prefix", entry.Name())
+		}
+		version, err := strconv.Atoi(prefix)
+		if err != nil {
+			return fmt.Errorf("migration %q has invalid version: %w", entry.Name(), err)
+		}
+		var applied int
+		err = store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM schema_migrations WHERE version = ?", version).Scan(&applied)
+		if err != nil {
+			return fmt.Errorf("check migration %q: %w", entry.Name(), err)
+		}
+		if applied > 0 {
+			continue
+		}
+		payload, err := migrationFiles.ReadFile("migrations/" + entry.Name())
+		if err != nil {
+			return fmt.Errorf("read migration %q: %w", entry.Name(), err)
+		}
+		tx, err := store.db.BeginTx(ctx, nil)
+		if err != nil {
+			return fmt.Errorf("begin migration %q: %w", entry.Name(), err)
+		}
+		for _, statement := range strings.Split(string(payload), ";") {
+			statement = strings.TrimSpace(statement)
+			if statement == "" {
+				continue
+			}
+			if _, err := tx.ExecContext(ctx, statement); err != nil {
+				_ = tx.Rollback()
+				return fmt.Errorf("apply migration %q: %w", entry.Name(), err)
+			}
+		}
+		if _, err := tx.ExecContext(ctx,
+			"INSERT INTO schema_migrations(version, name, applied_at) VALUES (?, ?, ?)",
+			version, entry.Name(), time.Now().UTC()); err != nil {
+			_ = tx.Rollback()
+			return fmt.Errorf("record migration %q: %w", entry.Name(), err)
+		}
+		if err := tx.Commit(); err != nil {
+			return fmt.Errorf("commit migration %q: %w", entry.Name(), err)
+		}
+	}
+	return nil
+}
