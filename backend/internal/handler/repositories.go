@@ -1,0 +1,27 @@
+package handler
+
+import (
+	"encoding/json"
+	"time"
+
+	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
+)
+
+// EmployeeRepository is the read model required by the employee screens.
+type EmployeeRepository interface {
+	ListEmployees(fixture.EmployeeFilter) ([]json.RawMessage, fixture.EmployeeSummary, error)
+	GetEmployee(id string) (json.RawMessage, bool, error)
+	EmployeeAssessmentHistory(id string) (json.RawMessage, bool, error)
+}
+
+// PracticalTaskRepository is the read model required by the stage and practice screens.
+type PracticalTaskRepository interface {
+	GetPracticalTask(id string) (json.RawMessage, bool, error)
+	NextPracticalTaskForEmployee(employeeID string) (json.RawMessage, bool, error)
+}
+
+// PracticeWorkflow owns the complete write transaction for a practice operation.
+type PracticeWorkflow interface {
+	SubmitReview(id string, input fixture.PracticeReviewInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error)
+	CancelConfirmation(id string, input fixture.ConfirmationCancellationInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error)
+}

@@ -60,7 +60,7 @@ func TestPracticeReviewHandlerCreatesReview(t *testing.T) {
 	employees, tasks := newWriteStores(t)
 	fixedNow := time.Date(2026, time.July, 22, 15, 0, 0, 0, time.UTC)
 	handler := &PracticeReviewHandler{
-		Tasks: tasks, Employees: employees, Authenticator: testAuthenticator(), ContractVersion: "contract-v0.2", Now: func() time.Time { return fixedNow },
+		Workflow: fixture.NewPracticeWorkflow(tasks, employees), Authenticator: testAuthenticator(), ContractVersion: "contract-v0.2", Now: func() time.Time { return fixedNow },
 	}
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, reviewRequest(t, map[string]any{
@@ -85,7 +85,7 @@ func TestPracticeReviewHandlerCreatesReview(t *testing.T) {
 
 func TestPracticeReviewHandlerMapsAuthorizationAndValidationErrors(t *testing.T) {
 	employees, tasks := newWriteStores(t)
-	handler := &PracticeReviewHandler{Tasks: tasks, Employees: employees, Authenticator: testAuthenticator(), ContractVersion: "contract-v0.2"}
+	handler := &PracticeReviewHandler{Workflow: fixture.NewPracticeWorkflow(tasks, employees), Authenticator: testAuthenticator(), ContractVersion: "contract-v0.2"}
 	validBody := map[string]any{
 		"decision": "confirmed", "criteria": []map[string]any{{"id": "safe", "passed": true}},
 		"score": 94, "comment": "", "expectedVersion": 1,

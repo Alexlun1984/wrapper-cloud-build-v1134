@@ -20,10 +20,10 @@ type practiceOperationResponse struct {
 
 // PracticeReviewHandler creates or revises a practical-task assessment.
 type PracticeReviewHandler struct {
-	Tasks           *fixture.PracticalTaskStore
-	Employees       *fixture.EmployeeStore
+	Workflow        PracticeWorkflow
 	Authenticator   auth.Authenticator
 	ContractVersion string
+	Source          string
 	Now             func() time.Time
 }
 
@@ -42,31 +42,27 @@ func (h *PracticeReviewHandler) ServeHTTP(w http.ResponseWriter, r *http.Request
 		return
 	}
 	now := currentTime(h.Now)
-	result, err := h.Tasks.SubmitReview(r.PathValue("id"), input, actor, now)
+	result, err := h.Workflow.SubmitReview(r.PathValue("id"), input, actor, now)
 	if err != nil {
-		h.writeError(w, r, err)
-		return
-	}
-	if err := h.Employees.ApplyPracticeReview(result.EmployeeID, result.PreviousStatus, result.EffectiveDecision); err != nil {
 		h.writeError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, practiceOperationResponse{
 		Data: result,
-		Meta: newResponseMeta(h.ContractVersion, h.Now, r),
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 	})
 }
 
 func (h *PracticeReviewHandler) writeError(w http.ResponseWriter, r *http.Request, err error) {
-	writePracticeError(w, r, h.ContractVersion, h.Now, err)
+	writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 }
 
 // PracticeCancellationHandler cancels an active confirmation and records the reason.
 type PracticeCancellationHandler struct {
-	Tasks           *fixture.PracticalTaskStore
-	Employees       *fixture.EmployeeStore
+	Workflow        PracticeWorkflow
 	Authenticator   auth.Authenticator
 	ContractVersion string
+	Source          string
 	Now             func() time.Time
 }
 
@@ -76,26 +72,22 @@ func (h *PracticeCancellationHandler) ServeHTTP(w http.ResponseWriter, r *http.R
 	}
 	actor, err := authenticatedReviewActor(r, h.Authenticator)
 	if err != nil {
-		writePracticeError(w, r, h.ContractVersion, h.Now, err)
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 		return
 	}
 	var input fixture.ConfirmationCancellationInput
 	if err := decodeWriteBody(w, r, &input); err != nil {
-		writePracticeError(w, r, h.ContractVersion, h.Now, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
 		return
 	}
-	result, err := h.Tasks.CancelConfirmation(r.PathValue("id"), input, actor, currentTime(h.Now))
+	result, err := h.Workflow.CancelConfirmation(r.PathValue("id"), input, actor, currentTime(h.Now))
 	if err != nil {
-		writePracticeError(w, r, h.ContractVersion, h.Now, err)
-		return
-	}
-	if err := h.Employees.ApplyPracticeCancellation(result.EmployeeID); err != nil {
-		writePracticeError(w, r, h.ContractVersion, h.Now, err)
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, practiceOperationResponse{
 		Data: result,
-		Meta: newResponseMeta(h.ContractVersion, h.Now, r),
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 	})
 }
 
@@ -132,7 +124,7 @@ func decodeWriteBody(w http.ResponseWriter, r *http.Request, target any) error {
 	return nil
 }
 
-func writePracticeError(w http.ResponseWriter, r *http.Request, contractVersion string, now func() time.Time, err error) {
+func writePracticeError(w http.ResponseWriter, r *http.Request, contractVersion, source string, now func() time.Time, err error) {
 	status := http.StatusInternalServerError
 	code := "internal_error"
 	message := "cannot update practical task"
@@ -156,7 +148,7 @@ func writePracticeError(w http.ResponseWriter, r *http.Request, contractVersion 
 	}
 	writeJSON(w, status, errorResponse{
 		Error: errorBody{Code: code, Message: message},
-		Meta:  newResponseMeta(contractVersion, now, r),
+		Meta:  newResponseMetaWithSource(contractVersion, source, now, r),
 	})
 }
 

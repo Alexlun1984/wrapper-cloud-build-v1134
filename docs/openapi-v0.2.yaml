@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 0.2.1
+  version: 0.3.0
   description: >-
-    Integration contract for the four frontend screens and in-memory practical-task
-    review writes. Mutations require a development Bearer token whose actor is resolved
-    by the backend, and are intentionally lost when the backend process restarts. The
-    static token mode must be replaced by a trusted identity provider before production.
+    Integration contract for the four frontend screens and persistent practical-task
+    review writes. Task, employee projection and immutable audit events are committed
+    in one DuckDB transaction. Mutations require a development Bearer token whose actor
+    is resolved by the backend. The static token mode must be replaced by a trusted
+    identity provider before production.
 servers:
   - url: http://localhost:8080/api/v1
 paths:
@@ -60,7 +61,7 @@ paths:
   /employees/{employeeId}/assessment-history:
     get:
       operationId: getAssessmentHistory
-      summary: Immutable assessment history embedded in the employee fixture
+      summary: Assessment history embedded in the employee projection
       parameters:
         - $ref: "#/components/parameters/EmployeeId"
       responses:
@@ -194,7 +195,7 @@ components:
         contractVersion: { type: string }
         requestId: { type: string }
         generatedAt: { type: string, format: date-time }
-        source: { type: string, enum: [fixture] }
+        source: { type: string, enum: [duckdb, fixture] }
     Employee:
       type: object
       required: [id, displayName]

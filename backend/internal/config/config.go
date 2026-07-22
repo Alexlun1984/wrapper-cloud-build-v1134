@@ -10,12 +10,16 @@ import (
 const (
 	defaultPort                  = 8080
 	defaultEnv                   = "development"
-	defaultVersion               = "0.2.1"
-	defaultContractVersion       = "development-draft-2026-07-22-v2"
+	defaultVersion               = "0.3.0"
+	defaultContractVersion       = "development-draft-2026-07-22-v3"
 	defaultEmployeesFixture      = "../data/fixtures/employees.json"
 	defaultPracticalTasksFixture = "../data/fixtures/practical-tasks.json"
 	defaultAllowedOrigin         = "http://localhost:3000"
 	defaultAuthMode              = "dev_static"
+	defaultStorageMode           = "duckdb"
+	defaultDatabasePath          = "../data/wrapper.duckdb"
+	defaultTenantID              = "TENANT-DEMO"
+	defaultSeedFixtures          = true
 	defaultDevMasterToken        = "local-master-02-token"
 	defaultDevMasterID           = "MASTER-02"
 	defaultDevMasterName         = "Мастер-02"
@@ -34,6 +38,10 @@ type Config struct {
 	DevMasterToken            string
 	DevMasterID               string
 	DevMasterName             string
+	StorageMode               string
+	DatabasePath              string
+	TenantID                  string
+	SeedFixtures              bool
 }
 
 // Load reads configuration from the process environment.
@@ -66,6 +74,17 @@ func load(getenv func(string) string) (Config, error) {
 		DevMasterToken:            valueOrDefault(getenv("DEV_MASTER_TOKEN"), defaultDevMasterToken),
 		DevMasterID:               valueOrDefault(getenv("DEV_MASTER_ID"), defaultDevMasterID),
 		DevMasterName:             valueOrDefault(getenv("DEV_MASTER_NAME"), defaultDevMasterName),
+		StorageMode:               valueOrDefault(getenv("STORAGE_MODE"), defaultStorageMode),
+		DatabasePath:              valueOrDefault(getenv("DATABASE_PATH"), defaultDatabasePath),
+		TenantID:                  valueOrDefault(getenv("TENANT_ID"), defaultTenantID),
+		SeedFixtures:              defaultSeedFixtures,
+	}
+	if raw := getenv("SEED_FIXTURES"); raw != "" {
+		parsed, err := strconv.ParseBool(raw)
+		if err != nil {
+			return Config{}, fmt.Errorf("invalid SEED_FIXTURES %q: %w", raw, err)
+		}
+		cfg.SeedFixtures = parsed
 	}
 	if err := validate(cfg); err != nil {
 		return Config{}, err
@@ -74,6 +93,15 @@ func load(getenv func(string) string) (Config, error) {
 }
 
 func validate(cfg Config) error {
+	if cfg.StorageMode != "duckdb" && cfg.StorageMode != "fixture" {
+		return fmt.Errorf("STORAGE_MODE %q is unsupported; expected duckdb or fixture", cfg.StorageMode)
+	}
+	if cfg.StorageMode == "duckdb" && strings.TrimSpace(cfg.DatabasePath) == "" {
+		return fmt.Errorf("DATABASE_PATH must not be empty when STORAGE_MODE=duckdb")
+	}
+	if strings.TrimSpace(cfg.TenantID) == "" {
+		return fmt.Errorf("TENANT_ID must not be empty")
+	}
 	if cfg.AuthMode != "dev_static" {
 		return fmt.Errorf("AUTH_MODE %q is unsupported; expected dev_static", cfg.AuthMode)
 	}

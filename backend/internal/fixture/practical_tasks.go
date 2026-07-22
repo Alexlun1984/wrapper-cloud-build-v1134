@@ -129,8 +129,9 @@ type PracticeOperationResult struct {
 	PreviousStatus    string       `json:"-"`
 }
 
-// PracticalTaskStore is a concurrency-safe in-memory store loaded from synthetic fixtures.
-// Mutations intentionally reset when the process restarts; durable storage is a later scope.
+// PracticalTaskStore is a concurrency-safe in-memory domain view. Fixture mode
+// keeps it in memory; the DuckDB workflow uses a short-lived instance to apply
+// the same validated mutation before committing the result transactionally.
 type PracticalTaskStore struct {
 	mu         sync.RWMutex
 	tasks      []*PracticalTask
@@ -205,6 +206,12 @@ func (store *PracticalTaskStore) Get(id string) (json.RawMessage, bool) {
 	return payload, true
 }
 
+// GetPracticalTask implements the practical-task repository used by HTTP handlers.
+func (store *PracticalTaskStore) GetPracticalTask(id string) (json.RawMessage, bool, error) {
+	payload, ok := store.Get(id)
+	return payload, ok, nil
+}
+
 // NextForEmployee returns the latest open attempt, or the latest closed one when no open attempt exists.
 func (store *PracticalTaskStore) NextForEmployee(employeeID string) (json.RawMessage, bool) {
 	store.mu.RLock()
@@ -230,6 +237,12 @@ func (store *PracticalTaskStore) NextForEmployee(employeeID string) (json.RawMes
 		return nil, false
 	}
 	return payload, true
+}
+
+// NextPracticalTaskForEmployee implements the practical-task repository used by HTTP handlers.
+func (store *PracticalTaskStore) NextPracticalTaskForEmployee(employeeID string) (json.RawMessage, bool, error) {
+	payload, ok := store.NextForEmployee(employeeID)
+	return payload, ok, nil
 }
 
 // SubmitReview creates or revises an assessment after enforcing the agreed domain rules.

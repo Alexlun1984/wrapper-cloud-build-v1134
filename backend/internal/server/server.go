@@ -8,12 +8,11 @@ import (
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
-	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees *fixture.EmployeeStore, tasks *fixture.PracticalTaskStore) *http.Server {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow) *http.Server {
 	mux := http.NewServeMux()
 	authenticator := auth.NewStaticTokenAuthenticator(cfg.DevMasterToken, auth.Actor{
 		ID: cfg.DevMasterID, Role: "master", DisplayName: cfg.DevMasterName,
@@ -25,35 +24,40 @@ func New(cfg config.Config, employees *fixture.EmployeeStore, tasks *fixture.Pra
 	mux.Handle("/api/v1/employees", withCORS(cfg.AllowedOrigin, &handler.EmployeesHandler{
 		Store:           employees,
 		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/employees/{id}", withCORS(cfg.AllowedOrigin, &handler.EmployeeHandler{
 		Store:           employees,
 		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/employees/{id}/current-stage", withCORS(cfg.AllowedOrigin, &handler.CurrentStageHandler{
 		Employees:       employees,
 		Tasks:           tasks,
 		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/employees/{id}/assessment-history", withCORS(cfg.AllowedOrigin, &handler.AssessmentHistoryHandler{
 		Store:           employees,
 		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/practical-tasks/{id}", withCORS(cfg.AllowedOrigin, &handler.PracticalTaskHandler{
 		Store:           tasks,
 		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/practical-tasks/{id}/reviews", withCORS(cfg.AllowedOrigin, &handler.PracticeReviewHandler{
-		Tasks:           tasks,
-		Employees:       employees,
+		Workflow:        workflow,
 		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/practical-tasks/{id}/confirmation-cancellations", withCORS(cfg.AllowedOrigin, &handler.PracticeCancellationHandler{
-		Tasks:           tasks,
-		Employees:       employees,
+		Workflow:        workflow,
 		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
 	}))
 
 	return &http.Server{

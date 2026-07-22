@@ -1,0 +1,135 @@
+package duckdbstore
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
+)
+
+const (
+	employeeFixtures = "../../../data/fixtures/employees.json"
+	taskFixtures     = "../../../data/fixtures/practical-tasks.json"
+)
+
+func TestReviewPersistsWithTransactionalAudit(t *testing.T) {
+	databasePath := filepath.Join(t.TempDir(), "wrapper.duckdb")
+	store := openSeededStore(t, databasePath)
+	result, err := store.SubmitReview("PT-2026-019", confirmedReview(1), testMaster(), time.Date(2026, 7, 22, 12, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatalf("submit review: %v", err)
+	}
+	if result.Version != 2 || result.EffectiveDecision != fixture.PracticeDecisionConfirmed {
+		t.Fatalf("unexpected result: %+v", result)
+	}
+	if got := scalarCount(t, store, "SELECT COUNT(*) FROM audit_events WHERE operation_id = ?", result.OperationID); got != 2 {
+		t.Fatalf("audit event count = %d, want 2", got)
+	}
+	if got := scalarCount(t, store, "SELECT COUNT(*) FROM operations WHERE operation_id = ? AND status = 'completed'", result.OperationID); got != 1 {
+		t.Fatalf("completed operation count = %d, want 1", got)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatalf("close store: %v", err)
+	}
+
+	reopened, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})
+	if err != nil {
+		t.Fatalf("reopen store: %v", err)
+	}
+	defer reopened.Close()
+	payload, ok, err := reopened.GetPracticalTask("PT-2026-019")
+	if err != nil || !ok {
+		t.Fatalf("get persisted task: ok=%v err=%v", ok, err)
+	}
+	var persisted struct {
+		Status  string `json:"status"`
+		Version int    `json:"version"`
+	}
+	if err := json.Unmarshal(payload, &persisted); err != nil {
+		t.Fatalf("decode persisted task: %v", err)
+	}
+	if persisted.Status != "confirmed" || persisted.Version != 2 {
+		t.Fatalf("persisted task = %+v", persisted)
+	}
+
+	_, err = reopened.SubmitReview("PT-2026-019", confirmedReview(1), testMaster(), time.Date(2026, 7, 22, 12, 1, 0, 0, time.UTC))
+	var domainError *fixture.PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != "version_conflict" {
+		t.Fatalf("stale write error = %v, want version_conflict", err)
+	}
+	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM audit_events"); got != 2 {
+		t.Fatalf("stale write changed audit event count to %d", got)
+	}
+}
+
+func TestFailedEmployeeProjectionRollsBackTaskAndAudit(t *testing.T) {
+	store := openSeededStore(t, filepath.Join(t.TempDir(), "rollback.duckdb"))
+	defer store.Close()
+	before, ok, err := store.GetPracticalTask("PT-2026-019")
+	if err != nil || !ok {
+		t.Fatalf("get task before operation: ok=%v err=%v", ok, err)
+	}
+	if _, err := store.db.Exec("DELETE FROM employees WHERE tenant_id = ? AND id = ?", store.tenantID, "EMP-TEST-009"); err != nil {
+		t.Fatalf("delete employee fixture: %v", err)
+	}
+	if _, err := store.SubmitReview("PT-2026-019", confirmedReview(1), testMaster(), time.Now().UTC()); err == nil {
+		t.Fatal("submit review must fail when employee projection is missing")
+	}
+	after, ok, err := store.GetPracticalTask("PT-2026-019")
+	if err != nil || !ok {
+		t.Fatalf("get task after rollback: ok=%v err=%v", ok, err)
+	}
+	if string(after) != string(before) {
+		t.Fatalf("task changed despite rollback\nbefore=%s\nafter=%s", before, after)
+	}
+	if got := scalarCount(t, store, "SELECT COUNT(*) FROM audit_events"); got != 0 {
+		t.Fatalf("audit event count after rollback = %d, want 0", got)
+	}
+	if got := scalarCount(t, store, "SELECT COUNT(*) FROM operations"); got != 0 {
+		t.Fatalf("operation count after rollback = %d, want 0", got)
+	}
+}
+
+func openSeededStore(t *testing.T, databasePath string) *Store {
+	t.Helper()
+	store, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})
+	if err != nil {
+		t.Fatalf("open store: %v", err)
+	}
+	if err := store.SeedFixtures(context.Background(), employeeFixtures, taskFixtures); err != nil {
+		store.Close()
+		t.Fatalf("seed store: %v", err)
+	}
+	return store
+}
+
+func confirmedReview(expectedVersion int) fixture.PracticeReviewInput {
+	return fixture.PracticeReviewInput{
+		Decision: fixture.PracticeDecisionConfirmed,
+		Score:    92,
+		Criteria: []fixture.PracticeCriterionInput{
+			{ID: "safe", Passed: true},
+			{ID: "surface", Passed: true},
+			{ID: "folds", Passed: true},
+			{ID: "edges", Passed: true},
+		},
+		ExpectedVersion: expectedVersion,
+	}
+}
+
+func testMaster() fixture.ReviewActor {
+	return fixture.ReviewActor{ID: "MASTER-02", Role: "master", DisplayName: "Мастер-02"}
+}
+
+func scalarCount(t *testing.T, store *Store, query string, args ...any) int {
+	t.Helper()
+	var count int
+	if err := store.db.QueryRow(query, args...).Scan(&count); err != nil {
+		t.Fatalf("query count: %v", err)
+	}
+	return count
+}
