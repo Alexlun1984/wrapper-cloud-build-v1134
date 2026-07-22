@@ -116,7 +116,7 @@ func (store *Store) runPracticeOperation(id string, actor fixture.ReviewActor, n
 	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, operationType, result.EntityID, actor, now); err != nil {
 		return fixture.PracticeOperationResult{}, err
 	}
-	if err := updateTask(ctx, tx, store.tenantID, beforeTask.Version, afterTask, now); err != nil {
+	if err := updateTask(ctx, tx, store.tenantID, beforeTaskDocument.Version, afterTask, now); err != nil {
 		return fixture.PracticeOperationResult{}, err
 	}
 	if err := updateEmployee(ctx, tx, store.tenantID, result.EmployeeID, employeeVersion, afterEmployee, now); err != nil {
