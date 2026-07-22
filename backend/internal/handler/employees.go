@@ -38,10 +38,11 @@ type errorResponse struct {
 	Meta  responseMeta `json:"meta"`
 }
 
-// EmployeesHandler serves the HR employee list from synthetic fixtures.
+// EmployeesHandler serves the HR employee list from the configured repository.
 type EmployeesHandler struct {
-	Store           *fixture.EmployeeStore
+	Store           EmployeeRepository
 	ContractVersion string
+	Source          string
 	Now             func() time.Time
 }
 
@@ -53,7 +54,7 @@ func (h *EmployeesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	meta := h.meta(r)
-	employees, err := h.Store.List(fixture.EmployeeFilter{
+	employees, summary, err := h.Store.ListEmployees(fixture.EmployeeFilter{
 		Query: r.URL.Query().Get("query"),
 		Scope: r.URL.Query().Get("scope"),
 	})
@@ -76,17 +77,21 @@ func (h *EmployeesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		Data: employeeListData{
 			Items:   employees,
 			Total:   len(employees),
-			Summary: h.Store.Summary(),
+			Summary: summary,
 		},
 		Meta: meta,
 	})
 }
 
 func (h *EmployeesHandler) meta(r *http.Request) responseMeta {
-	return newResponseMeta(h.ContractVersion, h.Now, r)
+	return newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)
 }
 
 func newResponseMeta(contractVersion string, nowOverride func() time.Time, r *http.Request) responseMeta {
+	return newResponseMetaWithSource(contractVersion, "fixture", nowOverride, r)
+}
+
+func newResponseMetaWithSource(contractVersion, source string, nowOverride func() time.Time, r *http.Request) responseMeta {
 	now := time.Now
 	if nowOverride != nil {
 		now = nowOverride
@@ -96,11 +101,14 @@ func newResponseMeta(contractVersion string, nowOverride func() time.Time, r *ht
 	if requestID == "" {
 		requestID = fmt.Sprintf("local-%d", timestamp.UnixNano())
 	}
+	if source == "" {
+		source = "fixture"
+	}
 	return responseMeta{
 		ContractVersion: contractVersion,
 		RequestID:       requestID,
 		GeneratedAt:     timestamp.Format(time.RFC3339Nano),
-		Source:          "fixture",
+		Source:          source,
 	}
 }
 
