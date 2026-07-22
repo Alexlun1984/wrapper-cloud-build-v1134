@@ -232,6 +232,11 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 .custom-check { display: grid; width: 22px; height: 22px; place-items: center; color: transparent; border: 1px solid #b8c7cd; background: white; }
 .criterion-checked { border-color: #b9d9cf; background: #f3faf7; }
 .criterion-checked .custom-check { color: white; border-color: var(--green); background: var(--green); }
+.score-field { display: grid; gap: 8px; margin-top: 22px; color: #40535e; font-size: 12px; font-weight: 750; }
+.score-input-wrap { display: flex; width: fit-content; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); background: #fbfcfc; }
+.score-input-wrap input { width: 72px; padding: 3px 0; color: var(--ink); border: 0; outline: 0; background: transparent; font-size: 25px; font-weight: 800; }
+.score-input-wrap strong { color: var(--muted); font-size: 13px; }
+.score-field small { color: var(--muted); font-weight: 400; }
 .comment-field { display: grid; gap: 7px; margin-top: 24px; color: #40535e; font-size: 12px; font-weight: 750; }
 .comment-field textarea { width: 100%; resize: vertical; padding: 12px; color: var(--ink); border: 1px solid var(--line); outline: none; background: #fbfcfc; font-weight: 400; }
 .comment-field textarea:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(45,129,157,.1); }
@@ -241,6 +246,9 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 .notice-success { color: var(--green); background: var(--green-bg); }
 .notice-pending { color: var(--blue-700); background: var(--blue-100); }
 .revision-field { padding: 15px; border-left: 2px solid var(--amber); background: #fffaf1; }
+.cancellation-panel { margin-top: 18px; padding: 0 15px 15px; border: 1px solid #e7c6c4; background: var(--red-bg); }
+.cancellation-panel .comment-field { margin-top: 15px; }
+.cancellation-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 12px; }
 .review-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
 .review-aside { display: grid; gap: 20px; align-content: start; }
 .detail-list { display: grid; gap: 11px; margin: 17px 0 0; }
