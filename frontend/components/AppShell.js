@@ -38,7 +38,7 @@ export function AppShell({ children }) {
         </nav>
         <div className="sidebar-note">
           <span className="demo-dot" />
-          <div><strong>STUB MODE</strong><span>API и запись отключены</span></div>
+          <div><strong>STUB MODE</strong><span>Mock repository · без HTTP</span></div>
         </div>
       </aside>
       {open && <button className="sidebar-overlay" type="button" aria-label="Закрыть меню" onClick={() => setOpen(false)} />}

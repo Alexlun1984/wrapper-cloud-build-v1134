@@ -1,25 +1,44 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ErrorCode, RepositoryError, toErrorMessage } from "@/lib/api/errors";
+import { developmentRepository } from "@/lib/api/repository";
+import { requestState } from "@/lib/api/requestState";
+import { OperationStatus, PracticeDecision } from "@/lib/api/statuses";
+import { formatDate, formatDateTime } from "@/lib/formatters";
 import { Icon } from "./Icons";
 
 export function PracticeReviewClient({ task }) {
-  const [checked, setChecked] = useState(() => Object.fromEntries(task.criteria.map((criterion) => [criterion.id, criterion.checked])));
-  const [comment, setComment] = useState(task.initialComment);
-  const [notice, setNotice] = useState(null);
+  const [checked, setChecked] = useState(() => Object.fromEntries(task.criteria.map((criterion) => [criterion.id, criterion.passed])));
+  const [comment, setComment] = useState(task.draftComment);
+  const [revisionReason, setRevisionReason] = useState("");
+  const [version, setVersion] = useState(task.version);
+  const [hasReview, setHasReview] = useState(Boolean(task.currentReview));
+  const [operation, setOperation] = useState(() => requestState.idle());
   const checkedCount = useMemo(() => Object.values(checked).filter(Boolean).length, [checked]);
+  const isPending = operation.status === OperationStatus.PENDING;
 
-  function submit(result) {
-    if (result === "confirmed" && checkedCount !== task.criteria.length) {
-      setNotice({ tone: "error", text: "Для подтверждения отметьте все обязательные критерии." });
-      return;
+  async function submit(decision) {
+    if (isPending) return;
+    setOperation(requestState.pending());
+    try {
+      const response = await developmentRepository.submitPracticeReview(task.id, {
+        decision,
+        criteria: task.criteria.map((criterion) => ({ id: criterion.id, passed: Boolean(checked[criterion.id]) })),
+        comment,
+        revisionReason: hasReview ? revisionReason : undefined,
+        expectedVersion: version,
+      }, task.assignedReviewer);
+      setVersion(response.data.version);
+      setHasReview(true);
+      setRevisionReason("");
+      setOperation(requestState.completed(response.data));
+    } catch (error) {
+      const message = toErrorMessage(error);
+      setOperation(error instanceof RepositoryError && error.code === ErrorCode.CONFLICT
+        ? requestState.conflict(message)
+        : requestState.failed(message));
     }
-    if ((result === "rework" || result === "failed") && comment.trim().length < 10) {
-      setNotice({ tone: "error", text: "Для переделки или отказа нужен комментарий не короче 10 символов." });
-      return;
-    }
-    const labels = { confirmed: "Подтверждено", rework: "Назначена переделка", failed: "Не пройдено" };
-    setNotice({ tone: "success", text: `${labels[result]}. Решение сохранено только в локальном состоянии stub.` });
   }
 
   return (
@@ -51,16 +70,23 @@ export function PracticeReviewClient({ task }) {
 
         <label className="comment-field">
           <span>Комментарий проверяющего</span>
-          <textarea rows="4" value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Обязательно для переделки и отказа" />
-          <small>Комментарий сохранится только локально и исчезнет после перезагрузки.</small>
+          <textarea rows="4" value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Обязательно, если проверка не пройдена" />
+          <small>Обязателен для результата «проверка не пройдена». Данные сохраняются только в mock-репозитории.</small>
         </label>
 
-        {notice && <div className={`form-notice notice-${notice.tone}`} role="status"><Icon name={notice.tone === "error" ? "alert" : "check"} size={19} /><span>{notice.text}</span></div>}
+        {hasReview && <label className="comment-field revision-field">
+          <span>Причина изменения оценки</span>
+          <textarea rows="2" value={revisionReason} onChange={(event) => setRevisionReason(event.target.value)} placeholder="Обязательна при повторном сохранении оценки" />
+          <small>Предыдущая версия остаётся в неизменяемой истории проверки.</small>
+        </label>}
 
-        <div className="review-actions">
-          <button className="button button-ghost" type="button" onClick={() => submit("failed")}>Не пройдено</button>
-          <button className="button button-secondary" type="button" onClick={() => submit("rework")}>На переделку</button>
-          <button className="button button-primary" type="button" onClick={() => submit("confirmed")}>Подтвердить <Icon name="check" size={17} /></button>
+        {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем решение в mock-репозитории…</span></div>}
+        {(operation.status === OperationStatus.FAILED || operation.status === OperationStatus.CONFLICT) && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.error}</span></div>}
+        {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.data.effectiveDecision === PracticeDecision.CONFIRMED ? "Практика подтверждена" : "Проверка не пройдена"}. Итоговая оценка: {operation.data.effectiveScore}/100. Версия {operation.data.version}.</span></div>}
+
+        <div className="review-actions" aria-busy={isPending}>
+          <button className="button button-ghost" type="button" disabled={isPending} onClick={() => submit(PracticeDecision.CHECK_FAILED)}>Проверка не пройдена</button>
+          <button className="button button-primary" type="button" disabled={isPending} onClick={() => submit(PracticeDecision.CONFIRMED)}>{isPending ? "Сохранение…" : "Подтвердить"} <Icon name="check" size={17} /></button>
         </div>
       </section>
 
@@ -68,16 +94,17 @@ export function PracticeReviewClient({ task }) {
         <section className="panel compact-panel">
           <span className="eyebrow">Задание</span>
           <dl className="detail-list">
-            <div><dt>Комплект</dt><dd>{task.kit}</dd></div>
-            <div><dt>Попытка</dt><dd>№ {task.attempt}</dd></div>
-            <div><dt>Назначено</dt><dd>{task.assignedAt}</dd></div>
-            <div><dt>Срок</dt><dd>{task.dueAt}</dd></div>
+            <div><dt>Комплект</dt><dd>{task.kitCode}</dd></div>
+            <div><dt>Попытка</dt><dd>№ {task.attemptNumber}</dd></div>
+            <div><dt>Назначено</dt><dd>{formatDate(task.assignedAt)}</dd></div>
+            <div><dt>Срок</dt><dd>{formatDateTime(task.dueAt)}</dd></div>
+            <div><dt>Версия</dt><dd>{version}</dd></div>
           </dl>
         </section>
         <section className="panel compact-panel reviewer-card">
           <span className="eyebrow">Проверяющий</span>
-          <div className="reviewer"><span className="employee-avatar">M2</span><div><strong>Мастер-02</strong><span>Уполномочен на K3.1</span></div></div>
-          <p>В production автор, время и версия критериев должны попасть в аудит.</p>
+          <div className="reviewer"><span className="employee-avatar">M2</span><div><strong>{task.assignedReviewer.displayName}</strong><span>Роль: мастер · {task.kitCode}</span></div></div>
+          <p>Подтверждение доступно только мастеру. Автор, время, версия критериев и изменения оценки попадают в аудит.</p>
         </section>
       </aside>
     </div>
