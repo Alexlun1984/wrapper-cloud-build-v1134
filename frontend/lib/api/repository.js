@@ -1,5 +1,5 @@
 // Единая точка подключения данных для UI. По умолчанию используется mock;
-// NEXT_PUBLIC_DATA_SOURCE=api включает read-only HTTP API v0.1.
+// NEXT_PUBLIC_DATA_SOURCE=api включает HTTP API v0.2 с in-memory записью практики.
 import { HttpDevelopmentRepository } from "./httpRepository.js";
 import { developmentRepository as mockDevelopmentRepository } from "./mockRepository.js";
 
