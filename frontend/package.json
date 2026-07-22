@@ -2,10 +2,12 @@
   "name": "wrapper-development-stub",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test tests/mockRepository.test.mjs"
   },
   "dependencies": {
     "next": "16.2.10",
