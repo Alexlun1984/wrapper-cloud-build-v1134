@@ -5,7 +5,7 @@
  * описывают форму данных, которую позднее должен вернуть backend.
  */
 
-export const API_CONTRACT_VERSION = "development-draft-2026-07-22";
+export const API_CONTRACT_VERSION = "development-draft-2026-07-22-v2";
 
 /** @typedef {"employee" | "hr" | "master" | "mentor" | "manager" | "admin"} UserRole */
 /** @typedef {"not_started" | "in_progress" | "blocked" | "overdue" | "ready_for_review" | "completed"} StageStatus */
@@ -46,6 +46,7 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-22";
  * @typedef PracticeReviewInput
  * @property {PracticeDecision} decision
  * @property {PracticeCriterionInput[]} criteria
+ * @property {number} score
  * @property {string} comment
  * @property {string=} revisionReason
  * @property {number} expectedVersion
@@ -66,6 +67,28 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-22";
  * @property {number} version
  * @property {number} effectiveScore
  * @property {PracticeDecision} effectiveDecision
+ * @property {{ id: string, attemptNumber: number, status: PracticeStatus }=} nextAttempt
+ */
+
+/**
+ * @typedef ConfirmationCancellationInput
+ * @property {string} reason
+ * @property {number} expectedVersion
+ */
+
+/**
+ * @typedef AttestationInput
+ * @property {"passed" | "failed"} status
+ * @property {number} score
+ * @property {string} comment
+ * @property {number} expectedVersion
+ */
+
+/**
+ * @typedef CoefficientChangeInput
+ * @property {number} value
+ * @property {string} reason
+ * @property {number} expectedVersion
  */
 
 export {};

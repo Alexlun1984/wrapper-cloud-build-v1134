@@ -92,9 +92,15 @@ export function toEmployeeDto(employee) {
     coefficient: {
       current: toCoefficient(employee.coefficient),
       target: toCoefficient(employee.targetCoefficient),
+      version: 1,
+      history: [],
       attestation: {
         status: attestationStatus,
         statusLabel: statusLabels.attestation[attestationStatus],
+        score: employee.readiness ? 100 : null,
+        comment: employee.readiness ? "Синтетическая аттестация пройдена" : "",
+        recordedBy: employee.readiness ? "MASTER-03" : null,
+        version: 1,
       },
       eligibleAfterAttestation: attestationStatus === businessRules.coefficient.requiredAttestationStatus,
     },
@@ -112,6 +118,7 @@ export function toEmployeeDto(employee) {
       reason: thresholdRisk ? `Не пройдены ${employee.failedChecks} проверки` : employee.riskReason,
       owner: employee.owner,
       isInRiskZone: riskStatus !== RiskStatus.NO_RISK,
+      source: thresholdRisk ? "failed_checks" : employee.risk === "safe" ? "none" : "development_signal",
     },
     nextStep: {
       description: employee.nextStep,
@@ -141,6 +148,7 @@ export function toPracticalTaskDto(task) {
   const status = practiceStatusByLabel[task.status] ?? PracticeStatus.ASSIGNED;
   return {
     id: task.id,
+    rootTaskId: task.id,
     employee: { id: task.employeeId, displayName: task.employeeName },
     kitCode: task.kit,
     title: task.title,
@@ -170,6 +178,7 @@ export function toPracticalTaskDto(task) {
     },
     assessments: [],
     reviewHistory: [],
+    auditTrail: [],
     currentReview: null,
     version: 1,
   };

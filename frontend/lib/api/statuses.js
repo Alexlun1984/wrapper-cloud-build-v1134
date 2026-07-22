@@ -91,16 +91,22 @@ export const statusLabels = Object.freeze({
 export const businessRules = Object.freeze({
   practiceReview: Object.freeze({
     allowedReviewerRoles: Object.freeze([UserRole.MASTER]),
+    assignedReviewerOnly: true,
+    scoreRange: Object.freeze({ minimum: 0, maximum: 100 }),
     rejectionAllowed: false,
     failedCheckRequiresComment: true,
+    failedCheckCreatesNewAttempt: true,
     minimumFailureCommentLength: 10,
     confirmedReviewCanBeEdited: true,
     editReasonRequired: true,
     minimumEditReasonLength: 10,
+    confirmationCanBeCancelled: true,
+    minimumCancellationReasonLength: 10,
     conflictingScoresResolution: "minimum_score",
   }),
-  risk: Object.freeze({ failedChecksThreshold: 2 }),
-  coefficient: Object.freeze({ requiredAttestationStatus: AttestationStatus.PASSED }),
+  risk: Object.freeze({ failedChecksThreshold: 2, exitOnSuccessfulAttempt: true }),
+  attestation: Object.freeze({ resultRecordedByRole: UserRole.MASTER, scoreRange: Object.freeze({ minimum: 0, maximum: 100 }) }),
+  coefficient: Object.freeze({ requiredAttestationStatus: AttestationStatus.PASSED, changedByRole: UserRole.HR }),
 });
 
 /** @param {number[]} scores */
