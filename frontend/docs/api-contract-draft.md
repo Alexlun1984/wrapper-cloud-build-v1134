@@ -1,22 +1,22 @@
 # Черновой API-контракт frontend ↔ backend
 
-Версия DTO: `development-draft-2026-07-22-v2`. Read-only часть зафиксирована как API v0.1 в `../../docs/openapi-v0.1.yaml`; write-операции ниже остаются предложением для согласования.
+Версия DTO: `development-draft-2026-07-22-v2`. Актуальная read/write версия зафиксирована как API v0.2 в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
 
 ## Методы repository и будущие endpoints
 
 | Метод UI | Предлагаемый endpoint | Назначение |
 |---|---|---|
 | `getMyDevelopment()` | `GET /api/v1/employees/{id}/current-stage` | Мой этап и следующая практика; временный ID до появления авторизации |
-| `getEmployees(filters)` | `GET /api/v1/employees?query=&scope=` | Список HR и метрики; реализовано в API v0.1 |
-| `getEmployee(id)` | `GET /api/v1/employees/{id}` | Карточка сотрудника; реализовано в API v0.1 |
-| `getAssessmentHistory(id)` | `GET /api/v1/employees/{id}/assessment-history` | История оценок; реализовано в API v0.1 |
-| `getPracticalTask(id)` | `GET /api/v1/practical-tasks/{id}` | Данные проверки практики; реализовано в API v0.1 |
-| `submitPracticeReview(id, input, actor)` | `POST /api/v1/practical-tasks/{id}/reviews` | Подтверждение или непройденная проверка |
-| `cancelPracticeConfirmation(id, input, actor)` | `POST /api/v1/practical-tasks/{id}/confirmation-cancellations` | Аудируемая отмена подтверждения |
+| `getEmployees(filters)` | `GET /api/v1/employees?query=&scope=` | Список HR и метрики; реализовано |
+| `getEmployee(id)` | `GET /api/v1/employees/{id}` | Карточка сотрудника; реализовано |
+| `getAssessmentHistory(id)` | `GET /api/v1/employees/{id}/assessment-history` | История оценок; реализовано |
+| `getPracticalTask(id)` | `GET /api/v1/practical-tasks/{id}` | Данные проверки практики; реализовано |
+| `submitPracticeReview(id, input, actor)` | `POST /api/v1/practical-tasks/{id}/reviews` | Реализованное подтверждение или непройденная проверка |
+| `cancelPracticeConfirmation(id, input, actor)` | `POST /api/v1/practical-tasks/{id}/confirmation-cancellations` | Реализованная аудируемая отмена подтверждения |
 | `recordAttestation(employeeId, input, actor)` | `POST /api/v1/employees/{id}/attestations` | Мастер фиксирует результат аттестации |
 | `changeCoefficient(employeeId, input, actor)` | `POST /api/v1/employees/{id}/coefficient-changes` | HR изменяет коэффициент |
 
-Каждый mock-ответ имеет одинаковую оболочку:
+Каждый mock/API-ответ имеет одинаковую оболочку:
 
 ```json
 {
@@ -86,7 +86,7 @@
 
 Правила:
 
-1. Решение принимает только мастер, назначенный на конкретное задание. Backend должен получать роль и ID пользователя из проверенного токена, а не доверять полям клиента.
+1. Решение принимает только мастер, назначенный на конкретное задание. В v0.2 backend проверяет временные заголовки `X-Actor-ID` и `X-Actor-Role`; в промышленной версии роль и ID должны поступать из проверенного токена.
 2. Отдельного решения `rejected` нет: допустимы только `confirmed` и `check_failed`.
 3. Оценка — целое число от `0` до `100`. Для `confirmed` должны быть выполнены все обязательные критерии.
 4. Для `check_failed` обязателен комментарий минимум из 10 символов; текущая попытка закрывается и создаётся новая.
