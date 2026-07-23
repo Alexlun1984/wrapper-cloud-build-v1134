@@ -1,8 +1,10 @@
 package fixture
 
 import (
+	"encoding/json"
 	"errors"
 	"testing"
+	"time"
 )
 
 const employeeFixture = `[
@@ -89,5 +91,87 @@ func TestEmployeeStoreRejectsUnknownScope(t *testing.T) {
 	_, err = store.List(EmployeeFilter{Scope: "unknown"})
 	if !errors.Is(err, ErrInvalidScope) {
 		t.Fatalf("error = %v, want ErrInvalidScope", err)
+	}
+}
+
+func TestEmployeeStoreRecordsAttestationAndChangesCoefficient(t *testing.T) {
+	store, err := NewEmployeeStore([]byte(`[
+      {"id":"EMP-1","displayName":"Сотрудник-01","coefficient":{"current":1,"version":1,"history":[],"eligibleAfterAttestation":false,"attestation":{"status":"ready","score":null,"comment":"","recordedBy":null,"version":1}}}
+    ]`))
+	if err != nil {
+		t.Fatalf("new store: %v", err)
+	}
+	now := time.Date(2026, 7, 22, 18, 0, 0, 0, time.UTC)
+	attestation, err := store.RecordAttestation("EMP-1", AttestationInput{
+		Status: AttestationStatusPassed, Score: 87, Comment: "Готов к следующему коэффициенту.", ExpectedVersion: 1,
+	}, ReviewActor{ID: "MASTER-1", Role: "master", DisplayName: "Мастер-01"}, now)
+	if err != nil {
+		t.Fatalf("record attestation: %v", err)
+	}
+	if attestation.Version != 2 || attestation.AttestationStatus != AttestationStatusPassed {
+		t.Fatalf("unexpected attestation result: %+v", attestation)
+	}
+
+	changed, err := store.ChangeCoefficient("EMP-1", CoefficientChangeInput{
+		Value: 1.05, Reason: "Аттестация успешно пройдена", ExpectedVersion: 1,
+	}, ReviewActor{ID: "HR-1", Role: "hr", DisplayName: "HR-01"}, now.Add(time.Minute))
+	if err != nil {
+		t.Fatalf("change coefficient: %v", err)
+	}
+	if changed.Version != 2 || changed.Coefficient != 1.05 {
+		t.Fatalf("unexpected coefficient result: %+v", changed)
+	}
+	payload, ok := store.Get("EMP-1")
+	if !ok {
+		t.Fatal("employee disappeared")
+	}
+	var document struct {
+		Coefficient struct {
+			Current                  float64 `json:"current"`
+			Version                  int     `json:"version"`
+			EligibleAfterAttestation bool    `json:"eligibleAfterAttestation"`
+			History                  []any   `json:"history"`
+			Attestation              struct {
+				Status     string `json:"status"`
+				RecordedBy string `json:"recordedBy"`
+				Version    int    `json:"version"`
+				History    []any  `json:"history"`
+			} `json:"attestation"`
+		} `json:"coefficient"`
+	}
+	if err := json.Unmarshal(payload, &document); err != nil {
+		t.Fatalf("decode employee: %v", err)
+	}
+	if document.Coefficient.Current != 1.05 || document.Coefficient.Version != 2 || document.Coefficient.EligibleAfterAttestation {
+		t.Fatalf("unexpected coefficient document: %+v", document.Coefficient)
+	}
+	if document.Coefficient.Attestation.Status != AttestationStatusPassed || document.Coefficient.Attestation.RecordedBy != "MASTER-1" || document.Coefficient.Attestation.Version != 2 {
+		t.Fatalf("unexpected attestation document: %+v", document.Coefficient.Attestation)
+	}
+	if len(document.Coefficient.History) != 1 || len(document.Coefficient.Attestation.History) != 1 {
+		t.Fatalf("history was not preserved: %+v", document.Coefficient)
+	}
+}
+
+func TestEmployeeStoreRejectsWrongRoleAndStaleVersion(t *testing.T) {
+	store, err := NewEmployeeStore([]byte(`[
+      {"id":"EMP-1","displayName":"Сотрудник-01","coefficient":{"current":1,"version":2,"history":[],"attestation":{"status":"passed","version":3}}}
+    ]`))
+	if err != nil {
+		t.Fatalf("new store: %v", err)
+	}
+	_, err = store.RecordAttestation("EMP-1", AttestationInput{Status: AttestationStatusPassed, Score: 90, ExpectedVersion: 3}, ReviewActor{ID: "HR-1", Role: "hr"}, time.Now())
+	assertPracticeErrorCode(t, err, "forbidden")
+	_, err = store.RecordAttestation("EMP-1", AttestationInput{Status: AttestationStatusPassed, Score: 90, ExpectedVersion: 1}, ReviewActor{ID: "MASTER-1", Role: "master"}, time.Now())
+	assertPracticeErrorCode(t, err, "version_conflict")
+	_, err = store.ChangeCoefficient("EMP-1", CoefficientChangeInput{Value: 1.05, Reason: "Аттестация пройдена", ExpectedVersion: 2}, ReviewActor{ID: "MASTER-1", Role: "master"}, time.Now())
+	assertPracticeErrorCode(t, err, "forbidden")
+}
+
+func assertPracticeErrorCode(t *testing.T, err error, code string) {
+	t.Helper()
+	var domainError *PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != code {
+		t.Fatalf("error = %v, want %s", err, code)
 	}
 }
