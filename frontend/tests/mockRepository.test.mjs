@@ -114,6 +114,7 @@ test("аттестацию фиксирует мастер, коэффициен
 
   const updated = (await repository.getEmployee(employee.id)).data;
   assert.equal(updated.coefficient.current, 1.05);
+  assert.equal(updated.coefficient.eligibleAfterAttestation, false);
   assert.equal(updated.coefficient.history.at(-1).changedBy, hr.id);
 });
 

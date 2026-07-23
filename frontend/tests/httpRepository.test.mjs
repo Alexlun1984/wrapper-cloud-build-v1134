@@ -87,3 +87,30 @@ test("HTTP repository отправляет подтверждение и отм�
   assert.equal(requests[0].options.headers["X-Actor-Role"], undefined);
   assert.deepEqual(JSON.parse(requests[0].options.body), review);
 });
+
+test("HTTP repository использует токены мастера и HR для аттестации и коэффициента", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    apiToken: "test-master-token",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { operationId: "op", status: "completed", version: 2 }, meta: {} }, 201);
+    },
+  });
+
+  const attestation = { status: "passed", score: 88, comment: "Аттестация пройдена", expectedVersion: 1 };
+  const coefficient = { value: 1.05, reason: "Аттестация успешно пройдена", expectedVersion: 1 };
+  await repository.recordAttestation("EMP/1", attestation, { id: "MASTER-1", role: "master" });
+  await repository.changeCoefficient("EMP/1", coefficient, { id: "HR-1", role: "hr" });
+
+  assert.deepEqual(requests.map((item) => item.url), [
+    "http://api.test/api/v1/employees/EMP%2F1/attestations",
+    "http://api.test/api/v1/employees/EMP%2F1/coefficient-changes",
+  ]);
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-master-token");
+  assert.equal(requests[1].options.headers.Authorization, "Bearer test-hr-token");
+  assert.deepEqual(JSON.parse(requests[0].options.body), attestation);
+  assert.deepEqual(JSON.parse(requests[1].options.body), coefficient);
+});
