@@ -62,7 +62,10 @@ func main() {
 		}
 	}()
 
-	srv := server.New(cfg, employees, tasks, workflow, employeeWorkflow)
+	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow)
+	if err != nil {
+		log.Fatalf("build HTTP server: %v", err)
+	}
 	log.Printf("api listening on http://localhost:%d (env=%s, version=%s, storage=%s)", cfg.Port, cfg.Env, cfg.Version, cfg.StorageMode)
 	if err := server.ListenAndServe(srv); err != nil {
 		log.Fatalf("server failed: %v", err)

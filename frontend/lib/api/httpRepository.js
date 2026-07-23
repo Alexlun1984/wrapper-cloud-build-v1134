@@ -5,14 +5,15 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
-/** HTTP adapter for API v0.5. Writes use role-specific temporary development Bearer tokens. */
+/** HTTP adapter for API v0.8. Writes use role-specific temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
-  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string }=} options */
+  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string }=} options */
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API_URL).replace(/\/$/, "");
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
     this.apiToken = options.apiToken ?? "";
     this.hrApiToken = options.hrApiToken ?? this.apiToken;
+    this.employeeApiToken = options.employeeApiToken ?? "";
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = true;
   }
@@ -37,13 +38,14 @@ export class HttpDevelopmentRepository {
     try {
       /** @type {Record<string, string>} */
       const headers = { Accept: "application/json" };
-      if (options.body !== undefined) headers["Content-Type"] = "application/json";
+      const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+      if (options.body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
       const apiToken = options.apiToken ?? (options.authenticated ? this.apiToken : "");
       if (apiToken) headers.Authorization = `Bearer ${apiToken}`;
       response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method: options.method ?? "GET",
         headers,
-        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        body: options.body === undefined ? undefined : (isFormData ? options.body : JSON.stringify(options.body)),
         cache: "no-store",
       });
     } catch (error) {
@@ -104,6 +106,18 @@ export class HttpDevelopmentRepository {
     });
   }
 
+  /**
+   * @param {string} employeeId
+   * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
+   */
+  assignPracticalTask(employeeId, input) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/practical-task-assignments`, {
+      method: "POST",
+      body: input,
+      apiToken: this.apiToken,
+    });
+  }
+
   /** @param {string=} employeeId */
   getMyDevelopment(employeeId = "EMP-TEST-002") {
     return this.request(`/employees/${encodeURIComponent(employeeId)}/current-stage`);
@@ -117,6 +131,22 @@ export class HttpDevelopmentRepository {
   /** @param {string} id */
   getPracticalTask(id) {
     return this.request(`/practical-tasks/${encodeURIComponent(id)}`);
+  }
+
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").PracticeSubmissionInput} input
+   */
+  submitPracticeAttempt(id, input) {
+    const formData = new FormData();
+    formData.set("comment", input.comment);
+    formData.set("expectedVersion", String(input.expectedVersion));
+    for (const photo of input.photos) formData.append("photos", photo, photo.name);
+    return this.request(`/practical-tasks/${encodeURIComponent(id)}/submissions`, {
+      method: "POST",
+      body: formData,
+      apiToken: this.employeeApiToken,
+    });
   }
 
   /**

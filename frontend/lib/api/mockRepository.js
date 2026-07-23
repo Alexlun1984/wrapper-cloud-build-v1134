@@ -275,6 +275,69 @@ export class MockDevelopmentRepository {
     });
   }
 
+  /**
+   * @param {string} employeeId
+   * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async assignPracticalTask(employeeId, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Мастер-02" }) {
+    await this.pause();
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    if (actor.role !== UserRole.MASTER) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Назначать практику может только мастер.", 403);
+    }
+    employee.version ??= 1;
+    assertVersion(employee, input.expectedVersion);
+    if (this.state.practicalTasks.some((task) => task.employee.id === employeeId && ![PracticeStatus.CONFIRMED, PracticeStatus.CHECK_FAILED].includes(task.status))) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "У сотрудника уже есть незавершённое практическое задание.", 409);
+    }
+    if (![input.title, input.kitCode, input.criteriaVersion].every((value) => value.trim()) || !input.criteria.length) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Заполните задание и критерии.", 422);
+    }
+    const dueAt = new Date(input.dueAt);
+    if (Number.isNaN(dueAt.getTime()) || dueAt <= new Date()) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Срок задания должен быть в будущем.", 422);
+    }
+    const taskId = `PT-MOCK-${String(this.state.practicalTasks.length + 1).padStart(3, "0")}`;
+    const assignedAt = now();
+    this.state.practicalTasks.push({
+      id: taskId,
+      rootTaskId: taskId,
+      employee: { id: employee.id, displayName: employee.displayName },
+      kitCode: input.kitCode.trim(),
+      title: input.title.trim(),
+      attemptNumber: 1,
+      status: PracticeStatus.ASSIGNED,
+      statusLabel: statusLabels.practice[PracticeStatus.ASSIGNED],
+      assignedAt: assignedAt.slice(0, 10),
+      dueAt: dueAt.toISOString(),
+      criteriaVersion: input.criteriaVersion.trim(),
+      evidence: [],
+      criteria: input.criteria.map((item) => ({ ...item, id: item.id.trim(), label: item.label.trim(), passed: false })),
+      draftComment: "",
+      assignedReviewer: clone(actor),
+      assessments: [],
+      reviewHistory: [],
+      auditTrail: [{ type: "practice_task_assigned", actorId: actor.id, at: assignedAt }],
+      currentReview: null,
+      version: 1,
+    });
+    employee.practice.summary = input.title.trim();
+    employee.practice.status = PracticeStatus.ASSIGNED;
+    employee.practice.statusLabel = statusLabels.practice[PracticeStatus.ASSIGNED];
+    employee.nextStep = {
+      description: "Выполнить практическое задание и отправить фотографии",
+      owner: "Сотрудник",
+      scenario: "Назначена практика",
+    };
+    employee.version += 1;
+    employee.updatedAt = assignedAt;
+    return envelope({
+      operationId: nextOperationId(), status: "completed", entityId: taskId, version: 1,
+    });
+  }
+
   /** @param {string=} employeeId */
   async getMyDevelopment(employeeId = "EMP-TEST-002") {
     await this.pause();
@@ -293,6 +356,50 @@ export class MockDevelopmentRepository {
     const task = this.state.practicalTasks.find((item) => item.id === id);
     if (!task) throw new RepositoryError(ErrorCode.NOT_FOUND, "Практическое задание не найдено.", 404, { id });
     return envelope(task);
+  }
+
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").PracticeSubmissionInput} input
+   */
+  async submitPracticeAttempt(id, input) {
+    await this.pause();
+    const task = this.state.practicalTasks.find((item) => item.id === id);
+    if (!task) throw new RepositoryError(ErrorCode.NOT_FOUND, "Практическое задание не найдено.", 404, { id });
+    assertVersion(task, input.expectedVersion);
+    if (![PracticeStatus.ASSIGNED, PracticeStatus.IN_PROGRESS].includes(task.status)) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Попытка уже отправлена и не может быть изменена.", 409);
+    }
+    if (!input.comment.trim()) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Комментарий к выполненной практике обязателен.", 422);
+    }
+    if (input.photos.length < businessRules.practiceSubmission.minimumFiles || input.photos.length > businessRules.practiceSubmission.maximumFiles) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Приложите от 1 до 5 фотографий.", 422);
+    }
+    for (const photo of input.photos) {
+      if (!businessRules.practiceSubmission.allowedMimeTypes.includes(photo.type) || photo.size > businessRules.practiceSubmission.maximumFileBytes) {
+        throw new RepositoryError(ErrorCode.VALIDATION, "Допустимы JPEG, PNG или WebP до 10 МБ.", 422);
+      }
+    }
+    const submittedAt = now();
+    task.evidence = input.photos.map((photo, index) => ({
+      id: `${task.id}-E${index + 1}`, type: "image", label: photo.name,
+      mimeType: photo.type, sizeBytes: photo.size,
+    }));
+    task.draftComment = input.comment.trim();
+    task.status = PracticeStatus.AWAITING_REVIEW;
+    task.statusLabel = statusLabels.practice[PracticeStatus.AWAITING_REVIEW];
+    task.version += 1;
+    task.auditTrail.push({ type: "submission_created", actorId: task.employee.id, at: submittedAt });
+    const employee = this.state.employees.find((item) => item.id === task.employee.id);
+    if (employee) {
+      employee.practice.status = PracticeStatus.AWAITING_REVIEW;
+      employee.practice.statusLabel = statusLabels.practice[PracticeStatus.AWAITING_REVIEW];
+      employee.nextStep = { description: "Дождаться проверки практики мастером", owner: "Мастер", scenario: "Практика отправлена" };
+    }
+    return envelope({
+      operationId: nextOperationId(), status: "completed", entityId: task.id, version: task.version,
+    });
   }
 
   /** @param {any} task */

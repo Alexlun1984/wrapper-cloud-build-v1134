@@ -4,12 +4,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
-	"strings"
+	"strconv"
 	"testing"
-	"time"
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
@@ -18,9 +18,9 @@ import (
 
 const (
 	e2eEmployeeID = "EMP-E2E-001"
-	e2eRootTaskID = "PT-E2E-001"
 	e2eMasterToken = "test-master-token"
 	e2eHRToken = "test-hr-token"
+	e2eEmployeeToken = "test-employee-token"
 )
 
 type employeeOperationEnvelope struct {
@@ -59,12 +59,12 @@ type workflowEmployeeProjection struct {
 
 // TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit exercises the
 // public HTTP boundary, authentication, domain rules and the durable DuckDB
-// transaction layer as one workflow. Attempt completion is prepared directly
-// because employee evidence submission is not part of the current API scope.
+// transaction layer as one workflow, including assignment and multipart evidence.
 func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 	databasePath := filepath.Join(t.TempDir(), "api-workflow.duckdb")
+	uploadDirectory := filepath.Join(t.TempDir(), "uploads")
 	store := openWorkflowStore(t, databasePath)
-	apiServer := newWorkflowHTTPServer(store)
+	apiServer := newWorkflowHTTPServer(t, store, uploadDirectory)
 
 	var created employeeOperationEnvelope
 	doWorkflowJSON(t, apiServer.Client(), http.MethodPost, apiServer.URL+"/api/v1/employees", e2eHRToken, map[string]any{
@@ -87,16 +87,51 @@ func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 		t.Fatalf("unexpected plan assignment: %+v", assigned.Data)
 	}
 
-	seedAwaitingReviewTask(t, store)
+	var practiceAssignment practiceOperationEnvelope
+	doWorkflowJSON(t, apiServer.Client(), http.MethodPost,
+		apiServer.URL+"/api/v1/employees/"+e2eEmployeeID+"/practical-task-assignments",
+		e2eMasterToken, map[string]any{
+			"title": "Оклейка элемента", "kitCode": "K2.1",
+			"dueAt": "2099-12-31T18:00:00Z", "criteriaVersion": "v1",
+			"criteria": []map[string]any{
+				{"id": "safe", "label": "Безопасность", "required": true},
+				{"id": "quality", "label": "Качество", "required": true},
+			},
+			"expectedVersion": assigned.Data.Version,
+		}, http.StatusCreated, &practiceAssignment)
+	rootTaskID := practiceAssignment.Data.EntityID
+	if rootTaskID == "" || practiceAssignment.Data.Version != 1 {
+		t.Fatalf("unexpected practical-task assignment: %+v", practiceAssignment.Data)
+	}
 
-	firstFailure := submitWorkflowReview(t, apiServer, e2eRootTaskID, fixture.PracticeDecisionCheckFailed, 54, "Нужно устранить складки на кромке.", 1)
-	if firstFailure.Data.NextAttempt == nil || firstFailure.Data.NextAttempt.ID != e2eRootTaskID+"-A2" {
+	firstSubmission := submitWorkflowAttempt(t, apiServer, rootTaskID, 1)
+	var submittedTaskResponse rawEnvelope
+	doWorkflowJSON(t, apiServer.Client(), http.MethodGet,
+		apiServer.URL+"/api/v1/practical-tasks/"+rootTaskID,
+		"", nil, http.StatusOK, &submittedTaskResponse)
+	var submittedTask fixture.PracticalTask
+	if err := json.Unmarshal(submittedTaskResponse.Data, &submittedTask); err != nil {
+		t.Fatalf("decode submitted task: %v", err)
+	}
+	if len(submittedTask.Evidence) != 1 || submittedTask.Evidence[0].URL == "" {
+		t.Fatalf("submission evidence was not persisted: %+v", submittedTask.Evidence)
+	}
+	evidenceResponse, err := apiServer.Client().Get(apiServer.URL + submittedTask.Evidence[0].URL)
+	if err != nil {
+		t.Fatalf("load submitted evidence: %v", err)
+	}
+	defer evidenceResponse.Body.Close()
+	if evidenceResponse.StatusCode != http.StatusOK || evidenceResponse.Header.Get("Content-Type") != "image/png" {
+		t.Fatalf("evidence response = %d %q", evidenceResponse.StatusCode, evidenceResponse.Header.Get("Content-Type"))
+	}
+	firstFailure := submitWorkflowReview(t, apiServer, rootTaskID, fixture.PracticeDecisionCheckFailed, 54, "Нужно устранить складки на кромке.", firstSubmission.Data.Version)
+	if firstFailure.Data.NextAttempt == nil || firstFailure.Data.NextAttempt.ID != rootTaskID+"-A2" {
 		t.Fatalf("unexpected next attempt after first failure: %+v", firstFailure.Data)
 	}
 
-	completeWorkflowAttempt(t, store, firstFailure.Data.NextAttempt.ID)
-	secondFailure := submitWorkflowReview(t, apiServer, firstFailure.Data.NextAttempt.ID, fixture.PracticeDecisionCheckFailed, 61, "Кромка снова обработана не полностью.", 1)
-	if secondFailure.Data.NextAttempt == nil || secondFailure.Data.NextAttempt.ID != e2eRootTaskID+"-A3" {
+	secondSubmission := submitWorkflowAttempt(t, apiServer, firstFailure.Data.NextAttempt.ID, 1)
+	secondFailure := submitWorkflowReview(t, apiServer, firstFailure.Data.NextAttempt.ID, fixture.PracticeDecisionCheckFailed, 61, "Кромка снова обработана не полностью.", secondSubmission.Data.Version)
+	if secondFailure.Data.NextAttempt == nil || secondFailure.Data.NextAttempt.ID != rootTaskID+"-A3" {
 		t.Fatalf("unexpected next attempt after second failure: %+v", secondFailure.Data)
 	}
 
@@ -105,8 +140,8 @@ func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 		t.Fatalf("employee was not moved to risk after two failed checks: %+v", atRisk)
 	}
 
-	completeWorkflowAttempt(t, store, secondFailure.Data.NextAttempt.ID)
-	confirmed := submitWorkflowReview(t, apiServer, secondFailure.Data.NextAttempt.ID, fixture.PracticeDecisionConfirmed, 93, "", 1)
+	thirdSubmission := submitWorkflowAttempt(t, apiServer, secondFailure.Data.NextAttempt.ID, 1)
+	confirmed := submitWorkflowReview(t, apiServer, secondFailure.Data.NextAttempt.ID, fixture.PracticeDecisionConfirmed, 93, "", thirdSubmission.Data.Version)
 	if confirmed.Data.EffectiveDecision != fixture.PracticeDecisionConfirmed {
 		t.Fatalf("unexpected confirmation: %+v", confirmed.Data)
 	}
@@ -139,12 +174,12 @@ func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 
 	reopened := openWorkflowStore(t, databasePath)
 	defer reopened.Close()
-	reopenedServer := newWorkflowHTTPServer(reopened)
+	reopenedServer := newWorkflowHTTPServer(t, reopened, uploadDirectory)
 	defer reopenedServer.Close()
 
 	persisted := getWorkflowEmployee(t, reopenedServer)
-	if persisted.Version != 2 {
-		t.Fatalf("employee document version = %d, want 2", persisted.Version)
+	if persisted.Version != 3 {
+		t.Fatalf("employee document version = %d, want 3", persisted.Version)
 	}
 	if persisted.Practice.Status != "confirmed" || persisted.Practice.FailedChecks != 0 {
 		t.Fatalf("unexpected persisted practice: %+v", persisted.Practice)
@@ -161,21 +196,21 @@ func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 
 	var taskResponse rawEnvelope
 	doWorkflowJSON(t, reopenedServer.Client(), http.MethodGet,
-		reopenedServer.URL+"/api/v1/practical-tasks/"+e2eRootTaskID+"-A3",
+		reopenedServer.URL+"/api/v1/practical-tasks/"+rootTaskID+"-A3",
 		"", nil, http.StatusOK, &taskResponse)
 	var persistedTask fixture.PracticalTask
 	if err := json.Unmarshal(taskResponse.Data, &persistedTask); err != nil {
 		t.Fatalf("decode persisted practical task: %v", err)
 	}
-	if persistedTask.Status != "confirmed" || persistedTask.Version != 2 {
+	if persistedTask.Status != "confirmed" || persistedTask.Version != 3 {
 		t.Fatalf("unexpected persisted practical task: %+v", persistedTask)
 	}
 
 	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM schema_migrations"); got != 1 {
 		t.Fatalf("schema migration count = %d, want 1", got)
 	}
-	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM operations WHERE tenant_id = ? AND status = 'completed'", reopened.tenantID); got != 7 {
-		t.Fatalf("completed operation count = %d, want 7", got)
+	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM operations WHERE tenant_id = ? AND status = 'completed'", reopened.tenantID); got != 11 {
+		t.Fatalf("completed operation count = %d, want 11", got)
 	}
 	if got := scalarCount(t, reopened, `
 		SELECT COUNT(*) FROM operations o
@@ -183,15 +218,17 @@ func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 		WHERE o.tenant_id = ? AND a.operation_id IS NULL`, reopened.tenantID); got != 0 {
 		t.Fatalf("completed operations without audit = %d, want 0", got)
 	}
-	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM audit_events WHERE tenant_id = ?", reopened.tenantID); got != 12 {
-		t.Fatalf("audit event count = %d, want 12", got)
+	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM audit_events WHERE tenant_id = ?", reopened.tenantID); got != 20 {
+		t.Fatalf("audit event count = %d, want 20", got)
 	}
 
 	expectedAuditActions := map[string]int{
 		"employee_created":             1,
 		"development_plan_assigned":    1,
+		"practice_task_assigned":       1,
+		"submission_created":           3,
 		"review_created":               3,
-		"practice_projection_updated":  3,
+		"practice_projection_updated":  7,
 		"practice_attempt_created":     2,
 		"attestation_recorded":         1,
 		"coefficient_changed":          1,
@@ -212,86 +249,64 @@ func openWorkflowStore(t *testing.T, databasePath string) *Store {
 	return store
 }
 
-func newWorkflowHTTPServer(store *Store) *httptest.Server {
+func newWorkflowHTTPServer(t *testing.T, store *Store, uploadDirectory string) *httptest.Server {
+	t.Helper()
 	cfg := config.Config{
 		Port: 8080, Env: "test", Version: "test", ContractVersion: "contract-e2e",
 		AllowedOrigin: "http://localhost:3000", StorageMode: "duckdb",
 		DevMasterToken: e2eMasterToken, DevMasterID: "MASTER-E2E", DevMasterName: "Мастер-E2E",
 		DevHRToken: e2eHRToken, DevHRID: "HR-E2E", DevHRName: "HR-E2E",
+		DevEmployeeToken: e2eEmployeeToken, DevEmployeeID: e2eEmployeeID, DevEmployeeName: "Сотрудник-E2E",
+		UploadDirectory: uploadDirectory,
 	}
-	return httptest.NewServer(appserver.New(cfg, store, store, store, store).Handler)
+	srv, err := appserver.New(cfg, store, store, store, store)
+	if err != nil {
+		t.Fatalf("new workflow HTTP server: %v", err)
+	}
+	return httptest.NewServer(srv.Handler)
 }
 
-func seedAwaitingReviewTask(t *testing.T, store *Store) {
+func submitWorkflowAttempt(t *testing.T, apiServer *httptest.Server, taskID string, expectedVersion int) practiceOperationEnvelope {
 	t.Helper()
-	now := time.Date(2026, 7, 23, 10, 0, 0, 0, time.UTC)
-	task := fixture.PracticalTask{
-		ID: e2eRootTaskID, RootTaskID: e2eRootTaskID,
-		Employee: fixture.TaskEmployee{ID: e2eEmployeeID, DisplayName: "Сотрудник-E2E"},
-		KitCode: "K2.1", Title: "Оклейка элемента", AttemptNumber: 1,
-		Status: "awaiting_review", StatusLabel: "На проверке",
-		AssignedAt: "2026-07-23", DueAt: "2099-12-31T18:00:00Z", CriteriaVersion: "v1",
-		Evidence: []fixture.PracticeEvidence{{ID: "E-E2E-1", Type: "image", Label: "Результат попытки"}},
-		Criteria: []fixture.PracticeCriterion{
-			{ID: "safe", Label: "Безопасность", Required: true},
-			{ID: "quality", Label: "Качество", Required: true},
-		},
-		AssignedReviewer: fixture.ReviewActor{ID: "MASTER-E2E", Role: "master", DisplayName: "Мастер-E2E"},
-		Assessments: []fixture.PracticeAssessment{}, ReviewHistory: []map[string]any{},
-		AuditTrail: []map[string]any{}, Version: 1,
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	if err := writer.WriteField("comment", "Попытка выполнена, фотографии результата приложены."); err != nil {
+		t.Fatalf("write submission comment: %v", err)
 	}
-	raw, err := json.Marshal(task)
+	if err := writer.WriteField("expectedVersion", strconv.Itoa(expectedVersion)); err != nil {
+		t.Fatalf("write submission version: %v", err)
+	}
+	part, err := writer.CreateFormFile("photos", "result.png")
 	if err != nil {
-		t.Fatalf("encode seed practical task: %v", err)
+		t.Fatalf("create submission photo: %v", err)
 	}
-	store.writeMu.Lock()
-	defer store.writeMu.Unlock()
-	tx, err := store.db.BeginTx(context.Background(), nil)
+	if _, err := part.Write([]byte("\x89PNG\r\n\x1a\nsynthetic-e2e-image")); err != nil {
+		t.Fatalf("write submission photo: %v", err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("close submission multipart: %v", err)
+	}
+	request, err := http.NewRequest(http.MethodPost, apiServer.URL+"/api/v1/practical-tasks/"+taskID+"/submissions", &body)
 	if err != nil {
-		t.Fatalf("begin practical-task seed: %v", err)
+		t.Fatalf("create submission request: %v", err)
 	}
-	defer tx.Rollback()
-	if err := insertTask(context.Background(), tx, store.tenantID, raw, now, false); err != nil {
-		t.Fatalf("insert practical-task seed: %v", err)
-	}
-	if err := tx.Commit(); err != nil {
-		t.Fatalf("commit practical-task seed: %v", err)
-	}
-}
-
-func completeWorkflowAttempt(t *testing.T, store *Store, taskID string) {
-	t.Helper()
-	raw, ok, err := store.GetPracticalTask(taskID)
-	if err != nil || !ok {
-		t.Fatalf("load attempt %q: ok=%v err=%v", taskID, ok, err)
-	}
-	var task fixture.PracticalTask
-	if err := json.Unmarshal(raw, &task); err != nil {
-		t.Fatalf("decode attempt %q: %v", taskID, err)
-	}
-	task.Status = "awaiting_review"
-	task.StatusLabel = "На проверке"
-	task.Evidence = []fixture.PracticeEvidence{{
-		ID: "E-" + strings.ReplaceAll(taskID, "_", "-"), Type: "image", Label: "Результат попытки",
-	}}
-	updated, err := json.Marshal(task)
+	request.Header.Set("Authorization", "Bearer "+e2eEmployeeToken)
+	request.Header.Set("Content-Type", writer.FormDataContentType())
+	response, err := apiServer.Client().Do(request)
 	if err != nil {
-		t.Fatalf("encode completed attempt %q: %v", taskID, err)
+		t.Fatalf("execute submission request: %v", err)
 	}
-
-	store.writeMu.Lock()
-	defer store.writeMu.Unlock()
-	tx, err := store.db.BeginTx(context.Background(), nil)
-	if err != nil {
-		t.Fatalf("begin attempt completion %q: %v", taskID, err)
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusCreated {
+		var payload json.RawMessage
+		_ = json.NewDecoder(response.Body).Decode(&payload)
+		t.Fatalf("submission status = %d, want %d, body = %s", response.StatusCode, http.StatusCreated, payload)
 	}
-	defer tx.Rollback()
-	if err := updateTask(context.Background(), tx, store.tenantID, task.Version, updated, time.Now().UTC()); err != nil {
-		t.Fatalf("persist attempt completion %q: %v", taskID, err)
+	var result practiceOperationEnvelope
+	if err := json.NewDecoder(response.Body).Decode(&result); err != nil {
+		t.Fatalf("decode submission response: %v", err)
 	}
-	if err := tx.Commit(); err != nil {
-		t.Fatalf("commit attempt completion %q: %v", taskID, err)
-	}
+	return result
 }
 
 func submitWorkflowReview(t *testing.T, apiServer *httptest.Server, taskID, decision string, score int, comment string, expectedVersion int) practiceOperationEnvelope {

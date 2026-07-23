@@ -67,6 +67,63 @@ type CoefficientChangeInput struct {
 	ExpectedVersion int     `json:"expectedVersion"`
 }
 
+// ApplyPracticeAssignment updates the employee card after a master creates a task.
+func (store *EmployeeStore) ApplyPracticeAssignment(id string, input PracticalTaskAssignmentInput, actor ReviewActor, now time.Time) error {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	index, exists := store.byID[id]
+	if !exists {
+		return practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+	if actor.Role != "master" {
+		return practiceError("forbidden", "Назначать практическое задание может только мастер.")
+	}
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return err
+	}
+	version := jsonInteger(document["version"])
+	if version < 1 {
+		version = 1
+	}
+	if input.ExpectedVersion != version {
+		return practiceError("version_conflict", "Карточка сотрудника была изменена. Обновите данные и повторите действие.")
+	}
+	practice := ensureObject(document, "practice")
+	practice["summary"] = strings.TrimSpace(input.Title)
+	practice["status"] = "assigned"
+	practice["statusLabel"] = "Назначено"
+	document["nextStep"] = map[string]any{
+		"description": "Выполнить практическое задание и отправить фотографии",
+		"owner": "Сотрудник", "scenario": "Назначена практика",
+	}
+	document["version"] = version + 1
+	document["updatedAt"] = now.UTC().Format(time.RFC3339Nano)
+	return store.replaceEmployeeLocked(index, document)
+}
+
+// ApplyPracticeSubmission updates the employee card after its immutable submission.
+func (store *EmployeeStore) ApplyPracticeSubmission(id string) error {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	index, exists := store.byID[id]
+	if !exists {
+		return fmt.Errorf("employee %q not found", id)
+	}
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return err
+	}
+	practice := ensureObject(document, "practice")
+	practice["status"] = "awaiting_review"
+	practice["statusLabel"] = "На проверке"
+	document["nextStep"] = map[string]any{
+		"description": "Дождаться проверки практики мастером",
+		"owner": "Мастер", "scenario": "Практика отправлена",
+	}
+	return store.replaceEmployeeLocked(index, document)
+}
+
 type EmployeeOperationResult struct {
 	OperationID      string  `json:"operationId"`
 	Status           string  `json:"status"`

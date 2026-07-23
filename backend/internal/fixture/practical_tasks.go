@@ -42,10 +42,18 @@ type ReviewActor struct {
 }
 
 type PracticeEvidence struct {
-	ID       string `json:"id,omitempty"`
-	Type     string `json:"type,omitempty"`
-	Label    string `json:"label,omitempty"`
-	MimeType string `json:"mimeType,omitempty"`
+	ID        string `json:"id,omitempty"`
+	Type      string `json:"type,omitempty"`
+	Label     string `json:"label,omitempty"`
+	MimeType  string `json:"mimeType,omitempty"`
+	URL       string `json:"url,omitempty"`
+	SizeBytes int64  `json:"sizeBytes,omitempty"`
+}
+
+type PracticeCriterionDefinition struct {
+	ID       string `json:"id"`
+	Label    string `json:"label"`
+	Required bool   `json:"required"`
 }
 
 type PracticeCriterion struct {
@@ -103,6 +111,21 @@ type PracticeReviewInput struct {
 	Comment         string                   `json:"comment"`
 	RevisionReason  string                   `json:"revisionReason,omitempty"`
 	ExpectedVersion int                      `json:"expectedVersion"`
+}
+
+type PracticalTaskAssignmentInput struct {
+	Title            string                        `json:"title"`
+	KitCode          string                        `json:"kitCode"`
+	DueAt            string                        `json:"dueAt"`
+	CriteriaVersion  string                        `json:"criteriaVersion"`
+	Criteria         []PracticeCriterionDefinition `json:"criteria"`
+	ExpectedVersion  int                           `json:"expectedVersion"`
+}
+
+type PracticeSubmissionInput struct {
+	Comment         string             `json:"comment"`
+	Evidence        []PracticeEvidence `json:"evidence"`
+	ExpectedVersion int                `json:"expectedVersion"`
 }
 
 type ConfirmationCancellationInput struct {
@@ -184,6 +207,15 @@ func NewPracticalTaskStore(payload []byte) (*PracticalTaskStore, error) {
 	return store, nil
 }
 
+// NewEmptyPracticalTaskStore creates a mutable task collection for a new assignment.
+func NewEmptyPracticalTaskStore() *PracticalTaskStore {
+	return &PracticalTaskStore{
+		tasks:      make([]*PracticalTask, 0),
+		byID:       make(map[string]int),
+		byEmployee: make(map[string][]int),
+	}
+}
+
 func (store *PracticalTaskStore) appendLocked(task *PracticalTask) {
 	index := len(store.tasks)
 	store.tasks = append(store.tasks, task)
@@ -243,6 +275,136 @@ func (store *PracticalTaskStore) NextForEmployee(employeeID string) (json.RawMes
 func (store *PracticalTaskStore) NextPracticalTaskForEmployee(employeeID string) (json.RawMessage, bool, error) {
 	payload, ok := store.NextForEmployee(employeeID)
 	return payload, ok, nil
+}
+
+// AssignTask creates the first attempt and binds it to the master performing the assignment.
+func (store *PracticalTaskStore) AssignTask(employee TaskEmployee, input PracticalTaskAssignmentInput, actor ReviewActor, now time.Time) (PracticeOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+
+	if actor.ID == "" || actor.Role == "" {
+		return PracticeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if actor.Role != "master" {
+		return PracticeOperationResult{}, practiceError("forbidden", "Назначать практическое задание может только мастер.")
+	}
+	if strings.TrimSpace(employee.ID) == "" {
+		return PracticeOperationResult{}, practiceError("not_found", "Сотрудник не найден.")
+	}
+	for _, index := range store.byEmployee[employee.ID] {
+		if isOpenPracticeStatus(store.tasks[index].Status) {
+			return PracticeOperationResult{}, practiceError("already_exists", "У сотрудника уже есть незавершённое практическое задание.")
+		}
+	}
+	title := strings.TrimSpace(input.Title)
+	kitCode := strings.TrimSpace(input.KitCode)
+	criteriaVersion := strings.TrimSpace(input.CriteriaVersion)
+	if title == "" || kitCode == "" || criteriaVersion == "" {
+		return PracticeOperationResult{}, practiceError("validation_error", "Название, комплект и версия критериев обязательны.")
+	}
+	dueAt, err := time.Parse(time.RFC3339, input.DueAt)
+	if err != nil {
+		return PracticeOperationResult{}, practiceError("validation_error", "Срок задания должен быть датой и временем в формате RFC3339.")
+	}
+	if !dueAt.After(now) {
+		return PracticeOperationResult{}, practiceError("validation_error", "Срок задания должен быть позже времени назначения.")
+	}
+	if len(input.Criteria) == 0 {
+		return PracticeOperationResult{}, practiceError("validation_error", "Добавьте хотя бы один критерий проверки.")
+	}
+	seen := make(map[string]struct{}, len(input.Criteria))
+	criteria := make([]PracticeCriterion, 0, len(input.Criteria))
+	for _, item := range input.Criteria {
+		id := strings.TrimSpace(item.ID)
+		label := strings.TrimSpace(item.Label)
+		if id == "" || label == "" {
+			return PracticeOperationResult{}, practiceError("validation_error", "У каждого критерия должны быть id и название.")
+		}
+		if _, duplicate := seen[id]; duplicate {
+			return PracticeOperationResult{}, practiceError("validation_error", fmt.Sprintf("Критерий %q передан повторно.", id))
+		}
+		seen[id] = struct{}{}
+		criteria = append(criteria, PracticeCriterion{ID: id, Label: label, Required: item.Required, Passed: false})
+	}
+
+	id := fmt.Sprintf("PT-%d", now.UnixNano())
+	if _, exists := store.byID[id]; exists {
+		return PracticeOperationResult{}, practiceError("already_exists", "Не удалось создать уникальный идентификатор задания. Повторите действие.")
+	}
+	timestamp := now.UTC().Format(time.RFC3339Nano)
+	task := &PracticalTask{
+		ID: id, RootTaskID: id, Employee: employee, KitCode: kitCode, Title: title,
+		AttemptNumber: 1, Status: "assigned", StatusLabel: "Назначено",
+		AssignedAt: now.UTC().Format("2006-01-02"), DueAt: dueAt.UTC().Format(time.RFC3339),
+		CriteriaVersion: criteriaVersion, Evidence: []PracticeEvidence{}, Criteria: criteria,
+		AssignedReviewer: actor, Assessments: []PracticeAssessment{},
+		ReviewHistory: []map[string]any{}, CurrentReview: nil, Version: 1,
+		AuditTrail: []map[string]any{{
+			"type": "practice_task_assigned", "actorId": actor.ID, "at": timestamp,
+		}},
+	}
+	store.appendLocked(task)
+	return PracticeOperationResult{
+		OperationID: fmt.Sprintf("practice-assignment-%d", now.UnixNano()),
+		Status: "completed", EntityID: id, Version: 1, EmployeeID: employee.ID,
+	}, nil
+}
+
+// SubmitAttempt accepts one immutable employee submission and moves it to master review.
+func (store *PracticalTaskStore) SubmitAttempt(id string, input PracticeSubmissionInput, actor ReviewActor, now time.Time) (PracticeOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+
+	index, exists := store.byID[id]
+	if !exists {
+		return PracticeOperationResult{}, practiceError("not_found", fmt.Sprintf("practical task %q not found", id))
+	}
+	task := store.tasks[index]
+	if actor.ID == "" || actor.Role == "" {
+		return PracticeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if actor.Role != "employee" || actor.ID != task.Employee.ID {
+		return PracticeOperationResult{}, practiceError("forbidden", "Отправить попытку может только сотрудник, которому назначено задание.")
+	}
+	if input.ExpectedVersion != task.Version {
+		return PracticeOperationResult{}, practiceError("version_conflict", "Задание было изменено. Обновите данные и повторите действие.")
+	}
+	if task.Status != "assigned" && task.Status != "in_progress" {
+		return PracticeOperationResult{}, practiceError("version_conflict", "Попытка уже отправлена и не может быть изменена.")
+	}
+	comment := strings.TrimSpace(input.Comment)
+	if comment == "" {
+		return PracticeOperationResult{}, practiceError("validation_error", "Комментарий к выполненной практике обязателен.")
+	}
+	if len(input.Evidence) < 1 || len(input.Evidence) > 5 {
+		return PracticeOperationResult{}, practiceError("validation_error", "Приложите от 1 до 5 фотографий.")
+	}
+	for _, evidence := range input.Evidence {
+		if evidence.ID == "" || evidence.URL == "" || evidence.Type != "image" || evidence.SizeBytes < 1 {
+			return PracticeOperationResult{}, practiceError("validation_error", "Некорректные данные фотографии.")
+		}
+		switch evidence.MimeType {
+		case "image/jpeg", "image/png", "image/webp":
+		default:
+			return PracticeOperationResult{}, practiceError("validation_error", "Допустимы фотографии JPEG, PNG или WebP.")
+		}
+	}
+
+	timestamp := now.UTC().Format(time.RFC3339Nano)
+	task.Evidence = append([]PracticeEvidence(nil), input.Evidence...)
+	task.DraftComment = comment
+	task.Status = "awaiting_review"
+	task.StatusLabel = "На проверке"
+	task.Version++
+	task.AuditTrail = append(task.AuditTrail, map[string]any{
+		"type": "submission_created", "actorId": actor.ID, "at": timestamp,
+		"evidenceCount": len(task.Evidence),
+	})
+	return PracticeOperationResult{
+		OperationID: fmt.Sprintf("practice-submission-%d", now.UnixNano()),
+		Status: "completed", EntityID: task.ID, Version: task.Version,
+		EmployeeID: task.Employee.ID, PreviousStatus: "assigned",
+	}, nil
 }
 
 // SubmitReview creates or revises an assessment after enforcing the agreed domain rules.

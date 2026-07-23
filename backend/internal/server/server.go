@@ -9,10 +9,15 @@ import (
 	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
 	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
+	"github.com/wearminsk-collab/wrapper/backend/internal/localmedia"
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow) *http.Server {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow) (*http.Server, error) {
+	mediaStore, err := localmedia.New(cfg.UploadDirectory)
+	if err != nil {
+		return nil, err
+	}
 	mux := http.NewServeMux()
 	authenticator := auth.MultiAuthenticator{
 		auth.NewStaticTokenAuthenticator(cfg.DevMasterToken, auth.Actor{
@@ -20,6 +25,9 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		}),
 		auth.NewStaticTokenAuthenticator(cfg.DevHRToken, auth.Actor{
 			ID: cfg.DevHRID, Role: "hr", DisplayName: cfg.DevHRName,
+		}),
+		auth.NewStaticTokenAuthenticator(cfg.DevEmployeeToken, auth.Actor{
+			ID: cfg.DevEmployeeID, Role: "employee", DisplayName: cfg.DevEmployeeName,
 		}),
 	}
 	mux.Handle("/health", withCORS(cfg.AllowedOrigin, &handler.HealthHandler{
@@ -67,6 +75,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
+	mux.Handle("/api/v1/employees/{id}/practical-task-assignments", withCORS(cfg.AllowedOrigin, &handler.PracticalTaskAssignmentHandler{
+		Workflow:        workflow,
+		Authenticator:   authenticator,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
 	mux.Handle("/api/v1/practical-tasks/{id}", withCORS(cfg.AllowedOrigin, &handler.PracticalTaskHandler{
 		Store:           tasks,
 		ContractVersion: cfg.ContractVersion,
@@ -78,21 +92,29 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
+	mux.Handle("/api/v1/practical-tasks/{id}/submissions", withCORS(cfg.AllowedOrigin, &handler.PracticeSubmissionHandler{
+		Workflow:        workflow,
+		Authenticator:   authenticator,
+		Media:           mediaStore,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
 	mux.Handle("/api/v1/practical-tasks/{id}/confirmation-cancellations", withCORS(cfg.AllowedOrigin, &handler.PracticeCancellationHandler{
 		Workflow:        workflow,
 		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
+	mux.Handle("/api/v1/evidence/{id}", withCORS(cfg.AllowedOrigin, &handler.EvidenceHandler{Media: mediaStore}))
 
 	return &http.Server{
 		Addr:              ":" + strconv.Itoa(cfg.Port),
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       15 * time.Second,
-		WriteTimeout:      15 * time.Second,
+		ReadTimeout:       60 * time.Second,
+		WriteTimeout:      30 * time.Second,
 		IdleTimeout:       60 * time.Second,
-	}
+	}, nil
 }
 
 func withCORS(allowedOrigin string, next http.Handler) http.Handler {

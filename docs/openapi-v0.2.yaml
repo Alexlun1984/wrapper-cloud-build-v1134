@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 0.5.0
+  version: 0.8.0
   description: >-
     Integration contract for the frontend screens and persistent employee onboarding,
-    practice, attestation and coefficient writes. Each mutation and its immutable
+    manual practice assignment, local photo submission, attestation and coefficient writes. Each mutation and its immutable
     audit event are committed in one DuckDB transaction. Mutations require a
     role-specific development Bearer token whose actor is resolved by the backend.
     The static token mode must be replaced by a trusted identity provider before
@@ -167,6 +167,31 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /employees/{employeeId}/practical-task-assignments:
+    post:
+      operationId: assignPracticalTask
+      summary: Manually assign a practical task as a master
+      description: Only one open practical task is allowed for an employee.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PracticalTaskAssignmentInput" }
+      responses:
+        "201":
+          description: Task and employee projection persisted with audit events
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PracticeOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /practical-tasks/{taskId}:
     get:
       operationId: getPracticalTask
@@ -208,6 +233,49 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /practical-tasks/{taskId}/submissions:
+    post:
+      operationId: submitPracticeAttempt
+      summary: Submit one immutable employee attempt with photos and a comment
+      description: >-
+        The Bearer token must resolve to the employee assigned to the task. Accepts
+        one to five JPEG, PNG or WebP files, each no larger than 10 MiB. A submitted
+        attempt cannot be edited or resubmitted.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TaskId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [comment, expectedVersion, photos]
+              properties:
+                comment: { type: string, minLength: 1 }
+                expectedVersion: { type: integer, minimum: 1 }
+                photos:
+                  type: array
+                  minItems: 1
+                  maxItems: 5
+                  items:
+                    type: string
+                    format: binary
+            encoding:
+              photos:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        "201":
+          description: Submission metadata and employee projection persisted with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PracticeOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /practical-tasks/{taskId}/confirmation-cancellations:
     post:
       operationId: cancelPracticeConfirmation
@@ -232,6 +300,24 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /evidence/{evidenceId}:
+    get:
+      operationId: getEvidence
+      summary: Read a locally stored pilot photograph by opaque ID
+      parameters:
+        - $ref: "#/components/parameters/EvidenceId"
+      responses:
+        "200":
+          description: Photograph bytes
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+            image/webp:
+              schema: { type: string, format: binary }
+        "404":
+          description: Evidence not found
 components:
   securitySchemes:
     devBearerAuth:
@@ -239,7 +325,7 @@ components:
       scheme: bearer
       bearerFormat: opaque development token
       description: >-
-        Local integration only. The backend maps master and HR tokens to configured
+        Local integration only. The backend maps master, HR and employee tokens to configured
         actors; production must use a trusted IdP-issued token.
   parameters:
     EmployeeId:
@@ -252,6 +338,13 @@ components:
       in: path
       required: true
       schema: { type: string }
+    EvidenceId:
+      name: evidenceId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^EV-[a-f0-9]{32}$"
   responses:
     BadRequest:
       description: Invalid filter value
@@ -316,6 +409,16 @@ components:
         label: { type: string }
         required: { type: boolean }
         passed: { type: boolean }
+    PracticeEvidence:
+      type: object
+      required: [id, type, label, mimeType, url, sizeBytes]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [image] }
+        label: { type: string }
+        mimeType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        url: { type: string, pattern: "^/api/v1/evidence/" }
+        sizeBytes: { type: integer, minimum: 1, maximum: 10485760 }
     PracticalTask:
       type: object
       required: [id, employee, attemptNumber, status, criteria, assignedReviewer, version]
@@ -332,7 +435,8 @@ components:
           items: { $ref: "#/components/schemas/PracticeCriterion" }
         evidence:
           type: array
-          items: { type: object, additionalProperties: true }
+          maxItems: 5
+          items: { $ref: "#/components/schemas/PracticeEvidence" }
         assignedReviewer: { type: object, additionalProperties: true }
         assessments:
           type: array
@@ -418,6 +522,28 @@ components:
         plannedEndDate: { type: string, format: date }
         position: { type: integer, minimum: 1 }
         total: { type: integer, minimum: 1 }
+        expectedVersion: { type: integer, minimum: 1 }
+    PracticeCriterionDefinition:
+      type: object
+      required: [id, label, required]
+      additionalProperties: false
+      properties:
+        id: { type: string, minLength: 1 }
+        label: { type: string, minLength: 1 }
+        required: { type: boolean }
+    PracticalTaskAssignmentInput:
+      type: object
+      required: [title, kitCode, dueAt, criteriaVersion, criteria, expectedVersion]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1 }
+        kitCode: { type: string, minLength: 1 }
+        dueAt: { type: string, format: date-time }
+        criteriaVersion: { type: string, minLength: 1 }
+        criteria:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/PracticeCriterionDefinition" }
         expectedVersion: { type: integer, minimum: 1 }
     NextAttempt:
       type: object

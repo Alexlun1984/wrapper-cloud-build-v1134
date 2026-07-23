@@ -171,6 +171,55 @@ func TestPracticalTaskStoreCancelsConfirmation(t *testing.T) {
 	}
 }
 
+func TestAssignAndSubmitAttemptIsImmutable(t *testing.T) {
+	store := NewEmptyPracticalTaskStore()
+	now := time.Date(2026, time.July, 23, 12, 0, 0, 0, time.UTC)
+	master := ReviewActor{ID: "MASTER-02", Role: "master", DisplayName: "Мастер-02"}
+	assigned, err := store.AssignTask(TaskEmployee{ID: "EMP-02", DisplayName: "Сотрудник-02"}, PracticalTaskAssignmentInput{
+		Title: "Оклейка элемента", KitCode: "K2.1", DueAt: now.Add(48 * time.Hour).Format(time.RFC3339),
+		CriteriaVersion: "v1", ExpectedVersion: 2,
+		Criteria: []PracticeCriterionDefinition{{ID: "quality", Label: "Качество", Required: true}},
+	}, master, now)
+	if err != nil {
+		t.Fatalf("assign task: %v", err)
+	}
+	if assigned.EntityID == "" || assigned.Version != 1 {
+		t.Fatalf("unexpected assignment result: %+v", assigned)
+	}
+	submitted, err := store.SubmitAttempt(assigned.EntityID, PracticeSubmissionInput{
+		Comment: "Работа выполнена",
+		Evidence: []PracticeEvidence{{
+			ID: "EV-001", Type: "image", Label: "result.png", MimeType: "image/png",
+			URL: "/api/v1/evidence/EV-001", SizeBytes: 128,
+		}},
+		ExpectedVersion: 1,
+	}, ReviewActor{ID: "EMP-02", Role: "employee", DisplayName: "Сотрудник-02"}, now.Add(time.Hour))
+	if err != nil {
+		t.Fatalf("submit attempt: %v", err)
+	}
+	if submitted.Version != 2 {
+		t.Fatalf("submission version = %d, want 2", submitted.Version)
+	}
+	raw, ok := store.Get(assigned.EntityID)
+	if !ok {
+		t.Fatal("submitted task not found")
+	}
+	var task PracticalTask
+	if err := json.Unmarshal(raw, &task); err != nil {
+		t.Fatalf("decode submitted task: %v", err)
+	}
+	if task.Status != "awaiting_review" || len(task.Evidence) != 1 || task.DraftComment != "Работа выполнена" {
+		t.Fatalf("unexpected submitted task: %+v", task)
+	}
+	_, err = store.SubmitAttempt(assigned.EntityID, PracticeSubmissionInput{
+		Comment: "Повторная отправка", Evidence: task.Evidence, ExpectedVersion: 2,
+	}, ReviewActor{ID: "EMP-02", Role: "employee"}, now.Add(2*time.Hour))
+	var domainError *PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != "version_conflict" {
+		t.Fatalf("resubmission error = %v, want version_conflict", err)
+	}
+}
+
 func containsJSONField(payload []byte, field string) bool {
 	for index := 0; index+len(field) <= len(payload); index++ {
 		if string(payload[index:index+len(field)]) == field {

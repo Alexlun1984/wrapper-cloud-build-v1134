@@ -22,6 +22,9 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.DevHRID != "HR-01" || cfg.DevHRToken == "" || cfg.DevHRToken == cfg.DevMasterToken {
 		t.Fatalf("unexpected HR auth defaults: %+v", cfg)
 	}
+	if cfg.DevEmployeeID != "EMP-TEST-002" || cfg.DevEmployeeToken == "" || cfg.DevEmployeeToken == cfg.DevMasterToken || cfg.UploadDirectory != "../data/uploads" {
+		t.Fatalf("unexpected employee/media defaults: %+v", cfg)
+	}
 	if cfg.StorageMode != "duckdb" || cfg.DatabasePath != "../data/wrapper.duckdb" || !cfg.SeedFixtures || cfg.TenantID != "TENANT-DEMO" {
 		t.Fatalf("unexpected storage defaults: %+v", cfg)
 	}
@@ -59,8 +62,12 @@ func TestLoadReadsOverrides(t *testing.T) {
 		"DEV_HR_TOKEN":                 "test-hr-token-123456",
 		"DEV_HR_ID":                    "HR-TEST",
 		"DEV_HR_NAME":                  "Тестовый HR",
+		"DEV_EMPLOYEE_TOKEN":           "test-employee-token-123",
+		"DEV_EMPLOYEE_ID":              "EMP-TEST",
+		"DEV_EMPLOYEE_NAME":            "Тестовый сотрудник",
 		"STORAGE_MODE":                 "fixture",
 		"DATABASE_PATH":                "test.duckdb",
+		"UPLOAD_DIRECTORY":             "test-uploads",
 		"TENANT_ID":                    "TENANT-TEST",
 		"SEED_FIXTURES":                "false",
 	}
@@ -68,7 +75,7 @@ func TestLoadReadsOverrides(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load overrides: %v", err)
 	}
-	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" || cfg.PracticalTasksFixturePath != "tasks-test.json" || cfg.DevMasterID != "MASTER-TEST" || cfg.DevHRID != "HR-TEST" || cfg.StorageMode != "fixture" || cfg.SeedFixtures {
+	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" || cfg.PracticalTasksFixturePath != "tasks-test.json" || cfg.DevMasterID != "MASTER-TEST" || cfg.DevHRID != "HR-TEST" || cfg.DevEmployeeID != "EMP-TEST" || cfg.UploadDirectory != "test-uploads" || cfg.StorageMode != "fixture" || cfg.SeedFixtures {
 		t.Fatalf("unexpected overrides: %+v", cfg)
 	}
 }
@@ -82,6 +89,11 @@ func TestLoadRejectsUnsafeAuthenticationConfiguration(t *testing.T) {
 		{"DEV_HR_TOKEN": "short"},
 		{"DEV_HR_ID": " "},
 		{"DEV_HR_TOKEN": "local-master-02-token"},
+		{"DEV_EMPLOYEE_TOKEN": "short"},
+		{"DEV_EMPLOYEE_ID": " "},
+		{"DEV_EMPLOYEE_TOKEN": "local-master-02-token"},
+		{"DEV_EMPLOYEE_TOKEN": "local-hr-01-token"},
+		{"UPLOAD_DIRECTORY": " "},
 		{"STORAGE_MODE": "unknown"},
 		{"TENANT_ID": " "},
 		{"SEED_FIXTURES": "sometimes"},

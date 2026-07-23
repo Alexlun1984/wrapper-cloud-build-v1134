@@ -10,8 +10,8 @@ import (
 const (
 	defaultPort                  = 8080
 	defaultEnv                   = "development"
-	defaultVersion               = "0.5.0"
-	defaultContractVersion       = "development-draft-2026-07-23-v5"
+	defaultVersion               = "0.8.0"
+	defaultContractVersion       = "development-draft-2026-07-23-v6"
 	defaultEmployeesFixture      = "../data/fixtures/employees.json"
 	defaultPracticalTasksFixture = "../data/fixtures/practical-tasks.json"
 	defaultAllowedOrigin         = "http://localhost:3000"
@@ -26,6 +26,10 @@ const (
 	defaultDevHRToken            = "local-hr-01-token"
 	defaultDevHRID               = "HR-01"
 	defaultDevHRName             = "HR-01"
+	defaultDevEmployeeToken      = "local-employee-02-token"
+	defaultDevEmployeeID         = "EMP-TEST-002"
+	defaultDevEmployeeName       = "Сотрудник-02"
+	defaultUploadDirectory       = "../data/uploads"
 )
 
 // Config holds runtime settings loaded from environment variables.
@@ -44,8 +48,12 @@ type Config struct {
 	DevHRToken                string
 	DevHRID                   string
 	DevHRName                 string
+	DevEmployeeToken          string
+	DevEmployeeID             string
+	DevEmployeeName           string
 	StorageMode               string
 	DatabasePath              string
+	UploadDirectory           string
 	TenantID                  string
 	SeedFixtures              bool
 }
@@ -83,8 +91,12 @@ func load(getenv func(string) string) (Config, error) {
 		DevHRToken:                valueOrDefault(getenv("DEV_HR_TOKEN"), defaultDevHRToken),
 		DevHRID:                   valueOrDefault(getenv("DEV_HR_ID"), defaultDevHRID),
 		DevHRName:                 valueOrDefault(getenv("DEV_HR_NAME"), defaultDevHRName),
+		DevEmployeeToken:          valueOrDefault(getenv("DEV_EMPLOYEE_TOKEN"), defaultDevEmployeeToken),
+		DevEmployeeID:             valueOrDefault(getenv("DEV_EMPLOYEE_ID"), defaultDevEmployeeID),
+		DevEmployeeName:           valueOrDefault(getenv("DEV_EMPLOYEE_NAME"), defaultDevEmployeeName),
 		StorageMode:               valueOrDefault(getenv("STORAGE_MODE"), defaultStorageMode),
 		DatabasePath:              valueOrDefault(getenv("DATABASE_PATH"), defaultDatabasePath),
+		UploadDirectory:           valueOrDefault(getenv("UPLOAD_DIRECTORY"), defaultUploadDirectory),
 		TenantID:                  valueOrDefault(getenv("TENANT_ID"), defaultTenantID),
 		SeedFixtures:              defaultSeedFixtures,
 	}
@@ -137,6 +149,21 @@ func validate(cfg Config) error {
 	}
 	if strings.TrimSpace(cfg.DevHRID) == "" || strings.TrimSpace(cfg.DevHRName) == "" {
 		return fmt.Errorf("DEV_HR_ID and DEV_HR_NAME must not be empty")
+	}
+	if len(cfg.DevEmployeeToken) < 16 {
+		return fmt.Errorf("DEV_EMPLOYEE_TOKEN must contain at least 16 characters")
+	}
+	if fields := strings.Fields(cfg.DevEmployeeToken); len(fields) != 1 || fields[0] != cfg.DevEmployeeToken {
+		return fmt.Errorf("DEV_EMPLOYEE_TOKEN must not contain whitespace")
+	}
+	if cfg.DevEmployeeToken == cfg.DevMasterToken || cfg.DevEmployeeToken == cfg.DevHRToken {
+		return fmt.Errorf("DEV_EMPLOYEE_TOKEN must be different from master and HR tokens")
+	}
+	if strings.TrimSpace(cfg.DevEmployeeID) == "" || strings.TrimSpace(cfg.DevEmployeeName) == "" {
+		return fmt.Errorf("DEV_EMPLOYEE_ID and DEV_EMPLOYEE_NAME must not be empty")
+	}
+	if strings.TrimSpace(cfg.UploadDirectory) == "" {
+		return fmt.Errorf("UPLOAD_DIRECTORY must not be empty")
 	}
 	return nil
 }

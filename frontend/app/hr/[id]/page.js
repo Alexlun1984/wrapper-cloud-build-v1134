@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmployeeProgressionClient } from "@/components/EmployeeProgressionClient";
+import { PracticeAssignmentClient } from "@/components/PracticeAssignmentClient";
 import { Icon } from "@/components/Icons";
 import { Progress } from "@/components/Progress";
 import { StatusPill } from "@/components/StatusPill";
@@ -41,6 +42,8 @@ export default async function EmployeeCardPage({ params }) {
             <Progress value={employee.stage.progressPercent} label="Прогресс этапа" />
             <div className="profile-facts"><div><span>Плановая дата</span><strong>{formatDate(employee.stage.plannedEndDate)}</strong></div><div><span>Текущий коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div><div><span>Целевой</span><strong>{formatCoefficient(employee.coefficient.target)}</strong></div><div><span>Практика</span><strong>{employee.practice.statusLabel}</strong></div></div>
           </section>
+
+          <PracticeAssignmentClient employee={employee} />
 
           <EmployeeProgressionClient employee={employee} />
 

@@ -22,6 +22,8 @@ type PracticalTaskRepository interface {
 
 // PracticeWorkflow owns the complete write transaction for a practice operation.
 type PracticeWorkflow interface {
+	AssignTask(employeeID string, input fixture.PracticalTaskAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error)
+	SubmitAttempt(id string, input fixture.PracticeSubmissionInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error)
 	SubmitReview(id string, input fixture.PracticeReviewInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error)
 	CancelConfirmation(id string, input fixture.ConfirmationCancellationInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error)
 }

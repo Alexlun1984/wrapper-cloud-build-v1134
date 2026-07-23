@@ -143,3 +143,35 @@ test("HR создаёт сотрудника, назначает этап и п�
     plannedEndDate: "2030-01-01", position: 1, total: 5, expectedVersion: 1,
   }, hr), (error) => error.code === "version_conflict");
 });
+
+test("мастер назначает практику, сотрудник отправляет неизменяемую попытку", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const assignment = (await repository.assignPracticalTask("EMP-TEST-001", {
+    title: "Оклейка элемента",
+    kitCode: "K2.1",
+    dueAt: "2099-12-31T18:00:00Z",
+    criteriaVersion: "v1",
+    criteria: [{ id: "quality", label: "Качество", required: true }],
+    expectedVersion: 1,
+  }, master2)).data;
+  const photo = new Blob(["synthetic-image"], { type: "image/png" });
+  Object.defineProperties(photo, {
+    name: { value: "result.png" },
+    lastModified: { value: 1 },
+  });
+  const submission = (await repository.submitPracticeAttempt(assignment.entityId, {
+    comment: "Работа выполнена, результат приложен.",
+    photos: [photo],
+    expectedVersion: assignment.version,
+  })).data;
+  const task = (await repository.getPracticalTask(assignment.entityId)).data;
+
+  assert.equal(submission.version, 2);
+  assert.equal(task.status, "awaiting_review");
+  assert.equal(task.evidence.length, 1);
+  await assert.rejects(repository.submitPracticeAttempt(task.id, {
+    comment: "Повторная отправка",
+    photos: [photo],
+    expectedVersion: task.version,
+  }), (error) => error.code === "version_conflict");
+});

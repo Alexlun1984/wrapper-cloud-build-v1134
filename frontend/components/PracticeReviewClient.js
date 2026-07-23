@@ -8,6 +8,12 @@ import { OperationStatus, PracticeDecision } from "@/lib/api/statuses";
 import { formatDate, formatDateTime } from "@/lib/formatters";
 import { Icon } from "./Icons";
 
+function evidenceUrl(path) {
+  if (!path) return "";
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1").replace(/\/api\/v1\/?$/, "");
+  return `${apiBase}${path}`;
+}
+
 export function PracticeReviewClient({ task }) {
   const [checked, setChecked] = useState(() => Object.fromEntries(task.criteria.map((criterion) => [criterion.id, criterion.passed])));
   const [score, setScore] = useState(() => task.currentReview?.score ?? Math.round((task.criteria.filter((criterion) => criterion.passed).length / task.criteria.length) * 100));
@@ -78,13 +84,16 @@ export function PracticeReviewClient({ task }) {
         {task.evidence.length > 0 ? (
           <div className="evidence-grid">
             {task.evidence.map((item, index) => (
-              <button className="evidence-card" type="button" key={`${item.label}-${index}`}>
-                <span className="evidence-preview"><Icon name={item.type === "video" ? "video" : "image"} size={26} /></span>
-                <span><strong>{item.label}</strong><small>{item.type === "video" ? "Видео" : "Фото"} · синтетический файл</small></span>
-              </button>
+              <a className="evidence-card" href={evidenceUrl(item.url) || undefined} target={item.url ? "_blank" : undefined} rel={item.url ? "noreferrer" : undefined} key={`${item.label}-${index}`}>
+                <span className="evidence-preview">
+                  {item.url ? <img src={evidenceUrl(item.url)} alt={item.label || `Фото ${index + 1}`} /> : <Icon name={item.type === "video" ? "video" : "image"} size={26} />}
+                </span>
+                <span><strong>{item.label}</strong><small>{item.type === "video" ? "Видео" : "Фото"}{item.sizeBytes ? ` · ${(item.sizeBytes / (1024 * 1024)).toFixed(1)} МБ` : " · синтетический файл"}</small></span>
+              </a>
             ))}
           </div>
         ) : <div className="empty-inline"><strong>Материалы ещё не загружены</strong><span>Задание назначено, но сотрудник не отправил попытку.</span></div>}
+        {task.draftComment && <div className="employee-submission-comment"><span className="eyebrow">Комментарий сотрудника</span><p>{task.draftComment}</p></div>}
 
         <div className="divider" />
         <div className="section-heading"><div><span className="eyebrow">Версия {task.criteriaVersion}</span><h2>Критерии проверки</h2></div><span className="criteria-score">{checkedCount}/{task.criteria.length}</span></div>
@@ -126,7 +135,7 @@ export function PracticeReviewClient({ task }) {
         </div>}
 
         {isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Текущий источник данных работает только для чтения.</span></div>}
-        {usesDevelopmentBearerToken && operation.status === OperationStatus.IDLE && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Dev-режим API v0.5: результат сохраняется в DuckDB с аудитом, а мастер определяется по локальному Bearer-токену. Для production потребуется корпоративный SSO/IdP.</span></div>}
+        {usesDevelopmentBearerToken && operation.status === OperationStatus.IDLE && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Dev-режим API v0.8: результат сохраняется в DuckDB с аудитом, а мастер определяется по локальному Bearer-токену. Для production потребуется корпоративный SSO/IdP.</span></div>}
         {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем решение…</span></div>}
         {(operation.status === OperationStatus.FAILED || operation.status === OperationStatus.CONFLICT) && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.error}</span></div>}
         {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.data.cancelled ? `Подтверждение отменено. Версия ${operation.data.version}.` : <>{operation.data.effectiveDecision === PracticeDecision.CONFIRMED ? "Практика подтверждена" : "Проверка не пройдена"}. Итоговая оценка: {operation.data.effectiveScore}/100. {operation.data.nextAttempt ? `Создана новая попытка № ${operation.data.nextAttempt.attemptNumber} (${operation.data.nextAttempt.id}).` : ""} Версия {operation.data.version}.</>}</span></div>}

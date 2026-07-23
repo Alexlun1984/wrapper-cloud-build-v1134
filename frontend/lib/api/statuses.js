@@ -89,6 +89,16 @@ export const statusLabels = Object.freeze({
 });
 
 export const businessRules = Object.freeze({
+  practiceSubmission: Object.freeze({
+    assignedByRole: UserRole.MASTER,
+    submittedByRole: UserRole.EMPLOYEE,
+    minimumFiles: 1,
+    maximumFiles: 5,
+    maximumFileBytes: 10 * 1024 * 1024,
+    allowedMimeTypes: Object.freeze(["image/jpeg", "image/png", "image/webp"]),
+    commentRequired: true,
+    editableAfterSubmission: false,
+  }),
   practiceReview: Object.freeze({
     allowedReviewerRoles: Object.freeze([UserRole.MASTER]),
     assignedReviewerOnly: true,

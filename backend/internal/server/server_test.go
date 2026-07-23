@@ -23,13 +23,17 @@ func TestServerRegistersEmployeesAndCORS(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new task store: %v", err)
 	}
-	srv := New(config.Config{
+	srv, err := New(config.Config{
 		Port:            8080,
 		Version:         "test",
 		Env:             "test",
 		ContractVersion: "contract-test",
 		AllowedOrigin:   "http://localhost:3000",
+		UploadDirectory: t.TempDir(),
 	}, store, tasks, fixture.NewPracticeWorkflow(tasks, store), store)
+	if err != nil {
+		t.Fatalf("new server: %v", err)
+	}
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/employees", nil)
 	rec := httptest.NewRecorder()
@@ -63,10 +67,14 @@ func TestServerRegistersPracticeWriteRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new task store: %v", err)
 	}
-	srv := New(config.Config{
+	srv, err := New(config.Config{
 		Port: 8080, ContractVersion: "contract-v0.2", AllowedOrigin: "http://localhost:3000",
 		DevMasterToken: "test-master-token", DevMasterID: "MASTER-1", DevMasterName: "Мастер-01",
+		UploadDirectory: t.TempDir(),
 	}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	if err != nil {
+		t.Fatalf("new server: %v", err)
+	}
 	body := []byte(`{"decision":"confirmed","criteria":[{"id":"safe","passed":true}],"score":90,"comment":"","expectedVersion":1}`)
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/practical-tasks/PT-1/reviews", bytes.NewReader(body))
 	request.Header.Set("Authorization", "Bearer test-master-token")
@@ -91,7 +99,10 @@ func TestServerRegistersReadOnlyDetailRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new task store: %v", err)
 	}
-	srv := New(config.Config{Port: 8080, ContractVersion: "contract-test", AllowedOrigin: "http://localhost:3000"}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	srv, err := New(config.Config{Port: 8080, ContractVersion: "contract-test", AllowedOrigin: "http://localhost:3000", UploadDirectory: t.TempDir()}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	if err != nil {
+		t.Fatalf("new server: %v", err)
+	}
 
 	for _, path := range []string{
 		"/api/v1/employees/EMP-1",
@@ -126,8 +137,12 @@ func TestServerRegistersAttestationAndCoefficientRoutes(t *testing.T) {
 		Port: 8080, ContractVersion: "contract-v0.4", AllowedOrigin: "http://localhost:3000",
 		DevMasterToken: "test-master-token", DevMasterID: "MASTER-1", DevMasterName: "Мастер-01",
 		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
+		UploadDirectory: t.TempDir(),
 	}
-	srv := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	if err != nil {
+		t.Fatalf("new server: %v", err)
+	}
 	tests := []struct {
 		path, token, body string
 	}{
@@ -157,8 +172,12 @@ func TestServerRegistersEmployeeOnboardingRoutes(t *testing.T) {
 		Port: 8080, ContractVersion: "contract-v0.5", AllowedOrigin: "http://localhost:3000",
 		DevMasterToken: "test-master-token", DevMasterID: "MASTER-1", DevMasterName: "Мастер-01",
 		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
+		UploadDirectory: t.TempDir(),
 	}
-	srv := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	if err != nil {
+		t.Fatalf("new server: %v", err)
+	}
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/employees", bytes.NewBufferString(
 		`{"id":"EMP-2026-011","displayName":"Сотрудник-11","branchId":"MSQ-01","employmentStatus":"стажёр","jobTitle":"оклейщик","initialCoefficient":0}`,
 	))

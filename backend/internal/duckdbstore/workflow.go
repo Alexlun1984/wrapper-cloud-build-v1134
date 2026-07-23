@@ -41,7 +41,7 @@ type taskDocument struct {
 // SubmitReview persists the task mutation, employee projection and immutable
 // audit events in one transaction.
 func (store *Store) SubmitReview(id string, input fixture.PracticeReviewInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error) {
-	return store.runPracticeOperation(id, actor, now, func(tasks *fixture.PracticalTaskStore) (fixture.PracticeOperationResult, error) {
+	return store.runPracticeOperation(id, "practice_review", actor, now, func(tasks *fixture.PracticalTaskStore) (fixture.PracticeOperationResult, error) {
 		return tasks.SubmitReview(id, input, actor, now)
 	}, func(employees *fixture.EmployeeStore, result fixture.PracticeOperationResult) error {
 		return employees.ApplyPracticeReview(result.EmployeeID, result.PreviousStatus, result.EffectiveDecision)
@@ -60,7 +60,7 @@ func (store *Store) SubmitReview(id string, input fixture.PracticeReviewInput, a
 // CancelConfirmation persists a cancellation and its employee projection and
 // audit events in the same transaction.
 func (store *Store) CancelConfirmation(id string, input fixture.ConfirmationCancellationInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error) {
-	return store.runPracticeOperation(id, actor, now, func(tasks *fixture.PracticalTaskStore) (fixture.PracticeOperationResult, error) {
+	return store.runPracticeOperation(id, "confirmation_cancellation", actor, now, func(tasks *fixture.PracticalTaskStore) (fixture.PracticeOperationResult, error) {
 		return tasks.CancelConfirmation(id, input, actor, now)
 	}, func(employees *fixture.EmployeeStore, result fixture.PracticeOperationResult) error {
 		return employees.ApplyPracticeCancellation(result.EmployeeID)
@@ -69,11 +69,103 @@ func (store *Store) CancelConfirmation(id string, input fixture.ConfirmationCanc
 	})
 }
 
+// SubmitAttempt persists employee evidence metadata, employee projection and audit atomically.
+func (store *Store) SubmitAttempt(id string, input fixture.PracticeSubmissionInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error) {
+	return store.runPracticeOperation(id, "practice_submission", actor, now, func(tasks *fixture.PracticalTaskStore) (fixture.PracticeOperationResult, error) {
+		return tasks.SubmitAttempt(id, input, actor, now)
+	}, func(employees *fixture.EmployeeStore, result fixture.PracticeOperationResult) error {
+		return employees.ApplyPracticeSubmission(result.EmployeeID)
+	}, func(_ taskDocument, _ fixture.PracticeOperationResult) (string, map[string]any) {
+		return "submission_created", map[string]any{"evidenceCount": len(input.Evidence)}
+	})
+}
+
+// AssignTask creates a new task, updates the employee projection and records both audit events.
+func (store *Store) AssignTask(employeeID string, input fixture.PracticalTaskAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error) {
+	store.writeMu.Lock()
+	defer store.writeMu.Unlock()
+
+	ctx := context.Background()
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fixture.PracticeOperationResult{}, fmt.Errorf("begin practice assignment: %w", err)
+	}
+	defer tx.Rollback()
+
+	employeeView, beforeEmployee, employeeVersion, err := store.loadEmployeeView(ctx, tx, employeeID)
+	if err != nil {
+		return fixture.PracticeOperationResult{}, err
+	}
+	var employee fixture.TaskEmployee
+	if err := json.Unmarshal(beforeEmployee, &employee); err != nil {
+		return fixture.PracticeOperationResult{}, fmt.Errorf("decode assignment employee: %w", err)
+	}
+	if err := employeeView.ApplyPracticeAssignment(employeeID, input, actor, now); err != nil {
+		return fixture.PracticeOperationResult{}, err
+	}
+	var openTasks int
+	if err := tx.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM practical_tasks
+		WHERE tenant_id = ? AND employee_id = ? AND status NOT IN ('confirmed', 'check_failed')`,
+		store.tenantID, employeeID).Scan(&openTasks); err != nil {
+		return fixture.PracticeOperationResult{}, fmt.Errorf("check open practical tasks: %w", err)
+	}
+	if openTasks > 0 {
+		return fixture.PracticeOperationResult{}, &fixture.PracticeError{Code: "already_exists", Message: "У сотрудника уже есть незавершённое практическое задание."}
+	}
+	taskView := fixture.NewEmptyPracticalTaskStore()
+	result, err := taskView.AssignTask(employee, input, actor, now)
+	if err != nil {
+		return fixture.PracticeOperationResult{}, err
+	}
+	afterTask, ok := taskView.Get(result.EntityID)
+	if !ok {
+		return fixture.PracticeOperationResult{}, fmt.Errorf("assigned practical task %q disappeared", result.EntityID)
+	}
+	afterEmployee, ok := employeeView.Get(employeeID)
+	if !ok {
+		return fixture.PracticeOperationResult{}, fmt.Errorf("assignment employee %q disappeared", employeeID)
+	}
+
+	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, "practice_assignment", "practical_task", result.EntityID, actor, now); err != nil {
+		return fixture.PracticeOperationResult{}, err
+	}
+	if err := insertTask(ctx, tx, store.tenantID, afterTask, now, false); err != nil {
+		return fixture.PracticeOperationResult{}, fmt.Errorf("persist practical assignment: %w", err)
+	}
+	if err := updateEmployee(ctx, tx, store.tenantID, employeeID, employeeVersion, afterEmployee, now); err != nil {
+		return fixture.PracticeOperationResult{}, err
+	}
+	if err := insertAuditEvent(ctx, tx, auditEvent{
+		EventID: result.OperationID + "-task", OperationID: result.OperationID,
+		TenantID: store.tenantID, EntityType: "practical_task", EntityID: result.EntityID,
+		Action: "practice_task_assigned", Actor: actor, Before: json.RawMessage("null"), After: afterTask,
+		Metadata: map[string]any{"employeeId": employeeID}, OccurredAt: now,
+	}); err != nil {
+		return fixture.PracticeOperationResult{}, err
+	}
+	if err := insertAuditEvent(ctx, tx, auditEvent{
+		EventID: result.OperationID + "-employee", OperationID: result.OperationID,
+		TenantID: store.tenantID, EntityType: "employee", EntityID: employeeID,
+		Action: "practice_projection_updated", Actor: actor, Before: beforeEmployee, After: afterEmployee,
+		Metadata: map[string]any{"sourceTaskId": result.EntityID}, OccurredAt: now,
+	}); err != nil {
+		return fixture.PracticeOperationResult{}, err
+	}
+	if err := completeOperation(ctx, tx, store.tenantID, result.OperationID, now); err != nil {
+		return fixture.PracticeOperationResult{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return fixture.PracticeOperationResult{}, fmt.Errorf("commit practice assignment: %w", err)
+	}
+	return result, nil
+}
+
 type taskMutation func(*fixture.PracticalTaskStore) (fixture.PracticeOperationResult, error)
 type employeeMutation func(*fixture.EmployeeStore, fixture.PracticeOperationResult) error
 type auditDescription func(taskDocument, fixture.PracticeOperationResult) (string, map[string]any)
 
-func (store *Store) runPracticeOperation(id string, actor fixture.ReviewActor, now time.Time, mutateTask taskMutation, mutateEmployee employeeMutation, describe auditDescription) (fixture.PracticeOperationResult, error) {
+func (store *Store) runPracticeOperation(id, operationType string, actor fixture.ReviewActor, now time.Time, mutateTask taskMutation, mutateEmployee employeeMutation, describe auditDescription) (fixture.PracticeOperationResult, error) {
 	store.writeMu.Lock()
 	defer store.writeMu.Unlock()
 
@@ -109,10 +201,6 @@ func (store *Store) runPracticeOperation(id string, actor fixture.ReviewActor, n
 		return fixture.PracticeOperationResult{}, fmt.Errorf("mutated employee %q disappeared", result.EmployeeID)
 	}
 
-	operationType := "practice_review"
-	if result.Cancelled {
-		operationType = "confirmation_cancellation"
-	}
 	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, operationType, "practical_task", result.EntityID, actor, now); err != nil {
 		return fixture.PracticeOperationResult{}, err
 	}
@@ -159,15 +247,22 @@ func (store *Store) runPracticeOperation(id string, actor fixture.ReviewActor, n
 		}
 	}
 
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE operations SET status = 'completed', completed_at = ?
-		WHERE operation_id = ? AND tenant_id = ?`, now.UTC(), result.OperationID, store.tenantID); err != nil {
-		return fixture.PracticeOperationResult{}, fmt.Errorf("complete operation: %w", err)
+	if err := completeOperation(ctx, tx, store.tenantID, result.OperationID, now); err != nil {
+		return fixture.PracticeOperationResult{}, err
 	}
 	if err := tx.Commit(); err != nil {
 		return fixture.PracticeOperationResult{}, fmt.Errorf("commit practice operation: %w", err)
 	}
 	return result, nil
+}
+
+func completeOperation(ctx context.Context, tx *sql.Tx, tenantID, operationID string, now time.Time) error {
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE operations SET status = 'completed', completed_at = ?
+		WHERE operation_id = ? AND tenant_id = ?`, now.UTC(), operationID, tenantID); err != nil {
+		return fmt.Errorf("complete operation: %w", err)
+	}
+	return nil
 }
 
 func (store *Store) loadTaskView(ctx context.Context, tx *sql.Tx, id string) (*fixture.PracticalTaskStore, json.RawMessage, taskDocument, error) {

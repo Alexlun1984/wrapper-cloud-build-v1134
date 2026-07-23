@@ -146,3 +146,46 @@ test("HTTP repository создаёт сотрудника и назначает 
   assert.deepEqual(JSON.parse(requests[0].options.body), employee);
   assert.deepEqual(JSON.parse(requests[1].options.body), plan);
 });
+
+test("HTTP repository назначает практику мастером и отправляет multipart от сотрудника", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    apiToken: "test-master-token",
+    employeeApiToken: "test-employee-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { operationId: "op", status: "completed", entityId: "PT-1", version: requests.length }, meta: {} }, 201);
+    },
+  });
+  const assignment = {
+    title: "Оклейка элемента",
+    kitCode: "K2.1",
+    dueAt: "2099-12-31T18:00:00Z",
+    criteriaVersion: "v1",
+    criteria: [{ id: "quality", label: "Качество", required: true }],
+    expectedVersion: 2,
+  };
+  await repository.assignPracticalTask("EMP/1", assignment);
+
+  const photo = new Blob(["synthetic-image"], { type: "image/png" });
+  Object.defineProperty(photo, "name", { value: "result.png" });
+  await repository.submitPracticeAttempt("PT/1", {
+    comment: "Работа выполнена",
+    photos: [photo],
+    expectedVersion: 1,
+  });
+
+  assert.deepEqual(requests.map((item) => item.url), [
+    "http://api.test/api/v1/employees/EMP%2F1/practical-task-assignments",
+    "http://api.test/api/v1/practical-tasks/PT%2F1/submissions",
+  ]);
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-master-token");
+  assert.deepEqual(JSON.parse(requests[0].options.body), assignment);
+  assert.equal(requests[1].options.headers.Authorization, "Bearer test-employee-token");
+  assert.equal(requests[1].options.headers["Content-Type"], undefined);
+  assert.ok(requests[1].options.body instanceof FormData);
+  assert.equal(requests[1].options.body.get("comment"), "Работа выполнена");
+  assert.equal(requests[1].options.body.get("expectedVersion"), "1");
+  assert.equal(requests[1].options.body.getAll("photos").length, 1);
+});
