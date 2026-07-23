@@ -1,0 +1,256 @@
+﻿{
+    "snapshot_date":  "2026-07-23",
+    "source_host":  "vinylstudio.unicraft.org",
+    "excluded":  [
+                     "video files",
+                     "temporary download files",
+                     "signed video URLs and tokens"
+                 ],
+    "file_count":  27,
+    "total_size_bytes":  2668987,
+    "files":  [
+                  {
+                      "category":  "documents",
+                      "relative_path":  "documents/02-work-organization/003 - Документ _Должностная инструкция оклейщика_.pdf",
+                      "file_name":  "003 - Документ _Должностная инструкция оклейщика_.pdf",
+                      "extension":  "pdf",
+                      "media_type":  "application/pdf",
+                      "size_bytes":  116076,
+                      "sha256":  "359ba4734be29466f94e37d2efd6845570c53ed35cb227d660c3b83f5a50583d"
+                  },
+                  {
+                      "category":  "documents",
+                      "relative_path":  "documents/02-work-organization/006 - Документ _Принципы сотрудников производства_.pdf",
+                      "file_name":  "006 - Документ _Принципы сотрудников производства_.pdf",
+                      "extension":  "pdf",
+                      "media_type":  "application/pdf",
+                      "size_bytes":  322090,
+                      "sha256":  "7590d8fc0021645be8cf36f890f2ce04857c9264ceaa8e6fb942a9eb77e30bec"
+                  },
+                  {
+                      "category":  "documents",
+                      "relative_path":  "documents/02-work-organization/018 - Документ _Для специалиста_ (часть).pdf",
+                      "file_name":  "018 - Документ _Для специалиста_ (часть).pdf",
+                      "extension":  "pdf",
+                      "media_type":  "application/pdf",
+                      "size_bytes":  132213,
+                      "sha256":  "a7c1e1ad57eb188a9d7e85be6c4624f34d33f86fe72b01d15c3566e7b245cda3"
+                  },
+                  {
+                      "category":  "documents",
+                      "relative_path":  "documents/02-work-organization/020 - Документ _Халтуры и их последствия_.pdf",
+                      "file_name":  "020 - Документ _Халтуры и их последствия_.pdf",
+                      "extension":  "pdf",
+                      "media_type":  "application/pdf",
+                      "size_bytes":  179293,
+                      "sha256":  "8d3f3c6d726741e66fba5582c5201d7271ae91777cf8b87ddafd63c30f2a1abc"
+                  },
+                  {
+                      "category":  "documents",
+                      "relative_path":  "documents/03-tools/002 - Документ _Для специалиста_ (часть).pdf",
+                      "file_name":  "002 - Документ _Для специалиста_ (часть).pdf",
+                      "extension":  "pdf",
+                      "media_type":  "application/pdf",
+                      "size_bytes":  411973,
+                      "sha256":  "02402168b23021482e46ece362b955d1cebe0fc6f68595aa7c4b17ebbb7f8723"
+                  },
+                  {
+                      "category":  "documents",
+                      "relative_path":  "documents/04-safety/004 - Дополнительный материал _Порядок применения вложений аптечки_.pdf",
+                      "file_name":  "004 - Дополнительный материал _Порядок применения вложений аптечки_.pdf",
+                      "extension":  "pdf",
+                      "media_type":  "application/pdf",
+                      "size_bytes":  140899,
+                      "sha256":  "6aee0c57bc70bb61fb46fd6fe02e3dce26455147615b6631d87b54f64c0589fe"
+                  },
+                  {
+                      "category":  "documents",
+                      "relative_path":  "documents/04-safety/005 - Дополнительный материал _Алгоритм оказания первой помощи_.pdf",
+                      "file_name":  "005 - Дополнительный материал _Алгоритм оказания первой помощи_.pdf",
+                      "extension":  "pdf",
+                      "media_type":  "application/pdf",
+                      "size_bytes":  105742,
+                      "sha256":  "a84349efb6a5623d8c10d8d24da3c8bc19f90dd7be1a29153c90115a9a5e76e3"
+                  },
+                  {
+                      "category":  "documents",
+                      "relative_path":  "documents/07-qualification/003 - Документ _Система коэффициентов оклейщиков_.pdf",
+                      "file_name":  "003 - Документ _Система коэффициентов оклейщиков_.pdf",
+                      "extension":  "pdf",
+                      "media_type":  "application/pdf",
+                      "size_bytes":  109902,
+                      "sha256":  "361841c50b3e785a6b1e1d046b219d60de490941014c4e573bc5832ff8c62d9c"
+                  },
+                  {
+                      "category":  "documents",
+                      "relative_path":  "documents/07-qualification/004 - Документ _Положение о внутреннем обучении оклейщиков_.pdf",
+                      "file_name":  "004 - Документ _Положение о внутреннем обучении оклейщиков_.pdf",
+                      "extension":  "pdf",
+                      "media_type":  "application/pdf",
+                      "size_bytes":  233072,
+                      "sha256":  "cb03502852956696134ed98051fbb41d4a372f93c7d9df81c9a8355f12cf0382"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/118159d6-9a6b-4f14-b1c3-c9cfe0df3956.jpg",
+                      "file_name":  "118159d6-9a6b-4f14-b1c3-c9cfe0df3956.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/4396579c-4f3b-466b-a7dd-dd5d0483ccb6.jpg",
+                      "file_name":  "4396579c-4f3b-466b-a7dd-dd5d0483ccb6.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/4e447737-50fd-4eb2-934b-57b5f85475c9.jpg",
+                      "file_name":  "4e447737-50fd-4eb2-934b-57b5f85475c9.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/543f3f88-7fd9-4b86-9079-caa8d17c57ee.jpg",
+                      "file_name":  "543f3f88-7fd9-4b86-9079-caa8d17c57ee.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/55a622c5-35b2-417d-b9a9-88081da50204.jpg",
+                      "file_name":  "55a622c5-35b2-417d-b9a9-88081da50204.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/6c9e7f93-e509-4b9c-b85a-1eeed37169fc.jpg",
+                      "file_name":  "6c9e7f93-e509-4b9c-b85a-1eeed37169fc.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/728aec6e-fdf9-4b6b-8800-1ad86422acde.jpg",
+                      "file_name":  "728aec6e-fdf9-4b6b-8800-1ad86422acde.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/9a111178-94fa-455a-8241-e300d4fefc82.jpg",
+                      "file_name":  "9a111178-94fa-455a-8241-e300d4fefc82.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/a2b0dffa-5e6d-45bf-a96f-8b7708d27898.jpg",
+                      "file_name":  "a2b0dffa-5e6d-45bf-a96f-8b7708d27898.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/a568e1dc-aeee-4818-8826-a06013ed0b20.jpg",
+                      "file_name":  "a568e1dc-aeee-4818-8826-a06013ed0b20.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/d8bfe131-879c-4431-8d18-0d5cf48a63a4.jpg",
+                      "file_name":  "d8bfe131-879c-4431-8d18-0d5cf48a63a4.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/e790f6eb-1aa4-4da2-8bde-cb37f4be81fc.jpg",
+                      "file_name":  "e790f6eb-1aa4-4da2-8bde-cb37f4be81fc.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/course-covers/f44c95fc-2879-406c-94db-08a702b50dbe.jpg",
+                      "file_name":  "f44c95fc-2879-406c-94db-08a702b50dbe.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/program-cover-4ab36455-61af-447f-9ce1-c039204f7ae0.jpg",
+                      "file_name":  "program-cover-4ab36455-61af-447f-9ce1-c039204f7ae0.jpg",
+                      "extension":  "jpg",
+                      "media_type":  "image/jpeg",
+                      "size_bytes":  24893,
+                      "sha256":  "22095dd1fb981f83d732849bb1ec86840262c6a5f9aa4848d53a17a2aa5515d4"
+                  },
+                  {
+                      "category":  "images",
+                      "relative_path":  "images/svg-1",
+                      "file_name":  "svg-1",
+                      "extension":  "svg",
+                      "media_type":  "application/octet-stream",
+                      "size_bytes":  287,
+                      "sha256":  "c9da25f321af74f746286ef9ca0fdd9b49726f6833727f769f7109baef9e1064"
+                  },
+                  {
+                      "category":  "logos",
+                      "relative_path":  "logos/bg.png",
+                      "file_name":  "bg.png",
+                      "extension":  "png",
+                      "media_type":  "image/png",
+                      "size_bytes":  556956,
+                      "sha256":  "ab13776692d22425c5fb74815c6652f307e657e6c9d9b0fd742a18a33cd45cab"
+                  },
+                  {
+                      "category":  "logos",
+                      "relative_path":  "logos/certificate_gold.svg",
+                      "file_name":  "certificate_gold.svg",
+                      "extension":  "svg",
+                      "media_type":  "image/svg+xml",
+                      "size_bytes":  1429,
+                      "sha256":  "9ebf36d4812a9b4cc619e9fab40d9be1c7e47fecee2a000e9bdc20a345f680e4"
+                  },
+                  {
+                      "category":  "logos",
+                      "relative_path":  "logos/logo@2x.png",
+                      "file_name":  "logo@2x.png",
+                      "extension":  "png",
+                      "media_type":  "image/png",
+                      "size_bytes":  10553,
+                      "sha256":  "7265d21cf19a63f1253dc50623f0c0b6bd1de65d41b1731ba9ade1b3210bf593"
+                  }
+              ]
+}

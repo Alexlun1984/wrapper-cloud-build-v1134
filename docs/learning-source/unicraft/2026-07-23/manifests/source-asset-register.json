@@ -1,0 +1,198 @@
+﻿{
+    "snapshot_date":  "2026-07-23",
+    "source_host":  "vinylstudio.unicraft.org",
+    "downloaded_count":  18,
+    "failed_count":  1,
+    "assets":  [
+                   {
+                       "extraction_id":  "facc519a16726879",
+                       "name":  "logo@2x.png",
+                       "kind":  "image",
+                       "content_type":  "image/png",
+                       "source_url":  "https://dd.unicraft.org/static/branding/vinylstudio/header/logo@2x.png",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "logos/logo@2x.png",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "e03ad62ce5322755",
+                       "name":  "certificate_gold.svg",
+                       "kind":  "image",
+                       "content_type":  "image/svg+xml",
+                       "source_url":  "https://vinylstudio.unicraft.org/static/img/certificate_gold.svg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "logos/certificate_gold.svg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "d74a013985c8d3fc",
+                       "name":  "bg.png",
+                       "kind":  "image",
+                       "content_type":  "image/png",
+                       "source_url":  "https://dd.unicraft.org/static/branding/vinylstudio/header/bg.png",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "logos/bg.png",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "7cba21e66b01dec2",
+                       "name":  "4ab36455-61af-447f-9ce1-c039204f7ae0.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/plans_covers/4ab36455-61af-447f-9ce1-c039204f7ae0.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/program-cover-4ab36455-61af-447f-9ce1-c039204f7ae0.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "5571463e0e8a0c32",
+                       "name":  "6c9e7f93-e509-4b9c-b85a-1eeed37169fc.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/6c9e7f93-e509-4b9c-b85a-1eeed37169fc.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/6c9e7f93-e509-4b9c-b85a-1eeed37169fc.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "22102d3607cdadec",
+                       "name":  "4396579c-4f3b-466b-a7dd-dd5d0483ccb6.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/4396579c-4f3b-466b-a7dd-dd5d0483ccb6.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/4396579c-4f3b-466b-a7dd-dd5d0483ccb6.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "b9c203b4e2c7703b",
+                       "name":  "9a111178-94fa-455a-8241-e300d4fefc82.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/9a111178-94fa-455a-8241-e300d4fefc82.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/9a111178-94fa-455a-8241-e300d4fefc82.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "889fdc511b23a7ce",
+                       "name":  "4e447737-50fd-4eb2-934b-57b5f85475c9.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/4e447737-50fd-4eb2-934b-57b5f85475c9.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/4e447737-50fd-4eb2-934b-57b5f85475c9.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "120047d790665769",
+                       "name":  "728aec6e-fdf9-4b6b-8800-1ad86422acde.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/728aec6e-fdf9-4b6b-8800-1ad86422acde.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/728aec6e-fdf9-4b6b-8800-1ad86422acde.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "8f04ba20a6f231c7",
+                       "name":  "118159d6-9a6b-4f14-b1c3-c9cfe0df3956.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/118159d6-9a6b-4f14-b1c3-c9cfe0df3956.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/118159d6-9a6b-4f14-b1c3-c9cfe0df3956.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "85dcd905951d0edc",
+                       "name":  "a568e1dc-aeee-4818-8826-a06013ed0b20.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/a568e1dc-aeee-4818-8826-a06013ed0b20.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/a568e1dc-aeee-4818-8826-a06013ed0b20.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "9306abdd43fbb9da",
+                       "name":  "543f3f88-7fd9-4b86-9079-caa8d17c57ee.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/543f3f88-7fd9-4b86-9079-caa8d17c57ee.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/543f3f88-7fd9-4b86-9079-caa8d17c57ee.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "200adb0aa5fff86d",
+                       "name":  "f44c95fc-2879-406c-94db-08a702b50dbe.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/f44c95fc-2879-406c-94db-08a702b50dbe.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/f44c95fc-2879-406c-94db-08a702b50dbe.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "e9e887adcd84cd34",
+                       "name":  "d8bfe131-879c-4431-8d18-0d5cf48a63a4.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/d8bfe131-879c-4431-8d18-0d5cf48a63a4.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/d8bfe131-879c-4431-8d18-0d5cf48a63a4.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "f445cb5f948dbdcb",
+                       "name":  "e790f6eb-1aa4-4da2-8bde-cb37f4be81fc.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/e790f6eb-1aa4-4da2-8bde-cb37f4be81fc.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/e790f6eb-1aa4-4da2-8bde-cb37f4be81fc.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "6e609ef642dcc96f",
+                       "name":  "a2b0dffa-5e6d-45bf-a96f-8b7708d27898.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/a2b0dffa-5e6d-45bf-a96f-8b7708d27898.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/a2b0dffa-5e6d-45bf-a96f-8b7708d27898.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "c43ec59a4f8d61e8",
+                       "name":  "55a622c5-35b2-417d-b9a9-88081da50204.jpg",
+                       "kind":  "image",
+                       "content_type":  "image/jpeg",
+                       "source_url":  "https://vinylstudio.unicraft.org/public_resources/courses_covers/55a622c5-35b2-417d-b9a9-88081da50204.jpg",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/course-covers/55a622c5-35b2-417d-b9a9-88081da50204.jpg",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "5a3103969f3cf094",
+                       "name":  "svg-1",
+                       "kind":  "image",
+                       "content_type":  "image/svg+xml",
+                       "source_url":  "inline-svg:5a3103969f3cf094",
+                       "retrieval_status":  "downloaded",
+                       "repository_path":  "images/svg-1",
+                       "error":  null
+                   },
+                   {
+                       "extraction_id":  "bd254ab8d735e084",
+                       "name":  "logo.png",
+                       "kind":  "image",
+                       "content_type":  null,
+                       "source_url":  "https://dd.unicraft.org/static/branding/vinylstudio/logo.png",
+                       "retrieval_status":  "failed",
+                       "repository_path":  null,
+                       "error":  "Resource fetch failed on the source page"
+                   }
+               ]
+}
