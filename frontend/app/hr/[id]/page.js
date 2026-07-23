@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DemoAction } from "@/components/DemoAction";
+import { EmployeeProgressionClient } from "@/components/EmployeeProgressionClient";
 import { Icon } from "@/components/Icons";
 import { Progress } from "@/components/Progress";
 import { StatusPill } from "@/components/StatusPill";
@@ -42,6 +42,8 @@ export default async function EmployeeCardPage({ params }) {
             <div className="profile-facts"><div><span>Плановая дата</span><strong>{formatDate(employee.stage.plannedEndDate)}</strong></div><div><span>Текущий коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div><div><span>Целевой</span><strong>{formatCoefficient(employee.coefficient.target)}</strong></div><div><span>Практика</span><strong>{employee.practice.statusLabel}</strong></div></div>
           </section>
 
+          <EmployeeProgressionClient employee={employee} />
+
           <section className="panel">
             <div className="section-heading"><div><span className="eyebrow">Матрица развития</span><h2>Навыки</h2></div><span className="muted-count">{employee.skills.length} позиции</span></div>
             <div className="skill-table">
@@ -57,7 +59,7 @@ export default async function EmployeeCardPage({ params }) {
 
         <aside className="profile-aside">
           {employee.risk.isInRiskZone ? <section className={`risk-card risk-${employee.risk.severity}`}><div className="risk-card-icon"><Icon name="alert" /></div><span className="eyebrow">Причина сигнала</span><h2>{employee.risk.reason}</h2><dl><div><dt>Владелец</dt><dd>{employee.risk.owner}</dd></div><div><dt>Срок реакции</dt><dd>22.07.2026</dd></div></dl></section> : <section className="panel compact-panel no-risk-card"><Icon name="check" /><h2>Открытых рисков нет</h2><p>Карточка развивается по согласованному плану.</p></section>}
-          <section className="panel compact-panel action-card"><span className="eyebrow">Следующее действие</span><h2>{employee.nextStep.description}</h2><p>Сценарий: {employee.nextStep.scenario}. Ответственный — {employee.nextStep.owner}.</p><DemoAction label={employee.coefficient.eligibleAfterAttestation ? "Передать на изменение коэффициента" : "Выполнить демо-действие"} /></section>
+          <section className="panel compact-panel action-card"><span className="eyebrow">Следующее действие</span><h2>{employee.nextStep.description}</h2><p>Сценарий: {employee.nextStep.scenario}. Ответственный — {employee.nextStep.owner}.</p></section>
           {employee.coefficient.eligibleAfterAttestation && <section className="ready-note"><Icon name="spark" /><div><strong>Аттестация пройдена</strong><span>Сотрудник готов к следующему коэффициенту; изменение фиксирует уполномоченный пользователь.</span></div></section>}
         </aside>
       </div>

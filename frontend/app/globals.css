@@ -229,6 +229,26 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 .ready-note { display: flex; gap: 12px; padding: 17px; color: #1f5f48; border: 1px solid #bfe1d2; background: var(--green-bg); }
 .ready-note > div { display: grid; }
 .ready-note span { font-size: 11px; }
+.progression-panel { padding: 25px 27px; }
+.coefficient-summary { padding: 7px 10px; color: var(--blue-700); background: var(--blue-100); font-size: 11px; font-weight: 800; }
+.progression-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.progression-step { display: grid; align-content: start; gap: 14px; padding: 17px; border: 1px solid var(--line); background: #fbfcfc; }
+.progression-step-ready { border-color: #b9d9cf; background: #f5fbf8; }
+.progression-step-heading { display: flex; align-items: center; gap: 10px; }
+.progression-step-heading > div { display: grid; }
+.progression-step-heading small { color: var(--muted); font-size: 10px; }
+.progression-step-number { display: grid; width: 29px; height: 29px; flex: 0 0 auto; place-items: center; color: white; background: var(--navy-800); font-size: 12px; font-weight: 850; }
+.progression-fields { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
+.progression-fields label, .progression-comment { display: grid; gap: 6px; color: #40535e; font-size: 10px; font-weight: 750; }
+.progression-fields input, .progression-fields select, .progression-comment input, .progression-comment textarea {
+  width: 100%; min-height: 40px; padding: 8px 10px; color: var(--ink);
+  border: 1px solid var(--line); outline: 0; background: white; font: inherit; font-weight: 500;
+}
+.progression-comment textarea { resize: vertical; }
+.progression-fields input:focus, .progression-fields select:focus, .progression-comment input:focus, .progression-comment textarea:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(45,129,157,.1); }
+.progression-step .button { width: 100%; margin-top: auto; }
+.progression-step .button:disabled { opacity: .55; cursor: not-allowed; }
+.progression-lock { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--amber); font-size: 10px; }
 
 /* Practice review */
 .practice-header { margin-bottom: 20px; }
@@ -313,6 +333,7 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
   .dashboard-grid { grid-template-columns: 1fr; }
   .list-toolbar { align-items: stretch; flex-direction: column; }
   .form-grid { grid-template-columns: 1fr; }
+  .progression-steps { grid-template-columns: 1fr; }
   .result-count { align-self: flex-end; }
   .state-loading-grid { grid-template-columns: 1fr; }
 }
@@ -335,6 +356,7 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
   .profile-avatar { width: 50px; height: 50px; }
   .profile-status { justify-items: start; }
   .profile-facts { grid-template-columns: repeat(2, 1fr); }
+  .progression-fields { grid-template-columns: 1fr; }
   .profile-aside, .review-aside { grid-template-columns: 1fr; }
   .profile-aside > :last-child:nth-child(odd), .review-aside > :last-child:nth-child(odd) { grid-column: auto; }
   .evidence-grid { grid-template-columns: 1fr 1fr; }

@@ -36,6 +36,7 @@ npm run dev
 - `lib/api/adapters.js` — перевод старых fixtures в API-ready DTO с ISO-датами;
 - `lib/api/mockRepository.js` — асинхронные методы чтения и проверки практики;
 - `lib/api/httpRepository.js` — HTTP-адаптер API v0.5;
+- `components/EmployeeProgressionClient.js` — рабочий двухшаговый сценарий: мастер фиксирует аттестацию, HR меняет коэффициент;
 - `lib/api/repository.js` — единая точка подключения данных для UI;
 - `lib/api/requestState.js` — состояния `loading`, `empty`, `pending`, `failed`, `conflict`, `completed`;
 - `docs/api-contract-draft.md` — черновой контракт для согласования с backend.
@@ -51,4 +52,4 @@ NEXT_PUBLIC_API_TOKEN=local-master-02-token
 NEXT_PUBLIC_HR_API_TOKEN=local-hr-01-token
 ```
 
-Без `NEXT_PUBLIC_DATA_SOURCE=api` приложение продолжает работать на mock. В API-режиме frontend передаёт отдельные локальные токены мастера и HR, а backend определяет доверенного актёра. Оба токена доступны в браузерной сборке и подходят только для локальной интеграции — перед production нужен корпоративный SSO/IdP. В API-режиме создание сотрудника, назначение этапа и остальные записи сохраняются после перезапуска backend. Новый HR-экран доступен по `/hr/new`.
+Без `NEXT_PUBLIC_DATA_SOURCE=api` приложение продолжает работать на mock. В API-режиме frontend передаёт отдельные локальные токены мастера и HR, а backend определяет доверенного актёра. Оба токена доступны в браузерной сборке и подходят только для локальной интеграции — перед production нужен корпоративный SSO/IdP. В API-режиме создание сотрудника, назначение этапа, аттестация, изменение коэффициента и остальные записи сохраняются после перезапуска backend. Новый HR-экран доступен по `/hr/new`, а действия аттестации и коэффициента — в карточке `/hr/{employeeId}`.
