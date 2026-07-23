@@ -10,7 +10,7 @@ import (
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 )
 
-type employeeMutation func(*fixture.EmployeeStore) (fixture.EmployeeOperationResult, error)
+type employeeWorkflowMutation func(*fixture.EmployeeStore) (fixture.EmployeeOperationResult, error)
 
 // RecordAttestation persists the employee projection, operation and audit event atomically.
 func (store *Store) RecordAttestation(id string, input fixture.AttestationInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
@@ -26,7 +26,7 @@ func (store *Store) ChangeCoefficient(id string, input fixture.CoefficientChange
 	}, map[string]any{"coefficient": input.Value, "reason": input.Reason})
 }
 
-func (store *Store) runEmployeeOperation(id, operationType, action string, actor fixture.ReviewActor, now time.Time, mutate employeeMutation, metadata map[string]any) (fixture.EmployeeOperationResult, error) {
+func (store *Store) runEmployeeOperation(id, operationType, action string, actor fixture.ReviewActor, now time.Time, mutate employeeWorkflowMutation, metadata map[string]any) (fixture.EmployeeOperationResult, error) {
 	store.writeMu.Lock()
 	defer store.writeMu.Unlock()
 
