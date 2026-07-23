@@ -11,6 +11,7 @@ const navigation = [
   { href: "/hr", label: "Список HR", icon: "users", match: (path) => path === "/hr" },
   { href: "/hr/EMP-TEST-004", label: "Карточка", icon: "card", match: (path) => path.startsWith("/hr/") },
   { href: "/practice/PT-2026-019", label: "Практика", icon: "check", match: (path) => path.startsWith("/practice/") },
+  { href: "/learning", label: "Обучение", icon: "book", match: (path) => path.startsWith("/learning") },
 ];
 
 export function AppShell({ children }) {

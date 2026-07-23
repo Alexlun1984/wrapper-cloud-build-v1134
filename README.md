@@ -9,7 +9,7 @@ backend/       Go API
 data/fixtures/ JSON-данные для раннего API
 data/          локальный файл DuckDB (создаётся при первом запуске)
 data/uploads/  локальные фотографии практики (не добавляются в Git)
-frontend/      Next.js-заглушка четырёх экранов
+frontend/      Next.js-интерфейс: развитие, HR, практика и база обучения
 scripts/       генерация fixtures из согласованных frontend-кейсов
 ```
 
@@ -56,6 +56,11 @@ NEXT_PUBLIC_API_TOKEN=local-master-02-token
 NEXT_PUBLIC_HR_API_TOKEN=local-hr-01-token
 NEXT_PUBLIC_EMPLOYEE_API_TOKEN=local-employee-02-token
 ```
+
+Раздел `/learning` работает без сетевых запросов и использует версионируемый
+справочник `frontend/lib/learningContent.js`. Конспекты и OCR-результаты хранятся
+в `docs/unicraft-text-materials-v1.0.md`, а предлагаемая модель API и БД —
+в `docs/learning-domain-v1.0.md`.
 
 Актуальный контракт v0.8 находится в `docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` сохранён как read-only версия. По умолчанию backend использует `STORAGE_MODE=duckdb`: создание сотрудника, назначение этапа и практики, отправка фотографий, проверка, аттестация и изменение коэффициента сохраняются после перезапуска. Изменение сущности, запись операции и неизменяемое событие аудита фиксируются одной транзакцией. Просроченная дата назначенного этапа автоматически создаёт сигнал `stage_overdue`. `STORAGE_MODE=fixture` оставлен для быстрых изолированных тестов.
 

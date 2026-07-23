@@ -5,7 +5,7 @@
  * описывают форму данных, которую позднее должен вернуть backend.
  */
 
-export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v6";
+export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v7";
 
 /** @typedef {"employee" | "hr" | "master" | "mentor" | "manager" | "admin"} UserRole */
 /** @typedef {"not_started" | "in_progress" | "blocked" | "overdue" | "ready_for_review" | "completed"} StageStatus */
@@ -14,6 +14,8 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v6";
 /** @typedef {"no_risk" | "attention_required" | "at_risk"} RiskStatus */
 /** @typedef {"confirmed" | "check_failed"} PracticeDecision */
 /** @typedef {"idle" | "loading" | "success" | "empty" | "pending" | "completed" | "failed" | "conflict"} OperationStatus */
+/** @typedef {"not_started" | "viewed" | "completed" | "passed" | "approved"} LearningProgressStatus */
+/** @typedef {"self_study" | "master_class" | "continuous_pair" | "audit" | "peer_to_peer"} LearningFormat */
 
 /**
  * @typedef ApiMeta
@@ -127,6 +129,60 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v6";
  * @property {string} comment
  * @property {File[]} photos
  * @property {number} expectedVersion
+ */
+
+/**
+ * Версионируемый источник учебного материала.
+ * @typedef LearningSourceRef
+ * @property {string} system
+ * @property {string} sourceId
+ * @property {string} contentVersion
+ * @property {string} extractedAt
+ * @property {"text" | "ocr" | "mixed"} extractionMethod
+ */
+
+/**
+ * @typedef LearningCourseSummary
+ * @property {string} id
+ * @property {string} slug
+ * @property {string} title
+ * @property {string} category
+ * @property {string} summary
+ * @property {string[]} tags
+ * @property {LearningSourceRef} source
+ */
+
+/**
+ * Прогресс не является допуском или кадровым решением.
+ * @typedef EmployeeLearningProgress
+ * @property {string} employeeId
+ * @property {string} courseId
+ * @property {LearningProgressStatus} status
+ * @property {string=} viewedAt
+ * @property {string=} completedAt
+ * @property {number=} testScore
+ * @property {string=} approvedBy
+ * @property {string=} approvedAt
+ * @property {number} sourceVersion
+ */
+
+/**
+ * @typedef QualificationRequirement
+ * @property {number} coefficient
+ * @property {string} title
+ * @property {string[]} requiredEvidence
+ * @property {boolean} attestationRequired
+ * @property {"human_only"} decisionMode
+ */
+
+/**
+ * Отметка качества 1–5 не совпадает с баллом практики 0–100.
+ * @typedef QualityInspectionMark
+ * @property {1 | 2 | 3 | 4 | 5} mark
+ * @property {string} title
+ * @property {string[]} defectCodes
+ * @property {string} reviewerId
+ * @property {string} createdAt
  */
 
 export {};
