@@ -29,7 +29,7 @@ func TestServerRegistersEmployeesAndCORS(t *testing.T) {
 		Env:             "test",
 		ContractVersion: "contract-test",
 		AllowedOrigin:   "http://localhost:3000",
-	}, store, tasks, fixture.NewPracticeWorkflow(tasks, store))
+	}, store, tasks, fixture.NewPracticeWorkflow(tasks, store), store)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/employees", nil)
 	rec := httptest.NewRecorder()
@@ -66,7 +66,7 @@ func TestServerRegistersPracticeWriteRoutes(t *testing.T) {
 	srv := New(config.Config{
 		Port: 8080, ContractVersion: "contract-v0.2", AllowedOrigin: "http://localhost:3000",
 		DevMasterToken: "test-master-token", DevMasterID: "MASTER-1", DevMasterName: "Мастер-01",
-	}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees))
+	}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
 	body := []byte(`{"decision":"confirmed","criteria":[{"id":"safe","passed":true}],"score":90,"comment":"","expectedVersion":1}`)
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/practical-tasks/PT-1/reviews", bytes.NewReader(body))
 	request.Header.Set("Authorization", "Bearer test-master-token")
@@ -91,7 +91,7 @@ func TestServerRegistersReadOnlyDetailRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new task store: %v", err)
 	}
-	srv := New(config.Config{Port: 8080, ContractVersion: "contract-test", AllowedOrigin: "http://localhost:3000"}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees))
+	srv := New(config.Config{Port: 8080, ContractVersion: "contract-test", AllowedOrigin: "http://localhost:3000"}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
 
 	for _, path := range []string{
 		"/api/v1/employees/EMP-1",
@@ -106,5 +106,41 @@ func TestServerRegistersReadOnlyDetailRoutes(t *testing.T) {
 				t.Fatalf("status = %d for %s", recorder.Code, path)
 			}
 		})
+	}
+}
+
+func TestServerRegistersAttestationAndCoefficientRoutes(t *testing.T) {
+	employees, err := fixture.NewEmployeeStore([]byte(`[
+      {"id":"EMP-1","displayName":"Сотрудник-01","coefficient":{"current":1,"version":1,"history":[],"eligibleAfterAttestation":false,"attestation":{"status":"ready","version":1,"history":[]}}}
+    ]`))
+	if err != nil {
+		t.Fatalf("new employee store: %v", err)
+	}
+	tasks, err := fixture.NewPracticalTaskStore([]byte(`[
+      {"id":"PT-1","employee":{"id":"EMP-1"},"attemptNumber":1,"status":"assigned"}
+    ]`))
+	if err != nil {
+		t.Fatalf("new task store: %v", err)
+	}
+	cfg := config.Config{
+		Port: 8080, ContractVersion: "contract-v0.4", AllowedOrigin: "http://localhost:3000",
+		DevMasterToken: "test-master-token", DevMasterID: "MASTER-1", DevMasterName: "Мастер-01",
+		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
+	}
+	srv := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	tests := []struct {
+		path, token, body string
+	}{
+		{"/api/v1/employees/EMP-1/attestations", "test-master-token", `{"status":"passed","score":90,"comment":"Аттестация пройдена","expectedVersion":1}`},
+		{"/api/v1/employees/EMP-1/coefficient-changes", "test-hr-token", `{"value":1.05,"reason":"Аттестация успешно пройдена","expectedVersion":1}`},
+	}
+	for _, test := range tests {
+		request := httptest.NewRequest(http.MethodPost, test.path, bytes.NewBufferString(test.body))
+		request.Header.Set("Authorization", "Bearer "+test.token)
+		recorder := httptest.NewRecorder()
+		srv.Handler.ServeHTTP(recorder, request)
+		if recorder.Code != http.StatusCreated {
+			t.Fatalf("status = %d for %s, body = %s", recorder.Code, test.path, recorder.Body.String())
+		}
 	}
 }

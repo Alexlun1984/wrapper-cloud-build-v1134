@@ -113,7 +113,7 @@ func (store *Store) runPracticeOperation(id string, actor fixture.ReviewActor, n
 	if result.Cancelled {
 		operationType = "confirmation_cancellation"
 	}
-	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, operationType, result.EntityID, actor, now); err != nil {
+	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, operationType, "practical_task", result.EntityID, actor, now); err != nil {
 		return fixture.PracticeOperationResult{}, err
 	}
 	if err := updateTask(ctx, tx, store.tenantID, beforeTaskDocument.Version, afterTask, now); err != nil {
@@ -220,7 +220,7 @@ func (store *Store) loadEmployeeView(ctx context.Context, tx *sql.Tx, id string)
 		SELECT payload::VARCHAR, version FROM employees
 		WHERE tenant_id = ? AND id = ?`, store.tenantID, id).Scan(&payload, &version); err != nil {
 		if err == sql.ErrNoRows {
-			return nil, nil, 0, fmt.Errorf("employee %q referenced by practical task was not found", id)
+			return nil, nil, 0, &fixture.PracticeError{Code: "not_found", Message: fmt.Sprintf("employee %q not found", id)}
 		}
 		return nil, nil, 0, fmt.Errorf("load employee projection: %w", err)
 	}
@@ -319,11 +319,11 @@ func parseTaskRow(raw json.RawMessage) (taskRow, error) {
 	}, nil
 }
 
-func insertOperation(ctx context.Context, tx *sql.Tx, tenantID, operationID, operationType, entityID string, actor fixture.ReviewActor, now time.Time) error {
+func insertOperation(ctx context.Context, tx *sql.Tx, tenantID, operationID, operationType, entityType, entityID string, actor fixture.ReviewActor, now time.Time) error {
 	_, err := tx.ExecContext(ctx, `
 		INSERT INTO operations(operation_id, tenant_id, operation_type, entity_type, entity_id, actor_id, status, started_at)
-		VALUES (?, ?, ?, 'practical_task', ?, ?, 'pending', ?)`,
-		operationID, tenantID, operationType, entityID, actor.ID, now.UTC())
+		VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)`,
+		operationID, tenantID, operationType, entityType, entityID, actor.ID, now.UTC())
 	if err != nil {
 		return fmt.Errorf("record operation: %w", err)
 	}

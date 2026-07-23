@@ -19,6 +19,9 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.AuthMode != "dev_static" || cfg.DevMasterID != "MASTER-02" || cfg.DevMasterToken == "" {
 		t.Fatalf("unexpected auth defaults: %+v", cfg)
 	}
+	if cfg.DevHRID != "HR-01" || cfg.DevHRToken == "" || cfg.DevHRToken == cfg.DevMasterToken {
+		t.Fatalf("unexpected HR auth defaults: %+v", cfg)
+	}
 	if cfg.StorageMode != "duckdb" || cfg.DatabasePath != "../data/wrapper.duckdb" || !cfg.SeedFixtures || cfg.TenantID != "TENANT-DEMO" {
 		t.Fatalf("unexpected storage defaults: %+v", cfg)
 	}
@@ -53,6 +56,9 @@ func TestLoadReadsOverrides(t *testing.T) {
 		"DEV_MASTER_TOKEN":             "test-master-token-123",
 		"DEV_MASTER_ID":                "MASTER-TEST",
 		"DEV_MASTER_NAME":              "Тестовый мастер",
+		"DEV_HR_TOKEN":                 "test-hr-token-123456",
+		"DEV_HR_ID":                    "HR-TEST",
+		"DEV_HR_NAME":                  "Тестовый HR",
 		"STORAGE_MODE":                 "fixture",
 		"DATABASE_PATH":                "test.duckdb",
 		"TENANT_ID":                    "TENANT-TEST",
@@ -62,7 +68,7 @@ func TestLoadReadsOverrides(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load overrides: %v", err)
 	}
-	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" || cfg.PracticalTasksFixturePath != "tasks-test.json" || cfg.DevMasterID != "MASTER-TEST" || cfg.StorageMode != "fixture" || cfg.SeedFixtures {
+	if cfg.Port != 9090 || cfg.ContractVersion != "contract-test" || cfg.AllowedOrigin != "http://example.test" || cfg.PracticalTasksFixturePath != "tasks-test.json" || cfg.DevMasterID != "MASTER-TEST" || cfg.DevHRID != "HR-TEST" || cfg.StorageMode != "fixture" || cfg.SeedFixtures {
 		t.Fatalf("unexpected overrides: %+v", cfg)
 	}
 }
@@ -73,6 +79,9 @@ func TestLoadRejectsUnsafeAuthenticationConfiguration(t *testing.T) {
 		{"DEV_MASTER_TOKEN": "short"},
 		{"ENV": "production"},
 		{"DEV_MASTER_ID": " "},
+		{"DEV_HR_TOKEN": "short"},
+		{"DEV_HR_ID": " "},
+		{"DEV_HR_TOKEN": "local-master-02-token"},
 		{"STORAGE_MODE": "unknown"},
 		{"TENANT_ID": " "},
 		{"SEED_FIXTURES": "sometimes"},

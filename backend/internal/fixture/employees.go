@@ -7,6 +7,8 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"time"
+	"unicode/utf8"
 )
 
 var ErrInvalidScope = errors.New("scope must be one of: all, risk, ready")
@@ -23,6 +25,33 @@ type EmployeeSummary struct {
 	Risk                  int `json:"risk"`
 	Overdue               int `json:"overdue"`
 	ReadyAfterAttestation int `json:"readyAfterAttestation"`
+}
+
+const (
+	AttestationStatusPassed = "passed"
+	AttestationStatusFailed = "failed"
+)
+
+type AttestationInput struct {
+	Status          string `json:"status"`
+	Score           int    `json:"score"`
+	Comment         string `json:"comment"`
+	ExpectedVersion int    `json:"expectedVersion"`
+}
+
+type CoefficientChangeInput struct {
+	Value           float64 `json:"value"`
+	Reason          string  `json:"reason"`
+	ExpectedVersion int     `json:"expectedVersion"`
+}
+
+type EmployeeOperationResult struct {
+	OperationID      string  `json:"operationId"`
+	Status           string  `json:"status"`
+	EntityID         string  `json:"entityId"`
+	Version          int     `json:"version"`
+	AttestationStatus string  `json:"attestationStatus,omitempty"`
+	Coefficient      float64 `json:"coefficient,omitempty"`
 }
 
 type employeeProjection struct {
@@ -267,6 +296,135 @@ func (store *EmployeeStore) ApplyPracticeCancellation(id string) error {
 	return store.replaceEmployeeLocked(index, document)
 }
 
+// RecordAttestation records the master's result in the employee document.
+// Durable mode applies this same validated mutation inside a DuckDB transaction.
+func (store *EmployeeStore) RecordAttestation(id string, input AttestationInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	index, exists := store.byID[id]
+	if !exists {
+		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+	if actor.ID == "" || actor.Role == "" {
+		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if actor.Role != "master" {
+		return EmployeeOperationResult{}, practiceError("forbidden", "Результат аттестации может фиксировать только мастер.")
+	}
+	if input.Status != AttestationStatusPassed && input.Status != AttestationStatusFailed {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Допустимые результаты аттестации: passed и failed.")
+	}
+	if input.Score < 0 || input.Score > 100 {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Оценка аттестации должна быть целым числом от 0 до 100.")
+	}
+
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	coefficient := ensureObject(document, "coefficient")
+	attestation := ensureObject(coefficient, "attestation")
+	version := jsonInteger(attestation["version"])
+	if version < 1 {
+		version = 1
+	}
+	if input.ExpectedVersion != version {
+		return EmployeeOperationResult{}, practiceError("version_conflict", "Результат аттестации был изменён. Обновите данные и повторите действие.")
+	}
+
+	history := ensureArray(attestation, "history")
+	history = append(history, map[string]any{
+		"status":     attestation["status"],
+		"score":      attestation["score"],
+		"comment":    attestation["comment"],
+		"recordedBy": attestation["recordedBy"],
+		"recordedAt": attestation["recordedAt"],
+		"version":    version,
+	})
+	attestation["history"] = history
+	attestation["status"] = input.Status
+	if input.Status == AttestationStatusPassed {
+		attestation["statusLabel"] = "Аттестация пройдена"
+	} else {
+		attestation["statusLabel"] = "Аттестация не пройдена"
+	}
+	attestation["score"] = input.Score
+	attestation["comment"] = strings.TrimSpace(input.Comment)
+	attestation["recordedBy"] = actor.ID
+	attestation["recordedAt"] = now.UTC().Format(time.RFC3339Nano)
+	attestation["version"] = version + 1
+	coefficient["eligibleAfterAttestation"] = input.Status == AttestationStatusPassed
+	document["updatedAt"] = now.UTC().Format(time.RFC3339Nano)
+	if err := store.replaceEmployeeLocked(index, document); err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	return EmployeeOperationResult{
+		OperationID: fmt.Sprintf("attestation-%d", now.UnixNano()),
+		Status: "completed", EntityID: id, Version: version + 1, AttestationStatus: input.Status,
+	}, nil
+}
+
+// ChangeCoefficient applies an HR-approved coefficient after a passed attestation.
+func (store *EmployeeStore) ChangeCoefficient(id string, input CoefficientChangeInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	index, exists := store.byID[id]
+	if !exists {
+		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+	if actor.ID == "" || actor.Role == "" {
+		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if actor.Role != "hr" {
+		return EmployeeOperationResult{}, practiceError("forbidden", "Коэффициент может изменять только HR.")
+	}
+	if input.Value <= 0 {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Коэффициент должен быть положительным числом.")
+	}
+	reason := strings.TrimSpace(input.Reason)
+	if utf8.RuneCountInString(reason) < minimumReasonLength {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Для изменения коэффициента укажите основание не короче 10 символов.")
+	}
+
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	coefficient := ensureObject(document, "coefficient")
+	version := jsonInteger(coefficient["version"])
+	if version < 1 {
+		version = 1
+	}
+	if input.ExpectedVersion != version {
+		return EmployeeOperationResult{}, practiceError("version_conflict", "Коэффициент был изменён. Обновите данные и повторите действие.")
+	}
+	attestation := ensureObject(coefficient, "attestation")
+	if attestation["status"] != AttestationStatusPassed {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Коэффициент можно изменить только после успешной аттестации.")
+	}
+
+	history := ensureArray(coefficient, "history")
+	history = append(history, map[string]any{
+		"previousValue": coefficient["current"],
+		"newValue":      input.Value,
+		"reason":        reason,
+		"changedBy":     actor.ID,
+		"changedAt":     now.UTC().Format(time.RFC3339Nano),
+	})
+	coefficient["history"] = history
+	coefficient["current"] = input.Value
+	coefficient["version"] = version + 1
+	coefficient["eligibleAfterAttestation"] = false
+	document["updatedAt"] = now.UTC().Format(time.RFC3339Nano)
+	if err := store.replaceEmployeeLocked(index, document); err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	return EmployeeOperationResult{
+		OperationID: fmt.Sprintf("coefficient-change-%d", now.UnixNano()),
+		Status: "completed", EntityID: id, Version: version + 1, Coefficient: input.Value,
+	}, nil
+}
+
 func decodeEmployeeDocument(raw json.RawMessage) (map[string]any, error) {
 	var document map[string]any
 	if err := json.Unmarshal(raw, &document); err != nil {
@@ -280,6 +438,15 @@ func ensureObject(document map[string]any, key string) map[string]any {
 		return existing
 	}
 	created := make(map[string]any)
+	document[key] = created
+	return created
+}
+
+func ensureArray(document map[string]any, key string) []any {
+	if existing, ok := document[key].([]any); ok {
+		return existing
+	}
+	created := make([]any, 0)
 	document[key] = created
 	return created
 }

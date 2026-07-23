@@ -25,3 +25,9 @@ type PracticeWorkflow interface {
 	SubmitReview(id string, input fixture.PracticeReviewInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error)
 	CancelConfirmation(id string, input fixture.ConfirmationCancellationInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error)
 }
+
+// EmployeeWorkflow owns employee-level writes such as attestation and coefficient changes.
+type EmployeeWorkflow interface {
+	RecordAttestation(id string, input fixture.AttestationInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
+	ChangeCoefficient(id string, input fixture.CoefficientChangeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
+}

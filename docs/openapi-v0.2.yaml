@@ -1,13 +1,13 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 0.3.0
+  version: 0.4.0
   description: >-
-    Integration contract for the four frontend screens and persistent practical-task
-    review writes. Task, employee projection and immutable audit events are committed
-    in one DuckDB transaction. Mutations require a development Bearer token whose actor
-    is resolved by the backend. The static token mode must be replaced by a trusted
-    identity provider before production.
+    Integration contract for the four frontend screens and persistent practice,
+    attestation and coefficient writes. Each mutation and its immutable audit event
+    are committed in one DuckDB transaction. Mutations require a role-specific
+    development Bearer token whose actor is resolved by the backend. The static token
+    mode must be replaced by a trusted identity provider before production.
 servers:
   - url: http://localhost:8080/api/v1
 paths:
@@ -71,6 +71,54 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AssessmentHistoryEnvelope" }
         "404": { $ref: "#/components/responses/NotFound" }
+  /employees/{employeeId}/attestations:
+    post:
+      operationId: recordAttestation
+      summary: Record a passed or failed attestation as a master
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AttestationInput" }
+      responses:
+        "201":
+          description: Attestation persisted with an audit event
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployeeOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /employees/{employeeId}/coefficient-changes:
+    post:
+      operationId: changeCoefficient
+      summary: Change an employee coefficient as HR after a passed attestation
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CoefficientChangeInput" }
+      responses:
+        "201":
+          description: Coefficient persisted with an audit event
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployeeOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /practical-tasks/{taskId}:
     get:
       operationId: getPracticalTask
@@ -103,7 +151,7 @@ paths:
             schema: { $ref: "#/components/schemas/PracticeReviewInput" }
       responses:
         "201":
-          description: Review created or revised in memory
+          description: Review created or revised in persistent storage
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PracticeOperationEnvelope" }
@@ -127,7 +175,7 @@ paths:
             schema: { $ref: "#/components/schemas/ConfirmationCancellationInput" }
       responses:
         "201":
-          description: Confirmation cancelled in memory
+          description: Confirmation cancelled in persistent storage
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PracticeOperationEnvelope" }
@@ -143,8 +191,8 @@ components:
       scheme: bearer
       bearerFormat: opaque development token
       description: >-
-        Local integration only. The backend maps this token to the configured master;
-        production must use a trusted IdP-issued token.
+        Local integration only. The backend maps master and HR tokens to configured
+        actors; production must use a trusted IdP-issued token.
   parameters:
     EmployeeId:
       name: employeeId
@@ -168,7 +216,7 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
     Forbidden:
-      description: Actor is not the assigned master
+      description: Actor does not have the role or assignment required for this operation
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
@@ -183,7 +231,7 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
     UnprocessableEntity:
-      description: Request violates practice-review business rules
+      description: Request violates domain rules
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
@@ -281,6 +329,23 @@ components:
       properties:
         reason: { type: string, minLength: 10 }
         expectedVersion: { type: integer, minimum: 1 }
+    AttestationInput:
+      type: object
+      required: [status, score, comment, expectedVersion]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [passed, failed] }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        comment: { type: string }
+        expectedVersion: { type: integer, minimum: 1 }
+    CoefficientChangeInput:
+      type: object
+      required: [value, reason, expectedVersion]
+      additionalProperties: false
+      properties:
+        value: { type: number, exclusiveMinimum: 0 }
+        reason: { type: string, minLength: 10 }
+        expectedVersion: { type: integer, minimum: 1 }
     NextAttempt:
       type: object
       required: [id, attemptNumber, status]
@@ -300,6 +365,16 @@ components:
         effectiveDecision: { type: string, enum: [confirmed, check_failed] }
         nextAttempt: { $ref: "#/components/schemas/NextAttempt" }
         cancelled: { type: boolean }
+    EmployeeOperation:
+      type: object
+      required: [operationId, status, entityId, version]
+      properties:
+        operationId: { type: string }
+        status: { type: string, enum: [completed] }
+        entityId: { type: string }
+        version: { type: integer, minimum: 1 }
+        attestationStatus: { type: string, enum: [passed, failed] }
+        coefficient: { type: number, exclusiveMinimum: 0 }
     Summary:
       type: object
       required: [total, risk, overdue, readyAfterAttestation]
@@ -361,6 +436,12 @@ components:
       required: [data, meta]
       properties:
         data: { $ref: "#/components/schemas/PracticeOperation" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    EmployeeOperationEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/EmployeeOperation" }
         meta: { $ref: "#/components/schemas/Meta" }
     ErrorEnvelope:
       type: object

@@ -94,6 +94,76 @@ func TestFailedEmployeeProjectionRollsBackTaskAndAudit(t *testing.T) {
 	}
 }
 
+func TestAttestationAndCoefficientPersistWithTransactionalAudit(t *testing.T) {
+	databasePath := filepath.Join(t.TempDir(), "employee-workflow.duckdb")
+	store := openSeededStore(t, databasePath)
+	now := time.Date(2026, 7, 22, 20, 0, 0, 0, time.UTC)
+	attestation, err := store.RecordAttestation("EMP-TEST-008", fixture.AttestationInput{
+		Status: fixture.AttestationStatusPassed, Score: 89, Comment: "Аттестация успешно пройдена.", ExpectedVersion: 1,
+	}, testMaster(), now)
+	if err != nil {
+		t.Fatalf("record attestation: %v", err)
+	}
+	coefficient, err := store.ChangeCoefficient("EMP-TEST-008", fixture.CoefficientChangeInput{
+		Value: 1.25, Reason: "Аттестация успешно пройдена", ExpectedVersion: 1,
+	}, fixture.ReviewActor{ID: "HR-01", Role: "hr", DisplayName: "HR-01"}, now.Add(time.Minute))
+	if err != nil {
+		t.Fatalf("change coefficient: %v", err)
+	}
+	for _, operationID := range []string{attestation.OperationID, coefficient.OperationID} {
+		if got := scalarCount(t, store, "SELECT COUNT(*) FROM operations WHERE operation_id = ? AND status = 'completed'", operationID); got != 1 {
+			t.Fatalf("completed operation %s count = %d", operationID, got)
+		}
+		if got := scalarCount(t, store, "SELECT COUNT(*) FROM audit_events WHERE operation_id = ?", operationID); got != 1 {
+			t.Fatalf("audit event %s count = %d", operationID, got)
+		}
+	}
+	if err := store.Close(); err != nil {
+		t.Fatalf("close store: %v", err)
+	}
+
+	reopened, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})
+	if err != nil {
+		t.Fatalf("reopen store: %v", err)
+	}
+	defer reopened.Close()
+	payload, ok, err := reopened.GetEmployee("EMP-TEST-008")
+	if err != nil || !ok {
+		t.Fatalf("get persisted employee: ok=%v err=%v", ok, err)
+	}
+	var persisted struct {
+		Coefficient struct {
+			Current                  float64 `json:"current"`
+			Version                  int     `json:"version"`
+			EligibleAfterAttestation bool    `json:"eligibleAfterAttestation"`
+			Attestation              struct {
+				Status  string `json:"status"`
+				Version int    `json:"version"`
+			} `json:"attestation"`
+		} `json:"coefficient"`
+	}
+	if err := json.Unmarshal(payload, &persisted); err != nil {
+		t.Fatalf("decode employee: %v", err)
+	}
+	if persisted.Coefficient.Current != 1.25 || persisted.Coefficient.Version != 2 || persisted.Coefficient.EligibleAfterAttestation {
+		t.Fatalf("unexpected persisted coefficient: %+v", persisted.Coefficient)
+	}
+	if persisted.Coefficient.Attestation.Status != fixture.AttestationStatusPassed || persisted.Coefficient.Attestation.Version != 2 {
+		t.Fatalf("unexpected persisted attestation: %+v", persisted.Coefficient.Attestation)
+	}
+
+	_, err = reopened.ChangeCoefficient("EMP-TEST-008", fixture.CoefficientChangeInput{
+		Value: 1.3, Reason: "Повторная устаревшая запись", ExpectedVersion: 1,
+	}, fixture.ReviewActor{ID: "HR-01", Role: "hr"}, now.Add(2*time.Minute))
+	var domainError *fixture.PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != "version_conflict" {
+		t.Fatalf("stale coefficient error = %v", err)
+	}
+	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM audit_events"); got != 2 {
+		t.Fatalf("stale write changed audit event count to %d", got)
+	}
+}
+
 func openSeededStore(t *testing.T, databasePath string) *Store {
 	t.Helper()
 	store, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})

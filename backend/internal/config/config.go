@@ -10,8 +10,8 @@ import (
 const (
 	defaultPort                  = 8080
 	defaultEnv                   = "development"
-	defaultVersion               = "0.3.0"
-	defaultContractVersion       = "development-draft-2026-07-22-v3"
+	defaultVersion               = "0.4.0"
+	defaultContractVersion       = "development-draft-2026-07-22-v4"
 	defaultEmployeesFixture      = "../data/fixtures/employees.json"
 	defaultPracticalTasksFixture = "../data/fixtures/practical-tasks.json"
 	defaultAllowedOrigin         = "http://localhost:3000"
@@ -23,6 +23,9 @@ const (
 	defaultDevMasterToken        = "local-master-02-token"
 	defaultDevMasterID           = "MASTER-02"
 	defaultDevMasterName         = "Мастер-02"
+	defaultDevHRToken            = "local-hr-01-token"
+	defaultDevHRID               = "HR-01"
+	defaultDevHRName             = "HR-01"
 )
 
 // Config holds runtime settings loaded from environment variables.
@@ -38,6 +41,9 @@ type Config struct {
 	DevMasterToken            string
 	DevMasterID               string
 	DevMasterName             string
+	DevHRToken                string
+	DevHRID                   string
+	DevHRName                 string
 	StorageMode               string
 	DatabasePath              string
 	TenantID                  string
@@ -74,6 +80,9 @@ func load(getenv func(string) string) (Config, error) {
 		DevMasterToken:            valueOrDefault(getenv("DEV_MASTER_TOKEN"), defaultDevMasterToken),
 		DevMasterID:               valueOrDefault(getenv("DEV_MASTER_ID"), defaultDevMasterID),
 		DevMasterName:             valueOrDefault(getenv("DEV_MASTER_NAME"), defaultDevMasterName),
+		DevHRToken:                valueOrDefault(getenv("DEV_HR_TOKEN"), defaultDevHRToken),
+		DevHRID:                   valueOrDefault(getenv("DEV_HR_ID"), defaultDevHRID),
+		DevHRName:                 valueOrDefault(getenv("DEV_HR_NAME"), defaultDevHRName),
 		StorageMode:               valueOrDefault(getenv("STORAGE_MODE"), defaultStorageMode),
 		DatabasePath:              valueOrDefault(getenv("DATABASE_PATH"), defaultDatabasePath),
 		TenantID:                  valueOrDefault(getenv("TENANT_ID"), defaultTenantID),
@@ -116,6 +125,18 @@ func validate(cfg Config) error {
 	}
 	if strings.TrimSpace(cfg.DevMasterID) == "" || strings.TrimSpace(cfg.DevMasterName) == "" {
 		return fmt.Errorf("DEV_MASTER_ID and DEV_MASTER_NAME must not be empty")
+	}
+	if len(cfg.DevHRToken) < 16 {
+		return fmt.Errorf("DEV_HR_TOKEN must contain at least 16 characters")
+	}
+	if fields := strings.Fields(cfg.DevHRToken); len(fields) != 1 || fields[0] != cfg.DevHRToken {
+		return fmt.Errorf("DEV_HR_TOKEN must not contain whitespace")
+	}
+	if cfg.DevHRToken == cfg.DevMasterToken {
+		return fmt.Errorf("DEV_HR_TOKEN and DEV_MASTER_TOKEN must be different")
+	}
+	if strings.TrimSpace(cfg.DevHRID) == "" || strings.TrimSpace(cfg.DevHRName) == "" {
+		return fmt.Errorf("DEV_HR_ID and DEV_HR_NAME must not be empty")
 	}
 	return nil
 }

@@ -448,8 +448,8 @@ export class MockDevelopmentRepository {
     if (!Number.isFinite(input.value) || input.value <= 0) {
       throw new RepositoryError(ErrorCode.VALIDATION, "Коэффициент должен быть положительным числом.", 422);
     }
-    if (!input.reason.trim()) {
-      throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание изменения коэффициента.", 422);
+    if (input.reason.trim().length < businessRules.coefficient.minimumReasonLength) {
+      throw new RepositoryError(ErrorCode.VALIDATION, `Укажите основание изменения коэффициента не короче ${businessRules.coefficient.minimumReasonLength} символов.`, 422);
     }
 
     const changedAt = now();
@@ -462,6 +462,7 @@ export class MockDevelopmentRepository {
     });
     employee.coefficient.current = input.value;
     employee.coefficient.version += 1;
+    employee.coefficient.eligibleAfterAttestation = false;
 
     return envelope({ operationId: nextOperationId(), status: "completed", entityId: employeeId, version: employee.coefficient.version, coefficient: input.value });
   }
