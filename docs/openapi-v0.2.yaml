@@ -1,13 +1,14 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 0.4.0
+  version: 0.5.0
   description: >-
-    Integration contract for the four frontend screens and persistent practice,
-    attestation and coefficient writes. Each mutation and its immutable audit event
-    are committed in one DuckDB transaction. Mutations require a role-specific
-    development Bearer token whose actor is resolved by the backend. The static token
-    mode must be replaced by a trusted identity provider before production.
+    Integration contract for the frontend screens and persistent employee onboarding,
+    practice, attestation and coefficient writes. Each mutation and its immutable
+    audit event are committed in one DuckDB transaction. Mutations require a
+    role-specific development Bearer token whose actor is resolved by the backend.
+    The static token mode must be replaced by a trusted identity provider before
+    production.
 servers:
   - url: http://localhost:8080/api/v1
 paths:
@@ -32,6 +33,26 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/EmployeeListEnvelope" }
         "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      operationId: createEmployee
+      summary: Create a complete employee card as HR
+      security:
+        - devBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateEmployeeInput" }
+      responses:
+        "201":
+          description: Employee persisted with an audit event
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployeeOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /employees/{employeeId}:
     get:
       operationId: getEmployee
@@ -87,6 +108,33 @@ paths:
       responses:
         "201":
           description: Attestation persisted with an audit event
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployeeOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /employees/{employeeId}/development-plan-assignments:
+    post:
+      operationId: assignDevelopmentPlan
+      summary: Assign the current development stage and recalculate risk as HR
+      description: >-
+        A planned end date before the operation date immediately marks the stage
+        overdue and creates a stage_overdue risk signal.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssignDevelopmentPlanInput" }
+      responses:
+        "201":
+          description: Development plan, stage and calculated risk persisted with audit
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmployeeOperationEnvelope" }
@@ -346,6 +394,31 @@ components:
         value: { type: number, exclusiveMinimum: 0 }
         reason: { type: string, minLength: 10 }
         expectedVersion: { type: integer, minimum: 1 }
+    CreateEmployeeInput:
+      type: object
+      required: [id, displayName, branchId, employmentStatus, jobTitle, initialCoefficient]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^[A-Z0-9][A-Z0-9_-]{2,31}$"
+        displayName: { type: string, minLength: 1 }
+        branchId: { type: string, minLength: 1 }
+        employmentStatus: { type: string, minLength: 1 }
+        jobTitle: { type: string, minLength: 1 }
+        initialCoefficient: { type: number, minimum: 0, maximum: 10 }
+    AssignDevelopmentPlanInput:
+      type: object
+      required: [planId, planTitle, stageTitle, plannedEndDate, position, total, expectedVersion]
+      additionalProperties: false
+      properties:
+        planId: { type: string, minLength: 1 }
+        planTitle: { type: string, minLength: 1 }
+        stageTitle: { type: string, minLength: 1 }
+        plannedEndDate: { type: string, format: date }
+        position: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 1 }
+        expectedVersion: { type: integer, minimum: 1 }
     NextAttempt:
       type: object
       required: [id, attemptNumber, status]
@@ -375,6 +448,12 @@ components:
         version: { type: integer, minimum: 1 }
         attestationStatus: { type: string, enum: [passed, failed] }
         coefficient: { type: number, exclusiveMinimum: 0 }
+        stageStatus:
+          type: string
+          enum: [not_started, in_progress, overdue]
+        riskStatus:
+          type: string
+          enum: [no_risk, attention_required, at_risk]
     Summary:
       type: object
       required: [total, risk, overdue, readyAfterAttestation]

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 )
 
@@ -41,14 +42,20 @@ type errorResponse struct {
 // EmployeesHandler serves the HR employee list from the configured repository.
 type EmployeesHandler struct {
 	Store           EmployeeRepository
+	Workflow        EmployeeWorkflow
+	Authenticator   auth.Authenticator
 	ContractVersion string
 	Source          string
 	Now             func() time.Time
 }
 
 func (h *EmployeesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		h.createEmployee(w, r)
+		return
+	}
 	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", http.MethodGet)
+		w.Header().Set("Allow", http.MethodGet+", "+http.MethodPost)
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
@@ -80,6 +87,28 @@ func (h *EmployeesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			Summary: summary,
 		},
 		Meta: meta,
+	})
+}
+
+func (h *EmployeesHandler) createEmployee(w http.ResponseWriter, r *http.Request) {
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	var input fixture.CreateEmployeeInput
+	if err := decodeWriteBody(w, r, &input); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
+		return
+	}
+	result, err := h.Workflow.CreateEmployee(input, actor, currentTime(h.Now))
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, employeeOperationResponse{
+		Data: result,
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 	})
 }
 

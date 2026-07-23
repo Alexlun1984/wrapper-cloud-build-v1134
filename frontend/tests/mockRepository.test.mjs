@@ -121,3 +121,25 @@ test("аттестацию фиксирует мастер, коэффициен
 test("при противоречивых оценках выбирается минимальная", () => {
   assert.equal(resolveConflictingScores([92, 76, 88]), 76);
 });
+
+test("HR создаёт сотрудника, назначает этап и получает автоматический риск", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const created = (await repository.createEmployee({
+    id: "EMP-2026-011", displayName: "Сотрудник-11", branchId: "MSQ-01",
+    employmentStatus: "стажёр", jobTitle: "оклейщик", initialCoefficient: 0,
+  }, hr)).data;
+  assert.equal(created.version, 1);
+
+  const assigned = (await repository.assignDevelopmentPlan(created.entityId, {
+    planId: "BASE", planTitle: "Базовая программа", stageTitle: "Онбординг",
+    plannedEndDate: "2020-01-01", position: 1, total: 5, expectedVersion: created.version,
+  }, hr)).data;
+  const employee = (await repository.getEmployee(created.entityId)).data;
+  assert.equal(assigned.stageStatus, "overdue");
+  assert.equal(employee.risk.status, "at_risk");
+  assert.equal(employee.risk.source, "stage_overdue");
+  await assert.rejects(repository.assignDevelopmentPlan(created.entityId, {
+    planId: "BASE", planTitle: "Базовая программа", stageTitle: "Онбординг",
+    plannedEndDate: "2030-01-01", position: 1, total: 5, expectedVersion: 1,
+  }, hr), (error) => error.code === "version_conflict");
+});

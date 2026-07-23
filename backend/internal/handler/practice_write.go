@@ -142,7 +142,7 @@ func writePracticeError(w http.ResponseWriter, r *http.Request, contractVersion,
 			status = http.StatusNotFound
 		case "validation_error":
 			status = http.StatusUnprocessableEntity
-		case "version_conflict":
+		case "version_conflict", "already_exists":
 			status = http.StatusConflict
 		}
 	}

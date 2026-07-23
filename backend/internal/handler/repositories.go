@@ -28,6 +28,8 @@ type PracticeWorkflow interface {
 
 // EmployeeWorkflow owns employee-level writes such as attestation and coefficient changes.
 type EmployeeWorkflow interface {
+	CreateEmployee(input fixture.CreateEmployeeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
+	AssignDevelopmentPlan(id string, input fixture.AssignDevelopmentPlanInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	RecordAttestation(id string, input fixture.AttestationInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	ChangeCoefficient(id string, input fixture.CoefficientChangeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 }

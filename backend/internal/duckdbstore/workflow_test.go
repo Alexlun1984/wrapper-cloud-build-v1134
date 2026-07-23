@@ -164,6 +164,76 @@ func TestAttestationAndCoefficientPersistWithTransactionalAudit(t *testing.T) {
 	}
 }
 
+func TestEmployeeOnboardingPersistsWithTransactionalAudit(t *testing.T) {
+	databasePath := filepath.Join(t.TempDir(), "employee-onboarding.duckdb")
+	store := openSeededStore(t, databasePath)
+	now := time.Date(2026, 7, 23, 15, 0, 0, 0, time.UTC)
+	hr := fixture.ReviewActor{ID: "HR-01", Role: "hr", DisplayName: "HR-01"}
+	created, err := store.CreateEmployee(fixture.CreateEmployeeInput{
+		ID: "EMP-2026-011", DisplayName: "Сотрудник-11", BranchID: "MSQ-01",
+		EmploymentStatus: "стажёр", JobTitle: "оклейщик", InitialCoefficient: 0,
+	}, hr, now)
+	if err != nil {
+		t.Fatalf("create employee: %v", err)
+	}
+	assigned, err := store.AssignDevelopmentPlan(created.EntityID, fixture.AssignDevelopmentPlanInput{
+		PlanID: "WRAPPER-BASE", PlanTitle: "Базовая программа", StageTitle: "Организационный онбординг",
+		PlannedEndDate: "2026-07-22", Position: 1, Total: 5, ExpectedVersion: created.Version,
+	}, hr, now.Add(time.Minute))
+	if err != nil {
+		t.Fatalf("assign development plan: %v", err)
+	}
+	for _, operationID := range []string{created.OperationID, assigned.OperationID} {
+		if got := scalarCount(t, store, "SELECT COUNT(*) FROM operations WHERE operation_id = ? AND status = 'completed'", operationID); got != 1 {
+			t.Fatalf("completed operation %s count = %d", operationID, got)
+		}
+		if got := scalarCount(t, store, "SELECT COUNT(*) FROM audit_events WHERE operation_id = ?", operationID); got != 1 {
+			t.Fatalf("audit event %s count = %d", operationID, got)
+		}
+	}
+	if err := store.Close(); err != nil {
+		t.Fatalf("close store: %v", err)
+	}
+
+	reopened, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})
+	if err != nil {
+		t.Fatalf("reopen store: %v", err)
+	}
+	defer reopened.Close()
+	payload, ok, err := reopened.GetEmployee(created.EntityID)
+	if err != nil || !ok {
+		t.Fatalf("get employee: ok=%v err=%v", ok, err)
+	}
+	var persisted struct {
+		Version int `json:"version"`
+		Stage struct {
+			Status string `json:"status"`
+		} `json:"stage"`
+		Risk struct {
+			Status string `json:"status"`
+			Source string `json:"source"`
+		} `json:"risk"`
+	}
+	if err := json.Unmarshal(payload, &persisted); err != nil {
+		t.Fatalf("decode employee: %v", err)
+	}
+	if persisted.Version != 2 || persisted.Stage.Status != "overdue" || persisted.Risk.Status != "at_risk" || persisted.Risk.Source != "stage_overdue" {
+		t.Fatalf("unexpected persisted employee: %+v", persisted)
+	}
+
+	_, err = reopened.AssignDevelopmentPlan(created.EntityID, fixture.AssignDevelopmentPlanInput{
+		PlanID: "WRAPPER-BASE", PlanTitle: "Базовая программа", StageTitle: "Организационный онбординг",
+		PlannedEndDate: "2026-08-23", Position: 1, Total: 5, ExpectedVersion: 1,
+	}, hr, now.Add(2*time.Minute))
+	var domainError *fixture.PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != "version_conflict" {
+		t.Fatalf("stale assignment error = %v", err)
+	}
+	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM audit_events"); got != 2 {
+		t.Fatalf("stale write changed audit event count to %d", got)
+	}
+}
+
 func openSeededStore(t *testing.T, databasePath string) *Store {
 	t.Helper()
 	store, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})

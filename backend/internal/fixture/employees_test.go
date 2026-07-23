@@ -168,6 +168,81 @@ func TestEmployeeStoreRejectsWrongRoleAndStaleVersion(t *testing.T) {
 	assertPracticeErrorCode(t, err, "forbidden")
 }
 
+func TestEmployeeStoreCreatesEmployeeAndAssignsOverdueStage(t *testing.T) {
+	store := NewEmptyEmployeeStore()
+	now := time.Date(2026, 7, 23, 10, 0, 0, 0, time.UTC)
+	hr := ReviewActor{ID: "HR-1", Role: "hr", DisplayName: "HR-01"}
+	created, err := store.CreateEmployee(CreateEmployeeInput{
+		ID: "EMP-2026-011", DisplayName: "Сотрудник-11", BranchID: "MSQ-01",
+		EmploymentStatus: "стажёр", JobTitle: "оклейщик", InitialCoefficient: 0,
+	}, hr, now)
+	if err != nil {
+		t.Fatalf("create employee: %v", err)
+	}
+	if created.Version != 1 || created.StageStatus != "not_started" {
+		t.Fatalf("unexpected creation result: %+v", created)
+	}
+	assigned, err := store.AssignDevelopmentPlan(created.EntityID, AssignDevelopmentPlanInput{
+		PlanID: "WRAPPER-BASE", PlanTitle: "Базовая программа", StageTitle: "Организационный онбординг",
+		PlannedEndDate: "2026-07-22", Position: 1, Total: 5, ExpectedVersion: created.Version,
+	}, hr, now.Add(time.Minute))
+	if err != nil {
+		t.Fatalf("assign development plan: %v", err)
+	}
+	if assigned.Version != 2 || assigned.StageStatus != "overdue" || assigned.RiskStatus != "at_risk" {
+		t.Fatalf("unexpected assignment result: %+v", assigned)
+	}
+	payload, ok := store.Get(created.EntityID)
+	if !ok {
+		t.Fatal("created employee disappeared")
+	}
+	var document struct {
+		Version int `json:"version"`
+		Stage struct {
+			Status string `json:"status"`
+		} `json:"stage"`
+		Risk struct {
+			Source       string `json:"source"`
+			IsInRiskZone bool   `json:"isInRiskZone"`
+		} `json:"risk"`
+	}
+	if err := json.Unmarshal(payload, &document); err != nil {
+		t.Fatalf("decode employee: %v", err)
+	}
+	if document.Version != 2 || document.Stage.Status != "overdue" || document.Risk.Source != "stage_overdue" || !document.Risk.IsInRiskZone {
+		t.Fatalf("unexpected employee document: %+v", document)
+	}
+	_, err = store.CreateEmployee(CreateEmployeeInput{
+		ID: "EMP-2026-011", DisplayName: "Дубликат", BranchID: "MSQ-01",
+		EmploymentStatus: "стажёр", JobTitle: "оклейщик",
+	}, hr, now)
+	assertPracticeErrorCode(t, err, "already_exists")
+}
+
+func TestEmployeeStoreOnboardingRejectsWrongRoleAndStaleVersion(t *testing.T) {
+	store := NewEmptyEmployeeStore()
+	now := time.Date(2026, 7, 23, 10, 0, 0, 0, time.UTC)
+	_, err := store.CreateEmployee(CreateEmployeeInput{
+		ID: "EMP-2026-012", DisplayName: "Сотрудник-12", BranchID: "MSQ-01",
+		EmploymentStatus: "стажёр", JobTitle: "оклейщик",
+	}, ReviewActor{ID: "MASTER-1", Role: "master"}, now)
+	assertPracticeErrorCode(t, err, "forbidden")
+
+	hr := ReviewActor{ID: "HR-1", Role: "hr"}
+	_, err = store.CreateEmployee(CreateEmployeeInput{
+		ID: "EMP-2026-012", DisplayName: "Сотрудник-12", BranchID: "MSQ-01",
+		EmploymentStatus: "стажёр", JobTitle: "оклейщик",
+	}, hr, now)
+	if err != nil {
+		t.Fatalf("create employee: %v", err)
+	}
+	_, err = store.AssignDevelopmentPlan("EMP-2026-012", AssignDevelopmentPlanInput{
+		PlanID: "BASE", PlanTitle: "Базовая", StageTitle: "Онбординг",
+		PlannedEndDate: "2026-08-23", Position: 1, Total: 5, ExpectedVersion: 2,
+	}, hr, now)
+	assertPracticeErrorCode(t, err, "version_conflict")
+}
+
 func assertPracticeErrorCode(t *testing.T, err error, code string) {
 	t.Helper()
 	var domainError *PracticeError

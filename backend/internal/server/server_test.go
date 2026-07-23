@@ -144,3 +144,38 @@ func TestServerRegistersAttestationAndCoefficientRoutes(t *testing.T) {
 		}
 	}
 }
+
+func TestServerRegistersEmployeeOnboardingRoutes(t *testing.T) {
+	employees := fixture.NewEmptyEmployeeStore()
+	tasks, err := fixture.NewPracticalTaskStore([]byte(`[
+      {"id":"PT-1","employee":{"id":"EMP-SEED"},"attemptNumber":1,"status":"assigned"}
+    ]`))
+	if err != nil {
+		t.Fatalf("new task store: %v", err)
+	}
+	cfg := config.Config{
+		Port: 8080, ContractVersion: "contract-v0.5", AllowedOrigin: "http://localhost:3000",
+		DevMasterToken: "test-master-token", DevMasterID: "MASTER-1", DevMasterName: "Мастер-01",
+		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
+	}
+	srv := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/employees", bytes.NewBufferString(
+		`{"id":"EMP-2026-011","displayName":"Сотрудник-11","branchId":"MSQ-01","employmentStatus":"стажёр","jobTitle":"оклейщик","initialCoefficient":0}`,
+	))
+	request.Header.Set("Authorization", "Bearer test-hr-token")
+	recorder := httptest.NewRecorder()
+	srv.Handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("creation status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+
+	request = httptest.NewRequest(http.MethodPost, "/api/v1/employees/EMP-2026-011/development-plan-assignments", bytes.NewBufferString(
+		`{"planId":"BASE","planTitle":"Базовая программа","stageTitle":"Онбординг","plannedEndDate":"2026-08-23","position":1,"total":5,"expectedVersion":1}`,
+	))
+	request.Header.Set("Authorization", "Bearer test-hr-token")
+	recorder = httptest.NewRecorder()
+	srv.Handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("assignment status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+}

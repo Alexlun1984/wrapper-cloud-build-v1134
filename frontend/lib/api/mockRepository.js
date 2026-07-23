@@ -8,6 +8,7 @@ import {
   PracticeDecision,
   PracticeStatus,
   RiskStatus,
+  StageStatus,
   UserRole,
   businessRules,
   resolveConflictingScores,
@@ -152,6 +153,126 @@ export class MockDevelopmentRepository {
     const employee = this.state.employees.find((item) => item.id === id);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { id });
     return envelope(employee);
+  }
+
+  /**
+   * @param {import("./contracts.js").CreateEmployeeInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async createEmployee(input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    if (actor.role !== UserRole.HR) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Создавать карточки сотрудников может только HR.", 403);
+    }
+    const id = input.id.trim();
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,31}$/.test(id)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "ID должен содержать 3–32 допустимых символа.", 422);
+    }
+    if (this.state.employees.some((item) => item.id === id)) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Сотрудник с таким ID уже существует.", 409);
+    }
+    if (![input.displayName, input.branchId, input.employmentStatus, input.jobTitle].every((value) => value.trim())) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Заполните обязательные поля сотрудника.", 422);
+    }
+    if (!Number.isFinite(input.initialCoefficient) || input.initialCoefficient < 0 || input.initialCoefficient > 10) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Начальный коэффициент должен быть от 0 до 10.", 422);
+    }
+    const createdAt = now();
+    this.state.employees.push({
+      id,
+      displayName: input.displayName.trim(),
+      branchId: input.branchId.trim(),
+      employmentStatus: input.employmentStatus.trim(),
+      jobTitle: input.jobTitle.trim(),
+      version: 1,
+      developmentPlan: { id: "", title: "Не назначена", status: "not_assigned", version: 0 },
+      stage: {
+        title: "Этап не назначен", status: StageStatus.NOT_STARTED, statusLabel: "Не назначен",
+        progressPercent: 0, plannedEndDate: null, position: 0, total: 0,
+      },
+      coefficient: {
+        current: input.initialCoefficient, target: input.initialCoefficient, version: 1,
+        history: [], eligibleAfterAttestation: false,
+        attestation: {
+          status: AttestationStatus.NOT_READY, statusLabel: statusLabels.attestation[AttestationStatus.NOT_READY],
+          score: null, comment: "", recordedBy: null, version: 1, history: [],
+        },
+      },
+      practice: {
+        summary: "Не назначена", status: PracticeStatus.NOT_REQUIRED,
+        statusLabel: statusLabels.practice[PracticeStatus.NOT_REQUIRED], failedChecks: 0,
+      },
+      shift: { statusLabel: "Не открыта" },
+      risk: {
+        status: RiskStatus.NO_RISK, statusLabel: statusLabels.risk[RiskStatus.NO_RISK],
+        severity: "safe", reason: "—", owner: "HR", isInRiskZone: false, source: "none",
+      },
+      nextStep: { description: "Назначить программу развития", owner: "HR", scenario: "Новый сотрудник" },
+      skills: [], reviewHistory: [], createdAt, updatedAt: createdAt,
+    });
+    return envelope({
+      operationId: nextOperationId(), status: "completed", entityId: id,
+      version: 1, stageStatus: StageStatus.NOT_STARTED, riskStatus: RiskStatus.NO_RISK,
+    });
+  }
+
+  /**
+   * @param {string} employeeId
+   * @param {import("./contracts.js").AssignDevelopmentPlanInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async assignDevelopmentPlan(employeeId, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    if (actor.role !== UserRole.HR) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Назначать программу развития может только HR.", 403);
+    }
+    employee.version ??= 1;
+    assertVersion(employee, input.expectedVersion);
+    if (![input.planId, input.planTitle, input.stageTitle].every((value) => value.trim())) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Заполните программу и название этапа.", 422);
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.plannedEndDate) || Number.isNaN(Date.parse(`${input.plannedEndDate}T00:00:00Z`))) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Плановая дата должна быть в формате YYYY-MM-DD.", 422);
+    }
+    if (!Number.isInteger(input.position) || !Number.isInteger(input.total) || input.position < 1 || input.total < input.position) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте номер и общее число этапов.", 422);
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const isOverdue = input.plannedEndDate < today;
+    employee.developmentPlan = {
+      id: input.planId.trim(), title: input.planTitle.trim(), status: "active",
+      assignedBy: actor.id, assignedAt: now(), version: 1,
+    };
+    employee.stage = {
+      title: input.stageTitle.trim(),
+      status: isOverdue ? StageStatus.OVERDUE : StageStatus.IN_PROGRESS,
+      statusLabel: isOverdue ? statusLabels.stage[StageStatus.OVERDUE] : statusLabels.stage[StageStatus.IN_PROGRESS],
+      progressPercent: 0, plannedEndDate: input.plannedEndDate, position: input.position, total: input.total,
+    };
+    if (isOverdue) {
+      employee.risk = {
+        status: RiskStatus.AT_RISK, statusLabel: statusLabels.risk[RiskStatus.AT_RISK],
+        severity: "high", reason: "Просрочена плановая дата этапа", owner: "HR",
+        isInRiskZone: true, source: "stage_overdue",
+      };
+      employee.nextStep = { description: "Пересмотреть срок и план этапа", owner: "HR", scenario: "Просрочил этап" };
+    } else {
+      if (["none", "stage_overdue"].includes(employee.risk.source)) {
+        employee.risk = {
+          status: RiskStatus.NO_RISK, statusLabel: statusLabels.risk[RiskStatus.NO_RISK],
+          severity: "safe", reason: "—", owner: "HR", isInRiskZone: false, source: "none",
+        };
+      }
+      employee.nextStep = { description: "Открыть первый обязательный модуль", owner: "Сотрудник", scenario: "Идёт по плану" };
+    }
+    employee.version += 1;
+    employee.updatedAt = now();
+    return envelope({
+      operationId: nextOperationId(), status: "completed", entityId: employeeId,
+      version: employee.version, stageStatus: employee.stage.status, riskStatus: employee.risk.status,
+    });
   }
 
   /** @param {string=} employeeId */

@@ -13,6 +13,40 @@ type employeeOperationResponse struct {
 	Meta responseMeta                    `json:"meta"`
 }
 
+// DevelopmentPlanAssignmentHandler assigns the current development stage by HR.
+type DevelopmentPlanAssignmentHandler struct {
+	Workflow        EmployeeWorkflow
+	Authenticator   auth.Authenticator
+	ContractVersion string
+	Source          string
+	Now             func() time.Time
+}
+
+func (h *DevelopmentPlanAssignmentHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if !allowPost(w, r) {
+		return
+	}
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	var input fixture.AssignDevelopmentPlanInput
+	if err := decodeWriteBody(w, r, &input); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
+		return
+	}
+	result, err := h.Workflow.AssignDevelopmentPlan(r.PathValue("id"), input, actor, currentTime(h.Now))
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, employeeOperationResponse{
+		Data: result,
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+	})
+}
+
 // AttestationHandler records a passed or failed attestation by a master.
 type AttestationHandler struct {
 	Workflow        EmployeeWorkflow

@@ -114,3 +114,35 @@ test("HTTP repository использует токены мастера и HR д�
   assert.deepEqual(JSON.parse(requests[0].options.body), attestation);
   assert.deepEqual(JSON.parse(requests[1].options.body), coefficient);
 });
+
+test("HTTP repository создаёт сотрудника и назначает этап с HR-токеном", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    apiToken: "test-master-token",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { operationId: "op", status: "completed", entityId: "EMP-11", version: requests.length }, meta: {} }, 201);
+    },
+  });
+  const employee = {
+    id: "EMP-11", displayName: "Сотрудник-11", branchId: "MSQ-01",
+    employmentStatus: "стажёр", jobTitle: "оклейщик", initialCoefficient: 0,
+  };
+  const plan = {
+    planId: "BASE", planTitle: "Базовая программа", stageTitle: "Онбординг",
+    plannedEndDate: "2026-08-23", position: 1, total: 5, expectedVersion: 1,
+  };
+  await repository.createEmployee(employee);
+  await repository.assignDevelopmentPlan(employee.id, plan);
+
+  assert.deepEqual(requests.map((item) => item.url), [
+    "http://api.test/api/v1/employees",
+    "http://api.test/api/v1/employees/EMP-11/development-plan-assignments",
+  ]);
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-hr-token");
+  assert.equal(requests[1].options.headers.Authorization, "Bearer test-hr-token");
+  assert.deepEqual(JSON.parse(requests[0].options.body), employee);
+  assert.deepEqual(JSON.parse(requests[1].options.body), plan);
+});

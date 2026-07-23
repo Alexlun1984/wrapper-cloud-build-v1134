@@ -28,6 +28,8 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 	}))
 	mux.Handle("/api/v1/employees", withCORS(cfg.AllowedOrigin, &handler.EmployeesHandler{
 		Store:           employees,
+		Workflow:        employeeWorkflow,
+		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
@@ -48,6 +50,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/employees/{id}/attestations", withCORS(cfg.AllowedOrigin, &handler.AttestationHandler{
+		Workflow:        employeeWorkflow,
+		Authenticator:   authenticator,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
+	mux.Handle("/api/v1/employees/{id}/development-plan-assignments", withCORS(cfg.AllowedOrigin, &handler.DevelopmentPlanAssignmentHandler{
 		Workflow:        employeeWorkflow,
 		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,

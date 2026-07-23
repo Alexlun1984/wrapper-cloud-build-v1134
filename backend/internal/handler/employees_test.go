@@ -80,7 +80,7 @@ func TestEmployeesHandlerRejectsUnknownScope(t *testing.T) {
 
 func TestEmployeesHandlerMethodNotAllowed(t *testing.T) {
 	h := newEmployeesHandler(t)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/employees", nil)
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/employees", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	if rec.Code != http.StatusMethodNotAllowed {

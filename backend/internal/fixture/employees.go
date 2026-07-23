@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -32,6 +33,27 @@ const (
 	AttestationStatusFailed = "failed"
 )
 
+var employeeIDPattern = regexp.MustCompile(`^[A-Z0-9][A-Z0-9_-]{2,31}$`)
+
+type CreateEmployeeInput struct {
+	ID                 string  `json:"id"`
+	DisplayName        string  `json:"displayName"`
+	BranchID           string  `json:"branchId"`
+	EmploymentStatus   string  `json:"employmentStatus"`
+	JobTitle           string  `json:"jobTitle"`
+	InitialCoefficient float64 `json:"initialCoefficient"`
+}
+
+type AssignDevelopmentPlanInput struct {
+	PlanID          string `json:"planId"`
+	PlanTitle       string `json:"planTitle"`
+	StageTitle      string `json:"stageTitle"`
+	PlannedEndDate  string `json:"plannedEndDate"`
+	Position        int    `json:"position"`
+	Total           int    `json:"total"`
+	ExpectedVersion int    `json:"expectedVersion"`
+}
+
 type AttestationInput struct {
 	Status          string `json:"status"`
 	Score           int    `json:"score"`
@@ -52,6 +74,8 @@ type EmployeeOperationResult struct {
 	Version          int     `json:"version"`
 	AttestationStatus string  `json:"attestationStatus,omitempty"`
 	Coefficient      float64 `json:"coefficient,omitempty"`
+	StageStatus      string  `json:"stageStatus,omitempty"`
+	RiskStatus       string  `json:"riskStatus,omitempty"`
 }
 
 type employeeProjection struct {
@@ -128,6 +152,11 @@ func NewEmployeeStore(payload []byte) (*EmployeeStore, error) {
 	}
 
 	return &EmployeeStore{employees: records, byID: byID}, nil
+}
+
+// NewEmptyEmployeeStore creates a valid mutable employee collection without fixture rows.
+func NewEmptyEmployeeStore() *EmployeeStore {
+	return &EmployeeStore{employees: make([]employeeRecord, 0), byID: make(map[string]int)}
 }
 
 // Get returns a defensive copy of a full employee DTO.
@@ -214,6 +243,182 @@ func (store *EmployeeStore) Summary() EmployeeSummary {
 		}
 	}
 	return summary
+}
+
+// CreateEmployee creates a complete employee card that is ready for later plan assignment.
+func (store *EmployeeStore) CreateEmployee(input CreateEmployeeInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if actor.ID == "" || actor.Role == "" {
+		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if actor.Role != "hr" {
+		return EmployeeOperationResult{}, practiceError("forbidden", "Создавать карточки сотрудников может только HR.")
+	}
+	id := strings.TrimSpace(input.ID)
+	if !employeeIDPattern.MatchString(id) {
+		return EmployeeOperationResult{}, practiceError("validation_error", "ID должен содержать 3–32 символа: заглавные латинские буквы, цифры, дефис или подчёркивание.")
+	}
+	if _, exists := store.byID[id]; exists {
+		return EmployeeOperationResult{}, practiceError("already_exists", fmt.Sprintf("employee %q already exists", id))
+	}
+	displayName := strings.TrimSpace(input.DisplayName)
+	branchID := strings.TrimSpace(input.BranchID)
+	employmentStatus := strings.TrimSpace(input.EmploymentStatus)
+	jobTitle := strings.TrimSpace(input.JobTitle)
+	if displayName == "" || branchID == "" || employmentStatus == "" || jobTitle == "" {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Имя, филиал, статус занятости и должность обязательны.")
+	}
+	if input.InitialCoefficient < 0 || input.InitialCoefficient > 10 {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Начальный коэффициент должен быть числом от 0 до 10.")
+	}
+
+	timestamp := now.UTC().Format(time.RFC3339Nano)
+	document := map[string]any{
+		"id": id, "displayName": displayName, "branchId": branchID,
+		"employmentStatus": employmentStatus, "jobTitle": jobTitle, "version": 1,
+		"developmentPlan": map[string]any{
+			"id": "", "title": "Не назначена", "status": "not_assigned", "version": 0,
+		},
+		"stage": map[string]any{
+			"title": "Этап не назначен", "status": "not_started", "statusLabel": "Не назначен",
+			"progressPercent": 0, "plannedEndDate": nil, "position": 0, "total": 0,
+		},
+		"coefficient": map[string]any{
+			"current": input.InitialCoefficient, "target": input.InitialCoefficient, "version": 1,
+			"history": []any{}, "eligibleAfterAttestation": false,
+			"attestation": map[string]any{
+				"status": "not_ready", "statusLabel": "Не готов", "score": nil, "comment": "",
+				"recordedBy": nil, "version": 1, "history": []any{},
+			},
+		},
+		"practice": map[string]any{
+			"summary": "Не назначена", "status": "not_required", "statusLabel": "Не требуется", "failedChecks": 0,
+		},
+		"shift": map[string]any{"statusLabel": "Не открыта"},
+		"risk": map[string]any{
+			"status": "no_risk", "statusLabel": "Без риска", "severity": "safe", "reason": "—",
+			"owner": "HR", "isInRiskZone": false, "source": "none",
+		},
+		"nextStep": map[string]any{
+			"description": "Назначить программу развития", "owner": "HR", "scenario": "Новый сотрудник",
+		},
+		"skills": []any{}, "reviewHistory": []any{}, "createdAt": timestamp, "updatedAt": timestamp,
+	}
+	payload, err := json.Marshal(document)
+	if err != nil {
+		return EmployeeOperationResult{}, fmt.Errorf("encode employee document: %w", err)
+	}
+	var projection employeeProjection
+	if err := json.Unmarshal(payload, &projection); err != nil {
+		return EmployeeOperationResult{}, fmt.Errorf("project employee document: %w", err)
+	}
+	store.byID[id] = len(store.employees)
+	store.employees = append(store.employees, employeeRecord{raw: payload, projection: projection})
+	return EmployeeOperationResult{
+		OperationID: fmt.Sprintf("employee-create-%d", now.UnixNano()),
+		Status: "completed", EntityID: id, Version: 1, StageStatus: "not_started", RiskStatus: "no_risk",
+	}, nil
+}
+
+// AssignDevelopmentPlan assigns the first/current stage and recalculates stage-overdue risk.
+func (store *EmployeeStore) AssignDevelopmentPlan(id string, input AssignDevelopmentPlanInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	index, exists := store.byID[id]
+	if !exists {
+		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+	if actor.ID == "" || actor.Role == "" {
+		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if actor.Role != "hr" {
+		return EmployeeOperationResult{}, practiceError("forbidden", "Назначать программу развития может только HR.")
+	}
+	planID := strings.TrimSpace(input.PlanID)
+	planTitle := strings.TrimSpace(input.PlanTitle)
+	stageTitle := strings.TrimSpace(input.StageTitle)
+	if planID == "" || planTitle == "" || stageTitle == "" {
+		return EmployeeOperationResult{}, practiceError("validation_error", "ID и название программы, а также название этапа обязательны.")
+	}
+	plannedEnd, err := time.Parse("2006-01-02", input.PlannedEndDate)
+	if err != nil {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Плановая дата должна быть в формате YYYY-MM-DD.")
+	}
+	if input.Position < 1 || input.Total < input.Position {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Номер этапа должен быть не меньше 1 и не больше общего числа этапов.")
+	}
+
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	version := jsonInteger(document["version"])
+	if version < 1 {
+		version = 1
+	}
+	if input.ExpectedVersion != version {
+		return EmployeeOperationResult{}, practiceError("version_conflict", "Карточка сотрудника была изменена. Обновите данные и повторите действие.")
+	}
+
+	stageStatus := "in_progress"
+	stageStatusLabel := "В работе"
+	riskStatus := "no_risk"
+	today, _ := time.Parse("2006-01-02", now.UTC().Format("2006-01-02"))
+	isOverdue := plannedEnd.Before(today)
+	if isOverdue {
+		stageStatus = "overdue"
+		stageStatusLabel = "Просрочен"
+		riskStatus = "at_risk"
+	}
+	document["developmentPlan"] = map[string]any{
+		"id": planID, "title": planTitle, "status": "active", "assignedBy": actor.ID,
+		"assignedAt": now.UTC().Format(time.RFC3339Nano), "version": 1,
+	}
+	document["stage"] = map[string]any{
+		"title": stageTitle, "status": stageStatus, "statusLabel": stageStatusLabel,
+		"progressPercent": 0, "plannedEndDate": input.PlannedEndDate,
+		"position": input.Position, "total": input.Total,
+	}
+	risk := ensureObject(document, "risk")
+	if isOverdue {
+		risk["status"] = "at_risk"
+		risk["statusLabel"] = "В зоне риска"
+		risk["severity"] = "high"
+		risk["reason"] = "Просрочена плановая дата этапа"
+		risk["owner"] = "HR"
+		risk["isInRiskZone"] = true
+		risk["source"] = "stage_overdue"
+		document["nextStep"] = map[string]any{
+			"description": "Пересмотреть срок и план этапа", "owner": "HR", "scenario": "Просрочил этап",
+		}
+	} else {
+		if risk["source"] == nil || risk["source"] == "none" || risk["source"] == "stage_overdue" {
+			risk["status"] = "no_risk"
+			risk["statusLabel"] = "Без риска"
+			risk["severity"] = "safe"
+			risk["reason"] = "—"
+			risk["owner"] = "HR"
+			risk["isInRiskZone"] = false
+			risk["source"] = "none"
+			riskStatus = "no_risk"
+		} else if current, ok := risk["status"].(string); ok {
+			riskStatus = current
+		}
+		document["nextStep"] = map[string]any{
+			"description": "Открыть первый обязательный модуль", "owner": "Сотрудник", "scenario": "Идёт по плану",
+		}
+	}
+	document["version"] = version + 1
+	document["updatedAt"] = now.UTC().Format(time.RFC3339Nano)
+	if err := store.replaceEmployeeLocked(index, document); err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	return EmployeeOperationResult{
+		OperationID: fmt.Sprintf("development-plan-assignment-%d", now.UnixNano()),
+		Status: "completed", EntityID: id, Version: version + 1,
+		StageStatus: stageStatus, RiskStatus: riskStatus,
+	}, nil
 }
 
 // ListEmployees returns the filtered items and the unfiltered HR counters together.

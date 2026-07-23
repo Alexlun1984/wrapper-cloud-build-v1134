@@ -10,8 +10,8 @@ import (
 const (
 	defaultPort                  = 8080
 	defaultEnv                   = "development"
-	defaultVersion               = "0.4.0"
-	defaultContractVersion       = "development-draft-2026-07-22-v4"
+	defaultVersion               = "0.5.0"
+	defaultContractVersion       = "development-draft-2026-07-23-v5"
 	defaultEmployeesFixture      = "../data/fixtures/employees.json"
 	defaultPracticalTasksFixture = "../data/fixtures/practical-tasks.json"
 	defaultAllowedOrigin         = "http://localhost:3000"

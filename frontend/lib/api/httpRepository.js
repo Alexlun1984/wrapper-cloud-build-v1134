@@ -5,7 +5,7 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
-/** HTTP adapter for API v0.4. Writes use role-specific temporary development Bearer tokens. */
+/** HTTP adapter for API v0.5. Writes use role-specific temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
   /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string }=} options */
   constructor(options = {}) {
@@ -81,6 +81,27 @@ export class HttpDevelopmentRepository {
   /** @param {string} id */
   getEmployee(id) {
     return this.request(`/employees/${encodeURIComponent(id)}`);
+  }
+
+  /** @param {import("./contracts.js").CreateEmployeeInput} input */
+  createEmployee(input) {
+    return this.request("/employees", {
+      method: "POST",
+      body: input,
+      apiToken: this.hrApiToken,
+    });
+  }
+
+  /**
+   * @param {string} employeeId
+   * @param {import("./contracts.js").AssignDevelopmentPlanInput} input
+   */
+  assignDevelopmentPlan(employeeId, input) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/development-plan-assignments`, {
+      method: "POST",
+      body: input,
+      apiToken: this.hrApiToken,
+    });
   }
 
   /** @param {string=} employeeId */

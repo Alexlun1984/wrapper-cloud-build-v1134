@@ -99,3 +99,47 @@ func TestEmployeeWriteHandlersRejectWrongRoleAndUnknownFields(t *testing.T) {
 		t.Fatalf("unknown-field status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
 }
+
+func TestEmployeeCreationAndPlanAssignmentHandlers(t *testing.T) {
+	store := fixture.NewEmptyEmployeeStore()
+	now := time.Date(2026, 7, 23, 12, 0, 0, 0, time.UTC)
+	employeesHandler := &EmployeesHandler{
+		Store: store, Workflow: store, Authenticator: employeeWriteAuthenticator(),
+		ContractVersion: "contract-v0.5", Now: func() time.Time { return now },
+	}
+	createRequest := employeeWriteRequest(t, "/api/v1/employees", "test-hr-token", map[string]any{
+		"id": "EMP-2026-011", "displayName": "Сотрудник-11", "branchId": "MSQ-01",
+		"employmentStatus": "стажёр", "jobTitle": "оклейщик", "initialCoefficient": 0,
+	})
+	createRecorder := httptest.NewRecorder()
+	employeesHandler.ServeHTTP(createRecorder, createRequest)
+	if createRecorder.Code != http.StatusCreated {
+		t.Fatalf("creation status = %d, body = %s", createRecorder.Code, createRecorder.Body.String())
+	}
+	var creation employeeOperationResponse
+	if err := json.NewDecoder(createRecorder.Body).Decode(&creation); err != nil {
+		t.Fatalf("decode creation: %v", err)
+	}
+
+	assignmentHandler := &DevelopmentPlanAssignmentHandler{
+		Workflow: store, Authenticator: employeeWriteAuthenticator(),
+		ContractVersion: "contract-v0.5", Now: func() time.Time { return now.Add(time.Minute) },
+	}
+	assignmentRequest := employeeWriteRequest(t, "/api/v1/employees/EMP-2026-011/development-plan-assignments", "test-hr-token", map[string]any{
+		"planId": "WRAPPER-BASE", "planTitle": "Базовая программа", "stageTitle": "Онбординг",
+		"plannedEndDate": "2026-08-23", "position": 1, "total": 5, "expectedVersion": creation.Data.Version,
+	})
+	assignmentRequest.SetPathValue("id", "EMP-2026-011")
+	assignmentRecorder := httptest.NewRecorder()
+	assignmentHandler.ServeHTTP(assignmentRecorder, assignmentRequest)
+	if assignmentRecorder.Code != http.StatusCreated {
+		t.Fatalf("assignment status = %d, body = %s", assignmentRecorder.Code, assignmentRecorder.Body.String())
+	}
+	var assignment employeeOperationResponse
+	if err := json.NewDecoder(assignmentRecorder.Body).Decode(&assignment); err != nil {
+		t.Fatalf("decode assignment: %v", err)
+	}
+	if assignment.Data.Version != 2 || assignment.Data.StageStatus != "in_progress" || assignment.Data.RiskStatus != "no_risk" {
+		t.Fatalf("unexpected assignment: %+v", assignment.Data)
+	}
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HrListClient } from "@/components/HrListClient";
 import { developmentRepository } from "@/lib/api/repository";
 
@@ -9,6 +10,7 @@ export default async function HrListPage() {
     <main className="page">
       <header className="page-header">
         <div><span className="eyebrow">Контур HR</span><h1>Сотрудники</h1><p>Обезличенный набор для проверки нормальных и рискованных состояний.</p></div>
+        <Link className="button button-primary" href="/hr/new">Добавить сотрудника</Link>
       </header>
       <section className="metric-strip">
         <div className="metric-card panel"><span>Всего в выборке</span><strong>{summary.total}</strong><small>синтетических карточек</small></div>
