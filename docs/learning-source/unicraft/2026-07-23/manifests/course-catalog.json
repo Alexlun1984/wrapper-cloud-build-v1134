@@ -1,0 +1,1816 @@
+{
+  "exportedAt": "2026-07-23T00:00:00+03:00",
+  "sources": [
+    "https://vinylstudio.unicraft.org/",
+    "https://vinylstudio.unicraft.org/student/learning"
+  ],
+  "totals": {
+    "courses": 14,
+    "materials": 281,
+    "videos": 214,
+    "documents": 17,
+    "tasks": 26,
+    "available": 155,
+    "availableVideos": 118
+  },
+  "courses": [
+    {
+      "id": "cf3e1c68-1bf8-4dde-98df-e7f9d1a22d02",
+      "slug": "01-introduction",
+      "title": "Введение",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/cf3e1c68-1bf8-4dde-98df-e7f9d1a22d02",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "nextlesson",
+          "title": "Вводный урок по использованию ресурса и структуре курса",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "blockedlesson",
+          "title": "Знакомство и преимущества VinylStudio",
+          "type": "video"
+        },
+        {
+          "index": 2,
+          "state": "blockedlesson",
+          "title": "История создания VinylStudio",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "slug": "02-work-organization",
+      "title": "Организация работы оклейщика",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "completedlesson",
+          "title": "Рабочие обязанности оклейщика",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "completedlesson",
+          "title": "Дисциплинарные обязанности оклейщика",
+          "type": "video"
+        },
+        {
+          "index": 2,
+          "state": "completedlesson",
+          "title": "Документ \"Должностная инструкция оклейщика\"",
+          "type": "document"
+        },
+        {
+          "index": 3,
+          "state": "checkinglesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 4,
+          "state": "completedlesson",
+          "title": "Принципы сотрудников производства",
+          "type": "video"
+        },
+        {
+          "index": 5,
+          "state": "completedlesson",
+          "title": "Документ \"Принципы сотрудников производства\"",
+          "type": "document"
+        },
+        {
+          "index": 6,
+          "state": "checkinglesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 7,
+          "state": "completedlesson",
+          "title": "Организация труда оклейщика",
+          "type": "video"
+        },
+        {
+          "index": 8,
+          "state": "completedlesson",
+          "title": "Разъездной характер работы",
+          "type": "video"
+        },
+        {
+          "index": 9,
+          "state": "completedlesson",
+          "title": "Правила использования корпоративного такси",
+          "type": "video"
+        },
+        {
+          "index": 10,
+          "state": "completedlesson",
+          "title": "Правила использования личного автомобиля в служебных целях",
+          "type": "video"
+        },
+        {
+          "index": 11,
+          "state": "completedlesson",
+          "title": "Правила использования корпоративного авто с водителем",
+          "type": "video"
+        },
+        {
+          "index": 12,
+          "state": "checkinglesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 13,
+          "state": "completedlesson",
+          "title": "Особенности индивидуальной работы",
+          "type": "video"
+        },
+        {
+          "index": 14,
+          "state": "completedlesson",
+          "title": "Особенности командной работы",
+          "type": "video"
+        },
+        {
+          "index": 15,
+          "state": "checkinglesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 16,
+          "state": "completedlesson",
+          "title": "Оклейщик только клеит!",
+          "type": "video"
+        },
+        {
+          "index": 17,
+          "state": "completedlesson",
+          "title": "Документ \"Для специалиста\" (часть)",
+          "type": "document"
+        },
+        {
+          "index": 18,
+          "state": "completedlesson",
+          "title": "Халтуры и их последствия",
+          "type": "video"
+        },
+        {
+          "index": 19,
+          "state": "completedlesson",
+          "title": "Документ \"Халтуры и их последствия\"",
+          "type": "document"
+        },
+        {
+          "index": 20,
+          "state": "checkinglesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 21,
+          "state": "completedlesson",
+          "title": "Профессиональные кризисы оклейщика",
+          "type": "video"
+        },
+        {
+          "index": 22,
+          "state": "completedlesson",
+          "title": "Причины найма и увольнения сотрудников производства",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "slug": "03-tools",
+      "title": "Рабочие инструменты оклейщика",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/df2d0673-2100-4969-970e-cff357d3f0b6",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "completedlesson",
+          "title": "Инструменты оклейщика",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "completedlesson",
+          "title": "Документ \"Для специалиста\" (часть)",
+          "type": "document"
+        },
+        {
+          "index": 2,
+          "state": "nextlesson",
+          "title": "Дополнительный материал \"Обзор ракелей для работы с пленкой\"",
+          "type": "video"
+        },
+        {
+          "index": 3,
+          "state": "blockedlesson",
+          "title": "Дополнительный материал \"Обзор диспенсеров для работы с пленкой\"",
+          "type": "video"
+        },
+        {
+          "index": 4,
+          "state": "blockedlesson",
+          "title": "Дополнительный материал \"Обзор мед. инструмента для работы с пленкой\"",
+          "type": "video"
+        },
+        {
+          "index": 5,
+          "state": "blockedlesson",
+          "title": "Дополнительный материал \"Обзор ножей для работы с пленкой\"",
+          "type": "video"
+        },
+        {
+          "index": 6,
+          "state": "blockedlesson",
+          "title": "Дополнительный материал \"Способ доработки турбо-горелки\"",
+          "type": "video"
+        },
+        {
+          "index": 7,
+          "state": "blockedlesson",
+          "title": "Выберите верные утверждения",
+          "type": "other"
+        },
+        {
+          "index": 8,
+          "state": "blockedlesson",
+          "title": "Способы применения минимального набора инструментов для оклейки авто",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "slug": "04-safety",
+      "title": "Техника безопасности на производстве",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/c361d4e7-b760-46e0-98f3-278049242fc4",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "completedlesson",
+          "title": "Техника безопасности на производстве",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "completedlesson",
+          "title": "Дополнительный материал \"Оказание первой помощи\"",
+          "type": "video"
+        },
+        {
+          "index": 2,
+          "state": "completedlesson",
+          "title": "Дополнительный материал \"Оказание первой помощи\"",
+          "type": "video"
+        },
+        {
+          "index": 3,
+          "state": "completedlesson",
+          "title": "Дополнительный материал \"Порядок применения вложений аптечки\"",
+          "type": "document"
+        },
+        {
+          "index": 4,
+          "state": "completedlesson",
+          "title": "Дополнительный материал \"Алгоритм оказания первой помощи\"",
+          "type": "document"
+        },
+        {
+          "index": 5,
+          "state": "completedlesson",
+          "title": "Выберите правильный вариант ответа",
+          "type": "other"
+        },
+        {
+          "index": 6,
+          "state": "checkinglesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        }
+      ]
+    },
+    {
+      "id": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "slug": "05-quality-standards",
+      "title": "Стандарты в сфере оклейки",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/730870aa-567c-452b-b926-7a6f4c82e104",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "completedlesson",
+          "title": "Стандарт качества",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "completedlesson",
+          "title": "Дефекты, нарушающие стандарт качества оклейки",
+          "type": "video"
+        },
+        {
+          "index": 2,
+          "state": "completedlesson",
+          "title": "Документ \"Стандарт качества\"",
+          "type": "document"
+        },
+        {
+          "index": 3,
+          "state": "checkinglesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 4,
+          "state": "completedlesson",
+          "title": "Стандарт оценки работы оклейщика",
+          "type": "video"
+        },
+        {
+          "index": 5,
+          "state": "nextlesson",
+          "title": "Документ \"Стандарт оценки\"",
+          "type": "document"
+        },
+        {
+          "index": 6,
+          "state": "blockedlesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 7,
+          "state": "blockedlesson",
+          "title": "Почему важно качественно выполнять работу сразу",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "slug": "06-practical-trial",
+      "title": "Апробация технологии оклейки на практике",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/be02f1ff-9bb8-4806-8205-174c387924a2",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "completedlesson",
+          "title": "Первый день тестового периода",
+          "type": "other"
+        },
+        {
+          "index": 1,
+          "state": "nextlesson",
+          "title": "Зафиксируйте выводы по первому дню тестового периода",
+          "type": "task"
+        },
+        {
+          "index": 2,
+          "state": "blockedlesson",
+          "title": "Второй день тестового периода",
+          "type": "other"
+        },
+        {
+          "index": 3,
+          "state": "blockedlesson",
+          "title": "Зафиксируйте выводы по второму дню тестового периода",
+          "type": "task"
+        },
+        {
+          "index": 4,
+          "state": "blockedlesson",
+          "title": "Третий день тестового периода",
+          "type": "other"
+        },
+        {
+          "index": 5,
+          "state": "blockedlesson",
+          "title": "Зафиксируйте выводы по третьему дню тестового периода",
+          "type": "task"
+        },
+        {
+          "index": 6,
+          "state": "blockedlesson",
+          "title": "Четвертый день тестового периода",
+          "type": "other"
+        },
+        {
+          "index": 7,
+          "state": "blockedlesson",
+          "title": "Зафиксируйте выводы по четвертому дню тестового периода",
+          "type": "task"
+        },
+        {
+          "index": 8,
+          "state": "blockedlesson",
+          "title": "Пятый день тестового периода",
+          "type": "other"
+        },
+        {
+          "index": 9,
+          "state": "blockedlesson",
+          "title": "Зафиксируйте выводы по пятому дню тестового периода",
+          "type": "task"
+        },
+        {
+          "index": 10,
+          "state": "blockedlesson",
+          "title": "Аттестация",
+          "type": "other"
+        },
+        {
+          "index": 11,
+          "state": "blockedlesson",
+          "title": "Зафиксируйте итоговые выводы по экзаменационному дню тестового периода",
+          "type": "task"
+        }
+      ]
+    },
+    {
+      "id": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "slug": "07-qualification",
+      "title": "Система повышения квалификации",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "completedlesson",
+          "title": "Система внутреннего обучения",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "completedlesson",
+          "title": "Система коэффициентов",
+          "type": "video"
+        },
+        {
+          "index": 2,
+          "state": "completedlesson",
+          "title": "Документ \"Система коэффициентов оклейщиков\"",
+          "type": "document"
+        },
+        {
+          "index": 3,
+          "state": "completedlesson",
+          "title": "Документ \"Положение о внутреннем обучении оклейщиков\"",
+          "type": "document"
+        },
+        {
+          "index": 4,
+          "state": "nextlesson",
+          "title": "Сравните предложенные способы обучения",
+          "type": "task"
+        },
+        {
+          "index": 5,
+          "state": "blockedlesson",
+          "title": "Сопоставьте предложенные коэффициенты и их значение",
+          "type": "other"
+        },
+        {
+          "index": 6,
+          "state": "blockedlesson",
+          "title": "Выберите подходящую форму обучения",
+          "type": "task"
+        }
+      ]
+    },
+    {
+      "id": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "slug": "08-probation",
+      "title": "Испытательный срок",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "completedlesson",
+          "title": "Первый рабочий день",
+          "type": "other"
+        },
+        {
+          "index": 1,
+          "state": "nextlesson",
+          "title": "Зафиксируйте выводы по первому рабочему дню",
+          "type": "task"
+        },
+        {
+          "index": 2,
+          "state": "completedlesson",
+          "title": "Второй рабочий день",
+          "type": "other"
+        },
+        {
+          "index": 3,
+          "state": "nextlesson",
+          "title": "Зафиксируйте выводы по второму рабочему дню",
+          "type": "task"
+        },
+        {
+          "index": 4,
+          "state": "completedlesson",
+          "title": "Пятый рабочий день",
+          "type": "other"
+        },
+        {
+          "index": 5,
+          "state": "completedlesson",
+          "title": "Четырнадцатый рабочий день",
+          "type": "other"
+        },
+        {
+          "index": 6,
+          "state": "nextlesson",
+          "title": "Проверьте функционирование ссылки на ваш ИП",
+          "type": "task"
+        },
+        {
+          "index": 7,
+          "state": "completedlesson",
+          "title": "Шестнадцатый рабочий день",
+          "type": "other"
+        },
+        {
+          "index": 8,
+          "state": "nextlesson",
+          "title": "Зафиксируйте выводы по шестнадцатому рабочему дню",
+          "type": "task"
+        },
+        {
+          "index": 9,
+          "state": "completedlesson",
+          "title": "Двадцать пятый рабочий день",
+          "type": "other"
+        }
+      ]
+    },
+    {
+      "id": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "slug": "09-vehicle-wrap-knowledge-base",
+      "title": "База знаний по оклейке различных авто",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "nextlesson",
+          "title": "Belgee X50+ (передние крылья целиком)",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "nextlesson",
+          "title": "Belgee X50 (особенности позиционирования стоек лобового стекла).",
+          "type": "other"
+        },
+        {
+          "index": 2,
+          "state": "nextlesson",
+          "title": "Belgee X50 (зона прилегания расширителя передней арки)",
+          "type": "video"
+        },
+        {
+          "index": 3,
+          "state": "nextlesson",
+          "title": "Belgee X50 (зона прилегания расширителя задней арки)",
+          "type": "video"
+        },
+        {
+          "index": 4,
+          "state": "nextlesson",
+          "title": "Belgee X50 (зона прилегания низа передней двери)",
+          "type": "video"
+        },
+        {
+          "index": 5,
+          "state": "nextlesson",
+          "title": "Belgee X50 (зона прилегания низа задней двери)",
+          "type": "video"
+        },
+        {
+          "index": 6,
+          "state": "nextlesson",
+          "title": "Belgee X50 (особенности демонтажа номерной рамки крышки багажника)",
+          "type": "video"
+        },
+        {
+          "index": 7,
+          "state": "nextlesson",
+          "title": "Belgee X50 (зона прилегания номерной рамки)",
+          "type": "video"
+        },
+        {
+          "index": 8,
+          "state": "nextlesson",
+          "title": "Belgee X50 (зона прилегания верхней части молдинга крышки багажника)",
+          "type": "video"
+        },
+        {
+          "index": 9,
+          "state": "nextlesson",
+          "title": "Belgee X50 (зона прилегания нижней части молдинга крышки багажника)",
+          "type": "video"
+        },
+        {
+          "index": 10,
+          "state": "nextlesson",
+          "title": "Belgee X50 (зона прилегания фонарей крышки багажника)",
+          "type": "video"
+        },
+        {
+          "index": 11,
+          "state": "nextlesson",
+          "title": "Geely Coolray (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 12,
+          "state": "nextlesson",
+          "title": "Geely Coolray (особенности оклейки капота целиком)",
+          "type": "other"
+        },
+        {
+          "index": 13,
+          "state": "nextlesson",
+          "title": "Geely Coolray (подготовка к оклейке капота целиком)",
+          "type": "video"
+        },
+        {
+          "index": 14,
+          "state": "completedlesson",
+          "title": "Geely Coolray (монитор мультимедиа)",
+          "type": "video"
+        },
+        {
+          "index": 15,
+          "state": "nextlesson",
+          "title": "Geely Atlas (передняя оптика - техника 1)",
+          "type": "video"
+        },
+        {
+          "index": 16,
+          "state": "nextlesson",
+          "title": "Geely Atlas (передняя оптика - техника 2)",
+          "type": "video"
+        },
+        {
+          "index": 17,
+          "state": "nextlesson",
+          "title": "Geely Atlas (особенности демонтажа расширителей передних крыльев)",
+          "type": "video"
+        },
+        {
+          "index": 18,
+          "state": "nextlesson",
+          "title": "Geely EX5 (передняя оптика - верхняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 19,
+          "state": "nextlesson",
+          "title": "Geely EX5 (передняя оптика - нижняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 20,
+          "state": "nextlesson",
+          "title": "Geely EX2 (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 21,
+          "state": "nextlesson",
+          "title": "Geely Galaxy E8 (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 22,
+          "state": "nextlesson",
+          "title": "Geely Galaxy E8 (капот целиком)",
+          "type": "video"
+        },
+        {
+          "index": 23,
+          "state": "nextlesson",
+          "title": "Geely Preface (стойки лобового стекла)",
+          "type": "video"
+        },
+        {
+          "index": 24,
+          "state": "nextlesson",
+          "title": "Geely Tugella (наружное зеркало)",
+          "type": "video"
+        },
+        {
+          "index": 25,
+          "state": "nextlesson",
+          "title": "Geely Monjaro (крыло переднее частично)",
+          "type": "video"
+        },
+        {
+          "index": 26,
+          "state": "nextlesson",
+          "title": "Geely Monjaro (крыло переднее целиком)",
+          "type": "video"
+        },
+        {
+          "index": 27,
+          "state": "nextlesson",
+          "title": "Geely Okavango (крыло переднее частично - часть 1)",
+          "type": "video"
+        },
+        {
+          "index": 28,
+          "state": "nextlesson",
+          "title": "Geely Okavango (крыло переднее частично - часть 2)",
+          "type": "video"
+        },
+        {
+          "index": 29,
+          "state": "nextlesson",
+          "title": "Geely Okavango (крыло частично - 2й способ)",
+          "type": "video"
+        },
+        {
+          "index": 30,
+          "state": "nextlesson",
+          "title": "Geely Okavango (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 31,
+          "state": "nextlesson",
+          "title": "Geely Okavango (передний бампер)",
+          "type": "video"
+        },
+        {
+          "index": 32,
+          "state": "nextlesson",
+          "title": "Geely Cityray (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 33,
+          "state": "nextlesson",
+          "title": "Geely Cityray (стойка лобового стекла)",
+          "type": "video"
+        },
+        {
+          "index": 34,
+          "state": "nextlesson",
+          "title": "Audi Q8 (крыло переднее целиком)",
+          "type": "video"
+        },
+        {
+          "index": 35,
+          "state": "nextlesson",
+          "title": "Audi Q8 (наружное зеркало )",
+          "type": "video"
+        },
+        {
+          "index": 36,
+          "state": "nextlesson",
+          "title": "Audi Q8 (передний бампер - верхняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 37,
+          "state": "nextlesson",
+          "title": "Audi Q8 (передний бампер - нижняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 38,
+          "state": "nextlesson",
+          "title": "Audi Q8 (губа переднего бампера)",
+          "type": "video"
+        },
+        {
+          "index": 39,
+          "state": "nextlesson",
+          "title": "Audi Q8 (окантовка решетки радиатора)",
+          "type": "video"
+        },
+        {
+          "index": 40,
+          "state": "nextlesson",
+          "title": "Audi A6 (A7) (особенности демонтажа декоративной накладки консоли КПП)",
+          "type": "video"
+        },
+        {
+          "index": 41,
+          "state": "nextlesson",
+          "title": "BYD Yuan Plus (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 42,
+          "state": "nextlesson",
+          "title": "BYD Song Plus (передняя оптика - часть 1)",
+          "type": "video"
+        },
+        {
+          "index": 43,
+          "state": "nextlesson",
+          "title": "BYD Song Plus (передняя оптика - часть 2)",
+          "type": "video"
+        },
+        {
+          "index": 44,
+          "state": "nextlesson",
+          "title": "BYD Song Plus (стойки лобового стекла)",
+          "type": "video"
+        },
+        {
+          "index": 45,
+          "state": "nextlesson",
+          "title": "BYD Song Plus (монитор мультимедиа)",
+          "type": "video"
+        },
+        {
+          "index": 46,
+          "state": "nextlesson",
+          "title": "BYD Leopard 3 (капот целиком)",
+          "type": "video"
+        },
+        {
+          "index": 47,
+          "state": "nextlesson",
+          "title": "BYD Leopard 3 (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 48,
+          "state": "nextlesson",
+          "title": "Li L9 (полоса над лобовым стеклом + лидар)",
+          "type": "video"
+        },
+        {
+          "index": 49,
+          "state": "nextlesson",
+          "title": "Li L9 (площадка под боковую камеру кругового обзора)",
+          "type": "video"
+        },
+        {
+          "index": 50,
+          "state": "nextlesson",
+          "title": "Voyah Free (монитор мультимедиа)",
+          "type": "video"
+        },
+        {
+          "index": 51,
+          "state": "nextlesson",
+          "title": "Zeekr 7X (особенности открывания водительской двери - механизм аварийного выхода)",
+          "type": "other"
+        },
+        {
+          "index": 52,
+          "state": "nextlesson",
+          "title": "Zeekr 7X (особенности открывания водительской двери)",
+          "type": "video"
+        },
+        {
+          "index": 53,
+          "state": "nextlesson",
+          "title": "Nissan X-trail T33 (передняя оптика - верхняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 54,
+          "state": "nextlesson",
+          "title": "Nissan X-trail T33 (передняя оптика - нижняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 55,
+          "state": "nextlesson",
+          "title": "Nissan Ariya (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 56,
+          "state": "nextlesson",
+          "title": "Hongqi E-QM5 (передняя оптика - верхняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 57,
+          "state": "nextlesson",
+          "title": "Hongqi E-QM5 (передняя оптика - нижняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 58,
+          "state": "nextlesson",
+          "title": "Dong Feng BOX (передняя оптика - техника 1)",
+          "type": "video"
+        },
+        {
+          "index": 59,
+          "state": "nextlesson",
+          "title": "DongFeng BOX (передняя оптика - техника 2)",
+          "type": "video"
+        },
+        {
+          "index": 60,
+          "state": "nextlesson",
+          "title": "Dong Feng M5 (передняя оптика - верхняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 61,
+          "state": "nextlesson",
+          "title": "Dong Feng M5 (передняя оптика - нижняя часть)",
+          "type": "video"
+        },
+        {
+          "index": 62,
+          "state": "nextlesson",
+          "title": "Dong Feng M5 (полоса над лобовым стеклом)",
+          "type": "video"
+        },
+        {
+          "index": 63,
+          "state": "nextlesson",
+          "title": "Chery Tiggo 7 PRO MAX (особенности оклейки стоек лобового стекла)",
+          "type": "other"
+        },
+        {
+          "index": 64,
+          "state": "nextlesson",
+          "title": "Chery Tiggo 7 PRO MAX (подготовка к оклейке стоек лобового стекла)",
+          "type": "video"
+        },
+        {
+          "index": 65,
+          "state": "nextlesson",
+          "title": "Chery Tiggo 7 PRO MAX (стойки лобового стекла)",
+          "type": "video"
+        },
+        {
+          "index": 66,
+          "state": "nextlesson",
+          "title": "Chery Tiggo 7 PRO MAX (крыло переднее частично)",
+          "type": "video"
+        },
+        {
+          "index": 67,
+          "state": "nextlesson",
+          "title": "Chery Tiggo 7 PRO MAX (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 68,
+          "state": "nextlesson",
+          "title": "Chery Tiggo 7 PRO MAX (передняя ПТФ вертикальная часть)",
+          "type": "video"
+        },
+        {
+          "index": 69,
+          "state": "nextlesson",
+          "title": "Chery Tiggo 7 PRO MAX (передняя ПТФ горизонтальная часть)",
+          "type": "video"
+        },
+        {
+          "index": 70,
+          "state": "nextlesson",
+          "title": "JAC T6 (стойка лобового стекла)",
+          "type": "video"
+        },
+        {
+          "index": 71,
+          "state": "nextlesson",
+          "title": "JAC T6 (крыло переднее частично)",
+          "type": "video"
+        },
+        {
+          "index": 72,
+          "state": "nextlesson",
+          "title": "JAC T6 (передняя ПТФ)",
+          "type": "video"
+        },
+        {
+          "index": 73,
+          "state": "nextlesson",
+          "title": "JAC T6 (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 74,
+          "state": "nextlesson",
+          "title": "JAC T6 (особенности позиционирования передней оптики)",
+          "type": "video"
+        },
+        {
+          "index": 75,
+          "state": "nextlesson",
+          "title": "Jac E30 (внутренние пороги)",
+          "type": "video"
+        },
+        {
+          "index": 76,
+          "state": "nextlesson",
+          "title": "Jac E30 (крыло переднее частично)",
+          "type": "video"
+        },
+        {
+          "index": 77,
+          "state": "nextlesson",
+          "title": "Jac E30 (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 78,
+          "state": "nextlesson",
+          "title": "Jac E30 (полка заднего бампера)",
+          "type": "video"
+        },
+        {
+          "index": 79,
+          "state": "nextlesson",
+          "title": "Jac E30 (стойки лобового стекла)",
+          "type": "video"
+        },
+        {
+          "index": 80,
+          "state": "nextlesson",
+          "title": "Jac J7 (демонтаж эмблемы капота)",
+          "type": "video"
+        },
+        {
+          "index": 81,
+          "state": "nextlesson",
+          "title": "Sollers Argo (крыло переднее частично)",
+          "type": "video"
+        },
+        {
+          "index": 82,
+          "state": "nextlesson",
+          "title": "Sollers Argo (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 83,
+          "state": "nextlesson",
+          "title": "Haval Dargo (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 84,
+          "state": "nextlesson",
+          "title": "Jetour T2 (крыло переднее частично)",
+          "type": "video"
+        },
+        {
+          "index": 85,
+          "state": "nextlesson",
+          "title": "FAW Bestune T90 (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 86,
+          "state": "nextlesson",
+          "title": "KIA Rio X-line (капот частично)",
+          "type": "video"
+        },
+        {
+          "index": 87,
+          "state": "nextlesson",
+          "title": "KIA Rio X-line (крыло переднее частично)",
+          "type": "video"
+        },
+        {
+          "index": 88,
+          "state": "nextlesson",
+          "title": "KIA Rio X-line (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 89,
+          "state": "nextlesson",
+          "title": "KIA Seltos (передняя оптика)",
+          "type": "video"
+        },
+        {
+          "index": 90,
+          "state": "nextlesson",
+          "title": "Skoda Octavia A8 (консоль селектора КПП)",
+          "type": "video"
+        },
+        {
+          "index": 91,
+          "state": "nextlesson",
+          "title": "Skoda Octavia A8 (монитор мультимедиа)",
+          "type": "video"
+        },
+        {
+          "index": 92,
+          "state": "nextlesson",
+          "title": "Skoda Octavia A7 рестайлинг (задний фонарь)",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "slug": "10-film-history-properties",
+      "title": "История создания, свойства и структура полиуретановых пленок",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "nextlesson",
+          "title": "История полиуретановых пленок",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "blockedlesson",
+          "title": "Структура полиуретановой пленки",
+          "type": "video"
+        },
+        {
+          "index": 2,
+          "state": "blockedlesson",
+          "title": "Верхний слой полиуретановой пленки",
+          "type": "video"
+        },
+        {
+          "index": 3,
+          "state": "blockedlesson",
+          "title": "Базовый слой полиуретановой пленки",
+          "type": "video"
+        },
+        {
+          "index": 4,
+          "state": "blockedlesson",
+          "title": "Адгезивный слой полиуретановой пленки",
+          "type": "video"
+        },
+        {
+          "index": 5,
+          "state": "blockedlesson",
+          "title": "Документ \"Для специалиста\" (часть)",
+          "type": "document"
+        },
+        {
+          "index": 6,
+          "state": "blockedlesson",
+          "title": "Срок службы полиуретановой пленки",
+          "type": "video"
+        },
+        {
+          "index": 7,
+          "state": "blockedlesson",
+          "title": "Влияние температуры на полиуретановую пленку",
+          "type": "video"
+        },
+        {
+          "index": 8,
+          "state": "blockedlesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 9,
+          "state": "blockedlesson",
+          "title": "Поколения полиуретановых пленок",
+          "type": "video"
+        },
+        {
+          "index": 10,
+          "state": "blockedlesson",
+          "title": "Дефекты полиуретановой пленки",
+          "type": "video"
+        },
+        {
+          "index": 11,
+          "state": "blockedlesson",
+          "title": "Документ \"Для специалиста\" (часть)",
+          "type": "document"
+        },
+        {
+          "index": 12,
+          "state": "blockedlesson",
+          "title": "Выберите правильный вариант ответа",
+          "type": "other"
+        },
+        {
+          "index": 13,
+          "state": "blockedlesson",
+          "title": "Дополнительный материал \"Структура, свойства, поколения полиуретановой пленки\" (часть 1)",
+          "type": "video"
+        },
+        {
+          "index": 14,
+          "state": "blockedlesson",
+          "title": "Дополнительный материал \"Структура, свойства, поколения полиуретановой пленки\" (часть 2)",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "slug": "11-wrap-technology",
+      "title": "Технологические особенности оклейки пленкой",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "nextlesson",
+          "title": "Технология оклейки полиуретановой пленкой",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "blockedlesson",
+          "title": "Документ \"Для специалиста\" (часть)",
+          "type": "document"
+        },
+        {
+          "index": 2,
+          "state": "blockedlesson",
+          "title": "Технология мойки грязного авто с минимальным набором инструмента",
+          "type": "video"
+        },
+        {
+          "index": 3,
+          "state": "blockedlesson",
+          "title": "Мойка авто с минимальным набором инструмента",
+          "type": "video"
+        },
+        {
+          "index": 4,
+          "state": "blockedlesson",
+          "title": "Технология базовых арматурных работ для оклейки",
+          "type": "video"
+        },
+        {
+          "index": 5,
+          "state": "blockedlesson",
+          "title": "Базовые арматурные работы для оклейки",
+          "type": "video"
+        },
+        {
+          "index": 6,
+          "state": "blockedlesson",
+          "title": "Арматурные работы по демонтажу декоративных накладок капота (на примере Geely Coolray)",
+          "type": "video"
+        },
+        {
+          "index": 7,
+          "state": "blockedlesson",
+          "title": "Демонтаж эмблемы с капота (на примере Bentley Bentayga)",
+          "type": "video"
+        },
+        {
+          "index": 8,
+          "state": "blockedlesson",
+          "title": "Арматурные работы по демонтажу шильд с кузова авто (на примере Geely Monjaro)",
+          "type": "video"
+        },
+        {
+          "index": 9,
+          "state": "blockedlesson",
+          "title": "Арматурные работы по нанесению двустороннего скотча на шильды (на примере Geely Monjaro и BMW 3)",
+          "type": "video"
+        },
+        {
+          "index": 10,
+          "state": "blockedlesson",
+          "title": "Преимущества оклейки авто комплектами",
+          "type": "video"
+        },
+        {
+          "index": 11,
+          "state": "blockedlesson",
+          "title": "Базовые комплекты для оклейки авто пленкой",
+          "type": "video"
+        },
+        {
+          "index": 12,
+          "state": "blockedlesson",
+          "title": "Документ \"Для специалиста\" (часть)",
+          "type": "document"
+        },
+        {
+          "index": 13,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке капота частично (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 14,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке капота частично (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 15,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке полосы над лобовым стеклом (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 16,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке полосы над лобовым стеклом (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 17,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке антиманикюра (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 18,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке антиманикюра (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 19,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке кантов дверей (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 20,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке кантов дверей (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 21,
+          "state": "blockedlesson",
+          "title": "Документ \"Для специалиста\" (часть)",
+          "type": "document"
+        },
+        {
+          "index": 22,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке переднего крыла частично (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 23,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке переднего крыла частично (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 24,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке передней оптики (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 25,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке передней оптики (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 26,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке передней оптики (пример - 3)",
+          "type": "video"
+        },
+        {
+          "index": 27,
+          "state": "blockedlesson",
+          "title": "Документ \"Для специалиста\" (часть)",
+          "type": "document"
+        },
+        {
+          "index": 28,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке капота целиком (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 29,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке капота целиком (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 30,
+          "state": "blockedlesson",
+          "title": "Технология оклейки капота целиком со сбросом натяжения пленки (способ - 1)",
+          "type": "video"
+        },
+        {
+          "index": 31,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке стоек лобового стекла (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 32,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке стоек лобового стекла (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 33,
+          "state": "blockedlesson",
+          "title": "Комментарий по оклейке Комплектов 2.1, 3.1 и 6.1",
+          "type": "other"
+        },
+        {
+          "index": 34,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке внутренних порогов дверей (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 35,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке внутренних порогов дверей (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 36,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке полки заднего бампера (пример - 1)",
+          "type": "video"
+        },
+        {
+          "index": 37,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке полки заднего бампера (пример - 2)",
+          "type": "video"
+        },
+        {
+          "index": 38,
+          "state": "blockedlesson",
+          "title": "Инструкция по оклейке полки заднего бампера (пример - 3)",
+          "type": "video"
+        },
+        {
+          "index": 39,
+          "state": "blockedlesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 40,
+          "state": "blockedlesson",
+          "title": "Дополнительный материал \"Технология резания\"",
+          "type": "video"
+        },
+        {
+          "index": 41,
+          "state": "blockedlesson",
+          "title": "Технология подрезки торца капота частично",
+          "type": "video"
+        },
+        {
+          "index": 42,
+          "state": "blockedlesson",
+          "title": "Технология формирования углов капота",
+          "type": "video"
+        },
+        {
+          "index": 43,
+          "state": "blockedlesson",
+          "title": "Технология формирования углов передних крыльев",
+          "type": "video"
+        },
+        {
+          "index": 44,
+          "state": "blockedlesson",
+          "title": "Технология формирования углов стоек лобового стекла",
+          "type": "video"
+        },
+        {
+          "index": 45,
+          "state": "blockedlesson",
+          "title": "Технология формирования углов полосы над лобовым стеклом",
+          "type": "video"
+        },
+        {
+          "index": 46,
+          "state": "blockedlesson",
+          "title": "Технология оклейки полиуретановой пленкой \"из куска\"",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "1698f376-a5a4-41e7-9087-94af45e0456a",
+      "slug": "12-compensation-motivation",
+      "title": "Заработная плата и система мотивации",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/1698f376-a5a4-41e7-9087-94af45e0456a",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "nextlesson",
+          "title": "Заработная плата оклейщика",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "blockedlesson",
+          "title": "Нормы труда: для чего нужны и как работают",
+          "type": "video"
+        },
+        {
+          "index": 2,
+          "state": "blockedlesson",
+          "title": "Социальные гарантии",
+          "type": "video"
+        },
+        {
+          "index": 3,
+          "state": "blockedlesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 4,
+          "state": "blockedlesson",
+          "title": "Сделайте расчеты",
+          "type": "task"
+        }
+      ]
+    },
+    {
+      "id": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "slug": "13-staff-specialist-work",
+      "title": "Особенности работы штатного специалиста по оклейке",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "nextlesson",
+          "title": "Чат-бот и его функционал",
+          "type": "other"
+        },
+        {
+          "index": 1,
+          "state": "blockedlesson",
+          "title": "Прикрепите пример взаимодействия с чат-ботом и дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 2,
+          "state": "blockedlesson",
+          "title": "Особенности выполнения работ по оклейке на выезде",
+          "type": "video"
+        },
+        {
+          "index": 3,
+          "state": "blockedlesson",
+          "title": "Особенности выполнения работ в летний и зимний периоды",
+          "type": "video"
+        },
+        {
+          "index": 4,
+          "state": "blockedlesson",
+          "title": "Особенности взаимодействия с другими отделами",
+          "type": "video"
+        },
+        {
+          "index": 5,
+          "state": "blockedlesson",
+          "title": "Дайте ответы на предложенные вопросы",
+          "type": "task"
+        },
+        {
+          "index": 6,
+          "state": "blockedlesson",
+          "title": "Обзор локации Geely на Независимости (часть 1)",
+          "type": "video"
+        },
+        {
+          "index": 7,
+          "state": "blockedlesson",
+          "title": "Обзор локации Geely на Независимости (часть 2)",
+          "type": "video"
+        },
+        {
+          "index": 8,
+          "state": "blockedlesson",
+          "title": "Обзор локации Lada на Аэродромной",
+          "type": "video"
+        },
+        {
+          "index": 9,
+          "state": "blockedlesson",
+          "title": "Обзор локации Geely на Маяковского (часть 1)",
+          "type": "video"
+        },
+        {
+          "index": 10,
+          "state": "blockedlesson",
+          "title": "Обзор локации Geely на Маяковского (часть 2)",
+          "type": "video"
+        },
+        {
+          "index": 11,
+          "state": "blockedlesson",
+          "title": "Обзор локации Geely на Маяковского (часть 3)",
+          "type": "video"
+        },
+        {
+          "index": 12,
+          "state": "blockedlesson",
+          "title": "Технология подписания документов по разъездному характеру работы",
+          "type": "video"
+        },
+        {
+          "index": 13,
+          "state": "blockedlesson",
+          "title": "Технология осмотра авто после оклейки",
+          "type": "other"
+        },
+        {
+          "index": 14,
+          "state": "blockedlesson",
+          "title": "Технология осмотра авто после оклейки",
+          "type": "video"
+        },
+        {
+          "index": 15,
+          "state": "blockedlesson",
+          "title": "Технология подготовки авто к выдаче после оклейки",
+          "type": "other"
+        },
+        {
+          "index": 16,
+          "state": "blockedlesson",
+          "title": "Технология подготовки авто к выдаче после оклейки",
+          "type": "video"
+        },
+        {
+          "index": 17,
+          "state": "blockedlesson",
+          "title": "Технология нанесения праймера (часть 1)",
+          "type": "video"
+        },
+        {
+          "index": 18,
+          "state": "blockedlesson",
+          "title": "Технология нанесения праймера (часть 2)",
+          "type": "video"
+        },
+        {
+          "index": 19,
+          "state": "blockedlesson",
+          "title": "Технология удаления воздушных пузырей",
+          "type": "video"
+        },
+        {
+          "index": 20,
+          "state": "blockedlesson",
+          "title": "Технология удаления водных пузырей",
+          "type": "video"
+        },
+        {
+          "index": 21,
+          "state": "blockedlesson",
+          "title": "Технология установки пленки с поврежденным клеевым слоем",
+          "type": "video"
+        },
+        {
+          "index": 22,
+          "state": "blockedlesson",
+          "title": "Технология прорезания отверстий под парктроники",
+          "type": "video"
+        },
+        {
+          "index": 23,
+          "state": "blockedlesson",
+          "title": "Технология прорезания отверстий под непропорциональные парктроники (на примере Geely Atlas)",
+          "type": "video"
+        },
+        {
+          "index": 24,
+          "state": "blockedlesson",
+          "title": "Технология прорезания отверстия в бампере под камеру кругового обзора",
+          "type": "video"
+        },
+        {
+          "index": 25,
+          "state": "blockedlesson",
+          "title": "Уход за диспенсером (одна из причин сорности под пленкой)",
+          "type": "video"
+        },
+        {
+          "index": 26,
+          "state": "blockedlesson",
+          "title": "Технология набора проточной воды в высокий диспенсер из раковины малой глубины",
+          "type": "video"
+        },
+        {
+          "index": 27,
+          "state": "blockedlesson",
+          "title": "Технология пользования пультом климатической установки",
+          "type": "video"
+        },
+        {
+          "index": 28,
+          "state": "blockedlesson",
+          "title": "Некорректная технология демонтажа пленки",
+          "type": "video"
+        },
+        {
+          "index": 29,
+          "state": "blockedlesson",
+          "title": "Последствия складирования рабочего инструмента на элементы авто",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "slug": "14-tinting",
+      "title": "База знаний по оклейке тонировочной плёнкой",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "lessons": [
+        {
+          "index": 0,
+          "state": "nextlesson",
+          "title": "Инструменты тонировщика",
+          "type": "video"
+        },
+        {
+          "index": 1,
+          "state": "blockedlesson",
+          "title": "Технология формования тонировочной плёнки на заднее стекло",
+          "type": "video"
+        },
+        {
+          "index": 2,
+          "state": "blockedlesson",
+          "title": "Технология установки тонировочной пленки на заднее стекло",
+          "type": "video"
+        },
+        {
+          "index": 3,
+          "state": "blockedlesson",
+          "title": "Технология формования и установки тонировочной плёнки на боковое стекло",
+          "type": "video"
+        },
+        {
+          "index": 4,
+          "state": "blockedlesson",
+          "title": "Технология установки тонировочной пленки на заднюю форточку авто",
+          "type": "video"
+        },
+        {
+          "index": 5,
+          "state": "blockedlesson",
+          "title": "Belgee X70 (технология демонтажа дверной карты)",
+          "type": "video"
+        },
+        {
+          "index": 6,
+          "state": "blockedlesson",
+          "title": "Belgee X70 (технология демонтажа обшивки крышки багажника)",
+          "type": "video"
+        },
+        {
+          "index": 7,
+          "state": "blockedlesson",
+          "title": "Belgee X50 (технология демонтажа дверной карты)",
+          "type": "video"
+        },
+        {
+          "index": 8,
+          "state": "blockedlesson",
+          "title": "Belgee X50 (технология монтажа дверной карты)",
+          "type": "video"
+        },
+        {
+          "index": 9,
+          "state": "blockedlesson",
+          "title": "Belgee X50 (технология демонтажа обшивки крышки багажника)",
+          "type": "video"
+        },
+        {
+          "index": 10,
+          "state": "blockedlesson",
+          "title": "Lada Largus (особенности тонировки бокового стекла)",
+          "type": "video"
+        },
+        {
+          "index": 11,
+          "state": "blockedlesson",
+          "title": "Технология устранения мелких дефектов при оклейке тонировочной пленкой",
+          "type": "video"
+        }
+      ]
+    }
+  ]
+}
