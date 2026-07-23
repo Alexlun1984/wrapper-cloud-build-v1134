@@ -5,13 +5,14 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
-/** HTTP adapter for API v0.2. Practice writes use a temporary development Bearer token. */
+/** HTTP adapter for API v0.4. Writes use role-specific temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
-  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string }=} options */
+  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string }=} options */
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API_URL).replace(/\/$/, "");
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
     this.apiToken = options.apiToken ?? "";
+    this.hrApiToken = options.hrApiToken ?? this.apiToken;
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = true;
   }
@@ -26,7 +27,7 @@ export class HttpDevelopmentRepository {
 
   /**
    * @param {string} path
-   * @param {{ method?: string, body?: unknown, authenticated?: boolean }=} options
+   * @param {{ method?: string, body?: unknown, authenticated?: boolean, apiToken?: string }=} options
    */
   async request(path, options = {}) {
     if (typeof this.fetchImpl !== "function") {
@@ -37,7 +38,8 @@ export class HttpDevelopmentRepository {
       /** @type {Record<string, string>} */
       const headers = { Accept: "application/json" };
       if (options.body !== undefined) headers["Content-Type"] = "application/json";
-      if (options.authenticated && this.apiToken) headers.Authorization = `Bearer ${this.apiToken}`;
+      const apiToken = options.apiToken ?? (options.authenticated ? this.apiToken : "");
+      if (apiToken) headers.Authorization = `Bearer ${apiToken}`;
       response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method: options.method ?? "GET",
         headers,
@@ -122,19 +124,29 @@ export class HttpDevelopmentRepository {
     });
   }
 
-  recordAttestation() {
-    return this.unsupportedWrite();
+  /**
+   * @param {string} employeeId
+   * @param {import("./contracts.js").AttestationInput} input
+   * @param {import("./contracts.js").ReviewActor} actor
+   */
+  recordAttestation(employeeId, input, _actor) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/attestations`, {
+      method: "POST",
+      body: input,
+      apiToken: this.apiToken,
+    });
   }
 
-  changeCoefficient() {
-    return this.unsupportedWrite();
-  }
-
-  unsupportedWrite() {
-    return Promise.reject(new RepositoryError(
-      ErrorCode.UNSUPPORTED,
-      "Операция ещё не входит в API v0.2.",
-      501,
-    ));
+  /**
+   * @param {string} employeeId
+   * @param {import("./contracts.js").CoefficientChangeInput} input
+   * @param {import("./contracts.js").ReviewActor} actor
+   */
+  changeCoefficient(employeeId, input, _actor) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/coefficient-changes`, {
+      method: "POST",
+      body: input,
+      apiToken: this.hrApiToken,
+    });
   }
 }

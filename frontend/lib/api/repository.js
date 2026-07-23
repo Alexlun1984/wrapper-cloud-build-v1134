@@ -1,5 +1,5 @@
 // Единая точка подключения данных для UI. По умолчанию используется mock;
-// NEXT_PUBLIC_DATA_SOURCE=api включает HTTP API v0.2 с in-memory записью практики.
+// NEXT_PUBLIC_DATA_SOURCE=api включает HTTP API v0.4 с постоянными write-операциями.
 import { HttpDevelopmentRepository } from "./httpRepository.js";
 import { developmentRepository as mockDevelopmentRepository } from "./mockRepository.js";
 
@@ -13,5 +13,6 @@ export const developmentRepository = configuredSource === "api"
   ? new HttpDevelopmentRepository({
     baseUrl: process.env.NEXT_PUBLIC_API_URL,
     apiToken: process.env.NEXT_PUBLIC_API_TOKEN,
+    hrApiToken: process.env.NEXT_PUBLIC_HR_API_TOKEN,
   })
   : mockDevelopmentRepository;

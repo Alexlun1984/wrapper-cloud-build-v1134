@@ -106,7 +106,7 @@ export const businessRules = Object.freeze({
   }),
   risk: Object.freeze({ failedChecksThreshold: 2, exitOnSuccessfulAttempt: true }),
   attestation: Object.freeze({ resultRecordedByRole: UserRole.MASTER, scoreRange: Object.freeze({ minimum: 0, maximum: 100 }) }),
-  coefficient: Object.freeze({ requiredAttestationStatus: AttestationStatus.PASSED, changedByRole: UserRole.HR }),
+  coefficient: Object.freeze({ requiredAttestationStatus: AttestationStatus.PASSED, changedByRole: UserRole.HR, minimumReasonLength: 10 }),
 });
 
 /** @param {number[]} scores */
