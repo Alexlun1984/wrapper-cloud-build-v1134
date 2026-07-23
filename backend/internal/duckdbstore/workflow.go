@@ -45,25 +45,21 @@ func (store *Store) SubmitReview(id string, input fixture.PracticeReviewInput, a
 		return tasks.SubmitReview(id, input, actor, now)
 	}, func(employees *fixture.EmployeeStore, result fixture.PracticeOperationResult) error {
 		return employees.ApplyPracticeReview(result.EmployeeID, result.PreviousStatus, result.EffectiveDecision)
-	}, func(before taskDocument, result fixture.PracticeOperationResult) (string, map[string]any) {
-		action := "review_created"
-		if before.CurrentReview != nil && before.CurrentReview.ReviewerID == actor.ID {
-			action = "review_revised"
-		}
-		return action, map[string]any{
+	}, func(_ taskDocument, result fixture.PracticeOperationResult) (string, map[string]any) {
+		return "review_created", map[string]any{
 			"effectiveDecision": result.EffectiveDecision,
 			"effectiveScore":    result.EffectiveScore,
 		}
 	})
 }
 
-// CancelConfirmation persists a cancellation and its employee projection and
-// audit events in the same transaction.
+// CancelConfirmation keeps the legacy method surface, but the domain rejects
+// cancellation before any transaction is committed.
 func (store *Store) CancelConfirmation(id string, input fixture.ConfirmationCancellationInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error) {
 	return store.runPracticeOperation(id, "confirmation_cancellation", actor, now, func(tasks *fixture.PracticalTaskStore) (fixture.PracticeOperationResult, error) {
 		return tasks.CancelConfirmation(id, input, actor, now)
-	}, func(employees *fixture.EmployeeStore, result fixture.PracticeOperationResult) error {
-		return employees.ApplyPracticeCancellation(result.EmployeeID)
+	}, func(_ *fixture.EmployeeStore, _ fixture.PracticeOperationResult) error {
+		return nil
 	}, func(_ taskDocument, _ fixture.PracticeOperationResult) (string, map[string]any) {
 		return "confirmation_cancelled", map[string]any{"reason": strings.TrimSpace(input.Reason)}
 	})
@@ -106,7 +102,7 @@ func (store *Store) AssignTask(employeeID string, input fixture.PracticalTaskAss
 	var openTasks int
 	if err := tx.QueryRowContext(ctx, `
 		SELECT COUNT(*) FROM practical_tasks
-		WHERE tenant_id = ? AND employee_id = ? AND status NOT IN ('confirmed', 'check_failed')`,
+		WHERE tenant_id = ? AND employee_id = ? AND status <> 'closed'`,
 		store.tenantID, employeeID).Scan(&openTasks); err != nil {
 		return fixture.PracticeOperationResult{}, fmt.Errorf("check open practical tasks: %w", err)
 	}
@@ -227,24 +223,6 @@ func (store *Store) runPracticeOperation(id, operationType string, actor fixture
 		Metadata: map[string]any{"sourceTaskId": result.EntityID}, OccurredAt: now,
 	}); err != nil {
 		return fixture.PracticeOperationResult{}, err
-	}
-
-	if result.NextAttempt != nil {
-		nextAttempt, exists := taskView.Get(result.NextAttempt.ID)
-		if !exists {
-			return fixture.PracticeOperationResult{}, fmt.Errorf("next practical attempt %q disappeared", result.NextAttempt.ID)
-		}
-		if err := insertTask(ctx, tx, store.tenantID, nextAttempt, now, false); err != nil {
-			return fixture.PracticeOperationResult{}, fmt.Errorf("persist next attempt: %w", err)
-		}
-		if err := insertAuditEvent(ctx, tx, auditEvent{
-			EventID: result.OperationID + "-attempt", OperationID: result.OperationID,
-			TenantID: store.tenantID, EntityType: "practical_task", EntityID: result.NextAttempt.ID,
-			Action: "practice_attempt_created", Actor: actor, Before: json.RawMessage("null"), After: nextAttempt,
-			Metadata: map[string]any{"sourceTaskId": result.EntityID}, OccurredAt: now,
-		}); err != nil {
-			return fixture.PracticeOperationResult{}, err
-		}
 	}
 
 	if err := completeOperation(ctx, tx, store.tenantID, result.OperationID, now); err != nil {

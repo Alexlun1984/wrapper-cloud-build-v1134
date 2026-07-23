@@ -23,8 +23,7 @@ export const PracticeStatus = Object.freeze({
   ASSIGNED: "assigned",
   IN_PROGRESS: "in_progress",
   AWAITING_REVIEW: "awaiting_review",
-  CONFIRMED: "confirmed",
-  CHECK_FAILED: "check_failed",
+  CLOSED: "closed",
 });
 
 export const AttestationStatus = Object.freeze({
@@ -42,8 +41,9 @@ export const RiskStatus = Object.freeze({
 });
 
 export const PracticeDecision = Object.freeze({
-  CONFIRMED: "confirmed",
-  CHECK_FAILED: "check_failed",
+  ACCEPTED: "accepted",
+  ACCEPTED_WITH_COMMENTS: "accepted_with_comments",
+  NOT_ACCEPTED: "not_accepted",
 });
 
 export const OperationStatus = Object.freeze({
@@ -71,8 +71,12 @@ export const statusLabels = Object.freeze({
     assigned: "Назначено",
     in_progress: "В работе",
     awaiting_review: "На проверке",
-    confirmed: "Подтверждено",
-    check_failed: "Проверка не пройдена",
+    closed: "Закрыто",
+  }),
+  practiceDecision: Object.freeze({
+    accepted: "Принято",
+    accepted_with_comments: "Принято с замечаниями",
+    not_accepted: "Не принято",
   }),
   attestation: Object.freeze({
     not_ready: "Не готов",
@@ -100,27 +104,23 @@ export const businessRules = Object.freeze({
     editableAfterSubmission: false,
   }),
   practiceReview: Object.freeze({
-    allowedReviewerRoles: Object.freeze([UserRole.MASTER]),
     assignedReviewerOnly: true,
-    scoreRange: Object.freeze({ minimum: 0, maximum: 100 }),
-    rejectionAllowed: false,
-    failedCheckRequiresComment: true,
-    failedCheckCreatesNewAttempt: true,
-    minimumFailureCommentLength: 10,
-    confirmedReviewCanBeEdited: true,
-    editReasonRequired: true,
-    minimumEditReasonLength: 10,
-    confirmationCanBeCancelled: true,
-    minimumCancellationReasonLength: 10,
-    conflictingScoresResolution: "minimum_score",
+    scoreRange: Object.freeze({ minimum: 0, maximum: 10 }),
+    decisions: Object.freeze([
+      PracticeDecision.ACCEPTED,
+      PracticeDecision.ACCEPTED_WITH_COMMENTS,
+      PracticeDecision.NOT_ACCEPTED,
+    ]),
+    commentRequiredFor: Object.freeze([
+      PracticeDecision.ACCEPTED_WITH_COMMENTS,
+      PracticeDecision.NOT_ACCEPTED,
+    ]),
+    acceptedRequiresAllRequiredCriteria: true,
+    finalReviewEditable: false,
+    createsNewAttempt: false,
+    confirmationCanBeCancelled: false,
   }),
-  risk: Object.freeze({ failedChecksThreshold: 2, exitOnSuccessfulAttempt: true }),
+  risk: Object.freeze({ failedChecksThreshold: 2, automaticFromPracticeReview: false }),
   attestation: Object.freeze({ resultRecordedByRole: UserRole.MASTER, scoreRange: Object.freeze({ minimum: 0, maximum: 100 }) }),
   coefficient: Object.freeze({ requiredAttestationStatus: AttestationStatus.PASSED, changedByRole: UserRole.HR, minimumReasonLength: 10 }),
 });
-
-/** @param {number[]} scores */
-export function resolveConflictingScores(scores) {
-  if (!scores.length) return 0;
-  return Math.min(...scores);
-}

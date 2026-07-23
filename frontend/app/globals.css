@@ -289,6 +289,10 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 .cancellation-panel .comment-field { margin-top: 15px; }
 .cancellation-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 12px; }
 .review-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.review-decision-actions { flex-wrap: wrap; }
+.final-review-summary span { display: grid; gap: 4px; }
+.final-review-summary small { color: inherit; opacity: 0.78; }
+.immutable-review-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; text-align: right; }
 .review-aside { display: grid; gap: 20px; align-content: start; }
 .detail-list { display: grid; gap: 11px; margin: 17px 0 0; }
 .reviewer { display: flex; align-items: center; gap: 11px; margin: 16px 0; }

@@ -102,8 +102,5 @@ func (workflow *PracticeWorkflow) CancelConfirmation(id string, input Confirmati
 	if err != nil {
 		return PracticeOperationResult{}, err
 	}
-	if err := workflow.Employees.ApplyPracticeCancellation(result.EmployeeID); err != nil {
-		return PracticeOperationResult{}, err
-	}
 	return result, nil
 }

@@ -34,7 +34,7 @@ test("quality scale and defect dictionary are complete and separate", () => {
   assert.equal(new Set(qualityDefects.map((defect) => defect.code)).size, 9);
   assert.ok(
     getLearningCourse("quality-standards").productRules.some(
-      (rule) => rule.includes("0–100"),
+      (rule) => rule.includes("0–10"),
     ),
   );
 });

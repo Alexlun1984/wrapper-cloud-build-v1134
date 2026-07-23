@@ -8,9 +8,9 @@ import (
 )
 
 const practicalTaskFixture = `[
-  {"id":"PT-1","employee":{"id":"EMP-1"},"attemptNumber":1,"status":"check_failed"},
+  {"id":"PT-1","employee":{"id":"EMP-1"},"attemptNumber":1,"status":"closed"},
   {"id":"PT-2","employee":{"id":"EMP-1"},"attemptNumber":2,"status":"assigned"},
-  {"id":"PT-3","employee":{"id":"EMP-2"},"attemptNumber":1,"status":"confirmed"}
+  {"id":"PT-3","employee":{"id":"EMP-2"},"attemptNumber":1,"status":"closed"}
 ]`
 
 func TestPracticalTaskStoreGetAndNext(t *testing.T) {
@@ -61,9 +61,9 @@ const reviewableTaskFixture = `[
 
 func validReviewInput() PracticeReviewInput {
 	return PracticeReviewInput{
-		Decision: PracticeDecisionConfirmed,
+		Decision: PracticeDecisionAccepted,
 		Criteria: []PracticeCriterionInput{{ID: "safe", Passed: true}, {ID: "edges", Passed: true}},
-		Score:    91, ExpectedVersion: 1,
+		Score:    9, ExpectedVersion: 1,
 	}
 }
 
@@ -71,7 +71,7 @@ func assignedMaster() ReviewActor {
 	return ReviewActor{ID: "MASTER-1", Role: "master", DisplayName: "Мастер-01"}
 }
 
-func TestPracticalTaskStoreSubmitsAndRevisesReview(t *testing.T) {
+func TestPracticalTaskStoreSubmitsImmutableFinalReview(t *testing.T) {
 	store, err := NewPracticalTaskStore([]byte(reviewableTaskFixture))
 	if err != nil {
 		t.Fatalf("new store: %v", err)
@@ -81,20 +81,17 @@ func TestPracticalTaskStoreSubmitsAndRevisesReview(t *testing.T) {
 	if err != nil {
 		t.Fatalf("submit review: %v", err)
 	}
-	if result.EffectiveDecision != PracticeDecisionConfirmed || result.EffectiveScore != 91 || result.Version != 2 {
+	if result.EffectiveDecision != PracticeDecisionAccepted || result.EffectiveScore != 9 || result.Version != 2 {
 		t.Fatalf("unexpected result: %+v", result)
 	}
 
 	revision := validReviewInput()
-	revision.Score = 84
+	revision.Score = 8
 	revision.ExpectedVersion = 2
-	revision.RevisionReason = "Повторно проверены все кромки."
-	result, err = store.SubmitReview("PT-REVIEW-1", revision, assignedMaster(), now.Add(time.Minute))
-	if err != nil {
-		t.Fatalf("revise review: %v", err)
-	}
-	if result.EffectiveScore != 84 || result.Version != 3 {
-		t.Fatalf("unexpected revision: %+v", result)
+	_, err = store.SubmitReview("PT-REVIEW-1", revision, assignedMaster(), now.Add(time.Minute))
+	var domainError *PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != "version_conflict" {
+		t.Fatalf("revision error = %v, want version_conflict", err)
 	}
 
 	payload, ok := store.Get("PT-REVIEW-1")
@@ -105,8 +102,13 @@ func TestPracticalTaskStoreSubmitsAndRevisesReview(t *testing.T) {
 	if err := json.Unmarshal(payload, &task); err != nil {
 		t.Fatalf("decode task: %v", err)
 	}
-	if len(task.ReviewHistory) != 1 || task.CurrentReview == nil || task.CurrentReview.Score != 84 {
+	if task.Status != "closed" || len(task.Assessments) != 1 || len(task.ReviewHistory) != 0 || task.CurrentReview == nil ||
+		task.CurrentReview.Score != 9 || task.CurrentReview.Version != 2 || task.CurrentReview.ReviewerRole != "master" ||
+		task.CurrentReview.UpdatedAt != now.Format(time.RFC3339Nano) {
 		t.Fatalf("unexpected persisted task: %+v", task)
+	}
+	if event := task.AuditTrail[len(task.AuditTrail)-1]; event["type"] != "review_created" || event["version"] != float64(2) {
+		t.Fatalf("unexpected audit event: %+v", event)
 	}
 }
 
@@ -128,46 +130,70 @@ func TestPracticalTaskStoreRejectsInvalidActorAndVersion(t *testing.T) {
 	}
 }
 
-func TestFailedReviewCreatesNextAttempt(t *testing.T) {
+func TestPracticalTaskStoreUsesAssignmentInsteadOfHardCodedReviewerRole(t *testing.T) {
+	store, err := NewPracticalTaskStore([]byte(reviewableTaskFixture))
+	if err != nil {
+		t.Fatalf("new store: %v", err)
+	}
+	mentor := ReviewActor{ID: "MENTOR-1", Role: "mentor", DisplayName: "Наставник-01"}
+	store.tasks[0].AssignedReviewer = mentor
+	result, err := store.SubmitReview("PT-REVIEW-1", validReviewInput(), mentor, time.Now().UTC())
+	if err != nil {
+		t.Fatalf("assigned mentor review: %v", err)
+	}
+	if result.EffectiveDecision != PracticeDecisionAccepted {
+		t.Fatalf("unexpected result: %+v", result)
+	}
+}
+
+func TestReviewDecisionValidationAndNoAutomaticRetry(t *testing.T) {
 	store, err := NewPracticalTaskStore([]byte(reviewableTaskFixture))
 	if err != nil {
 		t.Fatalf("new store: %v", err)
 	}
 	input := validReviewInput()
-	input.Decision = PracticeDecisionCheckFailed
 	input.Criteria[1].Passed = false
-	input.Score = 62
+	input.Score = 7
+	_, err = store.SubmitReview("PT-REVIEW-1", input, assignedMaster(), time.Now())
+	var domainError *PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != "validation_error" {
+		t.Fatalf("accepted with failed criterion error = %v, want validation_error", err)
+	}
+	input.Decision = PracticeDecisionAcceptedWithComments
+	input.Comment = ""
+	_, err = store.SubmitReview("PT-REVIEW-1", input, assignedMaster(), time.Now())
+	if !errors.As(err, &domainError) || domainError.Code != "validation_error" {
+		t.Fatalf("empty comment error = %v, want validation_error", err)
+	}
 	input.Comment = "На правой кромке обнаружен залом."
 	result, err := store.SubmitReview("PT-REVIEW-1", input, assignedMaster(), time.Date(2026, time.July, 22, 15, 0, 0, 0, time.UTC))
 	if err != nil {
-		t.Fatalf("submit failed review: %v", err)
+		t.Fatalf("submit review with comments: %v", err)
 	}
-	if result.NextAttempt == nil || result.NextAttempt.AttemptNumber != 2 || result.EffectiveDecision != PracticeDecisionCheckFailed {
+	if result.EffectiveDecision != PracticeDecisionAcceptedWithComments {
 		t.Fatalf("unexpected result: %+v", result)
 	}
-	if _, ok := store.Get(result.NextAttempt.ID); !ok {
-		t.Fatal("next attempt must be persisted in memory")
+	if _, ok := store.Get("PT-REVIEW-1-A2"); ok {
+		t.Fatal("review must not create a next attempt")
 	}
 }
 
-func TestPracticalTaskStoreCancelsConfirmation(t *testing.T) {
+func TestPracticalTaskStoreRejectsFinalReviewCancellation(t *testing.T) {
 	store, err := NewPracticalTaskStore([]byte(reviewableTaskFixture))
 	if err != nil {
 		t.Fatalf("new store: %v", err)
 	}
 	now := time.Date(2026, time.July, 22, 15, 0, 0, 0, time.UTC)
-	confirmed, err := store.SubmitReview("PT-REVIEW-1", validReviewInput(), assignedMaster(), now)
+	accepted, err := store.SubmitReview("PT-REVIEW-1", validReviewInput(), assignedMaster(), now)
 	if err != nil {
-		t.Fatalf("confirm: %v", err)
+		t.Fatalf("submit: %v", err)
 	}
-	result, err := store.CancelConfirmation("PT-REVIEW-1", ConfirmationCancellationInput{
-		Reason: "Подтверждение было внесено ошибочно.", ExpectedVersion: confirmed.Version,
+	_, err = store.CancelConfirmation("PT-REVIEW-1", ConfirmationCancellationInput{
+		Reason: "Результат был внесён ошибочно.", ExpectedVersion: accepted.Version,
 	}, assignedMaster(), now.Add(time.Minute))
-	if err != nil {
-		t.Fatalf("cancel: %v", err)
-	}
-	if !result.Cancelled || result.Version != 3 {
-		t.Fatalf("unexpected cancellation: %+v", result)
+	var domainError *PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != "forbidden" {
+		t.Fatalf("cancellation error = %v, want forbidden", err)
 	}
 }
 

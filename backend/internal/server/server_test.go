@@ -75,7 +75,7 @@ func TestServerRegistersPracticeWriteRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
-	body := []byte(`{"decision":"confirmed","criteria":[{"id":"safe","passed":true}],"score":90,"comment":"","expectedVersion":1}`)
+	body := []byte(`{"decision":"accepted","criteria":[{"id":"safe","passed":true}],"score":9,"comment":"","expectedVersion":1}`)
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/practical-tasks/PT-1/reviews", bytes.NewReader(body))
 	request.Header.Set("Authorization", "Bearer test-master-token")
 	request.Header.Set("X-Actor-ID", "SPOOFED-ACTOR")

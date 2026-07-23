@@ -11,7 +11,6 @@ import {
   StageStatus,
   UserRole,
   businessRules,
-  resolveConflictingScores,
   statusLabels,
 } from "./statuses.js";
 
@@ -80,17 +79,17 @@ function assertVersion(entity, expectedVersion) {
 }
 
 /** @param {any} task @param {import("./contracts.js").ReviewActor} actor */
-function assertAssignedMaster(task, actor) {
-  if (actor.role !== UserRole.MASTER || !businessRules.practiceReview.allowedReviewerRoles.includes(actor.role)) {
-    throw new RepositoryError(ErrorCode.FORBIDDEN, "Проверять практику может только мастер.", 403, { role: actor.role });
-  }
+function assertAssignedReviewer(task, actor) {
   if (businessRules.practiceReview.assignedReviewerOnly && actor.id !== task.assignedReviewer.id) {
     throw new RepositoryError(
       ErrorCode.FORBIDDEN,
-      `Практику может проверить только назначенный мастер ${task.assignedReviewer.displayName}.`,
+      `Практику может оценить только назначенный проверяющий ${task.assignedReviewer.displayName}.`,
       403,
       { reviewerId: actor.id, assignedReviewerId: task.assignedReviewer.id },
     );
+  }
+  if (task.assignedReviewer.role && actor.role !== task.assignedReviewer.role) {
+    throw new RepositoryError(ErrorCode.FORBIDDEN, "Роль пользователя не совпадает с ролью назначенного проверяющего.", 403);
   }
 }
 
@@ -289,7 +288,7 @@ export class MockDevelopmentRepository {
     }
     employee.version ??= 1;
     assertVersion(employee, input.expectedVersion);
-    if (this.state.practicalTasks.some((task) => task.employee.id === employeeId && ![PracticeStatus.CONFIRMED, PracticeStatus.CHECK_FAILED].includes(task.status))) {
+    if (this.state.practicalTasks.some((task) => task.employee.id === employeeId && task.status !== PracticeStatus.CLOSED)) {
       throw new RepositoryError(ErrorCode.CONFLICT, "У сотрудника уже есть незавершённое практическое задание.", 409);
     }
     if (![input.title, input.kitCode, input.criteriaVersion].every((value) => value.trim()) || !input.criteria.length) {
@@ -346,7 +345,7 @@ export class MockDevelopmentRepository {
     const tasks = this.state.practicalTasks
       .filter((item) => item.employee.id === employeeId)
       .sort((left, right) => right.attemptNumber - left.attemptNumber);
-    const task = tasks.find((item) => ![PracticeStatus.CONFIRMED, PracticeStatus.CHECK_FAILED].includes(item.status)) ?? tasks[0] ?? null;
+    const task = tasks.find((item) => item.status !== PracticeStatus.CLOSED) ?? tasks[0] ?? null;
     return envelope({ employee, nextPracticeTask: task });
   }
 
@@ -402,35 +401,6 @@ export class MockDevelopmentRepository {
     });
   }
 
-  /** @param {any} task */
-  createNextAttempt(task) {
-    const attemptNumber = task.attemptNumber + 1;
-    const id = `${task.rootTaskId}-A${attemptNumber}`;
-    const existing = this.state.practicalTasks.find((item) => item.id === id);
-    if (existing) return existing;
-    const createdAt = now();
-    const nextAttempt = {
-      ...clone(task),
-      id,
-      rootTaskId: task.rootTaskId,
-      attemptNumber,
-      status: PracticeStatus.ASSIGNED,
-      statusLabel: statusLabels.practice[PracticeStatus.ASSIGNED],
-      assignedAt: createdAt.slice(0, 10),
-      evidence: [],
-      criteria: task.criteria.map((criterion) => ({ ...criterion, passed: false })),
-      draftComment: "",
-      assessments: [],
-      reviewHistory: [],
-      currentReview: null,
-      auditTrail: [{ type: "attempt_created", sourceAttemptId: task.id, createdAt }],
-      version: 1,
-    };
-    task.nextAttemptId = nextAttempt.id;
-    this.state.practicalTasks.push(nextAttempt);
-    return nextAttempt;
-  }
-
   /**
    * @param {string} id
    * @param {import("./contracts.js").PracticeReviewInput} input
@@ -440,12 +410,18 @@ export class MockDevelopmentRepository {
     await this.pause();
     const task = this.state.practicalTasks.find((item) => item.id === id);
     if (!task) throw new RepositoryError(ErrorCode.NOT_FOUND, "Практическое задание не найдено.", 404, { id });
-    assertAssignedMaster(task, actor);
+    assertAssignedReviewer(task, actor);
     assertVersion(task, input.expectedVersion);
+    if (task.status !== PracticeStatus.AWAITING_REVIEW || task.currentReview || task.assessments.length > 0) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Финальная оценка уже зафиксирована или задание не готово к проверке.", 409);
+    }
+    if (task.evidence.length === 0) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Сотрудник ещё не отправил материалы завершённой попытки.", 409);
+    }
     assertScore(input.score, businessRules.practiceReview.scoreRange);
 
-    if (![PracticeDecision.CONFIRMED, PracticeDecision.CHECK_FAILED].includes(input.decision)) {
-      throw new RepositoryError(ErrorCode.VALIDATION, "Отклонение задания не поддерживается.", 422);
+    if (!businessRules.practiceReview.decisions.includes(input.decision)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Передано неизвестное решение по практике.", 422);
     }
 
     const submittedCriteria = new Map(input.criteria.map((criterion) => [criterion.id, criterion.passed]));
@@ -459,36 +435,20 @@ export class MockDevelopmentRepository {
     const allRequiredPassed = task.criteria
       .filter((criterion) => criterion.required)
       .every((criterion) => submittedCriteria.get(criterion.id) === true);
-    if (input.decision === PracticeDecision.CONFIRMED && !allRequiredPassed) {
-      throw new RepositoryError(ErrorCode.VALIDATION, "Для подтверждения отметьте все обязательные критерии.", 422);
+    if (input.decision === PracticeDecision.ACCEPTED && !allRequiredPassed) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Для решения «Принято» отметьте все обязательные критерии.", 422);
     }
-    if (
-      input.decision === PracticeDecision.CHECK_FAILED
-      && input.comment.trim().length < businessRules.practiceReview.minimumFailureCommentLength
-    ) {
+    if (businessRules.practiceReview.commentRequiredFor.includes(input.decision) && !input.comment.trim()) {
       throw new RepositoryError(
         ErrorCode.VALIDATION,
-        `Для непройденной проверки нужен комментарий не короче ${businessRules.practiceReview.minimumFailureCommentLength} символов.`,
-        422,
-      );
-    }
-
-    const existingAssessmentIndex = task.assessments.findIndex((assessment) => assessment.reviewerId === actor.id);
-    const previousAssessment = existingAssessmentIndex >= 0 ? task.assessments[existingAssessmentIndex] : null;
-    if (previousAssessment?.decision === PracticeDecision.CHECK_FAILED) {
-      throw new RepositoryError(ErrorCode.CONFLICT, "Неудачная попытка уже закрыта. Используйте созданную следующую попытку.", 409);
-    }
-    if (previousAssessment && (input.revisionReason?.trim().length ?? 0) < businessRules.practiceReview.minimumEditReasonLength) {
-      throw new RepositoryError(
-        ErrorCode.VALIDATION,
-        `Для изменения оценки укажите причину не короче ${businessRules.practiceReview.minimumEditReasonLength} символов.`,
+        "Для выбранного решения обязателен комментарий.",
         422,
       );
     }
 
     const updatedAt = now();
     const assessment = {
-      id: previousAssessment?.id ?? `${task.id}-ASSESSMENT-${task.assessments.length + 1}`,
+      id: `${task.id}-ASSESSMENT-1`,
       reviewerId: actor.id,
       reviewerRole: actor.role,
       reviewerName: actor.displayName,
@@ -497,62 +457,30 @@ export class MockDevelopmentRepository {
       comment: input.comment.trim(),
       criteria: clone(input.criteria),
       updatedAt,
+      version: task.version + 1,
     };
 
-    if (previousAssessment) {
-      task.reviewHistory.push({
-        ...clone(previousAssessment),
-        action: "review_revised",
-        revisionReason: input.revisionReason.trim(),
-        replacedAt: updatedAt,
-      });
-      task.assessments[existingAssessmentIndex] = assessment;
-    } else {
-      task.assessments.push(assessment);
-    }
-
-    const effectiveScore = resolveConflictingScores(task.assessments.map((item) => item.score));
-    const effectiveDecision = task.assessments.every((item) => item.decision === PracticeDecision.CONFIRMED)
-      ? PracticeDecision.CONFIRMED
-      : PracticeDecision.CHECK_FAILED;
+    task.assessments.push(assessment);
     task.currentReview = assessment;
-    task.status = effectiveDecision === PracticeDecision.CONFIRMED ? PracticeStatus.CONFIRMED : PracticeStatus.CHECK_FAILED;
+    task.status = PracticeStatus.CLOSED;
     task.statusLabel = statusLabels.practice[task.status];
     task.version += 1;
-    task.auditTrail.push({ type: previousAssessment ? "review_revised" : "review_created", actorId: actor.id, at: updatedAt });
+    task.auditTrail.push({
+      type: "review_created",
+      actorId: actor.id,
+      actorRole: actor.role,
+      decision: input.decision,
+      score: input.score,
+      version: task.version,
+      at: updatedAt,
+    });
 
     const employee = this.state.employees.find((item) => item.id === task.employee.id);
-    let nextAttempt = null;
     if (employee) {
-      if (effectiveDecision === PracticeDecision.CHECK_FAILED) {
-        employee.practice.failedChecks += previousAssessment?.decision === PracticeDecision.CHECK_FAILED ? 0 : 1;
-        if (employee.practice.failedChecks >= businessRules.risk.failedChecksThreshold) {
-          employee.risk.status = RiskStatus.AT_RISK;
-          employee.risk.statusLabel = statusLabels.risk[RiskStatus.AT_RISK];
-          employee.risk.severity = "high";
-          employee.risk.reason = `Не пройдены ${employee.practice.failedChecks} проверки`;
-          employee.risk.owner = "HR";
-          employee.risk.isInRiskZone = true;
-          employee.risk.source = "failed_checks";
-        }
-        if (businessRules.practiceReview.failedCheckCreatesNewAttempt) {
-          nextAttempt = this.createNextAttempt(task);
-          employee.practice.status = PracticeStatus.ASSIGNED;
-          employee.practice.statusLabel = statusLabels.practice[PracticeStatus.ASSIGNED];
-        }
-      } else {
-        employee.practice.status = PracticeStatus.CONFIRMED;
-        employee.practice.statusLabel = statusLabels.practice[PracticeStatus.CONFIRMED];
-        employee.practice.failedChecks = 0;
-        if (businessRules.risk.exitOnSuccessfulAttempt && employee.risk.source === "failed_checks") {
-          employee.risk.status = RiskStatus.NO_RISK;
-          employee.risk.statusLabel = statusLabels.risk[RiskStatus.NO_RISK];
-          employee.risk.severity = "safe";
-          employee.risk.reason = "—";
-          employee.risk.isInRiskZone = false;
-          employee.risk.source = "none";
-        }
-      }
+      employee.practice.status = PracticeStatus.CLOSED;
+      employee.practice.statusLabel = statusLabels.practice[PracticeStatus.CLOSED];
+      employee.practice.decision = input.decision;
+      employee.practice.decisionLabel = statusLabels.practiceDecision[input.decision];
     }
 
     return envelope({
@@ -560,9 +488,8 @@ export class MockDevelopmentRepository {
       status: "completed",
       entityId: task.id,
       version: task.version,
-      effectiveScore,
-      effectiveDecision,
-      nextAttempt: nextAttempt ? { id: nextAttempt.id, attemptNumber: nextAttempt.attemptNumber, status: nextAttempt.status } : undefined,
+      effectiveScore: input.score,
+      effectiveDecision: input.decision,
     });
   }
 
@@ -575,47 +502,12 @@ export class MockDevelopmentRepository {
     await this.pause();
     const task = this.state.practicalTasks.find((item) => item.id === id);
     if (!task) throw new RepositoryError(ErrorCode.NOT_FOUND, "Практическое задание не найдено.", 404, { id });
-    assertAssignedMaster(task, actor);
-    assertVersion(task, input.expectedVersion);
-    if (!businessRules.practiceReview.confirmationCanBeCancelled || task.currentReview?.decision !== PracticeDecision.CONFIRMED) {
-      throw new RepositoryError(ErrorCode.CONFLICT, "Отменить можно только действующее подтверждение.", 409);
-    }
-    if (input.reason.trim().length < businessRules.practiceReview.minimumCancellationReasonLength) {
-      throw new RepositoryError(
-        ErrorCode.VALIDATION,
-        `Для отмены подтверждения укажите причину не короче ${businessRules.practiceReview.minimumCancellationReasonLength} символов.`,
-        422,
-      );
-    }
-
-    const cancelledAt = now();
-    task.reviewHistory.push({
-      ...clone(task.currentReview),
-      action: "confirmation_cancelled",
-      cancellationReason: input.reason.trim(),
-      cancelledAt,
-      cancelledBy: actor.id,
-    });
-    task.auditTrail.push({ type: "confirmation_cancelled", actorId: actor.id, reason: input.reason.trim(), at: cancelledAt });
-    task.assessments = [];
-    task.currentReview = null;
-    task.status = PracticeStatus.AWAITING_REVIEW;
-    task.statusLabel = statusLabels.practice[PracticeStatus.AWAITING_REVIEW];
-    task.version += 1;
-
-    const employee = this.state.employees.find((item) => item.id === task.employee.id);
-    if (employee) {
-      employee.practice.status = PracticeStatus.AWAITING_REVIEW;
-      employee.practice.statusLabel = statusLabels.practice[PracticeStatus.AWAITING_REVIEW];
-    }
-
-    return envelope({
-      operationId: nextOperationId(),
-      status: "completed",
-      entityId: task.id,
-      version: task.version,
-      cancelled: true,
-    });
+    assertAssignedReviewer(task, actor);
+    throw new RepositoryError(
+      ErrorCode.FORBIDDEN,
+      "Финальный результат практики неизменяем. Изменение возможно только будущим комиссионным процессом.",
+      403,
+    );
   }
 
   /**

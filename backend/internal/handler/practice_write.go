@@ -18,7 +18,7 @@ type practiceOperationResponse struct {
 	Meta responseMeta                    `json:"meta"`
 }
 
-// PracticeReviewHandler creates or revises a practical-task assessment.
+// PracticeReviewHandler creates one immutable final practical-task assessment.
 type PracticeReviewHandler struct {
 	Workflow        PracticeWorkflow
 	Authenticator   auth.Authenticator
@@ -57,7 +57,7 @@ func (h *PracticeReviewHandler) writeError(w http.ResponseWriter, r *http.Reques
 	writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 }
 
-// PracticeCancellationHandler cancels an active confirmation and records the reason.
+// PracticeCancellationHandler rejects legacy cancellation requests because final reviews are immutable.
 type PracticeCancellationHandler struct {
 	Workflow        PracticeWorkflow
 	Authenticator   auth.Authenticator

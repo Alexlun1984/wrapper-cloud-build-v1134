@@ -42,7 +42,7 @@ export default async function EmployeeCardPage({ params }) {
           <section className="panel profile-stage">
             <div className="section-heading"><div><span className="eyebrow">Текущий этап</span><h2>{employee.stage.title}</h2></div><span className="stage-status">{employee.stage.statusLabel}</span></div>
             <Progress value={employee.stage.progressPercent} label="Прогресс этапа" />
-            <div className="profile-facts"><div><span>Плановая дата</span><strong>{formatDate(employee.stage.plannedEndDate)}</strong></div><div><span>Текущий коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div><div><span>Целевой</span><strong>{formatCoefficient(employee.coefficient.target)}</strong></div><div><span>Практика</span><strong>{employee.practice.statusLabel}</strong></div></div>
+            <div className="profile-facts"><div><span>Плановая дата</span><strong>{formatDate(employee.stage.plannedEndDate)}</strong></div><div><span>Текущий коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div><div><span>Целевой</span><strong>{formatCoefficient(employee.coefficient.target)}</strong></div><div><span>Практика</span><strong>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</strong></div></div>
           </section>
 
           <PracticeAssignmentClient employee={employee} />
@@ -58,7 +58,7 @@ export default async function EmployeeCardPage({ params }) {
 
           <section className="panel">
             <div className="section-heading"><div><span className="eyebrow">Неизменяемая история</span><h2>Проверки</h2></div><span className="muted-count">{employee.reviewHistory.length}</span></div>
-            {employee.reviewHistory.length ? <div className="attempt-list">{employee.reviewHistory.map((review) => <div key={review.id}><span className="attempt-marker" /><div><strong>{review.taskTitle}</strong><span>{formatDate(review.reviewedAt)} · {review.reviewerId} · оценка {review.score}</span></div><StatusPill tone={review.decision === "confirmed" ? "safe" : "watch"}>{review.decisionLabel}</StatusPill></div>)}</div> : <div className="empty-inline"><strong>Проверок пока нет</strong><span>История появится после первой отправленной попытки.</span></div>}
+            {employee.reviewHistory.length ? <div className="attempt-list">{employee.reviewHistory.map((review) => <div key={review.id}><span className="attempt-marker" /><div><strong>{review.taskTitle}</strong><span>{formatDate(review.reviewedAt)} · {review.reviewerId} · оценка {review.score}/10</span></div><StatusPill tone={review.decision === "accepted" ? "safe" : "watch"}>{review.decisionLabel}</StatusPill></div>)}</div> : <div className="empty-inline"><strong>Проверок пока нет</strong><span>История появится после первой отправленной попытки.</span></div>}
           </section>
         </div>
 

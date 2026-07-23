@@ -8,14 +8,12 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 )
 
 const (
-	PracticeDecisionConfirmed   = "confirmed"
-	PracticeDecisionCheckFailed = "check_failed"
-	minimumReasonLength         = 10
-	defaultNextAttemptWindow    = 72 * time.Hour
+	PracticeDecisionAccepted             = "accepted"
+	PracticeDecisionAcceptedWithComments = "accepted_with_comments"
+	PracticeDecisionNotAccepted          = "not_accepted"
 )
 
 // PracticeError is a domain error that can be mapped to a stable API error.
@@ -78,6 +76,7 @@ type PracticeAssessment struct {
 	Comment      string                   `json:"comment"`
 	Criteria     []PracticeCriterionInput `json:"criteria"`
 	UpdatedAt    string                   `json:"updatedAt"`
+	Version      int                      `json:"version"`
 }
 
 type PracticalTask struct {
@@ -101,7 +100,6 @@ type PracticalTask struct {
 	AuditTrail       []map[string]any     `json:"auditTrail"`
 	CurrentReview    *PracticeAssessment  `json:"currentReview"`
 	Version          int                  `json:"version"`
-	NextAttemptID    string               `json:"nextAttemptId,omitempty"`
 }
 
 type PracticeReviewInput struct {
@@ -109,17 +107,16 @@ type PracticeReviewInput struct {
 	Criteria        []PracticeCriterionInput `json:"criteria"`
 	Score           int                      `json:"score"`
 	Comment         string                   `json:"comment"`
-	RevisionReason  string                   `json:"revisionReason,omitempty"`
 	ExpectedVersion int                      `json:"expectedVersion"`
 }
 
 type PracticalTaskAssignmentInput struct {
-	Title            string                        `json:"title"`
-	KitCode          string                        `json:"kitCode"`
-	DueAt            string                        `json:"dueAt"`
-	CriteriaVersion  string                        `json:"criteriaVersion"`
-	Criteria         []PracticeCriterionDefinition `json:"criteria"`
-	ExpectedVersion  int                           `json:"expectedVersion"`
+	Title           string                        `json:"title"`
+	KitCode         string                        `json:"kitCode"`
+	DueAt           string                        `json:"dueAt"`
+	CriteriaVersion string                        `json:"criteriaVersion"`
+	Criteria        []PracticeCriterionDefinition `json:"criteria"`
+	ExpectedVersion int                           `json:"expectedVersion"`
 }
 
 type PracticeSubmissionInput struct {
@@ -133,23 +130,16 @@ type ConfirmationCancellationInput struct {
 	ExpectedVersion int    `json:"expectedVersion"`
 }
 
-type NextAttempt struct {
-	ID            string `json:"id"`
-	AttemptNumber int    `json:"attemptNumber"`
-	Status        string `json:"status"`
-}
-
 type PracticeOperationResult struct {
-	OperationID       string       `json:"operationId"`
-	Status            string       `json:"status"`
-	EntityID          string       `json:"entityId"`
-	Version           int          `json:"version"`
-	EffectiveScore    int          `json:"effectiveScore,omitempty"`
-	EffectiveDecision string       `json:"effectiveDecision,omitempty"`
-	NextAttempt       *NextAttempt `json:"nextAttempt,omitempty"`
-	Cancelled         bool         `json:"cancelled,omitempty"`
-	EmployeeID        string       `json:"-"`
-	PreviousStatus    string       `json:"-"`
+	OperationID       string `json:"operationId"`
+	Status            string `json:"status"`
+	EntityID          string `json:"entityId"`
+	Version           int    `json:"version"`
+	EffectiveScore    int    `json:"effectiveScore,omitempty"`
+	EffectiveDecision string `json:"effectiveDecision,omitempty"`
+	Cancelled         bool   `json:"cancelled,omitempty"`
+	EmployeeID        string `json:"-"`
+	PreviousStatus    string `json:"-"`
 }
 
 // PracticalTaskStore is a concurrency-safe in-memory domain view. Fixture mode
@@ -346,7 +336,7 @@ func (store *PracticalTaskStore) AssignTask(employee TaskEmployee, input Practic
 	store.appendLocked(task)
 	return PracticeOperationResult{
 		OperationID: fmt.Sprintf("practice-assignment-%d", now.UnixNano()),
-		Status: "completed", EntityID: id, Version: 1, EmployeeID: employee.ID,
+		Status:      "completed", EntityID: id, Version: 1, EmployeeID: employee.ID,
 	}, nil
 }
 
@@ -402,12 +392,12 @@ func (store *PracticalTaskStore) SubmitAttempt(id string, input PracticeSubmissi
 	})
 	return PracticeOperationResult{
 		OperationID: fmt.Sprintf("practice-submission-%d", now.UnixNano()),
-		Status: "completed", EntityID: task.ID, Version: task.Version,
+		Status:      "completed", EntityID: task.ID, Version: task.Version,
 		EmployeeID: task.Employee.ID, PreviousStatus: "assigned",
 	}, nil
 }
 
-// SubmitReview creates or revises an assessment after enforcing the agreed domain rules.
+// SubmitReview creates one immutable final assessment after enforcing the agreed domain rules.
 func (store *PracticalTaskStore) SubmitReview(id string, input PracticeReviewInput, actor ReviewActor, now time.Time) (PracticeOperationResult, error) {
 	store.mu.Lock()
 	defer store.mu.Unlock()
@@ -423,52 +413,38 @@ func (store *PracticalTaskStore) SubmitReview(id string, input PracticeReviewInp
 	if input.ExpectedVersion != task.Version {
 		return PracticeOperationResult{}, practiceError("version_conflict", "Карточка была изменена. Обновите данные и повторите действие.")
 	}
-	if task.Status != "awaiting_review" && task.Status != "confirmed" {
-		return PracticeOperationResult{}, practiceError("version_conflict", "Проверить можно только завершённую попытку со статусом «На проверке».")
+	if task.Status != "awaiting_review" {
+		return PracticeOperationResult{}, practiceError("version_conflict", "Оценить можно только завершённую попытку со статусом «На проверке».")
 	}
 	if len(task.Evidence) == 0 {
 		return PracticeOperationResult{}, practiceError("version_conflict", "Сотрудник ещё не отправил материалы завершённой попытки.")
 	}
-	if input.Score < 0 || input.Score > 100 {
-		return PracticeOperationResult{}, practiceError("validation_error", "Оценка должна быть целым числом от 0 до 100.")
+	if task.CurrentReview != nil || len(task.Assessments) > 0 {
+		return PracticeOperationResult{}, practiceError("version_conflict", "Финальная оценка уже зафиксирована и не может быть изменена.")
 	}
-	if input.Decision != PracticeDecisionConfirmed && input.Decision != PracticeDecisionCheckFailed {
-		return PracticeOperationResult{}, practiceError("validation_error", "Результат должен быть confirmed или check_failed.")
+	if input.Score < 0 || input.Score > 10 {
+		return PracticeOperationResult{}, practiceError("validation_error", "Оценка должна быть целым числом от 0 до 10.")
+	}
+	switch input.Decision {
+	case PracticeDecisionAccepted, PracticeDecisionAcceptedWithComments, PracticeDecisionNotAccepted:
+	default:
+		return PracticeOperationResult{}, practiceError("validation_error", "Решение должно быть accepted, accepted_with_comments или not_accepted.")
 	}
 
 	criteria, err := validateCriteria(task.Criteria, input.Criteria)
 	if err != nil {
 		return PracticeOperationResult{}, err
 	}
-	if input.Decision == PracticeDecisionConfirmed {
+	if input.Decision == PracticeDecisionAccepted {
 		for _, criterion := range criteria {
 			if criterion.Required && !criterion.Passed {
-				return PracticeOperationResult{}, practiceError("validation_error", "Для подтверждения отметьте все обязательные критерии.")
+				return PracticeOperationResult{}, practiceError("validation_error", "Для решения «Принято» отметьте все обязательные критерии.")
 			}
 		}
 	}
 	comment := strings.TrimSpace(input.Comment)
-	if input.Decision == PracticeDecisionCheckFailed && utf8.RuneCountInString(comment) < minimumReasonLength {
-		return PracticeOperationResult{}, practiceError("validation_error", "Для непройденной проверки нужен комментарий не короче 10 символов.")
-	}
-
-	existingIndex := -1
-	for i := range task.Assessments {
-		if task.Assessments[i].ReviewerID == actor.ID {
-			existingIndex = i
-			break
-		}
-	}
-	var previous *PracticeAssessment
-	if existingIndex >= 0 {
-		copy := task.Assessments[existingIndex]
-		previous = &copy
-		if previous.Decision == PracticeDecisionCheckFailed {
-			return PracticeOperationResult{}, practiceError("version_conflict", "Неудачная попытка уже закрыта. Используйте созданную следующую попытку.")
-		}
-		if utf8.RuneCountInString(strings.TrimSpace(input.RevisionReason)) < minimumReasonLength {
-			return PracticeOperationResult{}, practiceError("validation_error", "Для изменения оценки укажите причину не короче 10 символов.")
-		}
+	if (input.Decision == PracticeDecisionAcceptedWithComments || input.Decision == PracticeDecisionNotAccepted) && comment == "" {
+		return PracticeOperationResult{}, practiceError("validation_error", "Для выбранного решения обязателен комментарий.")
 	}
 
 	previousStatus := task.Status
@@ -487,67 +463,36 @@ func (store *PracticalTaskStore) SubmitReview(id string, input PracticeReviewInp
 		Comment:      comment,
 		Criteria:     append([]PracticeCriterionInput(nil), input.Criteria...),
 		UpdatedAt:    timestamp,
+		Version:      task.Version + 1,
 	}
-	if previous != nil {
-		assessment.ID = previous.ID
-		history := assessmentHistory(*previous)
-		history["action"] = "review_revised"
-		history["revisionReason"] = strings.TrimSpace(input.RevisionReason)
-		history["replacedAt"] = timestamp
-		task.ReviewHistory = append(task.ReviewHistory, history)
-		task.Assessments[existingIndex] = assessment
-	} else {
-		task.Assessments = append(task.Assessments, assessment)
-	}
+	task.Assessments = append(task.Assessments, assessment)
 
 	task.Criteria = criteria
 	task.CurrentReview = &assessment
-	effectiveScore := 100
-	effectiveDecision := PracticeDecisionConfirmed
-	for _, item := range task.Assessments {
-		if item.Score < effectiveScore {
-			effectiveScore = item.Score
-		}
-		if item.Decision != PracticeDecisionConfirmed {
-			effectiveDecision = PracticeDecisionCheckFailed
-		}
-	}
-	if effectiveDecision == PracticeDecisionConfirmed {
-		task.Status = "confirmed"
-		task.StatusLabel = "Подтверждено"
-	} else {
-		task.Status = "check_failed"
-		task.StatusLabel = "Проверка не пройдена"
-	}
+	task.Status = "closed"
+	task.StatusLabel = "Закрыто"
 	task.Version++
-	action := "review_created"
-	if previous != nil {
-		action = "review_revised"
-	}
 	task.AuditTrail = append(task.AuditTrail, map[string]any{
-		"type": action, "actorId": actor.ID, "at": timestamp,
+		"type": "review_created", "actorId": actor.ID, "actorRole": actor.Role,
+		"decision": input.Decision, "score": input.Score, "version": task.Version, "at": timestamp,
 	})
 
-	result := PracticeOperationResult{
+	return PracticeOperationResult{
 		OperationID:       fmt.Sprintf("practice-review-%d", now.UnixNano()),
 		Status:            "completed",
 		EntityID:          task.ID,
 		Version:           task.Version,
-		EffectiveScore:    effectiveScore,
-		EffectiveDecision: effectiveDecision,
+		EffectiveScore:    input.Score,
+		EffectiveDecision: input.Decision,
 		EmployeeID:        task.Employee.ID,
 		PreviousStatus:    previousStatus,
-	}
-	if effectiveDecision == PracticeDecisionCheckFailed {
-		result.NextAttempt = store.createNextAttemptLocked(task, now)
-	}
-	return result, nil
+	}, nil
 }
 
-// CancelConfirmation cancels a current confirmation while retaining an immutable history entry.
+// CancelConfirmation is retained for API compatibility but final reviews are immutable.
 func (store *PracticalTaskStore) CancelConfirmation(id string, input ConfirmationCancellationInput, actor ReviewActor, now time.Time) (PracticeOperationResult, error) {
-	store.mu.Lock()
-	defer store.mu.Unlock()
+	store.mu.RLock()
+	defer store.mu.RUnlock()
 	index, exists := store.byID[id]
 	if !exists {
 		return PracticeOperationResult{}, practiceError("not_found", fmt.Sprintf("practical task %q not found", id))
@@ -556,53 +501,18 @@ func (store *PracticalTaskStore) CancelConfirmation(id string, input Confirmatio
 	if err := validateReviewActor(task, actor); err != nil {
 		return PracticeOperationResult{}, err
 	}
-	if input.ExpectedVersion != task.Version {
-		return PracticeOperationResult{}, practiceError("version_conflict", "Карточка была изменена. Обновите данные и повторите действие.")
-	}
-	if task.CurrentReview == nil || task.CurrentReview.Decision != PracticeDecisionConfirmed || task.Status != "confirmed" {
-		return PracticeOperationResult{}, practiceError("version_conflict", "Отменить можно только действующее подтверждение.")
-	}
-	reason := strings.TrimSpace(input.Reason)
-	if utf8.RuneCountInString(reason) < minimumReasonLength {
-		return PracticeOperationResult{}, practiceError("validation_error", "Для отмены подтверждения укажите причину не короче 10 символов.")
-	}
-
-	timestamp := now.UTC().Format(time.RFC3339Nano)
-	history := assessmentHistory(*task.CurrentReview)
-	history["action"] = "confirmation_cancelled"
-	history["cancellationReason"] = reason
-	history["cancelledAt"] = timestamp
-	history["cancelledBy"] = actor.ID
-	task.ReviewHistory = append(task.ReviewHistory, history)
-	task.AuditTrail = append(task.AuditTrail, map[string]any{
-		"type": "confirmation_cancelled", "actorId": actor.ID, "reason": reason, "at": timestamp,
-	})
-	task.Assessments = []PracticeAssessment{}
-	task.CurrentReview = nil
-	task.Status = "awaiting_review"
-	task.StatusLabel = "На проверке"
-	task.Version++
-
-	return PracticeOperationResult{
-		OperationID:    fmt.Sprintf("practice-cancellation-%d", now.UnixNano()),
-		Status:         "completed",
-		EntityID:       task.ID,
-		Version:        task.Version,
-		Cancelled:      true,
-		EmployeeID:     task.Employee.ID,
-		PreviousStatus: "confirmed",
-	}, nil
+	return PracticeOperationResult{}, practiceError("forbidden", "Финальный результат практики неизменяем. Изменение возможно только будущим комиссионным процессом.")
 }
 
 func validateReviewActor(task *PracticalTask, actor ReviewActor) error {
 	if actor.ID == "" || actor.Role == "" {
 		return practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "master" {
-		return practiceError("forbidden", "Проверять практику может только мастер.")
-	}
 	if actor.ID != task.AssignedReviewer.ID {
-		return practiceError("forbidden", fmt.Sprintf("Практику может проверить только назначенный мастер %s.", task.AssignedReviewer.DisplayName))
+		return practiceError("forbidden", fmt.Sprintf("Практику может оценить только назначенный проверяющий %s.", task.AssignedReviewer.DisplayName))
+	}
+	if task.AssignedReviewer.Role != "" && actor.Role != task.AssignedReviewer.Role {
+		return practiceError("forbidden", "Роль пользователя не совпадает с ролью назначенного проверяющего.")
 	}
 	return nil
 }
@@ -636,64 +546,6 @@ func validateCriteria(existing []PracticeCriterion, submitted []PracticeCriterio
 	return result, nil
 }
 
-func assessmentHistory(assessment PracticeAssessment) map[string]any {
-	payload, _ := json.Marshal(assessment)
-	result := make(map[string]any)
-	_ = json.Unmarshal(payload, &result)
-	return result
-}
-
-func (store *PracticalTaskStore) createNextAttemptLocked(task *PracticalTask, now time.Time) *NextAttempt {
-	if task.NextAttemptID != "" {
-		if index, exists := store.byID[task.NextAttemptID]; exists {
-			existing := store.tasks[index]
-			return &NextAttempt{ID: existing.ID, AttemptNumber: existing.AttemptNumber, Status: existing.Status}
-		}
-	}
-	rootID := task.RootTaskID
-	if rootID == "" {
-		rootID = task.ID
-	}
-	attemptNumber := task.AttemptNumber + 1
-	id := fmt.Sprintf("%s-A%d", rootID, attemptNumber)
-	for {
-		if _, exists := store.byID[id]; !exists {
-			break
-		}
-		attemptNumber++
-		id = fmt.Sprintf("%s-A%d", rootID, attemptNumber)
-	}
-	next := &PracticalTask{
-		ID:               id,
-		RootTaskID:       rootID,
-		Employee:         task.Employee,
-		KitCode:          task.KitCode,
-		Title:            task.Title,
-		AttemptNumber:    attemptNumber,
-		Status:           "assigned",
-		StatusLabel:      "Назначено",
-		AssignedAt:       now.Format("2006-01-02"),
-		DueAt:            now.Add(defaultNextAttemptWindow).Format(time.RFC3339),
-		CriteriaVersion:  task.CriteriaVersion,
-		Evidence:         []PracticeEvidence{},
-		Criteria:         append([]PracticeCriterion(nil), task.Criteria...),
-		AssignedReviewer: task.AssignedReviewer,
-		Assessments:      []PracticeAssessment{},
-		ReviewHistory:    []map[string]any{},
-		AuditTrail: []map[string]any{{
-			"type": "attempt_created", "sourceAttemptId": task.ID, "createdAt": now.UTC().Format(time.RFC3339Nano),
-		}},
-		CurrentReview: nil,
-		Version:       1,
-	}
-	for index := range next.Criteria {
-		next.Criteria[index].Passed = false
-	}
-	task.NextAttemptID = next.ID
-	store.appendLocked(next)
-	return &NextAttempt{ID: next.ID, AttemptNumber: next.AttemptNumber, Status: next.Status}
-}
-
 func isOpenPracticeStatus(status string) bool {
-	return status != "confirmed" && status != "check_failed"
+	return status != "closed"
 }

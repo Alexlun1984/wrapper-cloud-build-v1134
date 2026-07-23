@@ -17,9 +17,9 @@ import (
 )
 
 const (
-	e2eEmployeeID = "EMP-E2E-001"
-	e2eMasterToken = "test-master-token"
-	e2eHRToken = "test-hr-token"
+	e2eEmployeeID    = "EMP-E2E-001"
+	e2eMasterToken   = "test-master-token"
+	e2eHRToken       = "test-hr-token"
 	e2eEmployeeToken = "test-employee-token"
 )
 
@@ -39,6 +39,7 @@ type workflowEmployeeProjection struct {
 	Version  int `json:"version"`
 	Practice struct {
 		Status       string `json:"status"`
+		Decision     string `json:"decision"`
 		FailedChecks int    `json:"failedChecks"`
 	} `json:"practice"`
 	Risk struct {
@@ -57,10 +58,10 @@ type workflowEmployeeProjection struct {
 	} `json:"coefficient"`
 }
 
-// TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit exercises the
+// TestHTTPWorkflowPersistsPracticeAttestationCoefficientAndAudit exercises the
 // public HTTP boundary, authentication, domain rules and the durable DuckDB
 // transaction layer as one workflow, including assignment and multipart evidence.
-func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
+func TestHTTPWorkflowPersistsPracticeAttestationCoefficientAndAudit(t *testing.T) {
 	databasePath := filepath.Join(t.TempDir(), "api-workflow.duckdb")
 	uploadDirectory := filepath.Join(t.TempDir(), "uploads")
 	store := openWorkflowStore(t, databasePath)
@@ -124,26 +125,14 @@ func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 	if evidenceResponse.StatusCode != http.StatusOK || evidenceResponse.Header.Get("Content-Type") != "image/png" {
 		t.Fatalf("evidence response = %d %q", evidenceResponse.StatusCode, evidenceResponse.Header.Get("Content-Type"))
 	}
-	firstFailure := submitWorkflowReview(t, apiServer, rootTaskID, fixture.PracticeDecisionCheckFailed, 54, "Нужно устранить складки на кромке.", firstSubmission.Data.Version)
-	if firstFailure.Data.NextAttempt == nil || firstFailure.Data.NextAttempt.ID != rootTaskID+"-A2" {
-		t.Fatalf("unexpected next attempt after first failure: %+v", firstFailure.Data)
+	reviewed := submitWorkflowReview(t, apiServer, rootTaskID, fixture.PracticeDecisionAcceptedWithComments, 8, "Принято, но нужно аккуратнее обработать кромку.", firstSubmission.Data.Version)
+	if reviewed.Data.EffectiveDecision != fixture.PracticeDecisionAcceptedWithComments {
+		t.Fatalf("unexpected final review: %+v", reviewed.Data)
 	}
 
-	secondSubmission := submitWorkflowAttempt(t, apiServer, firstFailure.Data.NextAttempt.ID, 1)
-	secondFailure := submitWorkflowReview(t, apiServer, firstFailure.Data.NextAttempt.ID, fixture.PracticeDecisionCheckFailed, 61, "Кромка снова обработана не полностью.", secondSubmission.Data.Version)
-	if secondFailure.Data.NextAttempt == nil || secondFailure.Data.NextAttempt.ID != rootTaskID+"-A3" {
-		t.Fatalf("unexpected next attempt after second failure: %+v", secondFailure.Data)
-	}
-
-	atRisk := getWorkflowEmployee(t, apiServer)
-	if !atRisk.Risk.IsInRiskZone || atRisk.Risk.Status != "at_risk" || atRisk.Risk.Source != "failed_checks" || atRisk.Practice.FailedChecks != 2 {
-		t.Fatalf("employee was not moved to risk after two failed checks: %+v", atRisk)
-	}
-
-	thirdSubmission := submitWorkflowAttempt(t, apiServer, secondFailure.Data.NextAttempt.ID, 1)
-	confirmed := submitWorkflowReview(t, apiServer, secondFailure.Data.NextAttempt.ID, fixture.PracticeDecisionConfirmed, 93, "", thirdSubmission.Data.Version)
-	if confirmed.Data.EffectiveDecision != fixture.PracticeDecisionConfirmed {
-		t.Fatalf("unexpected confirmation: %+v", confirmed.Data)
+	afterReview := getWorkflowEmployee(t, apiServer)
+	if afterReview.Risk.IsInRiskZone || afterReview.Risk.Status != "no_risk" || afterReview.Risk.Source != "none" || afterReview.Practice.FailedChecks != 0 {
+		t.Fatalf("practice review unexpectedly changed risk: %+v", afterReview)
 	}
 
 	var attestation employeeOperationEnvelope
@@ -181,7 +170,7 @@ func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 	if persisted.Version != 3 {
 		t.Fatalf("employee document version = %d, want 3", persisted.Version)
 	}
-	if persisted.Practice.Status != "confirmed" || persisted.Practice.FailedChecks != 0 {
+	if persisted.Practice.Status != "closed" || persisted.Practice.Decision != fixture.PracticeDecisionAcceptedWithComments || persisted.Practice.FailedChecks != 0 {
 		t.Fatalf("unexpected persisted practice: %+v", persisted.Practice)
 	}
 	if persisted.Risk.IsInRiskZone || persisted.Risk.Status != "no_risk" || persisted.Risk.Source != "none" {
@@ -196,21 +185,21 @@ func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 
 	var taskResponse rawEnvelope
 	doWorkflowJSON(t, reopenedServer.Client(), http.MethodGet,
-		reopenedServer.URL+"/api/v1/practical-tasks/"+rootTaskID+"-A3",
+		reopenedServer.URL+"/api/v1/practical-tasks/"+rootTaskID,
 		"", nil, http.StatusOK, &taskResponse)
 	var persistedTask fixture.PracticalTask
 	if err := json.Unmarshal(taskResponse.Data, &persistedTask); err != nil {
 		t.Fatalf("decode persisted practical task: %v", err)
 	}
-	if persistedTask.Status != "confirmed" || persistedTask.Version != 3 {
+	if persistedTask.Status != "closed" || persistedTask.Version != 3 || persistedTask.CurrentReview == nil || persistedTask.CurrentReview.Score != 8 {
 		t.Fatalf("unexpected persisted practical task: %+v", persistedTask)
 	}
 
 	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM schema_migrations"); got != 1 {
 		t.Fatalf("schema migration count = %d, want 1", got)
 	}
-	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM operations WHERE tenant_id = ? AND status = 'completed'", reopened.tenantID); got != 11 {
-		t.Fatalf("completed operation count = %d, want 11", got)
+	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM operations WHERE tenant_id = ? AND status = 'completed'", reopened.tenantID); got != 7 {
+		t.Fatalf("completed operation count = %d, want 7", got)
 	}
 	if got := scalarCount(t, reopened, `
 		SELECT COUNT(*) FROM operations o
@@ -218,20 +207,19 @@ func TestHTTPWorkflowPersistsRiskAttestationCoefficientAndAudit(t *testing.T) {
 		WHERE o.tenant_id = ? AND a.operation_id IS NULL`, reopened.tenantID); got != 0 {
 		t.Fatalf("completed operations without audit = %d, want 0", got)
 	}
-	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM audit_events WHERE tenant_id = ?", reopened.tenantID); got != 20 {
-		t.Fatalf("audit event count = %d, want 20", got)
+	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM audit_events WHERE tenant_id = ?", reopened.tenantID); got != 10 {
+		t.Fatalf("audit event count = %d, want 10", got)
 	}
 
 	expectedAuditActions := map[string]int{
-		"employee_created":             1,
-		"development_plan_assigned":    1,
-		"practice_task_assigned":       1,
-		"submission_created":           3,
-		"review_created":               3,
-		"practice_projection_updated":  7,
-		"practice_attempt_created":     2,
-		"attestation_recorded":         1,
-		"coefficient_changed":          1,
+		"employee_created":            1,
+		"development_plan_assigned":   1,
+		"practice_task_assigned":      1,
+		"submission_created":          1,
+		"review_created":              1,
+		"practice_projection_updated": 3,
+		"attestation_recorded":        1,
+		"coefficient_changed":         1,
 	}
 	for action, want := range expectedAuditActions {
 		if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM audit_events WHERE tenant_id = ? AND action = ?", reopened.tenantID, action); got != want {
@@ -311,7 +299,7 @@ func submitWorkflowAttempt(t *testing.T, apiServer *httptest.Server, taskID stri
 
 func submitWorkflowReview(t *testing.T, apiServer *httptest.Server, taskID, decision string, score int, comment string, expectedVersion int) practiceOperationEnvelope {
 	t.Helper()
-	passed := decision == fixture.PracticeDecisionConfirmed
+	passed := decision == fixture.PracticeDecisionAccepted
 	var response practiceOperationEnvelope
 	doWorkflowJSON(t, apiServer.Client(), http.MethodPost,
 		apiServer.URL+"/api/v1/practical-tasks/"+taskID+"/reviews",

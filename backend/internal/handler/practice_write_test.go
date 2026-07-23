@@ -64,8 +64,8 @@ func TestPracticeReviewHandlerCreatesReview(t *testing.T) {
 	}
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, reviewRequest(t, map[string]any{
-		"decision": "confirmed", "criteria": []map[string]any{{"id": "safe", "passed": true}},
-		"score": 94, "comment": "", "expectedVersion": 1,
+		"decision": "accepted", "criteria": []map[string]any{{"id": "safe", "passed": true}},
+		"score": 9, "comment": "", "expectedVersion": 1,
 	}))
 	if recorder.Code != http.StatusCreated {
 		t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
@@ -74,11 +74,11 @@ func TestPracticeReviewHandlerCreatesReview(t *testing.T) {
 	if err := json.NewDecoder(recorder.Body).Decode(&response); err != nil {
 		t.Fatalf("decode response: %v", err)
 	}
-	if response.Data.EffectiveScore != 94 || response.Data.Version != 2 {
+	if response.Data.EffectiveScore != 9 || response.Data.EffectiveDecision != fixture.PracticeDecisionAccepted || response.Data.Version != 2 {
 		t.Fatalf("unexpected response: %+v", response.Data)
 	}
 	payload, ok := tasks.Get("PT-1")
-	if !ok || !containsPayload(payload, `"status":"confirmed"`) {
+	if !ok || !containsPayload(payload, `"status":"closed"`) {
 		t.Fatalf("task was not updated: %s", payload)
 	}
 }
@@ -87,8 +87,8 @@ func TestPracticeReviewHandlerMapsAuthorizationAndValidationErrors(t *testing.T)
 	employees, tasks := newWriteStores(t)
 	handler := &PracticeReviewHandler{Workflow: fixture.NewPracticeWorkflow(tasks, employees), Authenticator: testAuthenticator(), ContractVersion: "contract-v0.2"}
 	validBody := map[string]any{
-		"decision": "confirmed", "criteria": []map[string]any{{"id": "safe", "passed": true}},
-		"score": 94, "comment": "", "expectedVersion": 1,
+		"decision": "accepted", "criteria": []map[string]any{{"id": "safe", "passed": true}},
+		"score": 9, "comment": "", "expectedVersion": 1,
 	}
 
 	unauthorized := reviewRequest(t, validBody)
@@ -103,8 +103,8 @@ func TestPracticeReviewHandlerMapsAuthorizationAndValidationErrors(t *testing.T)
 	}
 
 	invalid := reviewRequest(t, map[string]any{
-		"decision": "confirmed", "criteria": []map[string]any{{"id": "safe", "passed": true}},
-		"score": 101, "comment": "", "expectedVersion": 1,
+		"decision": "accepted", "criteria": []map[string]any{{"id": "safe", "passed": true}},
+		"score": 11, "comment": "", "expectedVersion": 1,
 	})
 	recorder = httptest.NewRecorder()
 	handler.ServeHTTP(recorder, invalid)

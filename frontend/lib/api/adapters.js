@@ -27,9 +27,10 @@ const practiceStatusByLabel = Object.freeze({
   "В работе": PracticeStatus.IN_PROGRESS,
   "Отправлено": PracticeStatus.AWAITING_REVIEW,
   "На проверке": PracticeStatus.AWAITING_REVIEW,
-  "Подтверждено": PracticeStatus.CONFIRMED,
-  "Переделка": PracticeStatus.CHECK_FAILED,
-  "Не пройдено": PracticeStatus.CHECK_FAILED,
+  "Закрыто": PracticeStatus.CLOSED,
+  "Подтверждено": PracticeStatus.CLOSED,
+  "Переделка": PracticeStatus.CLOSED,
+  "Не пройдено": PracticeStatus.CLOSED,
 });
 
 /** @param {string} value */
@@ -52,14 +53,21 @@ function toCoefficient(value) {
 
 /** @param {string} result */
 function reviewDecision(result) {
-  return result === "Подтверждено" ? PracticeDecision.CONFIRMED : PracticeDecision.CHECK_FAILED;
+  if (result === "Подтверждено") return PracticeDecision.ACCEPTED;
+  if (result === "Переделка") return PracticeDecision.ACCEPTED_WITH_COMMENTS;
+  return PracticeDecision.NOT_ACCEPTED;
 }
 
 /** @param {string} result */
 function reviewScore(result) {
-  if (result === "Подтверждено") return 100;
-  if (result === "Переделка") return 70;
+  if (result === "Подтверждено") return 10;
+  if (result === "Переделка") return 7;
   return 0;
+}
+
+/** @param {string} result */
+function reviewDecisionLabel(result) {
+  return statusLabels.practiceDecision[reviewDecision(result)];
 }
 
 /** @param {(typeof employees)[number]} employee */
@@ -108,6 +116,8 @@ export function toEmployeeDto(employee) {
       summary: employee.practice,
       status: practiceStatus,
       statusLabel: statusLabels.practice[practiceStatus],
+      decision: practiceStatus === PracticeStatus.CLOSED ? reviewDecision(employee.taskStatus) : null,
+      decisionLabel: practiceStatus === PracticeStatus.CLOSED ? reviewDecisionLabel(employee.taskStatus) : null,
       failedChecks: employee.failedChecks,
     },
     shift: { statusLabel: employee.shiftStatus },
@@ -135,7 +145,7 @@ export function toEmployeeDto(employee) {
       reviewedAt: toIsoDate(attempt.date),
       taskTitle: attempt.task,
       decision: reviewDecision(attempt.result),
-      decisionLabel: attempt.result,
+      decisionLabel: reviewDecisionLabel(attempt.result),
       score: reviewScore(attempt.result),
       reviewerId: attempt.reviewer,
     })),

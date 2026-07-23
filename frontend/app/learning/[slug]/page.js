@@ -95,7 +95,7 @@ export default async function LearningCoursePage({ params }) {
               </div>
               <p className="scale-separation">
                 Оценка качества 1–5 описывает результат осмотра. Балл практической попытки
-                в платформе остаётся отдельным значением 0–100.
+                в платформе остаётся отдельным значением 0–10.
               </p>
             </section>
           )}

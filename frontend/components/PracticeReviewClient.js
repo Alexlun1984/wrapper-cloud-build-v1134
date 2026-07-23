@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ErrorCode, RepositoryError, toErrorMessage } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
 import { requestState } from "@/lib/api/requestState";
-import { OperationStatus, PracticeDecision } from "@/lib/api/statuses";
+import { OperationStatus, PracticeDecision, businessRules, statusLabels } from "@/lib/api/statuses";
 import { formatDate, formatDateTime } from "@/lib/formatters";
 import { Icon } from "./Icons";
 
@@ -16,22 +16,24 @@ function evidenceUrl(path) {
 
 export function PracticeReviewClient({ task }) {
   const [checked, setChecked] = useState(() => Object.fromEntries(task.criteria.map((criterion) => [criterion.id, criterion.passed])));
-  const [score, setScore] = useState(() => task.currentReview?.score ?? Math.round((task.criteria.filter((criterion) => criterion.passed).length / task.criteria.length) * 100));
-  const [comment, setComment] = useState(task.draftComment);
-  const [revisionReason, setRevisionReason] = useState("");
-  const [cancellationReason, setCancellationReason] = useState("");
-  const [showCancellation, setShowCancellation] = useState(false);
+  const [score, setScore] = useState(() => task.currentReview?.score ?? Math.round((task.criteria.filter((criterion) => criterion.passed).length / task.criteria.length) * 10));
+  const [comment, setComment] = useState(task.currentReview?.comment ?? "");
   const [version, setVersion] = useState(task.version);
-  const [hasReview, setHasReview] = useState(task.currentReview?.decision === PracticeDecision.CONFIRMED);
-  const [lastDecision, setLastDecision] = useState(task.currentReview?.decision ?? null);
+  const [finalReview, setFinalReview] = useState(task.currentReview);
   const [operation, setOperation] = useState(() => requestState.idle());
   const checkedCount = useMemo(() => Object.values(checked).filter(Boolean).length, [checked]);
   const isPending = operation.status === OperationStatus.PENDING;
   const isReadOnly = developmentRepository.isReadOnly;
   const usesDevelopmentBearerToken = developmentRepository.usesDevelopmentBearerToken;
+  const isFinal = Boolean(finalReview);
 
   async function submit(decision) {
-    if (isPending) return;
+    if (isPending || isFinal) return;
+    if (businessRules.practiceReview.commentRequiredFor.includes(decision) && !comment.trim()) {
+      setOperation(requestState.failed("Для выбранного решения обязателен комментарий."));
+      return;
+    }
+
     setOperation(requestState.pending());
     try {
       const response = await developmentRepository.submitPracticeReview(task.id, {
@@ -39,35 +41,18 @@ export function PracticeReviewClient({ task }) {
         criteria: task.criteria.map((criterion) => ({ id: criterion.id, passed: Boolean(checked[criterion.id]) })),
         score: score === "" ? Number.NaN : Number(score),
         comment,
-        revisionReason: hasReview ? revisionReason : undefined,
         expectedVersion: version,
       }, task.assignedReviewer);
+      const recordedAt = new Date().toISOString();
       setVersion(response.data.version);
-      setHasReview(response.data.effectiveDecision === PracticeDecision.CONFIRMED);
-      setLastDecision(response.data.effectiveDecision);
-      setRevisionReason("");
-      setOperation(requestState.completed(response.data));
-    } catch (error) {
-      const message = toErrorMessage(error);
-      setOperation(error instanceof RepositoryError && error.code === ErrorCode.CONFLICT
-        ? requestState.conflict(message)
-        : requestState.failed(message));
-    }
-  }
-
-  async function cancelConfirmation() {
-    if (isPending) return;
-    setOperation(requestState.pending());
-    try {
-      const response = await developmentRepository.cancelPracticeConfirmation(task.id, {
-        reason: cancellationReason,
-        expectedVersion: version,
-      }, task.assignedReviewer);
-      setVersion(response.data.version);
-      setHasReview(false);
-      setLastDecision(null);
-      setShowCancellation(false);
-      setCancellationReason("");
+      setFinalReview({
+        decision: response.data.effectiveDecision,
+        score: response.data.effectiveScore,
+        comment: comment.trim(),
+        reviewerName: task.assignedReviewer.displayName,
+        reviewerRole: task.assignedReviewer.role,
+        updatedAt: recordedAt,
+      });
       setOperation(requestState.completed(response.data));
     } catch (error) {
       const message = toErrorMessage(error);
@@ -96,55 +81,52 @@ export function PracticeReviewClient({ task }) {
         {task.draftComment && <div className="employee-submission-comment"><span className="eyebrow">Комментарий сотрудника</span><p>{task.draftComment}</p></div>}
 
         <div className="divider" />
-        <div className="section-heading"><div><span className="eyebrow">Версия {task.criteriaVersion}</span><h2>Критерии проверки</h2></div><span className="criteria-score">{checkedCount}/{task.criteria.length}</span></div>
+        <div className="section-heading"><div><span className="eyebrow">Версия {task.criteriaVersion}</span><h2>Критерии оценки</h2></div><span className="criteria-score">{checkedCount}/{task.criteria.length}</span></div>
         <div className="criteria-list">
           {task.criteria.map((criterion) => (
             <label className={`criterion-row ${checked[criterion.id] ? "criterion-checked" : ""}`} key={criterion.id}>
-              <input type="checkbox" checked={checked[criterion.id]} onChange={() => setChecked((current) => ({ ...current, [criterion.id]: !current[criterion.id] }))} />
+              <input type="checkbox" disabled={isFinal || isReadOnly} checked={checked[criterion.id]} onChange={() => setChecked((current) => ({ ...current, [criterion.id]: !current[criterion.id] }))} />
               <span className="custom-check"><Icon name="check" size={15} /></span>
-              <span>{criterion.label}</span>
+              <span>{criterion.label}{criterion.required ? " *" : ""}</span>
             </label>
           ))}
         </div>
 
         <label className="score-field">
-          <span>Оценка мастера</span>
-          <span className="score-input-wrap"><input type="number" min="0" max="100" step="1" value={score} onChange={(event) => setScore(event.target.value)} /><strong>/ 100</strong></span>
-          <small>Целое число от 0 до 100. Итог при противоречии — наименьшая действующая оценка.</small>
+          <span>Оценка проверяющего</span>
+          <span className="score-input-wrap"><input type="number" min="0" max="10" step="1" disabled={isFinal || isReadOnly} value={score} onChange={(event) => setScore(event.target.value)} /><strong>/ 10</strong></span>
+          <small>Целое число от 0 до 10. Оценка и решение фиксируются отдельно.</small>
         </label>
 
         <label className="comment-field">
           <span>Комментарий проверяющего</span>
-          <textarea rows="4" value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Обязательно, если проверка не пройдена" />
-          <small>Обязателен для результата «проверка не пройдена».</small>
+          <textarea rows="4" disabled={isFinal || isReadOnly} value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Обязательно для решений «Принято с замечаниями» и «Не принято»" />
+          <small>Для решения «Принято» комментарий необязателен.</small>
         </label>
 
-        {hasReview && <label className="comment-field revision-field">
-          <span>Причина изменения оценки</span>
-          <textarea rows="2" value={revisionReason} onChange={(event) => setRevisionReason(event.target.value)} placeholder="Обязательна при повторном сохранении оценки" />
-          <small>Предыдущая версия остаётся в неизменяемой истории проверки.</small>
-        </label>}
-
-        {showCancellation && <div className="cancellation-panel">
-          <label className="comment-field">
-            <span>Причина отмены подтверждения</span>
-            <textarea rows="2" value={cancellationReason} onChange={(event) => setCancellationReason(event.target.value)} placeholder="Обязательная причина отмены" />
-            <small>Подтверждение будет отменено, а действие останется в аудите.</small>
-          </label>
-          <div className="cancellation-actions"><button className="button button-secondary" type="button" disabled={isPending} onClick={() => setShowCancellation(false)}>Не отменять</button><button className="button button-ghost" type="button" disabled={isPending} onClick={cancelConfirmation}>Подтвердить отмену</button></div>
-        </div>}
-
+        {finalReview && (
+          <div className="form-notice notice-success final-review-summary" role="status">
+            <Icon name="check" size={19} />
+            <span>
+              <strong>{statusLabels.practiceDecision[finalReview.decision]}</strong> · {finalReview.score}/10.
+              {finalReview.comment ? ` ${finalReview.comment}` : ""}
+              <small>{finalReview.reviewerName || task.assignedReviewer.displayName} · {formatDateTime(finalReview.updatedAt)} · версия {version}</small>
+            </span>
+          </div>
+        )}
         {isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Текущий источник данных работает только для чтения.</span></div>}
-        {usesDevelopmentBearerToken && operation.status === OperationStatus.IDLE && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Dev-режим API v0.8: результат сохраняется в DuckDB с аудитом, а мастер определяется по локальному Bearer-токену. Для production потребуется корпоративный SSO/IdP.</span></div>}
-        {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем решение…</span></div>}
+        {usesDevelopmentBearerToken && operation.status === OperationStatus.IDLE && !isFinal && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Dev-режим API: финальный результат сохраняется в DuckDB вместе с автором, ролью, временем, версией и аудитом. Для production потребуется корпоративный SSO/IdP.</span></div>}
+        {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем финальное решение…</span></div>}
         {(operation.status === OperationStatus.FAILED || operation.status === OperationStatus.CONFLICT) && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.error}</span></div>}
-        {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.data.cancelled ? `Подтверждение отменено. Версия ${operation.data.version}.` : <>{operation.data.effectiveDecision === PracticeDecision.CONFIRMED ? "Практика подтверждена" : "Проверка не пройдена"}. Итоговая оценка: {operation.data.effectiveScore}/100. {operation.data.nextAttempt ? `Создана новая попытка № ${operation.data.nextAttempt.attemptNumber} (${operation.data.nextAttempt.id}).` : ""} Версия {operation.data.version}.</>}</span></div>}
 
-        <div className="review-actions" aria-busy={isPending}>
-          {hasReview && !showCancellation && <button className="button button-ghost" type="button" disabled={isPending || isReadOnly} onClick={() => setShowCancellation(true)}>Отменить подтверждение</button>}
-          <button className="button button-ghost" type="button" disabled={isPending || isReadOnly || showCancellation || lastDecision === PracticeDecision.CHECK_FAILED} onClick={() => submit(PracticeDecision.CHECK_FAILED)}>Проверка не пройдена</button>
-          <button className="button button-primary" type="button" disabled={isPending || isReadOnly || showCancellation || lastDecision === PracticeDecision.CHECK_FAILED} onClick={() => submit(PracticeDecision.CONFIRMED)}>{isPending ? "Сохранение…" : "Подтвердить"} <Icon name="check" size={17} /></button>
-        </div>
+        {!isFinal && (
+          <div className="review-actions review-decision-actions" aria-busy={isPending}>
+            <button className="button button-ghost" type="button" disabled={isPending || isReadOnly} onClick={() => submit(PracticeDecision.NOT_ACCEPTED)}>Не принято</button>
+            <button className="button button-secondary" type="button" disabled={isPending || isReadOnly} onClick={() => submit(PracticeDecision.ACCEPTED_WITH_COMMENTS)}>Принято с замечаниями</button>
+            <button className="button button-primary" type="button" disabled={isPending || isReadOnly} onClick={() => submit(PracticeDecision.ACCEPTED)}>{isPending ? "Сохранение…" : "Принято"} <Icon name="check" size={17} /></button>
+          </div>
+        )}
+        {isFinal && <p className="immutable-review-note">Результат финальный и недоступен для редактирования или отмены.</p>}
       </section>
 
       <aside className="review-aside">
@@ -159,9 +141,9 @@ export function PracticeReviewClient({ task }) {
           </dl>
         </section>
         <section className="panel compact-panel reviewer-card">
-          <span className="eyebrow">Проверяющий</span>
-          <div className="reviewer"><span className="employee-avatar">M2</span><div><strong>{task.assignedReviewer.displayName}</strong><span>Роль: мастер · {task.kitCode}</span></div></div>
-          <p>Проверка доступна только назначенному мастеру. Оценка 0–100, автор, время, версия, изменение и отмена попадают в аудит.</p>
+          <span className="eyebrow">Назначенный проверяющий</span>
+          <div className="reviewer"><span className="employee-avatar">ПР</span><div><strong>{task.assignedReviewer.displayName}</strong><span>Роль: {task.assignedReviewer.role} · {task.kitCode}</span></div></div>
+          <p>Оценить практику может только назначенный проверяющий. После сохранения задание закрывается, а финальное решение остаётся неизменяемым.</p>
         </section>
       </aside>
     </div>

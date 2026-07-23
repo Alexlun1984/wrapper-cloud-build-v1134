@@ -5,14 +5,14 @@
  * описывают форму данных, которую позднее должен вернуть backend.
  */
 
-export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v7";
+export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v8";
 
 /** @typedef {"employee" | "hr" | "master" | "mentor" | "manager" | "admin"} UserRole */
 /** @typedef {"not_started" | "in_progress" | "blocked" | "overdue" | "ready_for_review" | "completed"} StageStatus */
-/** @typedef {"not_required" | "assigned" | "in_progress" | "awaiting_review" | "confirmed" | "check_failed"} PracticeStatus */
+/** @typedef {"not_required" | "assigned" | "in_progress" | "awaiting_review" | "closed"} PracticeStatus */
 /** @typedef {"not_ready" | "ready" | "scheduled" | "passed" | "failed"} AttestationStatus */
 /** @typedef {"no_risk" | "attention_required" | "at_risk"} RiskStatus */
-/** @typedef {"confirmed" | "check_failed"} PracticeDecision */
+/** @typedef {"accepted" | "accepted_with_comments" | "not_accepted"} PracticeDecision */
 /** @typedef {"idle" | "loading" | "success" | "empty" | "pending" | "completed" | "failed" | "conflict"} OperationStatus */
 /** @typedef {"not_started" | "viewed" | "completed" | "passed" | "approved"} LearningProgressStatus */
 /** @typedef {"self_study" | "master_class" | "continuous_pair" | "audit" | "peer_to_peer"} LearningFormat */
@@ -50,7 +50,6 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v7";
  * @property {PracticeCriterionInput[]} criteria
  * @property {number} score
  * @property {string} comment
- * @property {string=} revisionReason
  * @property {number} expectedVersion
  */
 
@@ -69,11 +68,11 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v7";
  * @property {number} version
  * @property {number=} effectiveScore
  * @property {PracticeDecision=} effectiveDecision
- * @property {{ id: string, attemptNumber: number, status: PracticeStatus }=} nextAttempt
  */
 
 /**
  * @typedef ConfirmationCancellationInput
+ * @deprecated Финальная оценка неизменяема; тип оставлен только для совместимости старого клиента.
  * @property {string} reason
  * @property {number} expectedVersion
  */
@@ -176,7 +175,7 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v7";
  */
 
 /**
- * Отметка качества 1–5 не совпадает с баллом практики 0–100.
+ * Отметка качества 1–5 не совпадает с баллом практики 0–10.
  * @typedef QualityInspectionMark
  * @property {1 | 2 | 3 | 4 | 5} mark
  * @property {string} title

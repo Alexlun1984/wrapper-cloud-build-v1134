@@ -24,7 +24,7 @@ export default async function MyStagePage() {
           <div className="stage-facts">
             <div><Icon name="calendar" /><span>Контрольная дата<strong>{formatDate(employee.stage.plannedEndDate)}</strong></span></div>
             <div><Icon name="stage" /><span>Следующий коэффициент<strong>{formatCoefficient(employee.coefficient.target)}</strong></span></div>
-            <div><Icon name="clock" /><span>Статус практики<strong>{employee.practice.statusLabel}</strong></span></div>
+            <div><Icon name="clock" /><span>Статус практики<strong>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</strong></span></div>
           </div>
         </div>
         <div className="stage-visual" aria-hidden="true"><span className="stage-ring"><strong>{employee.stage.progressPercent}</strong><small>%</small></span><div className="stage-grid-lines" /></div>

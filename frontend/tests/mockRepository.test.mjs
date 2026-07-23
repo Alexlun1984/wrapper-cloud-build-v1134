@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { MockDevelopmentRepository } from "../lib/api/mockRepository.js";
-import { resolveConflictingScores } from "../lib/api/statuses.js";
 
 const master2 = { id: "MASTER-02", role: "master", displayName: "Мастер-02" };
 const master3 = { id: "MASTER-03", role: "master", displayName: "Мастер-03" };
@@ -10,96 +9,97 @@ const hr = { id: "HR-01", role: "hr", displayName: "HR-01" };
 
 function reviewInput(task, overrides = {}) {
   return {
-    decision: "confirmed",
+    decision: "accepted",
     criteria: task.criteria.map((item) => ({ id: item.id, passed: true })),
-    score: 90,
+    score: 9,
     comment: "",
     expectedVersion: task.version,
     ...overrides,
   };
 }
 
-test("практику проверяет только назначенный мастер", async () => {
+test("практику оценивает только назначенный проверяющий", async () => {
   const repository = new MockDevelopmentRepository({ latencyMs: 0 });
   const task = (await repository.getPracticalTask("PT-2026-019")).data;
 
   await assert.rejects(repository.submitPracticeReview(task.id, reviewInput(task), mentor), (error) => error.code === "forbidden");
   await assert.rejects(repository.submitPracticeReview(task.id, reviewInput(task), master3), (error) => error.code === "forbidden");
-  await assert.rejects(repository.submitPracticeReview(task.id, reviewInput(task, { score: 101 }), master2), (error) => error.code === "validation_error");
+  await assert.rejects(repository.submitPracticeReview(task.id, reviewInput(task, { score: 11 }), master2), (error) => error.code === "validation_error");
+
+  repository.state.practicalTasks.find((item) => item.id === task.id).assignedReviewer = mentor;
+  const reassigned = (await repository.getPracticalTask(task.id)).data;
+  const accepted = (await repository.submitPracticeReview(task.id, reviewInput(reassigned), mentor)).data;
+  assert.equal(accepted.effectiveDecision, "accepted");
 });
 
-test("неудачная проверка требует комментария и создаёт новую попытку", async () => {
+test("решения с замечаниями требуют непустой комментарий и не создают новую попытку", async () => {
   const repository = new MockDevelopmentRepository({ latencyMs: 0 });
   const task = (await repository.getPracticalTask("PT-2026-019")).data;
   const failedCriteria = task.criteria.map((item) => ({ id: item.id, passed: item.id !== "folds" }));
 
   await assert.rejects(
     repository.submitPracticeReview(task.id, reviewInput(task, {
-      decision: "check_failed",
       criteria: failedCriteria,
-      score: 75,
-      comment: "Коротко",
+      score: 7,
+    }), master2),
+    (error) => error.code === "validation_error",
+  );
+  await assert.rejects(
+    repository.submitPracticeReview(task.id, reviewInput(task, {
+      decision: "accepted_with_comments",
+      criteria: failedCriteria,
+      score: 7,
+      comment: " ",
     }), master2),
     (error) => error.code === "validation_error",
   );
 
-  const failed = (await repository.submitPracticeReview(task.id, reviewInput(task, {
-    decision: "check_failed",
+  const reviewed = (await repository.submitPracticeReview(task.id, reviewInput(task, {
+    decision: "accepted_with_comments",
     criteria: failedCriteria,
-    score: 75,
+    score: 7,
     comment: "Обнаружен залом на правой кромке.",
   }), master2)).data;
 
-  assert.equal(failed.effectiveScore, 75);
-  assert.equal(failed.nextAttempt.attemptNumber, 3);
-  assert.equal((await repository.getPracticalTask(failed.nextAttempt.id)).data.status, "assigned");
+  assert.equal(reviewed.effectiveScore, 7);
+  assert.equal(reviewed.nextAttempt, undefined);
+  assert.equal((await repository.getPracticalTask(task.id)).data.status, "closed");
   await assert.rejects(repository.submitPracticeReview(task.id, reviewInput(task, { expectedVersion: 2 }), master2), (error) => error.code === "version_conflict");
 });
 
-test("две неудачи создают риск, успешная следующая попытка его снимает", async () => {
-  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
-  const first = (await repository.getPracticalTask("PT-2026-019")).data;
-  const failedCriteria = first.criteria.map((item) => ({ id: item.id, passed: item.id !== "folds" }));
-
-  const firstFailure = (await repository.submitPracticeReview(first.id, reviewInput(first, {
-    decision: "check_failed", criteria: failedCriteria, score: 70, comment: "Первая попытка: дефект правой кромки.",
-  }), master2)).data;
-  const second = (await repository.getPracticalTask(firstFailure.nextAttempt.id)).data;
-  const secondFailure = (await repository.submitPracticeReview(second.id, reviewInput(second, {
-    decision: "check_failed", criteria: failedCriteria, score: 65, comment: "Вторая попытка: дефект пока не устранён.",
-  }), master2)).data;
-
-  assert.equal((await repository.getEmployee("EMP-TEST-009")).data.risk.status, "at_risk");
-  const third = (await repository.getPracticalTask(secondFailure.nextAttempt.id)).data;
-  await repository.submitPracticeReview(third.id, reviewInput(third, { score: 88 }), master2);
-  const employee = (await repository.getEmployee("EMP-TEST-009")).data;
-  assert.equal(employee.risk.status, "no_risk");
-  assert.equal(employee.practice.failedChecks, 0);
-});
-
-test("подтверждённую оценку можно изменить и отменить с аудитом", async () => {
+test("оценка практики не меняет риск и счётчик неудачных проверок", async () => {
   const repository = new MockDevelopmentRepository({ latencyMs: 0 });
   const task = (await repository.getPracticalTask("PT-2026-019")).data;
-  const confirmed = (await repository.submitPracticeReview(task.id, reviewInput(task, { score: 95 }), master2)).data;
-  const revised = (await repository.submitPracticeReview(task.id, reviewInput(task, {
-    score: 82,
-    expectedVersion: confirmed.version,
-    revisionReason: "Повторно проверены кромки и итоговая оценка.",
-  }), master2)).data;
-  assert.equal(revised.effectiveScore, 82);
+  const before = (await repository.getEmployee(task.employee.id)).data;
+  await repository.submitPracticeReview(task.id, reviewInput(task, {
+    decision: "not_accepted",
+    criteria: task.criteria.map((item) => ({ id: item.id, passed: false })),
+    score: 3,
+    comment: "Результат пока не соответствует критериям.",
+  }), master2);
+  const after = (await repository.getEmployee(task.employee.id)).data;
+  assert.deepEqual(after.risk, before.risk);
+  assert.equal(after.practice.failedChecks, before.practice.failedChecks);
+  assert.equal(after.practice.decision, "not_accepted");
+});
+
+test("финальную оценку нельзя изменить или отменить", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const task = (await repository.getPracticalTask("PT-2026-019")).data;
+  const accepted = (await repository.submitPracticeReview(task.id, reviewInput(task, { score: 10 }), master2)).data;
 
   await assert.rejects(
-    repository.cancelPracticeConfirmation(task.id, { reason: "Ошибка", expectedVersion: revised.version }, master2),
-    (error) => error.code === "validation_error",
+    repository.submitPracticeReview(task.id, reviewInput(task, { score: 8, expectedVersion: accepted.version }), master2),
+    (error) => error.code === "version_conflict",
   );
-  const cancelled = (await repository.cancelPracticeConfirmation(task.id, {
-    reason: "Подтверждение внесено мастером ошибочно.",
-    expectedVersion: revised.version,
-  }, master2)).data;
+  await assert.rejects(
+    repository.cancelPracticeConfirmation(task.id, { reason: "Ошибка", expectedVersion: accepted.version }, master2),
+    (error) => error.code === "forbidden",
+  );
   const reloaded = (await repository.getPracticalTask(task.id)).data;
-  assert.equal(cancelled.cancelled, true);
-  assert.equal(reloaded.status, "awaiting_review");
-  assert.equal(reloaded.reviewHistory.at(-1).action, "confirmation_cancelled");
+  assert.equal(reloaded.status, "closed");
+  assert.equal(reloaded.currentReview.score, 10);
+  assert.equal(reloaded.auditTrail.at(-1).type, "review_created");
 });
 
 test("аттестацию фиксирует мастер, коэффициент изменяет HR", async () => {
@@ -116,10 +116,6 @@ test("аттестацию фиксирует мастер, коэффициен
   assert.equal(updated.coefficient.current, 1.05);
   assert.equal(updated.coefficient.eligibleAfterAttestation, false);
   assert.equal(updated.coefficient.history.at(-1).changedBy, hr.id);
-});
-
-test("при противоречивых оценках выбирается минимальная", () => {
-  assert.equal(resolveConflictingScores([92, 76, 88]), 76);
 });
 
 test("HR создаёт сотрудника, назначает этап и получает автоматический риск", async () => {

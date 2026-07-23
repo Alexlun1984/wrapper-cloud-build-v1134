@@ -85,7 +85,7 @@ func (store *Store) NextPracticalTaskForEmployee(employeeID string) (json.RawMes
 		SELECT payload::VARCHAR
 		FROM practical_tasks
 		WHERE tenant_id = ? AND employee_id = ?
-		ORDER BY CASE WHEN status NOT IN ('confirmed', 'check_failed') THEN 0 ELSE 1 END,
+		ORDER BY CASE WHEN status <> 'closed' THEN 0 ELSE 1 END,
 		         attempt_number DESC, id DESC
 		LIMIT 1`, store.tenantID, employeeID)
 }

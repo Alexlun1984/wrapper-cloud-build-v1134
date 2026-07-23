@@ -31,6 +31,7 @@ type EmployeeSummary struct {
 const (
 	AttestationStatusPassed = "passed"
 	AttestationStatusFailed = "failed"
+	minimumReasonLength     = 10
 )
 
 var employeeIDPattern = regexp.MustCompile(`^[A-Z0-9][A-Z0-9_-]{2,31}$`)
@@ -95,7 +96,7 @@ func (store *EmployeeStore) ApplyPracticeAssignment(id string, input PracticalTa
 	practice["statusLabel"] = "Назначено"
 	document["nextStep"] = map[string]any{
 		"description": "Выполнить практическое задание и отправить фотографии",
-		"owner": "Сотрудник", "scenario": "Назначена практика",
+		"owner":       "Сотрудник", "scenario": "Назначена практика",
 	}
 	document["version"] = version + 1
 	document["updatedAt"] = now.UTC().Format(time.RFC3339Nano)
@@ -119,20 +120,20 @@ func (store *EmployeeStore) ApplyPracticeSubmission(id string) error {
 	practice["statusLabel"] = "На проверке"
 	document["nextStep"] = map[string]any{
 		"description": "Дождаться проверки практики мастером",
-		"owner": "Мастер", "scenario": "Практика отправлена",
+		"owner":       "Мастер", "scenario": "Практика отправлена",
 	}
 	return store.replaceEmployeeLocked(index, document)
 }
 
 type EmployeeOperationResult struct {
-	OperationID      string  `json:"operationId"`
-	Status           string  `json:"status"`
-	EntityID         string  `json:"entityId"`
-	Version          int     `json:"version"`
+	OperationID       string  `json:"operationId"`
+	Status            string  `json:"status"`
+	EntityID          string  `json:"entityId"`
+	Version           int     `json:"version"`
 	AttestationStatus string  `json:"attestationStatus,omitempty"`
-	Coefficient      float64 `json:"coefficient,omitempty"`
-	StageStatus      string  `json:"stageStatus,omitempty"`
-	RiskStatus       string  `json:"riskStatus,omitempty"`
+	Coefficient       float64 `json:"coefficient,omitempty"`
+	StageStatus       string  `json:"stageStatus,omitempty"`
+	RiskStatus        string  `json:"riskStatus,omitempty"`
 }
 
 type employeeProjection struct {
@@ -374,7 +375,7 @@ func (store *EmployeeStore) CreateEmployee(input CreateEmployeeInput, actor Revi
 	store.employees = append(store.employees, employeeRecord{raw: payload, projection: projection})
 	return EmployeeOperationResult{
 		OperationID: fmt.Sprintf("employee-create-%d", now.UnixNano()),
-		Status: "completed", EntityID: id, Version: 1, StageStatus: "not_started", RiskStatus: "no_risk",
+		Status:      "completed", EntityID: id, Version: 1, StageStatus: "not_started", RiskStatus: "no_risk",
 	}, nil
 }
 
@@ -473,7 +474,7 @@ func (store *EmployeeStore) AssignDevelopmentPlan(id string, input AssignDevelop
 	}
 	return EmployeeOperationResult{
 		OperationID: fmt.Sprintf("development-plan-assignment-%d", now.UnixNano()),
-		Status: "completed", EntityID: id, Version: version + 1,
+		Status:      "completed", EntityID: id, Version: version + 1,
 		StageStatus: stageStatus, RiskStatus: riskStatus,
 	}, nil
 }
@@ -487,12 +488,10 @@ func (store *EmployeeStore) ListEmployees(filter EmployeeFilter) ([]json.RawMess
 	return items, store.Summary(), nil
 }
 
-// ApplyPracticeReview updates the employee projection after a successful in-memory task mutation.
-// It keeps the HR list consistent with the practice screen until durable storage is introduced.
+// ApplyPracticeReview closes the task projection while keeping the assessment
+// decision separate from the task lifecycle. Risk and retry policy are outside
+// this operation.
 func (store *EmployeeStore) ApplyPracticeReview(id, previousStatus, effectiveDecision string) error {
-	if previousStatus == effectiveDecision {
-		return nil
-	}
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	index, exists := store.byID[id]
@@ -504,57 +503,19 @@ func (store *EmployeeStore) ApplyPracticeReview(id, previousStatus, effectiveDec
 		return err
 	}
 	practice := ensureObject(document, "practice")
-	risk := ensureObject(document, "risk")
-
+	practice["status"] = "closed"
+	practice["statusLabel"] = "Закрыто"
+	practice["decision"] = effectiveDecision
 	switch effectiveDecision {
-	case PracticeDecisionConfirmed:
-		practice["status"] = "confirmed"
-		practice["statusLabel"] = "Подтверждено"
-		practice["failedChecks"] = 0
-		if risk["source"] == "failed_checks" {
-			risk["status"] = "no_risk"
-			risk["statusLabel"] = "Без риска"
-			risk["severity"] = "safe"
-			risk["reason"] = "—"
-			risk["owner"] = "—"
-			risk["isInRiskZone"] = false
-			risk["source"] = "none"
-		}
-	case PracticeDecisionCheckFailed:
-		failedChecks := jsonInteger(practice["failedChecks"]) + 1
-		practice["failedChecks"] = failedChecks
-		practice["status"] = "assigned"
-		practice["statusLabel"] = "Назначено"
-		if failedChecks >= 2 {
-			risk["status"] = "at_risk"
-			risk["statusLabel"] = "В зоне риска"
-			risk["severity"] = "high"
-			risk["reason"] = fmt.Sprintf("Не пройдены %d проверки", failedChecks)
-			risk["owner"] = "HR"
-			risk["isInRiskZone"] = true
-			risk["source"] = "failed_checks"
-		}
+	case PracticeDecisionAccepted:
+		practice["decisionLabel"] = "Принято"
+	case PracticeDecisionAcceptedWithComments:
+		practice["decisionLabel"] = "Принято с замечаниями"
+	case PracticeDecisionNotAccepted:
+		practice["decisionLabel"] = "Не принято"
 	default:
 		return fmt.Errorf("unsupported practice decision %q", effectiveDecision)
 	}
-	return store.replaceEmployeeLocked(index, document)
-}
-
-// ApplyPracticeCancellation returns the employee practice to the awaiting-review state.
-func (store *EmployeeStore) ApplyPracticeCancellation(id string) error {
-	store.mu.Lock()
-	defer store.mu.Unlock()
-	index, exists := store.byID[id]
-	if !exists {
-		return fmt.Errorf("employee %q not found", id)
-	}
-	document, err := decodeEmployeeDocument(store.employees[index].raw)
-	if err != nil {
-		return err
-	}
-	practice := ensureObject(document, "practice")
-	practice["status"] = "awaiting_review"
-	practice["statusLabel"] = "На проверке"
 	return store.replaceEmployeeLocked(index, document)
 }
 
@@ -622,7 +583,7 @@ func (store *EmployeeStore) RecordAttestation(id string, input AttestationInput,
 	}
 	return EmployeeOperationResult{
 		OperationID: fmt.Sprintf("attestation-%d", now.UnixNano()),
-		Status: "completed", EntityID: id, Version: version + 1, AttestationStatus: input.Status,
+		Status:      "completed", EntityID: id, Version: version + 1, AttestationStatus: input.Status,
 	}, nil
 }
 
@@ -683,7 +644,7 @@ func (store *EmployeeStore) ChangeCoefficient(id string, input CoefficientChange
 	}
 	return EmployeeOperationResult{
 		OperationID: fmt.Sprintf("coefficient-change-%d", now.UnixNano()),
-		Status: "completed", EntityID: id, Version: version + 1, Coefficient: input.Value,
+		Status:      "completed", EntityID: id, Version: version + 1, Coefficient: input.Value,
 	}, nil
 }
 
