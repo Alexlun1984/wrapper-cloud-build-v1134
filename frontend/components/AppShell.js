@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { repositoryDataSource } from "@/lib/api/repository";
 import { Icon } from "./Icons";
 
 const navigation = [
@@ -15,6 +16,7 @@ const navigation = [
 export function AppShell({ children }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const usesApi = repositoryDataSource === "api";
 
   return (
     <div className="app-shell">
@@ -38,7 +40,10 @@ export function AppShell({ children }) {
         </nav>
         <div className="sidebar-note">
           <span className="demo-dot" />
-          <div><strong>STUB MODE</strong><span>Mock repository · без HTTP</span></div>
+          <div>
+            <strong>{usesApi ? "API MODE" : "STUB MODE"}</strong>
+            <span>{usesApi ? "Go API v0.8 · HTTP" : "Mock repository · без HTTP"}</span>
+          </div>
         </div>
       </aside>
       {open && <button className="sidebar-overlay" type="button" aria-label="Закрыть меню" onClick={() => setOpen(false)} />}

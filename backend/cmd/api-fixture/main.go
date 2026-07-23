@@ -1,0 +1,43 @@
+package main
+
+import (
+	"log"
+
+	"github.com/wearminsk-collab/wrapper/backend/internal/config"
+	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
+	"github.com/wearminsk-collab/wrapper/backend/internal/server"
+)
+
+// api-fixture starts the real HTTP handlers with in-memory fixture storage.
+// It is intended for offline frontend/API acceptance when DuckDB modules are
+// unavailable. Persistent and transactional behavior remains covered by the
+// regular cmd/api binary and its integration tests.
+func main() {
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("config: %v", err)
+	}
+	if cfg.StorageMode != "fixture" {
+		log.Fatalf("api-fixture requires STORAGE_MODE=fixture, got %q", cfg.StorageMode)
+	}
+
+	employees, err := fixture.LoadEmployees(cfg.EmployeesFixturePath)
+	if err != nil {
+		log.Fatalf("employees fixture: %v", err)
+	}
+	tasks, err := fixture.LoadPracticalTasks(cfg.PracticalTasksFixturePath)
+	if err != nil {
+		log.Fatalf("practical tasks fixture: %v", err)
+	}
+
+	workflow := fixture.NewPracticeWorkflow(tasks, employees)
+	srv, err := server.New(cfg, employees, tasks, workflow, employees)
+	if err != nil {
+		log.Fatalf("build HTTP server: %v", err)
+	}
+
+	log.Printf("offline fixture API listening on http://localhost:%d (version=%s)", cfg.Port, cfg.Version)
+	if err := server.ListenAndServe(srv); err != nil {
+		log.Fatalf("server failed: %v", err)
+	}
+}

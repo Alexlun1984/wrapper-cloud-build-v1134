@@ -9,6 +9,8 @@ import { ErrorCode, RepositoryError } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
 import { formatCoefficient, formatDate, formatDateTime } from "@/lib/formatters";
 
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
   return developmentRepository.listEmployeeIds().map((id) => ({ id }));
 }

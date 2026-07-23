@@ -7,6 +7,8 @@ import { ErrorCode, RepositoryError } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
 import { PracticeStatus } from "@/lib/api/statuses";
 
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
   return developmentRepository.listPracticalTaskIds().map((id) => ({ id }));
 }

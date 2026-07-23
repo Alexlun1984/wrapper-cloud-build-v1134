@@ -10,8 +10,8 @@ import { Icon } from "./Icons";
 
 function evidenceUrl(path) {
   if (!path) return "";
-  const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1").replace(/\/api\/v1\/?$/, "");
-  return `${apiBase}${path}`;
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1").replace(/\/$/, "");
+  return `${apiBase}${path.replace(/^\/api\/v1/, "")}`;
 }
 
 export function PracticeReviewClient({ task }) {

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { HrListClient } from "@/components/HrListClient";
 import { developmentRepository } from "@/lib/api/repository";
 
+export const dynamic = "force-dynamic";
+
 export default async function HrListPage() {
   const response = await developmentRepository.getEmployees();
   const { items, summary } = response.data;

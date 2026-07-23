@@ -5,6 +5,8 @@ import { StatusPill } from "@/components/StatusPill";
 import { developmentRepository } from "@/lib/api/repository";
 import { formatCoefficient, formatDate, formatDateTime } from "@/lib/formatters";
 
+export const dynamic = "force-dynamic";
+
 export default async function MyStagePage() {
   const response = await developmentRepository.getMyDevelopment();
   const { employee, nextPracticeTask } = response.data;
