@@ -46,3 +46,22 @@ func TestAuthenticateRequestRejectsMissingMalformedAndUnknownCredentials(t *test
 		})
 	}
 }
+
+func TestMultiAuthenticatorResolvesMasterAndHR(t *testing.T) {
+	authenticator := MultiAuthenticator{
+		NewStaticTokenAuthenticator("test-master-token", Actor{ID: "MASTER-1", Role: "master"}),
+		NewStaticTokenAuthenticator("test-hr-token", Actor{ID: "HR-1", Role: "hr"}),
+	}
+	for token, want := range map[string]Actor{
+		"test-master-token": {ID: "MASTER-1", Role: "master"},
+		"test-hr-token":     {ID: "HR-1", Role: "hr"},
+	} {
+		actor, ok := authenticator.Authenticate(token)
+		if !ok || actor.ID != want.ID || actor.Role != want.Role {
+			t.Fatalf("token %q resolved to %+v, ok=%v", token, actor, ok)
+		}
+	}
+	if _, ok := authenticator.Authenticate("unknown-token"); ok {
+		t.Fatal("unknown token must not authenticate")
+	}
+}

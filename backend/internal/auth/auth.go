@@ -28,6 +28,22 @@ type Authenticator interface {
 	Authenticate(token string) (Actor, bool)
 }
 
+// MultiAuthenticator resolves a token against a small set of trusted adapters.
+// It is used only by the development static-token mode; production uses one IdP adapter.
+type MultiAuthenticator []Authenticator
+
+func (authenticators MultiAuthenticator) Authenticate(token string) (Actor, bool) {
+	for _, authenticator := range authenticators {
+		if authenticator == nil {
+			continue
+		}
+		if actor, ok := authenticator.Authenticate(token); ok {
+			return actor, true
+		}
+	}
+	return Actor{}, false
+}
+
 // StaticTokenAuthenticator is a development adapter for one configured master.
 // Production deployments must replace it with a trusted identity provider.
 type StaticTokenAuthenticator struct {
