@@ -12,11 +12,16 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow) *http.Server {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow) *http.Server {
 	mux := http.NewServeMux()
-	authenticator := auth.NewStaticTokenAuthenticator(cfg.DevMasterToken, auth.Actor{
-		ID: cfg.DevMasterID, Role: "master", DisplayName: cfg.DevMasterName,
-	})
+	authenticator := auth.MultiAuthenticator{
+		auth.NewStaticTokenAuthenticator(cfg.DevMasterToken, auth.Actor{
+			ID: cfg.DevMasterID, Role: "master", DisplayName: cfg.DevMasterName,
+		}),
+		auth.NewStaticTokenAuthenticator(cfg.DevHRToken, auth.Actor{
+			ID: cfg.DevHRID, Role: "hr", DisplayName: cfg.DevHRName,
+		}),
+	}
 	mux.Handle("/health", withCORS(cfg.AllowedOrigin, &handler.HealthHandler{
 		Version: cfg.Version,
 		Env:     cfg.Env,
@@ -39,6 +44,18 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 	}))
 	mux.Handle("/api/v1/employees/{id}/assessment-history", withCORS(cfg.AllowedOrigin, &handler.AssessmentHistoryHandler{
 		Store:           employees,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
+	mux.Handle("/api/v1/employees/{id}/attestations", withCORS(cfg.AllowedOrigin, &handler.AttestationHandler{
+		Workflow:        employeeWorkflow,
+		Authenticator:   authenticator,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
+	mux.Handle("/api/v1/employees/{id}/coefficient-changes", withCORS(cfg.AllowedOrigin, &handler.CoefficientChangeHandler{
+		Workflow:        employeeWorkflow,
+		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
