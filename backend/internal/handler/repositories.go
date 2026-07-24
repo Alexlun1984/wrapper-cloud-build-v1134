@@ -19,6 +19,15 @@ type LearningProgressRepository interface {
 	EmployeeLearningProgress(id string) (fixture.EmployeeLearningProgress, bool, error)
 }
 
+type LearningProgressWorkflow interface {
+	CompleteLearningLesson(employeeID string, input fixture.LearningCompletionInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningCompletionResult, error)
+}
+
+type LearningProgressService interface {
+	LearningProgressRepository
+	LearningProgressWorkflow
+}
+
 // PracticalTaskRepository is the read model required by the stage and practice screens.
 type PracticalTaskRepository interface {
 	ListPracticalTasks(fixture.PracticalTaskFilter) ([]json.RawMessage, fixture.PracticalTaskSummary, error)
@@ -112,9 +121,27 @@ type LearningMaterialService interface {
 	LearningMaterialWorkflow
 }
 
+type LearningCatalogRepository interface {
+	ListLearningCourses() ([]fixture.LearningCourse, error)
+	ListLearningLessons(courseID string) ([]fixture.LearningLesson, error)
+	GetLearningCourse(id string) (fixture.LearningCourse, bool, error)
+	GetLearningLesson(id string) (fixture.LearningLesson, bool, error)
+}
+
+type LearningCatalogWorkflow interface {
+	UpdateLearningCourse(id string, input fixture.LearningCourseUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningCatalogOperationResult, error)
+	UpdateLearningLesson(id string, input fixture.LearningLessonUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningCatalogOperationResult, error)
+}
+
+type LearningCatalogService interface {
+	LearningCatalogRepository
+	LearningCatalogWorkflow
+}
+
 type CatalogService interface {
 	StageService
 	SkillService
 	CoefficientService
 	LearningMaterialService
+	LearningCatalogService
 }

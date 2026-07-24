@@ -32,13 +32,14 @@ func (h *EmployeeLearningProgressHandler) ServeHTTP(w http.ResponseWriter, r *ht
 		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 		return
 	}
-	if actor.Role != "hr" {
+	employeeID := r.PathValue("id")
+	if actor.Role != "hr" && !(actor.Role == "employee" && actor.ID == employeeID) {
 		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
-			Code: "forbidden", Message: "Учебный прогресс в карточке сотрудника доступен только HR.",
+			Code: "forbidden", Message: "Учебный прогресс доступен сотруднику и HR.",
 		})
 		return
 	}
-	progress, ok, err := h.Store.EmployeeLearningProgress(r.PathValue("id"))
+	progress, ok, err := h.Store.EmployeeLearningProgress(employeeID)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, errorResponse{
 			Error: errorBody{Code: "internal_error", Message: "cannot load employee learning progress"},
@@ -56,4 +57,39 @@ func (h *EmployeeLearningProgressHandler) ServeHTTP(w http.ResponseWriter, r *ht
 		Data: progress,
 		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 	})
+}
+
+type LearningCompletionHandler struct {
+	Workflow        LearningProgressWorkflow
+	Authenticator   auth.Authenticator
+	ContractVersion string
+	Source          string
+	Now             func() time.Time
+}
+
+func (h *LearningCompletionHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	var input fixture.LearningCompletionInput
+	if err := decodeWriteBody(w, r, &input); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
+		return
+	}
+	result, err := h.Workflow.CompleteLearningLesson(r.PathValue("id"), input, actor, currentTime(h.Now))
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, struct {
+		Data fixture.LearningCompletionResult `json:"data"`
+		Meta responseMeta                     `json:"meta"`
+	}{Data: result, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
 }
