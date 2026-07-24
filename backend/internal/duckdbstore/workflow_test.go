@@ -395,6 +395,44 @@ func TestEmployeeLearningProgressPersistsAcrossReopen(t *testing.T) {
 	}
 }
 
+func TestCoefficientCatalogPersistsLabelAndAuditTransactionally(t *testing.T) {
+	databasePath := filepath.Join(t.TempDir(), "coefficients.duckdb")
+	store := openSeededStore(t, databasePath)
+	items, err := store.ListCoefficientLevels()
+	if err != nil || len(items) != 6 {
+		store.Close()
+		t.Fatalf("seed coefficients=%d err=%v", len(items), err)
+	}
+	now := time.Date(2026, 7, 24, 18, 30, 0, 0, time.UTC)
+	result, err := store.UpdateCoefficientLabel("COEFF-105", fixture.CoefficientLabelUpdateInput{
+		Label: "Специалист", Reason: "Название согласовано заказчиком", ExpectedVersion: 1,
+	}, fixture.ReviewActor{ID: "HR-01", Role: "hr", DisplayName: "HR-01"}, now)
+	if err != nil {
+		store.Close()
+		t.Fatalf("update coefficient: %v", err)
+	}
+	if result.Version != 2 || scalarCount(t, store, "SELECT COUNT(*) FROM audit_events WHERE entity_type = 'coefficient_level'") != 1 {
+		store.Close()
+		t.Fatalf("unexpected operation result: %+v", result)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatalf("close store: %v", err)
+	}
+
+	reopened, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})
+	if err != nil {
+		t.Fatalf("reopen store: %v", err)
+	}
+	defer reopened.Close()
+	updated, ok, err := reopened.GetCoefficientLevel("COEFF-105")
+	if err != nil || !ok {
+		t.Fatalf("get persisted coefficient: ok=%v err=%v", ok, err)
+	}
+	if updated.Label != "Специалист" || updated.Value != 1.05 || updated.Position != 3 || updated.Version != 2 {
+		t.Fatalf("unexpected persisted coefficient: %+v", updated)
+	}
+}
+
 func openSeededStore(t *testing.T, databasePath string) *Store {
 	t.Helper()
 	store, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})

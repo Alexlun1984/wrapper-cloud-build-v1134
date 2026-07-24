@@ -117,12 +117,14 @@ type SkillStore struct {
 type CatalogStore struct {
 	*StageStore
 	*SkillStore
+	*CoefficientStore
 }
 
 func NewCatalogStore(employees *EmployeeStore, audit *PracticalTaskStore) *CatalogStore {
 	return &CatalogStore{
-		StageStore: NewStageStore(employees, audit),
-		SkillStore: NewSkillStore(employees, audit),
+		StageStore:       NewStageStore(employees, audit),
+		SkillStore:       NewSkillStore(employees, audit),
+		CoefficientStore: NewCoefficientStore(audit),
 	}
 }
 

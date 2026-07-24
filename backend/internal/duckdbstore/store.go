@@ -73,11 +73,47 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	if err := store.ensureDefaultCoefficients(ctx); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	if err := store.ensureDefaultLearningProgress(ctx); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
 	return store, nil
+}
+
+func (store *Store) ensureDefaultCoefficients(ctx context.Context) error {
+	var count int
+	if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM coefficient_catalog WHERE tenant_id = ?", store.tenantID).Scan(&count); err != nil {
+		return fmt.Errorf("count coefficient levels: %w", err)
+	}
+	if count > 0 {
+		return nil
+	}
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin coefficient catalog seed: %w", err)
+	}
+	defer tx.Rollback()
+	for _, item := range fixture.DefaultCoefficientLevels() {
+		payload, err := json.Marshal(item)
+		if err != nil {
+			return fmt.Errorf("encode default coefficient: %w", err)
+		}
+		createdAt, _ := time.Parse(time.RFC3339Nano, item.CreatedAt)
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO coefficient_catalog(tenant_id, id, value, position, version, payload, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?)`,
+			store.tenantID, item.ID, item.Value, item.Position, item.Version, string(payload), createdAt, createdAt); err != nil {
+			return fmt.Errorf("seed default coefficient: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit coefficient catalog seed: %w", err)
+	}
+	return nil
 }
 
 func (store *Store) ensureDefaultStages(ctx context.Context) error {

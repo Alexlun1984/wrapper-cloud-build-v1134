@@ -161,6 +161,13 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		mux.Handle("/api/v1/skill-kits/{id}", withCORS(cfg.AllowedOrigin, &handler.SkillKitHandler{
 			Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
+		mux.Handle("/api/v1/coefficients", withCORS(cfg.AllowedOrigin, &handler.CoefficientsHandler{
+			Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/coefficients/{id}", withCORS(cfg.AllowedOrigin, &handler.CoefficientHandler{
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
 	}
 
 	return &http.Server{

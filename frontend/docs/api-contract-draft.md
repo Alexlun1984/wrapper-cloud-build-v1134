@@ -1,6 +1,6 @@
 # Черновой API-контракт frontend ↔ backend
 
-Версия DTO: `development-draft-2026-07-24-v12`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
+Версия DTO: `development-draft-2026-07-24-v13`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
 
 ## Методы repository и реализованные endpoints
 
@@ -19,6 +19,8 @@
 | `updateSkill(id, input)` | `PATCH /api/v1/skills/{id}` | HR редактирует навык; реализовано |
 | `archiveSkill(id, input)` | `DELETE /api/v1/skills/{id}` | HR архивирует навык, не связанный с комплектом или сотрудником; реализовано |
 | `getSkillKits()` / `getSkillKit(id)` | `GET /api/v1/skill-kits[/{id}]` | Seed-комплекты К2.1, К3.1, К4, К6 и К6.1; реализовано |
+| `getCoefficients()` / `getCoefficient(id)` | `GET /api/v1/coefficients[/{id}]` | Фиксированная шкала 0, 1, 1.05, 1.1, 1.15, 1.2; реализовано |
+| `updateCoefficientLabel(id, input)` | `PATCH /api/v1/coefficients/{id}` | HR меняет только название; причина, версия и аудит обязательны |
 | `createEmployee(input)` | `POST /api/v1/employees` | HR создаёт полную карточку сотрудника |
 | `assignDevelopmentPlan(id, input)` | `POST /api/v1/employees/{id}/development-plan-assignments` | HR назначает программу и текущий этап |
 | `getAssessmentHistory(id)` | `GET /api/v1/employees/{id}/assessment-history` | История оценок; реализовано |
@@ -36,7 +38,7 @@
 {
   "data": {},
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v12",
+    "contractVersion": "development-draft-2026-07-24-v13",
     "requestId": "mock-request-0001",
     "generatedAt": "2026-07-22T09:00:00.000Z",
     "source": "mock"
@@ -59,7 +61,7 @@
     }
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v12",
+    "contractVersion": "development-draft-2026-07-24-v13",
     "requestId": "local-0001",
     "generatedAt": "2026-07-22T09:00:00Z",
     "source": "fixture"
@@ -138,7 +140,7 @@
     "effectiveDecision": "accepted_with_comments"
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v12",
+    "contractVersion": "development-draft-2026-07-24-v13",
     "requestId": "mock-request-0005",
     "generatedAt": "2026-07-22T09:05:00.000Z",
     "source": "mock"

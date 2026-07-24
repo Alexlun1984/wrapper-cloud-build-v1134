@@ -17,6 +17,8 @@ Go API использует DuckDB как постоянное операцио�
 | `GET/PATCH/DELETE` | `/api/v1/skills/{id}` | Получить, изменить или безопасно архивировать навык |
 | `GET` | `/api/v1/skill-kits` | Получить seed-комплекты квалификации |
 | `GET` | `/api/v1/skill-kits/{id}` | Получить комплект и связанные навыки |
+| `GET` | `/api/v1/coefficients[/{id}]` | Получить фиксированный справочник коэффициентов 0…1.2 |
+| `PATCH` | `/api/v1/coefficients/{id}` | Изменить только название уровня от HR с причиной и аудитом |
 | `GET` | `/api/v1/employees/{id}/current-stage` | Мой этап и следующая практика |
 | `GET` | `/api/v1/employees/{id}/assessment-history` | История оценок сотрудника |
 | `GET` | `/api/v1/employees/{id}/learning-progress` | Read-only уроки и тесты в HR-карточке; доступ только HR |

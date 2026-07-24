@@ -4,6 +4,7 @@ import { API_CONTRACT_VERSION } from "./contracts.js";
 import { createMockDataSet, getFixtureEmployeeIds, getFixturePracticalTaskIds } from "./adapters.js";
 import { ErrorCode, RepositoryError } from "./errors.js";
 import { buildEmployeeLearningProgress } from "../employeeLearningProgress.js";
+import { createDefaultCoefficientLevels } from "../coefficientCatalog.js";
 import {
   AttestationStatus,
   PracticeDecision,
@@ -172,6 +173,7 @@ export class MockDevelopmentRepository {
   constructor(options = {}) {
     this.latencyMs = options.latencyMs ?? 120;
     this.state = createMockDataSet();
+    this.state.coefficients = createDefaultCoefficientLevels();
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = false;
   }
@@ -234,6 +236,55 @@ export class MockDevelopmentRepository {
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
     return envelope(buildEmployeeLearningProgress(employeeId));
+  }
+
+  async getCoefficients() {
+    await this.pause();
+    const items = [...this.state.coefficients].sort((left, right) => left.position - right.position);
+    return envelope({ items, total: items.length });
+  }
+
+  /** @param {string} id */
+  async getCoefficient(id) {
+    await this.pause();
+    const item = this.state.coefficients.find((coefficient) => coefficient.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Коэффициент не найден.", 404, { id });
+    return envelope(item);
+  }
+
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").CoefficientLabelUpdateInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async updateCoefficientLabel(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Редактировать названия коэффициентов может только HR.");
+    const item = this.state.coefficients.find((coefficient) => coefficient.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Коэффициент не найден.", 404, { id });
+    assertVersion(item, input.expectedVersion);
+    const label = input.label.trim();
+    const reason = input.reason.trim();
+    if (!label || label.length > 120) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Название обязательно и не должно превышать 120 символов.", 422);
+    }
+    if (reason.length < 10 || reason.length > 1000) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+    }
+    if (label === item.label) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Новое название совпадает с текущим.", 422);
+    }
+    const before = clone(item);
+    item.label = label;
+    item.version += 1;
+    item.updatedAt = now();
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-coefficient`, operationId, entityType: "coefficient_level",
+      entityId: id, action: "coefficient_label_updated", actor: clone(actor), occurredAt: item.updatedAt,
+      metadata: { reason, before, after: clone(item) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: item.version });
   }
 
   /** @param {{ includeArchived?: boolean }=} filters */

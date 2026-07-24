@@ -141,6 +141,24 @@ export class HttpDevelopmentRepository {
     return this.request("/skill-kits");
   }
 
+  getCoefficients() {
+    return this.request("/coefficients");
+  }
+
+  /** @param {string} id */
+  getCoefficient(id) {
+    return this.request(`/coefficients/${encodeURIComponent(id)}`);
+  }
+
+  /** @param {string} id @param {import("./contracts.js").CoefficientLabelUpdateInput} input */
+  updateCoefficientLabel(id, input) {
+    return this.request(`/coefficients/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: input,
+      apiToken: this.hrApiToken,
+    });
+  }
+
   /** @param {string} id */
   getSkillKit(id) {
     return this.request(`/skill-kits/${encodeURIComponent(id)}`);

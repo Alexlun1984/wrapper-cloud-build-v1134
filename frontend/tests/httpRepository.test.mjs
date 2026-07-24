@@ -354,3 +354,33 @@ test("HTTP repository supports skill CRUD and seeded kit reads", async () => {
   assert.equal(requests[2].options.headers.Authorization, "Bearer test-hr-token");
   assert.equal(requests[4].options.headers.Authorization, "Bearer test-hr-token");
 });
+
+test("HTTP repository reads coefficients and updates label with HR token", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: {}, meta: {} });
+    },
+  });
+  const update = {
+    label: "Специалист",
+    reason: "Название согласовано заказчиком",
+    expectedVersion: 1,
+  };
+
+  await repository.getCoefficients();
+  await repository.getCoefficient("COEFF/105");
+  await repository.updateCoefficientLabel("COEFF/105", update);
+
+  assert.deepEqual(requests.map((item) => item.url), [
+    "http://api.test/api/v1/coefficients",
+    "http://api.test/api/v1/coefficients/COEFF%2F105",
+    "http://api.test/api/v1/coefficients/COEFF%2F105",
+  ]);
+  assert.deepEqual(requests.map((item) => item.options.method), ["GET", "GET", "PATCH"]);
+  assert.equal(requests[2].options.headers.Authorization, "Bearer test-hr-token");
+  assert.deepEqual(JSON.parse(requests[2].options.body), update);
+});

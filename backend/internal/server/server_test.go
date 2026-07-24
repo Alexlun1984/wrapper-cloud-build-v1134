@@ -266,3 +266,38 @@ func TestServerRegistersSkillCatalogRoutes(t *testing.T) {
 		t.Fatalf("creation status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
 }
+
+func TestServerRegistersCoefficientCatalogRoutes(t *testing.T) {
+	employees := fixture.NewEmptyEmployeeStore()
+	tasks, err := fixture.NewPracticalTaskStore([]byte(`[
+	  {"id":"PT-SEED","employee":{"id":"EMP-SEED"},"attemptNumber":1,"status":"closed","version":1}
+	]`))
+	if err != nil {
+		t.Fatalf("new task store: %v", err)
+	}
+	cfg := config.Config{
+		Port: 8080, ContractVersion: "contract-v13", AllowedOrigin: "http://localhost:3000",
+		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
+		UploadDirectory: t.TempDir(),
+	}
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	if err != nil {
+		t.Fatalf("new server: %v", err)
+	}
+
+	recorder := httptest.NewRecorder()
+	srv.Handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/api/v1/coefficients", nil))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("list status=%d body=%s", recorder.Code, recorder.Body.String())
+	}
+
+	request := httptest.NewRequest(http.MethodPatch, "/api/v1/coefficients/COEFF-105", bytes.NewBufferString(
+		`{"label":"Специалист","reason":"Название согласовано заказчиком","expectedVersion":1}`,
+	))
+	request.Header.Set("Authorization", "Bearer test-hr-token")
+	recorder = httptest.NewRecorder()
+	srv.Handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("patch status=%d body=%s", recorder.Code, recorder.Body.String())
+	}
+}

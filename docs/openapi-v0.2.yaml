@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 1.2.0
+  version: 1.3.0
   description: >-
     Integration contract for the frontend screens and persistent employee onboarding,
-    versioned stage and skill catalogs, seeded qualification kits, read-only employee learning
+    versioned stage and skill catalogs, seeded qualification kits and coefficient levels,
+    read-only employee learning
     progress with lessons and tests, manual practice assignment,
     local photo submission, attestation and coefficient writes. Each mutation and its immutable
     audit event are committed in one DuckDB transaction. Mutations require a
@@ -306,6 +307,53 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/SkillKitEnvelope" }
         "404": { $ref: "#/components/responses/NotFound" }
+  /coefficients:
+    get:
+      operationId: listCoefficients
+      summary: List the fixed ordered coefficient scale
+      responses:
+        "200":
+          description: Seeded coefficient levels from 0 through 1.2
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoefficientListEnvelope" }
+  /coefficients/{coefficientId}:
+    get:
+      operationId: getCoefficient
+      summary: Get one coefficient level
+      parameters:
+        - $ref: "#/components/parameters/CoefficientId"
+      responses:
+        "200":
+          description: Coefficient level
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoefficientEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateCoefficientLabel
+      summary: Update only the coefficient label as HR
+      description: The numeric value, order and source reference are immutable. The label update and audit event are committed in one transaction.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CoefficientId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CoefficientLabelUpdateInput" }
+      responses:
+        "200":
+          description: Label updated with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoefficientOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /employees/{employeeId}/current-stage:
     get:
       operationId: getCurrentStage
@@ -649,6 +697,11 @@ components:
       in: path
       required: true
       schema: { type: string }
+    CoefficientId:
+      name: coefficientId
+      in: path
+      required: true
+      schema: { type: string, pattern: "^COEFF-[0-9]{3}$" }
     TaskId:
       name: taskId
       in: path
@@ -1155,6 +1208,37 @@ components:
         entityId: { type: string }
         version: { type: integer, minimum: 1 }
         archived: { type: boolean }
+    CoefficientLevel:
+      type: object
+      required: [id, value, label, position, sourceRef, version, createdAt, updatedAt]
+      properties:
+        id: { type: string, pattern: "^COEFF-[0-9]{3}$" }
+        value:
+          type: number
+          enum: [0, 1, 1.05, 1.1, 1.15, 1.2]
+          description: Immutable coefficient value.
+        label: { type: string, minLength: 1, maxLength: 120 }
+        position: { type: integer, minimum: 1, maximum: 6 }
+        sourceRef: { type: string }
+        version: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CoefficientLabelUpdateInput:
+      type: object
+      required: [label, reason, expectedVersion]
+      additionalProperties: false
+      properties:
+        label: { type: string, minLength: 1, maxLength: 120 }
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+    CoefficientOperation:
+      type: object
+      required: [operationId, status, entityId, version]
+      properties:
+        operationId: { type: string }
+        status: { type: string, enum: [completed] }
+        entityId: { type: string }
+        version: { type: integer, minimum: 1 }
     AssignDevelopmentPlanInput:
       type: object
       required: [planId, planTitle, stageTitle, plannedEndDate, position, total, expectedVersion]
@@ -1385,6 +1469,31 @@ components:
       required: [data, meta]
       properties:
         data: { $ref: "#/components/schemas/SkillKit" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    CoefficientListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, total]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/CoefficientLevel" }
+            total: { type: integer, minimum: 0 }
+        meta: { $ref: "#/components/schemas/Meta" }
+    CoefficientEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/CoefficientLevel" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    CoefficientOperationEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/CoefficientOperation" }
         meta: { $ref: "#/components/schemas/Meta" }
     ErrorEnvelope:
       type: object

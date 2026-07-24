@@ -5,7 +5,7 @@
  * описывают форму данных, которую позднее должен вернуть backend.
  */
 
-export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v12";
+export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v13";
 
 /** @typedef {"employee" | "hr" | "master" | "mentor" | "manager" | "admin"} UserRole */
 /** @typedef {"not_started" | "in_progress" | "blocked" | "overdue" | "ready_for_review" | "completed"} StageStatus */
@@ -123,6 +123,25 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v12";
  * @property {number} version
  * @property {string} createdAt
  * @property {string} updatedAt
+ */
+
+/**
+ * @typedef CoefficientLevel
+ * @property {string} id
+ * @property {number} value
+ * @property {string} label
+ * @property {number} position
+ * @property {string} sourceRef
+ * @property {number} version
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+
+/**
+ * @typedef CoefficientLabelUpdateInput
+ * @property {string} label
+ * @property {string} reason
+ * @property {number} expectedVersion
  */
 
 /**

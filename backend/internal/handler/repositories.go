@@ -82,7 +82,22 @@ type SkillService interface {
 	SkillKitRepository
 }
 
+type CoefficientRepository interface {
+	ListCoefficientLevels() ([]fixture.CoefficientLevel, error)
+	GetCoefficientLevel(id string) (fixture.CoefficientLevel, bool, error)
+}
+
+type CoefficientWorkflow interface {
+	UpdateCoefficientLabel(id string, input fixture.CoefficientLabelUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.CoefficientOperationResult, error)
+}
+
+type CoefficientService interface {
+	CoefficientRepository
+	CoefficientWorkflow
+}
+
 type CatalogService interface {
 	StageService
 	SkillService
+	CoefficientService
 }
