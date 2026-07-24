@@ -77,11 +77,46 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	if err := store.ensureDefaultLearningMaterials(ctx); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	if err := store.ensureDefaultLearningProgress(ctx); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
 	return store, nil
+}
+
+func (store *Store) ensureDefaultLearningMaterials(ctx context.Context) error {
+	var count int
+	if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM learning_material_catalog WHERE tenant_id = ?", store.tenantID).Scan(&count); err != nil {
+		return fmt.Errorf("count learning materials: %w", err)
+	}
+	if count > 0 {
+		return nil
+	}
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin learning material seed: %w", err)
+	}
+	defer tx.Rollback()
+	for _, item := range fixture.DefaultLearningMaterials() {
+		payload, err := json.Marshal(item)
+		if err != nil {
+			return fmt.Errorf("encode learning material: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO learning_material_catalog(tenant_id, id, course_id, position, payload)
+			VALUES (?, ?, ?, ?, CAST(? AS JSON))`,
+			store.tenantID, item.ID, item.CourseID, item.Position, string(payload)); err != nil {
+			return fmt.Errorf("seed learning material: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit learning material seed: %w", err)
+	}
+	return nil
 }
 
 func (store *Store) ensureDefaultCoefficients(ctx context.Context) error {

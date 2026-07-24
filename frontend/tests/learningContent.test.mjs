@@ -8,12 +8,25 @@ import {
   qualityDefects,
   qualityMarks,
 } from "../lib/learningContent.js";
+import {
+  getLearningMaterial,
+  getLearningMaterialBySourceKey,
+  learningMaterials,
+} from "../lib/learningMaterials.js";
 
 test("learning catalog has stable unique identifiers", () => {
   assert.equal(learningCourses.length, 6);
   assert.equal(new Set(learningCourses.map((course) => course.id)).size, learningCourses.length);
   assert.equal(new Set(learningCourses.map((course) => course.slug)).size, learningCourses.length);
   assert.equal(getLearningCourse("quality-standards")?.id, "COURSE-QUALITY");
+});
+
+test("learning material catalog exposes 18 stable lesson cards", () => {
+  assert.equal(learningMaterials.length, 18);
+  assert.equal(new Set(learningMaterials.map((material) => material.id)).size, 18);
+  assert.ok(learningMaterials.every((material) => material.content.length > 0));
+  assert.equal(getLearningMaterial("COURSE-SAFETY-MAT-02")?.title, "Алгоритм первой помощи");
+  assert.equal(getLearningMaterialBySourceKey("04-safety:002")?.id, "COURSE-SAFETY-MAT-02");
 });
 
 test("qualification catalog covers the approved coefficient path", () => {

@@ -384,3 +384,27 @@ test("HTTP repository reads coefficients and updates label with HR token", async
   assert.equal(requests[2].options.headers.Authorization, "Bearer test-hr-token");
   assert.deepEqual(JSON.parse(requests[2].options.body), update);
 });
+
+test("HTTP repository reads filtered learning material list and card", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: {}, meta: {} });
+    },
+  });
+
+  await repository.getLearningMaterials({
+    query: "первая помощь",
+    courseId: "COURSE-SAFETY",
+    materialType: "text",
+  });
+  await repository.getLearningMaterial("COURSE-SAFETY/MAT-02");
+
+  assert.deepEqual(requests.map((item) => item.url), [
+    "http://api.test/api/v1/learning-materials?query=%D0%BF%D0%B5%D1%80%D0%B2%D0%B0%D1%8F+%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C&courseId=COURSE-SAFETY&materialType=text",
+    "http://api.test/api/v1/learning-materials/COURSE-SAFETY%2FMAT-02",
+  ]);
+  assert.deepEqual(requests.map((item) => item.options.method), ["GET", "GET"]);
+});

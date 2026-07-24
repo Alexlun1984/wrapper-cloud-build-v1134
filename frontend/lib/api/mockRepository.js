@@ -5,6 +5,7 @@ import { createMockDataSet, getFixtureEmployeeIds, getFixturePracticalTaskIds } 
 import { ErrorCode, RepositoryError } from "./errors.js";
 import { buildEmployeeLearningProgress } from "../employeeLearningProgress.js";
 import { createDefaultCoefficientLevels } from "../coefficientCatalog.js";
+import { learningMaterials } from "../learningMaterials.js";
 import {
   AttestationStatus,
   PracticeDecision,
@@ -249,6 +250,26 @@ export class MockDevelopmentRepository {
     await this.pause();
     const item = this.state.coefficients.find((coefficient) => coefficient.id === id);
     if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Коэффициент не найден.", 404, { id });
+    return envelope(item);
+  }
+
+  async getLearningMaterials(filters = {}) {
+    await this.pause();
+    const query = String(filters.query ?? "").trim().toLowerCase();
+    const items = learningMaterials.filter((item) => {
+      if (filters.courseId && item.courseId !== filters.courseId) return false;
+      if (filters.category && item.category !== filters.category) return false;
+      if (filters.materialType && item.materialType !== filters.materialType) return false;
+      const searchable = [item.title, item.summary, item.courseTitle, item.category, ...item.tags].join(" ").toLowerCase();
+      return !query || searchable.includes(query);
+    });
+    return envelope({ items, total: items.length });
+  }
+
+  async getLearningMaterial(id) {
+    await this.pause();
+    const item = learningMaterials.find((material) => material.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Учебный материал не найден.", 404);
     return envelope(item);
   }
 

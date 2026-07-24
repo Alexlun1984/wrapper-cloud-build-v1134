@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDateTime } from "@/lib/formatters";
 import { Icon } from "./Icons";
 import { Progress } from "./Progress";
+import { getLearningMaterialBySourceKey, learningMaterialHref } from "@/lib/learningMaterials";
 
 const courseStatusLabels = {
   not_started: "Не начат",
@@ -71,20 +72,25 @@ export function EmployeeLearningCard({ progress }) {
               <div className="employee-learning-lessons">
                 <strong className="employee-learning-subtitle">Уроки</strong>
                 <ul>
-                  {course.lessons.map((lesson) => (
+                  {course.lessons.map((lesson) => {
+                    const material = getLearningMaterialBySourceKey(lesson.sourceMaterialKey);
+                    return (
                     <li key={lesson.id}>
                       <span className={`learning-item-marker learning-item-${statusTone(lesson.status)}`}>
                         {lesson.status === "completed" ? <Icon name="check" size={13} /> : null}
                       </span>
                       <div>
-                        <strong>{lesson.title}</strong>
+                        {material ? (
+                          <Link href={learningMaterialHref(material)}><strong>{lesson.title}</strong></Link>
+                        ) : <strong>{lesson.title}</strong>}
                         <span>
                           {lessonStatusLabels[lesson.status] ?? lesson.status}
                           {lesson.completedAt ? ` · ${formatDateTime(lesson.completedAt)}` : ""}
                         </span>
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </div>
 

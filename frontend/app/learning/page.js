@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Icon } from "@/components/Icons";
 import { LearningCatalogClient } from "@/components/LearningCatalogClient";
 import {
@@ -22,7 +23,12 @@ export default function LearningPage() {
           <h1>Обучение</h1>
           <p>Структурированные материалы, стандарты и правила развития специалиста.</p>
         </div>
-        <span className="learning-source-badge">OCR + материалы LMS</span>
+        <div className="learning-header-actions">
+          <Link className="button button-secondary" href="/learning/materials">
+            Все материалы <Icon name="arrow" size={16} />
+          </Link>
+          <span className="learning-source-badge">OCR + материалы LMS</span>
+        </div>
       </header>
 
       <section className="learning-hero panel">

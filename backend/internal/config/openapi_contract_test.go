@@ -15,11 +15,11 @@ func TestOpenAPIContractHasCurrentCatalogsLearningAndResolvedLocalRefs(t *testin
 	}
 
 	contract := string(payload)
-	if !strings.Contains(contract, "\n  version: 1.3.0\n") {
-		t.Fatal("OpenAPI contract must declare version 1.3.0")
+	if !strings.Contains(contract, "\n  version: 1.4.0\n") {
+		t.Fatal("OpenAPI contract must declare version 1.4.0")
 	}
 
-	for _, path := range []string{"/skills", "/skills/{skillId}", "/skill-kits", "/skill-kits/{kitId}", "/coefficients", "/coefficients/{coefficientId}", "/employees/{employeeId}/learning-progress"} {
+	for _, path := range []string{"/skills", "/skills/{skillId}", "/skill-kits", "/skill-kits/{kitId}", "/coefficients", "/coefficients/{coefficientId}", "/learning-materials", "/learning-materials/{materialId}", "/employees/{employeeId}/learning-progress"} {
 		if !strings.Contains(contract, "\n  "+path+":\n") {
 			t.Errorf("missing skill-catalog path %q", path)
 		}

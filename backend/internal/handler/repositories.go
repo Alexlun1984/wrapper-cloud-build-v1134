@@ -96,8 +96,14 @@ type CoefficientService interface {
 	CoefficientWorkflow
 }
 
+type LearningMaterialRepository interface {
+	ListLearningMaterials(filter fixture.LearningMaterialFilter) ([]fixture.LearningMaterial, error)
+	GetLearningMaterial(id string) (fixture.LearningMaterial, bool, error)
+}
+
 type CatalogService interface {
 	StageService
 	SkillService
 	CoefficientService
+	LearningMaterialRepository
 }

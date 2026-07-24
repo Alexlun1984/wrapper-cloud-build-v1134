@@ -118,13 +118,15 @@ type CatalogStore struct {
 	*StageStore
 	*SkillStore
 	*CoefficientStore
+	*LearningMaterialStore
 }
 
 func NewCatalogStore(employees *EmployeeStore, audit *PracticalTaskStore) *CatalogStore {
 	return &CatalogStore{
-		StageStore:       NewStageStore(employees, audit),
-		SkillStore:       NewSkillStore(employees, audit),
-		CoefficientStore: NewCoefficientStore(audit),
+		StageStore:            NewStageStore(employees, audit),
+		SkillStore:            NewSkillStore(employees, audit),
+		CoefficientStore:      NewCoefficientStore(audit),
+		LearningMaterialStore: NewLearningMaterialStore(),
 	}
 }
 

@@ -301,3 +301,32 @@ func TestServerRegistersCoefficientCatalogRoutes(t *testing.T) {
 		t.Fatalf("patch status=%d body=%s", recorder.Code, recorder.Body.String())
 	}
 }
+
+func TestServerRegistersLearningMaterialCatalogRoutes(t *testing.T) {
+	employees := fixture.NewEmptyEmployeeStore()
+	tasks, err := fixture.NewPracticalTaskStore([]byte(`[
+	  {"id":"PT-SEED","employee":{"id":"EMP-SEED"},"attemptNumber":1,"status":"closed","version":1}
+	]`))
+	if err != nil {
+		t.Fatalf("new task store: %v", err)
+	}
+	cfg := config.Config{
+		Port: 8080, ContractVersion: "contract-v14", AllowedOrigin: "http://localhost:3000",
+		UploadDirectory: t.TempDir(),
+	}
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	if err != nil {
+		t.Fatalf("new server: %v", err)
+	}
+
+	for _, path := range []string{
+		"/api/v1/learning-materials?courseId=COURSE-SAFETY",
+		"/api/v1/learning-materials/COURSE-SAFETY-MAT-02",
+	} {
+		recorder := httptest.NewRecorder()
+		srv.Handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
+		if recorder.Code != http.StatusOK {
+			t.Fatalf("status=%d path=%s body=%s", recorder.Code, path, recorder.Body.String())
+		}
+	}
+}

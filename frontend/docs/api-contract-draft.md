@@ -1,6 +1,6 @@
 # Черновой API-контракт frontend ↔ backend
 
-Версия DTO: `development-draft-2026-07-24-v13`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
+Версия DTO: `development-draft-2026-07-24-v14`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
 
 ## Методы repository и реализованные endpoints
 
@@ -38,7 +38,7 @@
 {
   "data": {},
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v13",
+    "contractVersion": "development-draft-2026-07-24-v14",
     "requestId": "mock-request-0001",
     "generatedAt": "2026-07-22T09:00:00.000Z",
     "source": "mock"
@@ -61,7 +61,7 @@
     }
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v13",
+    "contractVersion": "development-draft-2026-07-24-v14",
     "requestId": "local-0001",
     "generatedAt": "2026-07-22T09:00:00Z",
     "source": "fixture"
@@ -140,7 +140,7 @@
     "effectiveDecision": "accepted_with_comments"
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v13",
+    "contractVersion": "development-draft-2026-07-24-v14",
     "requestId": "mock-request-0005",
     "generatedAt": "2026-07-22T09:05:00.000Z",
     "source": "mock"

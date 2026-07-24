@@ -150,6 +150,21 @@ export class HttpDevelopmentRepository {
     return this.request(`/coefficients/${encodeURIComponent(id)}`);
   }
 
+  /** @param {{ query?: string, courseId?: string, category?: string, materialType?: string }=} filters */
+  getLearningMaterials(filters = {}) {
+    const params = new URLSearchParams();
+    for (const key of ["query", "courseId", "category", "materialType"]) {
+      if (filters[key]) params.set(key, filters[key]);
+    }
+    const suffix = params.size ? `?${params.toString()}` : "";
+    return this.request(`/learning-materials${suffix}`);
+  }
+
+  /** @param {string} id */
+  getLearningMaterial(id) {
+    return this.request(`/learning-materials/${encodeURIComponent(id)}`);
+  }
+
   /** @param {string} id @param {import("./contracts.js").CoefficientLabelUpdateInput} input */
   updateCoefficientLabel(id, input) {
     return this.request(`/coefficients/${encodeURIComponent(id)}`, {
