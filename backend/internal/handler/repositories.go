@@ -101,9 +101,20 @@ type LearningMaterialRepository interface {
 	GetLearningMaterial(id string) (fixture.LearningMaterial, bool, error)
 }
 
+type LearningMaterialWorkflow interface {
+	CreateLearningMaterial(input fixture.LearningMaterialCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
+	UpdateLearningMaterial(id string, input fixture.LearningMaterialUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
+	ArchiveLearningMaterial(id string, input fixture.LearningMaterialArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
+}
+
+type LearningMaterialService interface {
+	LearningMaterialRepository
+	LearningMaterialWorkflow
+}
+
 type CatalogService interface {
 	StageService
 	SkillService
 	CoefficientService
-	LearningMaterialRepository
+	LearningMaterialService
 }
