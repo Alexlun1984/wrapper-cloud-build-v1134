@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
+import { LearningCompletionPanel } from "@/components/LearningCompletionPanel";
 import {
   getLearningCourse,
   formatLearningCoefficient,
@@ -47,6 +48,7 @@ export default async function LearningCoursePage({ params }) {
           <small>Извлечено: {learningSource.extractedAt}</small>
         </div>
       </header>
+      <LearningCompletionPanel courseSlug={course.slug} />
 
       <div className="learning-detail-layout">
         <article className="learning-content">
