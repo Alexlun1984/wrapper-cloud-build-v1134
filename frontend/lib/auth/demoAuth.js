@@ -1,0 +1,90 @@
+// @ts-check
+
+export const DemoRole = Object.freeze({
+  EMPLOYEE: "employee",
+  MASTER: "master",
+  HR: "hr",
+});
+
+export const roleLabels = Object.freeze({
+  [DemoRole.EMPLOYEE]: "Сотрудник",
+  [DemoRole.MASTER]: "Мастер",
+  [DemoRole.HR]: "HR",
+});
+
+export const demoAccounts = Object.freeze([
+  {
+    id: "EMP-TEST-002",
+    email: "employee@wrapper.local",
+    password: "Employee2026!",
+    role: DemoRole.EMPLOYEE,
+    displayName: "Сотрудник-02",
+    branchId: "MSQ-01",
+  },
+  {
+    id: "MASTER-02",
+    email: "master@wrapper.local",
+    password: "Master2026!",
+    role: DemoRole.MASTER,
+    displayName: "Мастер-02",
+    branchId: "MSQ-01",
+  },
+  {
+    id: "HR-01",
+    email: "hr@wrapper.local",
+    password: "Hr2026!",
+    role: DemoRole.HR,
+    displayName: "HR-01",
+    branchId: "MSQ-01",
+  },
+]);
+
+const routeRules = Object.freeze([
+  { prefix: "/my-stage", roles: [DemoRole.EMPLOYEE] },
+  { prefix: "/my-practice", roles: [DemoRole.EMPLOYEE] },
+  { prefix: "/reviews", roles: [DemoRole.MASTER] },
+  { prefix: "/team", roles: [DemoRole.MASTER] },
+  { prefix: "/hr", roles: [DemoRole.HR] },
+  { prefix: "/risk", roles: [DemoRole.HR] },
+  { prefix: "/audit", roles: [DemoRole.HR] },
+  { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER] },
+  { prefix: "/learning", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },
+  { prefix: "/profile", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },
+]);
+
+export const defaultRouteByRole = Object.freeze({
+  [DemoRole.EMPLOYEE]: "/my-stage",
+  [DemoRole.MASTER]: "/reviews",
+  [DemoRole.HR]: "/hr",
+});
+
+/**
+ * @param {string} email
+ * @param {string} password
+ */
+export function authenticateDemoAccount(email, password) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const account = demoAccounts.find((item) => item.email === normalizedEmail && item.password === password);
+  if (!account) return null;
+  const { password: _password, ...sessionUser } = account;
+  return sessionUser;
+}
+
+/**
+ * @param {string} pathname
+ * @param {string} role
+ */
+export function canAccessRoute(pathname, role) {
+  if (pathname === "/" || pathname.startsWith("/login")) return true;
+  const rule = routeRules.find((item) => pathname === item.prefix || pathname.startsWith(`${item.prefix}/`));
+  return Boolean(rule?.roles.includes(role));
+}
+
+/** @param {string} displayName */
+export function userInitials(displayName) {
+  const parts = displayName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length > 1) return parts.slice(0, 2).map((item) => item[0]).join("").toUpperCase();
+  const suffix = displayName.match(/\d+$/)?.[0];
+  return suffix ? suffix.slice(-2) : displayName.slice(0, 2).toUpperCase();
+}
+

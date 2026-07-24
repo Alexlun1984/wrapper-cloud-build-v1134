@@ -1,16 +1,19 @@
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
+import { AuthProvider } from "@/components/AuthProvider";
 
 export const metadata = {
-  title: "Развитие оклейщика — stub",
-  description: "Статический прототип платформы развития оклейщика автомобилей",
+  title: "WRAP development",
+  description: "Цифровая платформа развития оклейщика автомобилей",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="ru">
       <body>
-        <AppShell>{children}</AppShell>
+        <AuthProvider>
+          <AppShell>{children}</AppShell>
+        </AuthProvider>
       </body>
     </html>
   );
