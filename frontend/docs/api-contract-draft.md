@@ -1,6 +1,6 @@
 # Черновой API-контракт frontend ↔ backend
 
-Версия DTO: `development-draft-2026-07-24-v14`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
+Версия DTO: `development-draft-2026-07-24-v15`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
 
 ## Методы repository и реализованные endpoints
 
