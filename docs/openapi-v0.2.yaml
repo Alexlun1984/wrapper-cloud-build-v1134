@@ -371,12 +371,34 @@ paths:
         - name: materialType
           in: query
           schema: { type: string }
+        - name: includeArchived
+          in: query
+          schema: { type: boolean, default: false }
       responses:
         "200":
           description: Filtered learning material collection
           content:
             application/json:
               schema: { $ref: "#/components/schemas/LearningMaterialListEnvelope" }
+    post:
+      operationId: createLearningMaterial
+      summary: Create a learning material as HR
+      security: [{ devBearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LearningMaterialCreateInput" }
+      responses:
+        "201":
+          description: Material created with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LearningMaterialOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /learning-materials/{materialId}:
     get:
       operationId: getLearningMaterial
@@ -390,6 +412,50 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/LearningMaterialEnvelope" }
         "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateLearningMaterial
+      summary: Update a learning material as HR
+      security: [{ devBearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/LearningMaterialId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LearningMaterialUpdateInput" }
+      responses:
+        "200":
+          description: Material updated with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LearningMaterialOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+    delete:
+      operationId: archiveLearningMaterial
+      summary: Archive a learning material as HR
+      security: [{ devBearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/LearningMaterialId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LearningMaterialArchiveInput" }
+      responses:
+        "200":
+          description: Material archived with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LearningMaterialOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /employees/{employeeId}/current-stage:
     get:
       operationId: getCurrentStage
@@ -1282,7 +1348,7 @@ components:
         version: { type: integer, minimum: 1 }
     LearningMaterial:
       type: object
-      required: [id, slug, courseId, courseSlug, courseTitle, category, title, summary, materialType, required, position, estimatedMinutes, tags, content, sourceMaterialKey, sourceVersion, reviewStatus]
+      required: [id, slug, courseId, courseSlug, courseTitle, category, title, summary, materialType, required, position, estimatedMinutes, tags, content, sourceMaterialKey, sourceVersion, reviewStatus, status, version, createdAt, updatedAt]
       properties:
         id: { type: string }
         slug: { type: string }
@@ -1309,6 +1375,60 @@ components:
         reviewStatus:
           type: string
           enum: [draft, reviewed, retired]
+        status: { type: string, enum: [active, archived] }
+        version: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    LearningMaterialEditableInput:
+      type: object
+      required: [slug, courseId, courseSlug, courseTitle, category, title, materialType, required, position, estimatedMinutes, tags, content, sourceMaterialKey, sourceVersion, reviewStatus, reason]
+      properties:
+        slug: { type: string }
+        courseId: { type: string }
+        courseSlug: { type: string }
+        courseTitle: { type: string }
+        category: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        materialType: { type: string, enum: [text, video_summary, ocr_document, checklist, quality_standard, safety_instruction] }
+        required: { type: boolean }
+        position: { type: integer, minimum: 1, maximum: 10000 }
+        estimatedMinutes: { type: integer, minimum: 1, maximum: 600 }
+        tags: { type: array, items: { type: string } }
+        content: { type: array, minItems: 1, items: { type: string } }
+        sourceMaterialKey: { type: string }
+        sourceVersion: { type: string }
+        reviewStatus: { type: string, enum: [draft, reviewed] }
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+    LearningMaterialCreateInput:
+      allOf:
+        - $ref: "#/components/schemas/LearningMaterialEditableInput"
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string }
+    LearningMaterialUpdateInput:
+      allOf:
+        - $ref: "#/components/schemas/LearningMaterialEditableInput"
+        - type: object
+          required: [expectedVersion]
+          properties:
+            expectedVersion: { type: integer, minimum: 1 }
+    LearningMaterialArchiveInput:
+      type: object
+      required: [reason, expectedVersion]
+      properties:
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+    LearningMaterialOperation:
+      type: object
+      required: [operationId, status, entityId, version]
+      properties:
+        operationId: { type: string }
+        status: { type: string, enum: [completed] }
+        entityId: { type: string }
+        version: { type: integer, minimum: 1 }
+        archived: { type: boolean }
     AssignDevelopmentPlanInput:
       type: object
       required: [planId, planTitle, stageTitle, plannedEndDate, position, total, expectedVersion]
@@ -1583,6 +1703,12 @@ components:
       required: [data, meta]
       properties:
         data: { $ref: "#/components/schemas/LearningMaterial" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    LearningMaterialOperationEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/LearningMaterialOperation" }
         meta: { $ref: "#/components/schemas/Meta" }
     ErrorEnvelope:
       type: object
