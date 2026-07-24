@@ -11,23 +11,23 @@ func TestLearningMaterialStoreSeedsListFiltersAndDetail(t *testing.T) {
 	if err != nil {
 		t.Fatalf("list learning materials: %v", err)
 	}
-	if len(items) != 18 {
-		t.Fatalf("material count = %d, want 18", len(items))
+	if len(items) != 14 {
+		t.Fatalf("material count = %d, want 14", len(items))
 	}
 	filtered, err := store.ListLearningMaterials(LearningMaterialFilter{
-		CourseID: "COURSE-SAFETY", Query: "алгоритм",
+		CourseID: "COURSE-SAFETY", Query: "нагрева",
 	})
 	if err != nil {
 		t.Fatalf("filter learning materials: %v", err)
 	}
-	if len(filtered) != 1 || filtered[0].ID != "COURSE-SAFETY-MAT-02" {
+	if len(filtered) != 1 || filtered[0].ID != "WRAP-SAFE-02" {
 		t.Fatalf("unexpected filtered materials: %+v", filtered)
 	}
-	item, ok, err := store.GetLearningMaterial("COURSE-SAFETY-MAT-02")
+	item, ok, err := store.GetLearningMaterial("WRAP-SAFE-02")
 	if err != nil || !ok {
 		t.Fatalf("get learning material: ok=%v err=%v", ok, err)
 	}
-	if item.SourceMaterialKey != "04-safety:002" || len(item.Content) == 0 || item.ReviewStatus != "reviewed" {
+	if item.SourceMaterialKey != "wrapping-core:heat-gun-and-knife" || len(item.Content) == 0 || item.ReviewStatus != "reviewed" {
 		t.Fatalf("unexpected learning material: %+v", item)
 	}
 }
@@ -86,7 +86,7 @@ func TestLearningMaterialStoreHRCRUDAndAudit(t *testing.T) {
 
 func TestLearningMaterialStoreRejectsNonHRAndStaleVersion(t *testing.T) {
 	store := NewLearningMaterialStore()
-	item, _, _ := store.GetLearningMaterial("COURSE-ORG-MAT-01")
+	item, _, _ := store.GetLearningMaterial("WRAP-PREP-01")
 	input := LearningMaterialUpdateInput{
 		Slug: item.Slug, CourseID: item.CourseID, CourseSlug: item.CourseSlug, CourseTitle: item.CourseTitle,
 		Category: item.Category, Title: item.Title + " 2", Summary: item.Summary, MaterialType: item.MaterialType,

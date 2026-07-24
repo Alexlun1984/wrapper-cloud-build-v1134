@@ -364,84 +364,87 @@ func (store *LearningMaterialStore) GetLearningMaterial(id string) (LearningMate
 }
 
 func DefaultLearningMaterials() []LearningMaterial {
-	type courseSeed struct {
-		id, slug, title, category, sourcePrefix string
-		tags                                    []string
-		materials                               []struct {
-			title   string
-			content []string
+	return defaultWrappingLearningMaterials()
+	/*
+		type courseSeed struct {
+			id, slug, title, category, sourcePrefix string
+			tags                                    []string
+			materials                               []struct {
+				title   string
+				content []string
+			}
 		}
-	}
-	seeds := []courseSeed{
-		{"COURSE-ORG", "work-organization", "Организация работы оклейщика", "Рабочие процессы", "02-work-organization", []string{"команда", "дисциплина"}, []struct {
-			title   string
-			content []string
-		}{
-			{"Производственные обязанности", []string{"Работать по заданию руководителя производства и стандарту качества.", "До начала работ фиксировать дефекты автомобиля.", "После работ вернуть элементы автомобиля в штатное состояние."}},
-			{"Организация дня", []string{"До 17:00 зафиксировать готовность незавершённой работы и прогноз завершения.", "Закрытие смены и завершение автомобиля фиксируются раздельно."}},
-			{"Принципы и командная работа", []string{"Добросовестность, уважение, открытость, доверие, взаимопомощь и ответственность.", "Общий результат требует понятного распределения ролей."}},
-		}},
-		{"COURSE-PROBATION", "probation-and-practice", "Апробация и испытательный срок", "Траектория сотрудника", "08-probation", []string{"стажировка", "аттестация"}, []struct {
-			title   string
-			content []string
-		}{
-			{"Первый практический день", []string{"Вводная беседа выявляет пробелы в знаниях.", "Практика прямого и фигурного реза выполняется без повреждения ЛКП."}},
-			{"Контрольные дни", []string{"Контрольные точки фиксируют плановое и фактическое время.", "Индивидуальный план разбирается с сотрудником."}},
-			{"Правила попыток", []string{"Исходная оценка попытки не переписывается.", "Следующий коэффициент назначается только после аттестации."}},
-		}},
-		{"COURSE-TOOLS", "tools", "Рабочие инструменты", "Оснащение", "03-tools", []string{"инструменты", "СИЗ"}, []struct {
-			title   string
-			content []string
-		}{
-			{"Основной комплект", []string{"Ракель, сгон, ножи, съёмники и фен применяются по назначению.", "Использованные лезвия помещаются в безопасный контейнер."}},
-			{"Безопасная работа с инструментом", []string{"Опасный инструмент связан с инструктажем и допуском.", "Состояние инструмента проверяется до начала работы."}},
-			{"Цифровой учёт", []string{"Фиксируются маркировка, владелец, пользователь, состояние, выдача и возврат.", "Шаблон комплекта версионируется отдельно."}},
-		}},
-		{"COURSE-SAFETY", "safety", "Техника безопасности и первая помощь", "Обязательный допуск", "04-safety", []string{"безопасность", "первая помощь"}, []struct {
-			title   string
-			content []string
-		}{
-			{"Безопасная работа", []string{"Химия хранится в специальной промаркированной таре.", "Нож хранится в чехле и специальном отделении сумки."}},
-			{"Алгоритм первой помощи", []string{"Оценить обстановку, сознание и дыхание.", "Вызвать помощь по номеру 103 или 112.", "Контролировать состояние до передачи специалистам."}},
-			{"Аптечка", []string{"Комплектация аптечки учитывается по утверждённой версии.", "Медицинские указания публикуются после проверки специалистом."}},
-		}},
-		{"COURSE-QUALITY", "quality-standards", "Стандарты качества и оценки", "Контроль качества", "05-quality-standards", []string{"качество", "дефекты"}, []struct {
-			title   string
-			content []string
-		}{
-			{"Качественная работа", []string{"Соблюдён технологический процесс и при быстром осмотре не видны дефекты.", "Проверка содержит фото, место дефекта и комментарий."}},
-			{"Справочник дефектов", []string{"Критерий качества и результат попытки хранятся раздельно.", "Дефекты классифицируются по тяжести."}},
-			{"Отметка качества 1–5", []string{"Шкала качества 1–5 не заменяет оценку практики 0–10.", "Финансовые и кадровые решения принимает уполномоченный человек."}},
-		}},
-		{"COURSE-QUALIFICATION", "qualification-and-mentoring", "Квалификации и внутреннее обучение", "Развитие", "07-qualification", []string{"коэффициенты", "наставничество"}, []struct {
-			title   string
-			content []string
-		}{
-			{"Принципы обучения", []string{"Обучение проходит в безопасной среде.", "Наставник показывает алгоритм и помогает разобрать ошибки."}},
-			{"Форматы наставничества", []string{"Доступны самообучение, мастер-класс, обучение в паре, аудит и P2P.", "Формат выбирается по цели развития."}},
-			{"Переход между коэффициентами", []string{"Учебный прогресс не меняет коэффициент автоматически.", "Переход оформляется после успешной аттестации."}},
-		}},
-	}
-	items := make([]LearningMaterial, 0, 18)
-	timestamp := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
-	position := 0
-	for _, course := range seeds {
-		for index, material := range course.materials {
-			position++
-			sourceKey := course.sourcePrefix + ":" + leftPad3(index+1)
-			id := course.id + "-MAT-" + leftPad2(index+1)
-			items = append(items, LearningMaterial{
-				ID: id, Slug: course.slug + "-" + leftPad2(index+1), CourseID: course.id,
-				CourseSlug: course.slug, CourseTitle: course.title, Category: course.category,
-				Title: material.title, Summary: material.content[0], MaterialType: "text",
-				Required: true, Position: position, EstimatedMinutes: maxInt(5, len(material.content)*3),
-				Tags: append([]string(nil), course.tags...), Content: append([]string(nil), material.content...),
-				SourceMaterialKey: sourceKey, SourceVersion: LearningMaterialCatalogSource, ReviewStatus: "reviewed",
-				Status: LearningMaterialActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp,
-			})
+		seeds := []courseSeed{
+			{"COURSE-ORG", "work-organization", "Организация работы оклейщика", "Рабочие процессы", "02-work-organization", []string{"команда", "дисциплина"}, []struct {
+				title   string
+				content []string
+			}{
+				{"Производственные обязанности", []string{"Работать по заданию руководителя производства и стандарту качества.", "До начала работ фиксировать дефекты автомобиля.", "После работ вернуть элементы автомобиля в штатное состояние."}},
+				{"Организация дня", []string{"До 17:00 зафиксировать готовность незавершённой работы и прогноз завершения.", "Закрытие смены и завершение автомобиля фиксируются раздельно."}},
+				{"Принципы и командная работа", []string{"Добросовестность, уважение, открытость, доверие, взаимопомощь и ответственность.", "Общий результат требует понятного распределения ролей."}},
+			}},
+			{"COURSE-PROBATION", "probation-and-practice", "Апробация и испытательный срок", "Траектория сотрудника", "08-probation", []string{"стажировка", "аттестация"}, []struct {
+				title   string
+				content []string
+			}{
+				{"Первый практический день", []string{"Вводная беседа выявляет пробелы в знаниях.", "Практика прямого и фигурного реза выполняется без повреждения ЛКП."}},
+				{"Контрольные дни", []string{"Контрольные точки фиксируют плановое и фактическое время.", "Индивидуальный план разбирается с сотрудником."}},
+				{"Правила попыток", []string{"Исходная оценка попытки не переписывается.", "Следующий коэффициент назначается только после аттестации."}},
+			}},
+			{"COURSE-TOOLS", "tools", "Рабочие инструменты", "Оснащение", "03-tools", []string{"инструменты", "СИЗ"}, []struct {
+				title   string
+				content []string
+			}{
+				{"Основной комплект", []string{"Ракель, сгон, ножи, съёмники и фен применяются по назначению.", "Использованные лезвия помещаются в безопасный контейнер."}},
+				{"Безопасная работа с инструментом", []string{"Опасный инструмент связан с инструктажем и допуском.", "Состояние инструмента проверяется до начала работы."}},
+				{"Цифровой учёт", []string{"Фиксируются маркировка, владелец, пользователь, состояние, выдача и возврат.", "Шаблон комплекта версионируется отдельно."}},
+			}},
+			{"COURSE-SAFETY", "safety", "Техника безопасности и первая помощь", "Обязательный допуск", "04-safety", []string{"безопасность", "первая помощь"}, []struct {
+				title   string
+				content []string
+			}{
+				{"Безопасная работа", []string{"Химия хранится в специальной промаркированной таре.", "Нож хранится в чехле и специальном отделении сумки."}},
+				{"Алгоритм первой помощи", []string{"Оценить обстановку, сознание и дыхание.", "Вызвать помощь по номеру 103 или 112.", "Контролировать состояние до передачи специалистам."}},
+				{"Аптечка", []string{"Комплектация аптечки учитывается по утверждённой версии.", "Медицинские указания публикуются после проверки специалистом."}},
+			}},
+			{"COURSE-QUALITY", "quality-standards", "Стандарты качества и оценки", "Контроль качества", "05-quality-standards", []string{"качество", "дефекты"}, []struct {
+				title   string
+				content []string
+			}{
+				{"Качественная работа", []string{"Соблюдён технологический процесс и при быстром осмотре не видны дефекты.", "Проверка содержит фото, место дефекта и комментарий."}},
+				{"Справочник дефектов", []string{"Критерий качества и результат попытки хранятся раздельно.", "Дефекты классифицируются по тяжести."}},
+				{"Отметка качества 1–5", []string{"Шкала качества 1–5 не заменяет оценку практики 0–10.", "Финансовые и кадровые решения принимает уполномоченный человек."}},
+			}},
+			{"COURSE-QUALIFICATION", "qualification-and-mentoring", "Квалификации и внутреннее обучение", "Развитие", "07-qualification", []string{"коэффициенты", "наставничество"}, []struct {
+				title   string
+				content []string
+			}{
+				{"Принципы обучения", []string{"Обучение проходит в безопасной среде.", "Наставник показывает алгоритм и помогает разобрать ошибки."}},
+				{"Форматы наставничества", []string{"Доступны самообучение, мастер-класс, обучение в паре, аудит и P2P.", "Формат выбирается по цели развития."}},
+				{"Переход между коэффициентами", []string{"Учебный прогресс не меняет коэффициент автоматически.", "Переход оформляется после успешной аттестации."}},
+			}},
 		}
-	}
-	return items
+		items := make([]LearningMaterial, 0, 18)
+		timestamp := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
+		position := 0
+		for _, course := range seeds {
+			for index, material := range course.materials {
+				position++
+				sourceKey := course.sourcePrefix + ":" + leftPad3(index+1)
+				id := course.id + "-MAT-" + leftPad2(index+1)
+				items = append(items, LearningMaterial{
+					ID: id, Slug: course.slug + "-" + leftPad2(index+1), CourseID: course.id,
+					CourseSlug: course.slug, CourseTitle: course.title, Category: course.category,
+					Title: material.title, Summary: material.content[0], MaterialType: "text",
+					Required: true, Position: position, EstimatedMinutes: maxInt(5, len(material.content)*3),
+					Tags: append([]string(nil), course.tags...), Content: append([]string(nil), material.content...),
+					SourceMaterialKey: sourceKey, SourceVersion: LearningMaterialCatalogSource, ReviewStatus: "reviewed",
+					Status: LearningMaterialActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp,
+				})
+			}
+		}
+		return items
+	*/
 }
 
 func leftPad2(value int) string { return fmt.Sprintf("%02d", value) }

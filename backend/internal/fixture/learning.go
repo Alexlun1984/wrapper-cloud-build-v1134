@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 )
 
 const LearningSourceVersion = "unicraft-2026-07-23"
@@ -72,6 +73,19 @@ type EmployeeLearningProgress struct {
 	SourceVersion string                   `json:"sourceVersion"`
 	Version       int                      `json:"version"`
 	UpdatedAt     string                   `json:"updatedAt"`
+}
+
+type LearningCompletionInput struct {
+	LessonID        string `json:"lessonId"`
+	ExpectedVersion int    `json:"expectedVersion"`
+}
+
+type LearningCompletionResult struct {
+	OperationID string                   `json:"operationId"`
+	Status      string                   `json:"status"`
+	EntityID    string                   `json:"entityId"`
+	Version     int                      `json:"version"`
+	Progress    EmployeeLearningProgress `json:"progress"`
 }
 
 type learningCourseSeed struct {
@@ -223,10 +237,132 @@ func DefaultEmployeeLearningProgress(employeeID string) EmployeeLearningProgress
 }
 
 func (store *EmployeeStore) EmployeeLearningProgress(id string) (EmployeeLearningProgress, bool, error) {
-	if _, ok := store.Get(id); !ok {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if _, ok := store.byID[id]; !ok {
 		return EmployeeLearningProgress{}, false, nil
 	}
-	return DefaultEmployeeLearningProgress(id), true, nil
+	progress, ok := store.learning[id]
+	if !ok {
+		progress = DefaultEmployeeLearningProgress(id)
+		store.learning[id] = progress
+	}
+	return progress, true, nil
+}
+
+func (store *EmployeeStore) CompleteLearningLesson(employeeID string, input LearningCompletionInput, actor ReviewActor, now time.Time) (LearningCompletionResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if actor.ID == "" {
+		return LearningCompletionResult{}, practiceError("unauthorized", "Для завершения урока требуется авторизация.")
+	}
+	if actor.Role != "employee" || actor.ID != employeeID {
+		return LearningCompletionResult{}, practiceError("forbidden", "Отметить урок пройденным может только сам сотрудник.")
+	}
+	if _, ok := store.byID[employeeID]; !ok {
+		return LearningCompletionResult{}, practiceError("not_found", "Сотрудник не найден.")
+	}
+	progress, ok := store.learning[employeeID]
+	if !ok {
+		progress = DefaultEmployeeLearningProgress(employeeID)
+	}
+	result, err := CompleteLearningLesson(progress, input, actor, now)
+	if err != nil {
+		return LearningCompletionResult{}, err
+	}
+	store.learning[employeeID] = result.Progress
+	return result, nil
+}
+
+func CompleteLearningLesson(progress EmployeeLearningProgress, input LearningCompletionInput, actor ReviewActor, now time.Time) (LearningCompletionResult, error) {
+	if actor.ID == "" {
+		return LearningCompletionResult{}, practiceError("unauthorized", "Для завершения урока требуется авторизация.")
+	}
+	if actor.Role != "employee" || actor.ID != progress.EmployeeID {
+		return LearningCompletionResult{}, practiceError("forbidden", "Отметить урок пройденным может только сам сотрудник.")
+	}
+	if input.ExpectedVersion != progress.Version {
+		return LearningCompletionResult{}, practiceError("version_conflict", "Прогресс обучения уже изменён. Обновите данные и повторите действие.")
+	}
+	lessonID := strings.TrimSpace(input.LessonID)
+	found := false
+	for courseIndex := range progress.Courses {
+		for lessonIndex := range progress.Courses[courseIndex].Lessons {
+			lesson := &progress.Courses[courseIndex].Lessons[lessonIndex]
+			if lesson.ID != lessonID {
+				continue
+			}
+			found = true
+			if lesson.Status == "completed" {
+				return LearningCompletionResult{
+					OperationID: "learning-completion-existing-" + lessonID,
+					Status:      "completed", EntityID: lessonID, Version: progress.Version, Progress: progress,
+				}, nil
+			}
+			lesson.Status = "completed"
+			if lesson.ViewedAt == "" {
+				lesson.ViewedAt = now.UTC().Format(time.RFC3339Nano)
+			}
+			lesson.CompletedAt = now.UTC().Format(time.RFC3339Nano)
+		}
+		recalculateLearningCourse(&progress.Courses[courseIndex])
+	}
+	if !found {
+		return LearningCompletionResult{}, practiceError("not_found", "Урок не найден в назначенном обучении сотрудника.")
+	}
+	recalculateLearningSummary(&progress)
+	progress.Version++
+	progress.UpdatedAt = now.UTC().Format(time.RFC3339Nano)
+	return LearningCompletionResult{
+		OperationID: fmt.Sprintf("learning-completion-%d", now.UnixNano()),
+		Status:      "completed", EntityID: lessonID, Version: progress.Version, Progress: progress,
+	}, nil
+}
+
+func recalculateLearningCourse(course *LearningCourseProgress) {
+	completed := 0
+	for _, lesson := range course.Lessons {
+		if lesson.Status == "completed" {
+			completed++
+		}
+	}
+	course.CompletedLessons = completed
+	course.TotalLessons = len(course.Lessons)
+	course.ProgressPercent = 0
+	if course.TotalLessons > 0 {
+		course.ProgressPercent = completed * 100 / course.TotalLessons
+	}
+	switch {
+	case completed == course.TotalLessons && course.TotalLessons > 0:
+		course.Status = "completed"
+	case completed > 0:
+		course.Status = "in_progress"
+	default:
+		course.Status = "not_started"
+	}
+}
+
+func recalculateLearningSummary(progress *EmployeeLearningProgress) {
+	summary := LearningProgressSummary{AssignedCourses: len(progress.Courses)}
+	for _, course := range progress.Courses {
+		summary.CompletedLessons += course.CompletedLessons
+		summary.TotalLessons += course.TotalLessons
+		if course.Status == "completed" {
+			summary.CompletedCourses++
+		}
+		for _, test := range course.Tests {
+			if test.Status == "reviewed" {
+				summary.TestsRecorded++
+			}
+			if test.Status == "submitted" {
+				summary.TestsAwaitingReview++
+			}
+		}
+	}
+	if summary.TotalLessons > 0 {
+		summary.ProgressPercent = summary.CompletedLessons * 100 / summary.TotalLessons
+	}
+	progress.Summary = summary
 }
 
 func EncodeDefaultEmployeeLearningProgress(employeeID string) (json.RawMessage, error) {

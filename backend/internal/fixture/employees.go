@@ -172,6 +172,7 @@ type EmployeeStore struct {
 	mu        sync.RWMutex
 	employees []employeeRecord
 	byID      map[string]int
+	learning  map[string]EmployeeLearningProgress
 }
 
 // LoadEmployees reads and validates employee fixtures from disk.
@@ -215,12 +216,12 @@ func NewEmployeeStore(payload []byte) (*EmployeeStore, error) {
 		byID[record.projection.ID] = index
 	}
 
-	return &EmployeeStore{employees: records, byID: byID}, nil
+	return &EmployeeStore{employees: records, byID: byID, learning: make(map[string]EmployeeLearningProgress)}, nil
 }
 
 // NewEmptyEmployeeStore creates a valid mutable employee collection without fixture rows.
 func NewEmptyEmployeeStore() *EmployeeStore {
-	return &EmployeeStore{employees: make([]employeeRecord, 0), byID: make(map[string]int)}
+	return &EmployeeStore{employees: make([]employeeRecord, 0), byID: make(map[string]int), learning: make(map[string]EmployeeLearningProgress)}
 }
 
 // Get returns a defensive copy of a full employee DTO.
