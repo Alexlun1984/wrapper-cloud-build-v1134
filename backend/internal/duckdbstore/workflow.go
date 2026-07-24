@@ -92,6 +92,9 @@ func (store *Store) AssignTask(employeeID string, input fixture.PracticalTaskAss
 	if err != nil {
 		return fixture.PracticeOperationResult{}, err
 	}
+	if fixture.EmployeeAccessBlocked(beforeEmployee) {
+		return fixture.PracticeOperationResult{}, &fixture.PracticeError{Code: "access_blocked", Message: "Практика сотрудника заблокирована его кадровым статусом."}
+	}
 	var employee fixture.TaskEmployee
 	if err := json.Unmarshal(beforeEmployee, &employee); err != nil {
 		return fixture.PracticeOperationResult{}, fmt.Errorf("decode assignment employee: %w", err)
@@ -176,6 +179,13 @@ func (store *Store) runPracticeOperation(id, operationType string, actor fixture
 	if err != nil {
 		return fixture.PracticeOperationResult{}, err
 	}
+	employeeView, beforeEmployee, employeeVersion, err := store.loadEmployeeView(ctx, tx, beforeTaskDocument.Employee.ID)
+	if err != nil {
+		return fixture.PracticeOperationResult{}, err
+	}
+	if fixture.EmployeeAccessBlocked(beforeEmployee) {
+		return fixture.PracticeOperationResult{}, &fixture.PracticeError{Code: "access_blocked", Message: "Практика сотрудника заблокирована его кадровым статусом."}
+	}
 	result, err := mutateTask(taskView)
 	if err != nil {
 		return fixture.PracticeOperationResult{}, err
@@ -185,10 +195,6 @@ func (store *Store) runPracticeOperation(id, operationType string, actor fixture
 		return fixture.PracticeOperationResult{}, fmt.Errorf("mutated practical task %q disappeared", result.EntityID)
 	}
 
-	employeeView, beforeEmployee, employeeVersion, err := store.loadEmployeeView(ctx, tx, result.EmployeeID)
-	if err != nil {
-		return fixture.PracticeOperationResult{}, err
-	}
 	if err := mutateEmployee(employeeView, result); err != nil {
 		return fixture.PracticeOperationResult{}, fmt.Errorf("update employee projection: %w", err)
 	}

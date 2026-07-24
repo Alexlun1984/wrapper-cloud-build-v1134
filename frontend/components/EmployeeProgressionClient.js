@@ -29,6 +29,7 @@ export function EmployeeProgressionClient({ employee }) {
   const [eligible, setEligible] = useState(Boolean(employee.coefficient.eligibleAfterAttestation));
   const [operation, setOperation] = useState({ status: OperationStatus.IDLE, type: "", message: "" });
   const isPending = operation.status === OperationStatus.PENDING;
+  const accessBlocked = Boolean(employee.access?.blocked);
 
   async function saveAttestation(event) {
     event.preventDefault();
@@ -118,9 +119,10 @@ export function EmployeeProgressionClient({ employee }) {
             <span>Комментарий</span>
             <textarea rows="2" value={attestationComment} onChange={(event) => setAttestationComment(event.target.value)} />
           </label>
-          <button className="button button-secondary" type="submit" disabled={isPending}>
+          <button className="button button-secondary" type="submit" disabled={isPending || accessBlocked}>
             {isPending && operation.type === "attestation" ? "Сохранение…" : "Зафиксировать аттестацию"}
           </button>
+          {accessBlocked && <small className="progression-lock"><Icon name="alert" size={15} /> Аттестация заблокирована кадровым статусом.</small>}
         </form>
 
         <form className={`progression-step ${eligible ? "progression-step-ready" : ""}`} onSubmit={saveCoefficient}>

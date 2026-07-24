@@ -8,18 +8,19 @@ import (
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
+	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
 	"github.com/wearminsk-collab/wrapper/backend/internal/localmedia"
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, stageServices ...handler.StageService) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
 	}
 	mux := http.NewServeMux()
-	authenticator := auth.MultiAuthenticator{
+	baseAuthenticator := auth.MultiAuthenticator{
 		auth.NewStaticTokenAuthenticator(cfg.DevMasterToken, auth.Actor{
 			ID: cfg.DevMasterID, Role: "master", DisplayName: cfg.DevMasterName,
 		}),
@@ -29,6 +30,15 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		auth.NewStaticTokenAuthenticator(cfg.DevEmployeeToken, auth.Actor{
 			ID: cfg.DevEmployeeID, Role: "employee", DisplayName: cfg.DevEmployeeName,
 		}),
+	}
+	authenticator := employeeStatusAuthenticator{next: baseAuthenticator, employees: employees}
+	var stages handler.StageService
+	if len(stageServices) > 0 {
+		stages = stageServices[0]
+	} else if employeeFixtures, ok := employees.(*fixture.EmployeeStore); ok {
+		if taskFixtures, ok := tasks.(*fixture.PracticalTaskStore); ok {
+			stages = fixture.NewStageStore(employeeFixtures, taskFixtures)
+		}
 	}
 	mux.Handle("/health", withCORS(cfg.AllowedOrigin, &handler.HealthHandler{
 		Version: cfg.Version,
@@ -43,6 +53,8 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 	}))
 	mux.Handle("/api/v1/employees/{id}", withCORS(cfg.AllowedOrigin, &handler.EmployeeHandler{
 		Store:           employees,
+		Workflow:        employeeWorkflow,
+		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
@@ -118,6 +130,16 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
+	if stages != nil {
+		mux.Handle("/api/v1/stages", withCORS(cfg.AllowedOrigin, &handler.StagesHandler{
+			Store: stages, Workflow: stages, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/stages/{id}", withCORS(cfg.AllowedOrigin, &handler.StageHandler{
+			Store: stages, Workflow: stages, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
 
 	return &http.Server{
 		Addr:              ":" + strconv.Itoa(cfg.Port),
@@ -127,6 +149,23 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		WriteTimeout:      30 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}, nil
+}
+
+type employeeStatusAuthenticator struct {
+	next      auth.Authenticator
+	employees handler.EmployeeRepository
+}
+
+func (a employeeStatusAuthenticator) Authenticate(token string) (auth.Actor, bool) {
+	actor, ok := a.next.Authenticate(token)
+	if !ok || actor.Role != "employee" || a.employees == nil {
+		return actor, ok
+	}
+	raw, exists, err := a.employees.GetEmployee(actor.ID)
+	if err != nil || (exists && fixture.EmployeeAccessBlocked(raw)) {
+		return auth.Actor{}, false
+	}
+	return actor, true
 }
 
 func withCORS(allowedOrigin string, next http.Handler) http.Handler {

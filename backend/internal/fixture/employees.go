@@ -48,6 +48,7 @@ type CreateEmployeeInput struct {
 type AssignDevelopmentPlanInput struct {
 	PlanID          string `json:"planId"`
 	PlanTitle       string `json:"planTitle"`
+	StageID         string `json:"stageId"`
 	StageTitle      string `json:"stageTitle"`
 	PlannedEndDate  string `json:"plannedEndDate"`
 	Position        int    `json:"position"`
@@ -134,6 +135,11 @@ type EmployeeOperationResult struct {
 	Coefficient       float64 `json:"coefficient,omitempty"`
 	StageStatus       string  `json:"stageStatus,omitempty"`
 	RiskStatus        string  `json:"riskStatus,omitempty"`
+	EmploymentStatus  string  `json:"employmentStatus,omitempty"`
+	BranchID          string  `json:"branchId,omitempty"`
+	TeamID            string  `json:"teamId,omitempty"`
+	MasterID          string  `json:"masterId,omitempty"`
+	AccessBlocked     bool    `json:"accessBlocked"`
 }
 
 type employeeProjection struct {
@@ -332,8 +338,19 @@ func (store *EmployeeStore) CreateEmployee(input CreateEmployeeInput, actor Revi
 	}
 
 	timestamp := now.UTC().Format(time.RFC3339Nano)
+	nameParts := strings.Fields(displayName)
+	lastName, firstName, patronymic := displayName, "", ""
+	if len(nameParts) > 0 {
+		lastName = nameParts[0]
+	}
+	if len(nameParts) > 1 {
+		firstName = nameParts[1]
+	}
+	if len(nameParts) > 2 {
+		patronymic = strings.Join(nameParts[2:], " ")
+	}
 	document := map[string]any{
-		"id": id, "displayName": displayName, "branchId": branchID,
+		"id": id, "displayName": displayName, "lastName": lastName, "firstName": firstName, "patronymic": patronymic, "branchId": branchID,
 		"employmentStatus": employmentStatus, "jobTitle": jobTitle, "version": 1,
 		"developmentPlan": map[string]any{
 			"id": "", "title": "Не назначена", "status": "not_assigned", "version": 0,
@@ -363,6 +380,20 @@ func (store *EmployeeStore) CreateEmployee(input CreateEmployeeInput, actor Revi
 		},
 		"skills": []any{}, "reviewHistory": []any{}, "createdAt": timestamp, "updatedAt": timestamp,
 	}
+	if branch, ok := EmployeeBranchByID(branchID); ok {
+		document["branchTitle"] = branch.Title
+		document["teamId"] = branch.TeamID
+		document["assignedMaster"] = branch.Master
+	}
+	if label, ok := EmployeeStatusTitle(employmentStatus); ok {
+		document["employmentStatusLabel"] = label
+	}
+	if label, ok := EmployeeJobTitle(jobTitle); ok {
+		document["jobTitleLabel"] = label
+	}
+	blocked := EmployeeStatusBlocksAccess(employmentStatus)
+	document["access"] = map[string]any{"blocked": blocked, "reason": blockedAccessReason(employmentStatus), "updatedAt": timestamp}
+	document["learningAccessBlocked"] = blocked
 	payload, err := json.Marshal(document)
 	if err != nil {
 		return EmployeeOperationResult{}, fmt.Errorf("encode employee document: %w", err)
@@ -434,7 +465,7 @@ func (store *EmployeeStore) AssignDevelopmentPlan(id string, input AssignDevelop
 		"assignedAt": now.UTC().Format(time.RFC3339Nano), "version": 1,
 	}
 	document["stage"] = map[string]any{
-		"title": stageTitle, "status": stageStatus, "statusLabel": stageStatusLabel,
+		"id": strings.TrimSpace(input.StageID), "title": stageTitle, "status": stageStatus, "statusLabel": stageStatusLabel,
 		"progressPercent": 0, "plannedEndDate": input.PlannedEndDate,
 		"position": input.Position, "total": input.Total,
 	}

@@ -197,6 +197,58 @@ test("HTTP repository создаёт сотрудника и назначает 
   assert.deepEqual(JSON.parse(requests[1].options.body), plan);
 });
 
+test("HTTP repository обновляет анкету сотрудника PATCH-запросом с HR-токеном", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { operationId: "op-profile", status: "completed", entityId: "EMP-1", version: 2 }, meta: {} });
+    },
+  });
+  const input = {
+    lastName: "Петров", firstName: "Пётр", patronymic: "Иванович",
+    branchId: "MSQ-02", employmentStatus: "active", jobTitle: "wrapper",
+    reason: "Согласованный перевод", expectedVersion: 1,
+  };
+  await repository.updateEmployeeProfile("EMP/1", input);
+  assert.equal(requests[0].url, "http://api.test/api/v1/employees/EMP%2F1");
+  assert.equal(requests[0].options.method, "PATCH");
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-hr-token");
+  assert.deepEqual(JSON.parse(requests[0].options.body), input);
+});
+
+test("HTTP repository поддерживает CRUD справочника этапов", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { operationId: "op-stage", status: "completed", entityId: "STAGE-X", version: 1 }, meta: {} });
+    },
+  });
+  const create = { id: "STAGE-X", code: "X", title: "Этап X", description: "", position: 6, durationDays: 30, reason: "Согласованное добавление" };
+  const update = { title: "Этап X+", description: "", position: 6, durationDays: 45, status: "active", reason: "Согласованное изменение", expectedVersion: 1 };
+  const archive = { reason: "Согласованное архивирование", expectedVersion: 2 };
+  await repository.getStages({ includeArchived: true });
+  await repository.getStage("STAGE/X");
+  await repository.createStage(create);
+  await repository.updateStage("STAGE/X", update);
+  await repository.archiveStage("STAGE/X", archive);
+  assert.deepEqual(requests.map((item) => item.url), [
+    "http://api.test/api/v1/stages?includeArchived=true",
+    "http://api.test/api/v1/stages/STAGE%2FX",
+    "http://api.test/api/v1/stages",
+    "http://api.test/api/v1/stages/STAGE%2FX",
+    "http://api.test/api/v1/stages/STAGE%2FX",
+  ]);
+  assert.deepEqual(requests.map((item) => item.options.method), ["GET", "GET", "POST", "PATCH", "DELETE"]);
+  assert.equal(requests[2].options.headers.Authorization, "Bearer test-hr-token");
+  assert.equal(requests[4].options.headers.Authorization, "Bearer test-hr-token");
+});
+
 test("HTTP repository назначает практику мастером и отправляет multipart от сотрудника", async () => {
   const requests = [];
   const repository = new HttpDevelopmentRepository({

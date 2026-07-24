@@ -33,7 +33,24 @@ type PracticeWorkflow interface {
 // EmployeeWorkflow owns employee-level writes such as attestation and coefficient changes.
 type EmployeeWorkflow interface {
 	CreateEmployee(input fixture.CreateEmployeeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
+	UpdateEmployeeProfile(id string, input fixture.EmployeeProfileUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	AssignDevelopmentPlan(id string, input fixture.AssignDevelopmentPlanInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	RecordAttestation(id string, input fixture.AttestationInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	ChangeCoefficient(id string, input fixture.CoefficientChangeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
+}
+
+type StageRepository interface {
+	ListStages(includeArchived bool) ([]fixture.DevelopmentStage, error)
+	GetStage(id string) (fixture.DevelopmentStage, bool, error)
+}
+
+type StageWorkflow interface {
+	CreateStage(input fixture.StageCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.StageOperationResult, error)
+	UpdateStage(id string, input fixture.StageUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.StageOperationResult, error)
+	ArchiveStage(id string, input fixture.StageArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.StageOperationResult, error)
+}
+
+type StageService interface {
+	StageRepository
+	StageWorkflow
 }

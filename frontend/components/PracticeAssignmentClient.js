@@ -23,6 +23,7 @@ export function PracticeAssignmentClient({ employee }) {
   const [operation, setOperation] = useState({ status: OperationStatus.IDLE, message: "", taskId: "" });
   const isPending = operation.status === OperationStatus.PENDING;
   const hasOpenPractice = [PracticeStatus.ASSIGNED, PracticeStatus.IN_PROGRESS, PracticeStatus.AWAITING_REVIEW].includes(employee.practice.status);
+  const accessBlocked = Boolean(employee.access?.blocked || employee.practice.operationsBlocked);
 
   async function assign(event) {
     event.preventDefault();
@@ -54,7 +55,12 @@ export function PracticeAssignmentClient({ employee }) {
         <div><span className="eyebrow">Ручное назначение мастером</span><h2>Практическое задание</h2></div>
         <span className="muted-count">до 5 фото</span>
       </div>
-      {hasOpenPractice ? (
+      {accessBlocked ? (
+        <div className="empty-inline">
+          <strong>Практика заблокирована HR</strong>
+          <span>{employee.access?.reason || "Измените кадровый статус сотрудника, чтобы продолжить."}</span>
+        </div>
+      ) : hasOpenPractice ? (
         <div className="empty-inline">
           <strong>{employee.practice.statusLabel}</strong>
           <span>Новое задание станет доступно после закрытия текущей попытки.</span>

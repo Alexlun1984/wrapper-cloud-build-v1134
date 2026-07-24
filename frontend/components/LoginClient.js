@@ -21,14 +21,26 @@ export function LoginClient() {
     }
   }, [isReady, router, user]);
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     setError("");
     submitInProgress.current = true;
-    const authenticatedUser = login(email, password);
+    let authenticatedUser;
+    try {
+      authenticatedUser = await login(email, password);
+    } catch {
+      submitInProgress.current = false;
+      setError("Не удалось проверить кадровый статус. Повторите попытку.");
+      return;
+    }
     if (!authenticatedUser) {
       submitInProgress.current = false;
       setError("Проверьте логин и пароль демонстрационной учётной записи.");
+      return;
+    }
+    if (authenticatedUser.blocked) {
+      submitInProgress.current = false;
+      setError(authenticatedUser.reason);
       return;
     }
     const next = searchParams.get("next");

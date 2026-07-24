@@ -195,8 +195,8 @@ func TestHTTPWorkflowPersistsPracticeAttestationCoefficientAndAudit(t *testing.T
 		t.Fatalf("unexpected persisted practical task: %+v", persistedTask)
 	}
 
-	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM schema_migrations"); got != 1 {
-		t.Fatalf("schema migration count = %d, want 1", got)
+	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM schema_migrations"); got != 3 {
+		t.Fatalf("schema migration count = %d, want 3", got)
 	}
 	if got := scalarCount(t, reopened, "SELECT COUNT(*) FROM operations WHERE tenant_id = ? AND status = 'completed'", reopened.tenantID); got != 7 {
 		t.Fatalf("completed operation count = %d, want 7", got)
@@ -247,7 +247,7 @@ func newWorkflowHTTPServer(t *testing.T, store *Store, uploadDirectory string) *
 		DevEmployeeToken: e2eEmployeeToken, DevEmployeeID: e2eEmployeeID, DevEmployeeName: "Сотрудник-E2E",
 		UploadDirectory: uploadDirectory,
 	}
-	srv, err := appserver.New(cfg, store, store, store, store)
+	srv, err := appserver.New(cfg, store, store, store, store, store)
 	if err != nil {
 		t.Fatalf("new workflow HTTP server: %v", err)
 	}

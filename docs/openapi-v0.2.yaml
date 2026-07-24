@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 0.9.0
+  version: 1.0.0
   description: >-
     Integration contract for the frontend screens and persistent employee onboarding,
     manual practice assignment, local photo submission, attestation and coefficient writes. Each mutation and its immutable
@@ -66,6 +66,127 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/EmployeeEnvelope" }
         "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateEmployeeProfile
+      summary: Update employee identity, branch, employment status and job title as HR
+      description: >-
+        The employee update, open-task reviewer reassignment and audit events are
+        committed atomically. Previous name values are available to HR for one year.
+        Suspended and dismissed statuses block login, practice and learning.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmployeeProfileUpdateInput" }
+      responses:
+        "200":
+          description: Employee profile persisted with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployeeOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /stages:
+    get:
+      operationId: listDevelopmentStages
+      summary: List the ordered development-stage catalog
+      parameters:
+        - name: includeArchived
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Development-stage catalog
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StageListEnvelope" }
+    post:
+      operationId: createDevelopmentStage
+      summary: Create a development stage as HR
+      security:
+        - devBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StageCreateInput" }
+      responses:
+        "201":
+          description: Stage created with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StageOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /stages/{stageId}:
+    get:
+      operationId: getDevelopmentStage
+      summary: Get one development stage
+      parameters:
+        - $ref: "#/components/parameters/StageId"
+      responses:
+        "200":
+          description: Development stage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StageEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateDevelopmentStage
+      summary: Update a development stage as HR
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/StageId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StageUpdateInput" }
+      responses:
+        "200":
+          description: Stage updated with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StageOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+    delete:
+      operationId: archiveDevelopmentStage
+      summary: Safely archive an unused development stage as HR
+      description: A stage referenced by any employee card cannot be archived.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/StageId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StageArchiveInput" }
+      responses:
+        "200":
+          description: Stage archived with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StageOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /employees/{employeeId}/current-stage:
     get:
       operationId: getCurrentStage
@@ -372,6 +493,11 @@ components:
       in: path
       required: true
       schema: { type: string }
+    StageId:
+      name: stageId
+      in: path
+      required: true
+      schema: { type: string }
     TaskId:
       name: taskId
       in: path
@@ -430,7 +556,14 @@ components:
       properties:
         id: { type: string }
         displayName: { type: string }
+        lastName: { type: string }
+        firstName: { type: string }
+        patronymic: { type: string }
         branchId: { type: string }
+        teamId: { type: string }
+        employmentStatus: { type: string, enum: [new, probation, active, suspended, dismissed] }
+        jobTitle: { type: string }
+        access: { type: object, additionalProperties: true }
         stage: { type: object, additionalProperties: true }
         coefficient: { type: object, additionalProperties: true }
         practice: { type: object, additionalProperties: true }
@@ -591,6 +724,73 @@ components:
         employmentStatus: { type: string, minLength: 1 }
         jobTitle: { type: string, minLength: 1 }
         initialCoefficient: { type: number, minimum: 0, maximum: 10 }
+    EmployeeProfileUpdateInput:
+      type: object
+      required: [lastName, firstName, patronymic, branchId, employmentStatus, jobTitle, reason, expectedVersion]
+      additionalProperties: false
+      properties:
+        lastName: { type: string, minLength: 1, maxLength: 100 }
+        firstName: { type: string, minLength: 1, maxLength: 100 }
+        patronymic: { type: string, maxLength: 100 }
+        branchId: { type: string, enum: [MSQ-01, MSQ-02] }
+        employmentStatus: { type: string, enum: [new, probation, active, suspended, dismissed] }
+        jobTitle: { type: string, enum: [candidate, trainee, wrapper, senior_wrapper, master, curator, hr, planner] }
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+    DevelopmentStage:
+      type: object
+      required: [id, code, title, description, position, durationDays, status, version, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        code: { type: string }
+        title: { type: string }
+        description: { type: string }
+        position: { type: integer, minimum: 1, maximum: 1000 }
+        durationDays: { type: integer, minimum: 1, maximum: 3650 }
+        status: { type: string, enum: [active, inactive, archived] }
+        version: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    StageCreateInput:
+      type: object
+      required: [id, code, title, description, position, durationDays, reason]
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: "^[A-Z0-9][A-Z0-9_-]{2,63}$" }
+        code: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        position: { type: integer, minimum: 1, maximum: 1000 }
+        durationDays: { type: integer, minimum: 1, maximum: 3650 }
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+    StageUpdateInput:
+      type: object
+      required: [title, description, position, durationDays, status, reason, expectedVersion]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        position: { type: integer, minimum: 1, maximum: 1000 }
+        durationDays: { type: integer, minimum: 1, maximum: 3650 }
+        status: { type: string, enum: [active, inactive] }
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+    StageArchiveInput:
+      type: object
+      required: [reason, expectedVersion]
+      additionalProperties: false
+      properties:
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+    StageOperation:
+      type: object
+      required: [operationId, status, entityId, version]
+      properties:
+        operationId: { type: string }
+        status: { type: string, enum: [completed] }
+        entityId: { type: string }
+        version: { type: integer, minimum: 1 }
+        archived: { type: boolean }
     AssignDevelopmentPlanInput:
       type: object
       required: [planId, planTitle, stageTitle, plannedEndDate, position, total, expectedVersion]
@@ -598,6 +798,7 @@ components:
       properties:
         planId: { type: string, minLength: 1 }
         planTitle: { type: string, minLength: 1 }
+        stageId: { type: string }
         stageTitle: { type: string, minLength: 1 }
         plannedEndDate: { type: string, format: date }
         position: { type: integer, minimum: 1 }
@@ -745,6 +946,31 @@ components:
       required: [data, meta]
       properties:
         data: { $ref: "#/components/schemas/EmployeeOperation" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    StageListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, total]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/DevelopmentStage" }
+            total: { type: integer, minimum: 0 }
+        meta: { $ref: "#/components/schemas/Meta" }
+    StageEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/DevelopmentStage" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    StageOperationEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/StageOperation" }
         meta: { $ref: "#/components/schemas/Meta" }
     ErrorEnvelope:
       type: object

@@ -234,6 +234,79 @@ func TestEmployeeOnboardingPersistsWithTransactionalAudit(t *testing.T) {
 	}
 }
 
+func TestEmployeeProfilePersistsPIIAuditAndAccessPolicy(t *testing.T) {
+	store := openSeededStore(t, filepath.Join(t.TempDir(), "employee-profile.duckdb"))
+	defer store.Close()
+	now := time.Date(2026, 7, 24, 14, 0, 0, 0, time.UTC)
+	result, err := store.UpdateEmployeeProfile("EMP-TEST-002", fixture.EmployeeProfileUpdateInput{
+		LastName: "Петров", FirstName: "Пётр", Patronymic: "Иванович",
+		BranchID: "MSQ-02", EmploymentStatus: "suspended", JobTitle: "senior_wrapper",
+		Reason: "Согласованное кадровое изменение", ExpectedVersion: 1,
+	}, fixture.ReviewActor{ID: "HR-01", Role: "hr", DisplayName: "HR-01"}, now)
+	if err != nil {
+		t.Fatalf("update employee profile: %v", err)
+	}
+	if result.Version != 2 || !result.AccessBlocked {
+		t.Fatalf("unexpected profile result: %+v", result)
+	}
+	if got := scalarCount(t, store, "SELECT COUNT(*) FROM audit_events WHERE operation_id = ?", result.OperationID); got != 1 {
+		t.Fatalf("employee profile audit count=%d", got)
+	}
+	if got := scalarCount(t, store, "SELECT COUNT(*) FROM audit_pii_payloads WHERE event_id = ?", result.OperationID+"-employee"); got != 1 {
+		t.Fatalf("employee profile PII audit count=%d", got)
+	}
+	payload, ok, err := store.GetEmployee("EMP-TEST-002")
+	if err != nil || !ok {
+		t.Fatalf("get employee: ok=%v err=%v", ok, err)
+	}
+	if !fixture.EmployeeAccessBlocked(payload) {
+		t.Fatal("persisted employee access is not blocked")
+	}
+	events, err := store.ListAuditEvents(fixture.AuditEventFilter{Action: "employee_profile_updated"})
+	if err != nil || len(events) != 1 || events[0].Metadata["piiChanges"] == nil {
+		t.Fatalf("profile audit read: events=%#v err=%v", events, err)
+	}
+}
+
+func TestDevelopmentStageCRUDPersistsAndProtectsUsage(t *testing.T) {
+	store := openSeededStore(t, filepath.Join(t.TempDir(), "stages.duckdb"))
+	defer store.Close()
+	now := time.Date(2026, 7, 24, 15, 0, 0, 0, time.UTC)
+	hr := fixture.ReviewActor{ID: "HR-01", Role: "hr", DisplayName: "HR-01"}
+	created, err := store.CreateStage(fixture.StageCreateInput{
+		ID: "STAGE-PRO", Code: "PRO", Title: "Профессиональный уровень",
+		Description: "Сложные элементы.", Position: 6, DurationDays: 30,
+		Reason: "Согласованное добавление этапа",
+	}, hr, now)
+	if err != nil {
+		t.Fatalf("create stage: %v", err)
+	}
+	updated, err := store.UpdateStage(created.EntityID, fixture.StageUpdateInput{
+		Title: "Профессиональный уровень оклейщика", Description: "Сложные элементы и самостоятельная работа.",
+		Position: 6, DurationDays: 45, Status: fixture.StageCatalogActive,
+		Reason: "Уточнение содержания этапа", ExpectedVersion: created.Version,
+	}, hr, now.Add(time.Minute))
+	if err != nil {
+		t.Fatalf("update stage: %v", err)
+	}
+	archived, err := store.ArchiveStage(created.EntityID, fixture.StageArchiveInput{
+		Reason: "Этап заменён новой программой", ExpectedVersion: updated.Version,
+	}, hr, now.Add(2*time.Minute))
+	if err != nil {
+		t.Fatalf("archive stage: %v", err)
+	}
+	if !archived.Archived || scalarCount(t, store, "SELECT COUNT(*) FROM audit_events WHERE entity_type = 'development_stage'") != 3 {
+		t.Fatalf("unexpected archived result: %+v", archived)
+	}
+	_, err = store.ArchiveStage("STAGE-ONBOARDING", fixture.StageArchiveInput{
+		Reason: "Попытка удалить используемый этап", ExpectedVersion: 1,
+	}, hr, now.Add(3*time.Minute))
+	var domainError *fixture.PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != "stage_in_use" {
+		t.Fatalf("used stage error=%v", err)
+	}
+}
+
 func openSeededStore(t *testing.T, databasePath string) *Store {
 	t.Helper()
 	store, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})

@@ -1,6 +1,6 @@
 # Черновой API-контракт frontend ↔ backend
 
-Версия DTO: `development-draft-2026-07-23-v9`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
+Версия DTO: `development-draft-2026-07-24-v10`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
 
 ## Методы repository и реализованные endpoints
 
@@ -9,6 +9,11 @@
 | `getMyDevelopment()` | `GET /api/v1/employees/{id}/current-stage` | Мой этап и следующая практика; временный ID до появления авторизации |
 | `getEmployees(filters)` | `GET /api/v1/employees?query=&scope=` | Список HR и метрики; реализовано |
 | `getEmployee(id)` | `GET /api/v1/employees/{id}` | Карточка сотрудника; реализовано |
+| `updateEmployeeProfile(id, input)` | `PATCH /api/v1/employees/{id}` | HR изменяет ФИО, филиал, статус и должность; реализовано |
+| `getStages()` / `getStage(id)` | `GET /api/v1/stages[/{id}]` | Справочник этапов; реализовано |
+| `createStage(input)` | `POST /api/v1/stages` | HR создаёт этап; реализовано |
+| `updateStage(id, input)` | `PATCH /api/v1/stages/{id}` | HR редактирует этап; реализовано |
+| `archiveStage(id, input)` | `DELETE /api/v1/stages/{id}` | HR архивирует неиспользуемый этап; реализовано |
 | `createEmployee(input)` | `POST /api/v1/employees` | HR создаёт полную карточку сотрудника |
 | `assignDevelopmentPlan(id, input)` | `POST /api/v1/employees/{id}/development-plan-assignments` | HR назначает программу и текущий этап |
 | `getAssessmentHistory(id)` | `GET /api/v1/employees/{id}/assessment-history` | История оценок; реализовано |
@@ -25,7 +30,7 @@
 {
   "data": {},
   "meta": {
-    "contractVersion": "development-draft-2026-07-23-v9",
+    "contractVersion": "development-draft-2026-07-24-v10",
     "requestId": "mock-request-0001",
     "generatedAt": "2026-07-22T09:00:00.000Z",
     "source": "mock"
@@ -48,7 +53,7 @@
     }
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-23-v9",
+    "contractVersion": "development-draft-2026-07-24-v10",
     "requestId": "local-0001",
     "generatedAt": "2026-07-22T09:00:00Z",
     "source": "fixture"
@@ -118,7 +123,7 @@
     "effectiveDecision": "accepted_with_comments"
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-23-v9",
+    "contractVersion": "development-draft-2026-07-24-v10",
     "requestId": "mock-request-0005",
     "generatedAt": "2026-07-22T09:05:00.000Z",
     "source": "mock"

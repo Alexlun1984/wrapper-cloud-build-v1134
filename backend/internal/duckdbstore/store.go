@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"embed"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	_ "github.com/duckdb/duckdb-go/v2"
+	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 )
 
 //go:embed migrations/*.sql
@@ -63,7 +65,44 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	if err := store.ensureDefaultStages(ctx); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	return store, nil
+}
+
+func (store *Store) ensureDefaultStages(ctx context.Context) error {
+	var count int
+	if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM development_stages WHERE tenant_id = ?", store.tenantID).Scan(&count); err != nil {
+		return fmt.Errorf("count development stages: %w", err)
+	}
+	if count > 0 {
+		return nil
+	}
+	items, _ := fixture.NewStageStore(nil, nil).ListStages(true)
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin default stage seed: %w", err)
+	}
+	defer tx.Rollback()
+	for _, stage := range items {
+		payload, err := json.Marshal(stage)
+		if err != nil {
+			return fmt.Errorf("encode default stage: %w", err)
+		}
+		createdAt, _ := time.Parse(time.RFC3339Nano, stage.CreatedAt)
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO development_stages(tenant_id, id, code, position, status, version, payload, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?)`,
+			store.tenantID, stage.ID, stage.Code, stage.Position, stage.Status, stage.Version, string(payload), createdAt, createdAt); err != nil {
+			return fmt.Errorf("seed default stage: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit default stage seed: %w", err)
+	}
+	return nil
 }
 
 func (store *Store) Close() error {

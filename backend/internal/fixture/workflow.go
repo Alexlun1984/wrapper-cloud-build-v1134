@@ -16,6 +16,82 @@ type PracticeWorkflow struct {
 	Employees *EmployeeStore
 }
 
+func (workflow *PracticeWorkflow) CreateEmployee(input CreateEmployeeInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	return workflow.Employees.CreateEmployee(input, actor, now)
+}
+
+func (workflow *PracticeWorkflow) AssignDevelopmentPlan(id string, input AssignDevelopmentPlanInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	if blocked, exists := workflow.Employees.IsAccessBlocked(id); exists && blocked {
+		return EmployeeOperationResult{}, practiceError("access_blocked", "Развитие сотрудника заблокировано его кадровым статусом.")
+	}
+	return workflow.Employees.AssignDevelopmentPlan(id, input, actor, now)
+}
+
+func (workflow *PracticeWorkflow) RecordAttestation(id string, input AttestationInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	if blocked, exists := workflow.Employees.IsAccessBlocked(id); exists && blocked {
+		return EmployeeOperationResult{}, practiceError("access_blocked", "Аттестация сотрудника заблокирована его кадровым статусом.")
+	}
+	return workflow.Employees.RecordAttestation(id, input, actor, now)
+}
+
+func (workflow *PracticeWorkflow) ChangeCoefficient(id string, input CoefficientChangeInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	return workflow.Employees.ChangeCoefficient(id, input, actor, now)
+}
+
+// UpdateEmployeeProfile coordinates the employee projection, open task ownership
+// and fixture audit under the same in-process mutex.
+func (workflow *PracticeWorkflow) UpdateEmployeeProfile(id string, input EmployeeProfileUpdateInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	workflow.mu.Lock()
+	defer workflow.mu.Unlock()
+	if workflow.Tasks == nil || workflow.Employees == nil {
+		return EmployeeOperationResult{}, fmt.Errorf("fixture workflow is not configured")
+	}
+	before, ok := workflow.Employees.Get(id)
+	if !ok {
+		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+	result, err := workflow.Employees.UpdateEmployeeProfile(id, input, actor, now)
+	if err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	after, _ := workflow.Employees.Get(id)
+	branch, _ := EmployeeBranchByID(input.BranchID)
+	reassigned := workflow.Tasks.ReassignOpenTasks(id, branch.Master, actor, now)
+	workflow.Tasks.AppendAuditEvent(AuditEvent{
+		EventID: result.OperationID + "-employee", OperationID: result.OperationID,
+		EntityType: "employee", EntityID: id, Action: "employee_profile_updated",
+		Actor:      AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
+		OccurredAt: now.UTC().Format(time.RFC3339Nano),
+		Metadata: map[string]any{
+			"reason": input.Reason, "reassignedOpenTaskCount": reassigned,
+			"piiExpiresAt":     now.UTC().AddDate(1, 0, 0).Format(time.RFC3339Nano),
+			"changedFields":    changedEmployeeFields(before, after, false),
+			"piiChangedFields": changedEmployeeFields(before, after, true),
+		},
+	})
+	return result, nil
+}
+
+func changedEmployeeFields(before, after json.RawMessage, pii bool) []string {
+	var previous, next map[string]any
+	_ = json.Unmarshal(before, &previous)
+	_ = json.Unmarshal(after, &next)
+	piiFields := map[string]bool{"lastName": true, "firstName": true, "patronymic": true, "displayName": true}
+	fields := []string{"lastName", "firstName", "patronymic", "displayName", "branchId", "teamId", "assignedMaster", "employmentStatus", "jobTitle", "access"}
+	result := make([]string, 0)
+	for _, field := range fields {
+		if piiFields[field] != pii {
+			continue
+		}
+		left, _ := json.Marshal(previous[field])
+		right, _ := json.Marshal(next[field])
+		if string(left) != string(right) {
+			result = append(result, field)
+		}
+	}
+	return result
+}
+
 // AssignTask creates a master-owned practical task and updates the employee projection.
 func (workflow *PracticeWorkflow) AssignTask(employeeID string, input PracticalTaskAssignmentInput, actor ReviewActor, now time.Time) (PracticeOperationResult, error) {
 	workflow.mu.Lock()
@@ -26,6 +102,9 @@ func (workflow *PracticeWorkflow) AssignTask(employeeID string, input PracticalT
 	raw, ok := workflow.Employees.Get(employeeID)
 	if !ok {
 		return PracticeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", employeeID))
+	}
+	if EmployeeAccessBlocked(raw) {
+		return PracticeOperationResult{}, practiceError("access_blocked", "Практика сотрудника заблокирована его кадровым статусом.")
 	}
 	var employee TaskEmployee
 	if err := json.Unmarshal(raw, &employee); err != nil {
@@ -62,6 +141,17 @@ func (workflow *PracticeWorkflow) SubmitAttempt(id string, input PracticeSubmiss
 	if workflow.Tasks == nil || workflow.Employees == nil {
 		return PracticeOperationResult{}, fmt.Errorf("fixture workflow is not configured")
 	}
+	taskRaw, ok := workflow.Tasks.Get(id)
+	if !ok {
+		return PracticeOperationResult{}, practiceError("not_found", fmt.Sprintf("practical task %q not found", id))
+	}
+	var task PracticalTask
+	if err := json.Unmarshal(taskRaw, &task); err != nil {
+		return PracticeOperationResult{}, fmt.Errorf("decode practical task: %w", err)
+	}
+	if blocked, exists := workflow.Employees.IsAccessBlocked(task.Employee.ID); exists && blocked {
+		return PracticeOperationResult{}, practiceError("access_blocked", "Практика сотрудника заблокирована его кадровым статусом.")
+	}
 	result, err := workflow.Tasks.SubmitAttempt(id, input, actor, now)
 	if err != nil {
 		return PracticeOperationResult{}, err
@@ -81,6 +171,17 @@ func (workflow *PracticeWorkflow) SubmitReview(id string, input PracticeReviewIn
 	defer workflow.mu.Unlock()
 	if workflow.Tasks == nil || workflow.Employees == nil {
 		return PracticeOperationResult{}, fmt.Errorf("fixture workflow is not configured")
+	}
+	taskRaw, ok := workflow.Tasks.Get(id)
+	if !ok {
+		return PracticeOperationResult{}, practiceError("not_found", fmt.Sprintf("practical task %q not found", id))
+	}
+	var task PracticalTask
+	if err := json.Unmarshal(taskRaw, &task); err != nil {
+		return PracticeOperationResult{}, fmt.Errorf("decode practical task: %w", err)
+	}
+	if blocked, exists := workflow.Employees.IsAccessBlocked(task.Employee.ID); exists && blocked {
+		return PracticeOperationResult{}, practiceError("access_blocked", "Практика сотрудника заблокирована его кадровым статусом.")
 	}
 	result, err := workflow.Tasks.SubmitReview(id, input, actor, now)
 	if err != nil {

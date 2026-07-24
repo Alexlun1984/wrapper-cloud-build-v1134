@@ -163,10 +163,11 @@ type PracticeOperationResult struct {
 // keeps it in memory; the DuckDB workflow uses a short-lived instance to apply
 // the same validated mutation before committing the result transactionally.
 type PracticalTaskStore struct {
-	mu         sync.RWMutex
-	tasks      []*PracticalTask
-	byID       map[string]int
-	byEmployee map[string][]int
+	mu          sync.RWMutex
+	tasks       []*PracticalTask
+	byID        map[string]int
+	byEmployee  map[string][]int
+	auditEvents []AuditEvent
 }
 
 // LoadPracticalTasks reads and validates practical-task fixtures from disk.
@@ -189,9 +190,10 @@ func NewPracticalTaskStore(payload []byte) (*PracticalTaskStore, error) {
 	}
 
 	store := &PracticalTaskStore{
-		tasks:      make([]*PracticalTask, 0, len(tasks)),
-		byID:       make(map[string]int, len(tasks)),
-		byEmployee: make(map[string][]int),
+		tasks:       make([]*PracticalTask, 0, len(tasks)),
+		byID:        make(map[string]int, len(tasks)),
+		byEmployee:  make(map[string][]int),
+		auditEvents: make([]AuditEvent, 0),
 	}
 	for index, task := range tasks {
 		if task == nil || task.ID == "" || task.Employee.ID == "" {
@@ -217,10 +219,35 @@ func NewPracticalTaskStore(payload []byte) (*PracticalTaskStore, error) {
 // NewEmptyPracticalTaskStore creates a mutable task collection for a new assignment.
 func NewEmptyPracticalTaskStore() *PracticalTaskStore {
 	return &PracticalTaskStore{
-		tasks:      make([]*PracticalTask, 0),
-		byID:       make(map[string]int),
-		byEmployee: make(map[string][]int),
+		tasks:       make([]*PracticalTask, 0),
+		byID:        make(map[string]int),
+		byEmployee:  make(map[string][]int),
+		auditEvents: make([]AuditEvent, 0),
 	}
+}
+
+// ReassignOpenTasks moves only unfinished work when HR changes an employee branch.
+func (store *PracticalTaskStore) ReassignOpenTasks(employeeID string, reviewer ReviewActor, actor ReviewActor, now time.Time) int {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	count := 0
+	timestamp := now.UTC().Format(time.RFC3339Nano)
+	for _, index := range store.byEmployee[employeeID] {
+		task := store.tasks[index]
+		if task == nil || !isOpenPracticeStatus(task.Status) || task.AssignedReviewer.ID == reviewer.ID {
+			continue
+		}
+		previousReviewerID := task.AssignedReviewer.ID
+		task.AssignedReviewer = reviewer
+		task.Version++
+		task.AuditTrail = append(task.AuditTrail, map[string]any{
+			"type": "practice_reviewer_reassigned", "actorId": actor.ID, "actorRole": actor.Role,
+			"previousReviewerId": previousReviewerID, "reviewerId": reviewer.ID,
+			"version": task.Version, "at": timestamp,
+		})
+		count++
+	}
+	return count
 }
 
 func (store *PracticalTaskStore) appendLocked(task *PracticalTask) {

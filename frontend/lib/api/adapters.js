@@ -9,6 +9,7 @@ import {
   StageStatus,
   UserRole,
   businessRules,
+  employeeProfileReferences,
   statusLabels,
 } from "./statuses.js";
 
@@ -31,6 +32,14 @@ const practiceStatusByLabel = Object.freeze({
   "Подтверждено": PracticeStatus.CLOSED,
   "Переделка": PracticeStatus.CLOSED,
   "Не пройдено": PracticeStatus.CLOSED,
+});
+
+const stageIdByTitle = Object.freeze({
+  "Организационный онбординг": "STAGE-ONBOARDING",
+  "Первый месяц адаптации": "STAGE-ADAPTATION",
+  "Подтверждение K2.1": "STAGE-K21",
+  "Подтверждение K3.1": "STAGE-K31",
+  "Развитие наставничества": "STAGE-MENTORING",
 });
 
 /** @param {string} value */
@@ -81,14 +90,33 @@ export function toEmployeeDto(employee) {
     : employee.risk === "safe"
       ? RiskStatus.NO_RISK
       : RiskStatus.ATTENTION_REQUIRED;
+  const suffix = employee.id.match(/\d+$/)?.[0] ?? "01";
+  const branch = employeeProfileReferences.branches.find((item) => item.id === employee.studio)
+    ?? employeeProfileReferences.branches[0];
+  const employmentStatus = employee.personStatus === "стажёр" ? "probation" : (employee.id === "EMP-TEST-001" ? "new" : "active");
+  const jobTitle = employee.role.includes("мастер") ? "master" : "wrapper";
+  const statusLabel = employeeProfileReferences.statuses.find((item) => item.code === employmentStatus)?.title ?? employmentStatus;
+  const jobTitleLabel = employeeProfileReferences.jobTitles.find((item) => item.code === jobTitle)?.title ?? jobTitle;
 
   return {
     id: employee.id,
     displayName: employee.name,
-    branchId: employee.studio,
-    employmentStatus: employee.personStatus,
-    jobTitle: employee.role,
+    lastName: "Сотрудник",
+    firstName: suffix,
+    patronymic: "",
+    branchId: branch.id,
+    branchTitle: branch.title,
+    teamId: branch.teamId,
+    assignedMaster: { id: branch.masterId, role: UserRole.MASTER, displayName: branch.masterName },
+    employmentStatus,
+    employmentStatusLabel: statusLabel,
+    jobTitle,
+    jobTitleLabel,
+    access: { blocked: false, reason: "", updatedAt: "2026-07-21T14:30:00+03:00" },
+    learningAccessBlocked: false,
+    version: 1,
     stage: {
+      id: stageIdByTitle[employee.stage] ?? "",
       title: employee.stage,
       status: stageStatus,
       statusLabel: statusLabels.stage[stageStatus],
@@ -212,9 +240,18 @@ export function toPracticalTaskDto(task) {
 }
 
 export function createMockDataSet() {
+  const stageCreatedAt = "2026-07-24T00:00:00Z";
   return {
     employees: employees.map(toEmployeeDto),
     practicalTasks: Object.values(practicalTasks).map(toPracticalTaskDto),
+    employeeAuditEvents: [],
+    stages: [
+      { id: "STAGE-ONBOARDING", code: "ONBOARDING", title: "Организационный онбординг", description: "Введение в правила, безопасность и процессы студии.", position: 1, durationDays: 7, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "STAGE-ADAPTATION", code: "ADAPTATION", title: "Первый месяц адаптации", description: "Базовое обучение и практика под контролем мастера.", position: 2, durationDays: 30, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "STAGE-K21", code: "K2.1", title: "Подтверждение K2.1", description: "Подтверждение базовых операций и качества.", position: 3, durationDays: 30, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "STAGE-K31", code: "K3.1", title: "Подтверждение K3.1", description: "Подтверждение сложных операций на целом элементе.", position: 4, durationDays: 45, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "STAGE-MENTORING", code: "MENTORING", title: "Развитие наставничества", description: "Развитие навыков обратной связи и наставничества.", position: 5, durationDays: 60, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+    ],
   };
 }
 

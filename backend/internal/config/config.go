@@ -11,7 +11,7 @@ const (
 	defaultPort                  = 8080
 	defaultEnv                   = "development"
 	defaultVersion               = "0.9.0"
-	defaultContractVersion       = "development-draft-2026-07-23-v9"
+	defaultContractVersion       = "development-draft-2026-07-24-v10"
 	defaultEmployeesFixture      = "../data/fixtures/employees.json"
 	defaultPracticalTasksFixture = "../data/fixtures/practical-tasks.json"
 	defaultAllowedOrigin         = "http://localhost:3000"

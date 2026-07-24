@@ -5,7 +5,7 @@
  * описывают форму данных, которую позднее должен вернуть backend.
  */
 
-export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v9";
+export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v10";
 
 /** @typedef {"employee" | "hr" | "master" | "mentor" | "manager" | "admin"} UserRole */
 /** @typedef {"not_started" | "in_progress" | "blocked" | "overdue" | "ready_for_review" | "completed"} StageStatus */
@@ -16,6 +16,8 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v9";
 /** @typedef {"idle" | "loading" | "success" | "empty" | "pending" | "completed" | "failed" | "conflict"} OperationStatus */
 /** @typedef {"not_started" | "viewed" | "completed" | "passed" | "approved"} LearningProgressStatus */
 /** @typedef {"self_study" | "master_class" | "continuous_pair" | "audit" | "peer_to_peer"} LearningFormat */
+/** @typedef {"new" | "probation" | "active" | "suspended" | "dismissed"} EmployeeStatus */
+/** @typedef {"active" | "inactive" | "archived"} DevelopmentStageCatalogStatus */
 
 /**
  * @typedef ApiMeta
@@ -71,6 +73,42 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v9";
  */
 
 /**
+ * @typedef DevelopmentStage
+ * @property {string} id
+ * @property {string} code
+ * @property {string} title
+ * @property {string} description
+ * @property {number} position
+ * @property {number} durationDays
+ * @property {DevelopmentStageCatalogStatus} status
+ * @property {number} version
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+
+/**
+ * @typedef StageCreateInput
+ * @property {string} id
+ * @property {string} code
+ * @property {string} title
+ * @property {string} description
+ * @property {number} position
+ * @property {number} durationDays
+ * @property {string} reason
+ */
+
+/**
+ * @typedef StageUpdateInput
+ * @property {string} title
+ * @property {string} description
+ * @property {number} position
+ * @property {number} durationDays
+ * @property {"active" | "inactive"} status
+ * @property {string} reason
+ * @property {number} expectedVersion
+ */
+
+/**
  * @typedef ReviewActor
  * @property {string} id
  * @property {UserRole} role
@@ -120,9 +158,22 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v9";
  */
 
 /**
+ * @typedef EmployeeProfileUpdateInput
+ * @property {string} lastName
+ * @property {string} firstName
+ * @property {string} patronymic
+ * @property {string} branchId
+ * @property {EmployeeStatus} employmentStatus
+ * @property {string} jobTitle
+ * @property {string} reason
+ * @property {number} expectedVersion
+ */
+
+/**
  * @typedef AssignDevelopmentPlanInput
  * @property {string} planId
  * @property {string} planTitle
+ * @property {string=} stageId
  * @property {string} stageTitle
  * @property {string} plannedEndDate
  * @property {number} position

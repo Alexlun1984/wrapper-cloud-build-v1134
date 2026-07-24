@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { EmployeeOnboardingClient } from "@/components/EmployeeOnboardingClient";
 import { Icon } from "@/components/Icons";
+import { developmentRepository } from "@/lib/api/repository";
 
-export default function NewEmployeePage() {
+export const dynamic = "force-dynamic";
+
+export default async function NewEmployeePage() {
+  const stages = (await developmentRepository.getStages()).data.items.filter((stage) => stage.status === "active");
   return (
     <main className="page narrow-page">
       <div className="breadcrumb">
@@ -17,7 +21,7 @@ export default function NewEmployeePage() {
           <p>Карточка, программа и первый этап сохраняются последовательно; каждая операция попадёт в аудит.</p>
         </div>
       </header>
-      <EmployeeOnboardingClient />
+      <EmployeeOnboardingClient stages={stages} />
     </main>
   );
 }

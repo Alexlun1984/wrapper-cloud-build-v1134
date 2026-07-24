@@ -74,6 +74,214 @@ func (store *Store) CreateEmployee(input fixture.CreateEmployeeInput, actor fixt
 	return result, nil
 }
 
+// UpdateEmployeeProfile persists the HR change, dependent task ownership and
+// both audit layers atomically. Name values are stored separately with a
+// one-year expiry, while the immutable event retains only field names.
+func (store *Store) UpdateEmployeeProfile(id string, input fixture.EmployeeProfileUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
+	store.writeMu.Lock()
+	defer store.writeMu.Unlock()
+
+	ctx := context.Background()
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, fmt.Errorf("begin employee profile update: %w", err)
+	}
+	defer tx.Rollback()
+
+	view, before, databaseVersion, err := store.loadEmployeeForWrite(ctx, tx, id)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	result, err := view.UpdateEmployeeProfile(id, input, actor, now)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	after, ok := view.Get(id)
+	if !ok {
+		return fixture.EmployeeOperationResult{}, fmt.Errorf("updated employee %q disappeared", id)
+	}
+	beforeDocument, err := decodeJSONDocument(before)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	afterDocument, err := decodeJSONDocument(after)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	branchChanged := jsonString(beforeDocument["branchId"]) != jsonString(afterDocument["branchId"])
+	branch, _ := fixture.EmployeeBranchByID(input.BranchID)
+
+	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, "employee_profile_update", "employee", id, actor, now); err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	if err := updateEmployee(ctx, tx, store.tenantID, id, databaseVersion, after, now); err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+
+	reassigned, err := store.reassignOpenTasks(ctx, tx, id, branch, actor, result.OperationID, now, branchChanged)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	eventID := result.OperationID + "-employee"
+	piiFields, regularFields := changedProfileFields(beforeDocument, afterDocument)
+	redactedBefore, err := redactEmployeePII(beforeDocument)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	redactedAfter, err := redactEmployeePII(afterDocument)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	expiresAt := now.UTC().AddDate(1, 0, 0)
+	if err := insertAuditEvent(ctx, tx, auditEvent{
+		EventID: eventID, OperationID: result.OperationID,
+		TenantID: store.tenantID, EntityType: "employee", EntityID: id,
+		Action: "employee_profile_updated", Actor: actor, Before: redactedBefore, After: redactedAfter,
+		Metadata: map[string]any{
+			"reason": input.Reason, "changedFields": regularFields,
+			"piiChangedFields": piiFields, "piiExpiresAt": expiresAt.Format(time.RFC3339Nano),
+			"reassignedOpenTaskCount": reassigned,
+		}, OccurredAt: now,
+	}); err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	if len(piiFields) > 0 {
+		payload, err := json.Marshal(map[string]any{
+			"before": selectEmployeePII(beforeDocument),
+			"after":  selectEmployeePII(afterDocument),
+		})
+		if err != nil {
+			return fixture.EmployeeOperationResult{}, fmt.Errorf("encode employee profile PII audit: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO audit_pii_payloads(event_id, tenant_id, payload, expires_at, created_at)
+			VALUES (?, ?, CAST(? AS JSON), ?, ?)`,
+			eventID, store.tenantID, string(payload), expiresAt, now.UTC()); err != nil {
+			return fixture.EmployeeOperationResult{}, fmt.Errorf("record employee profile PII audit: %w", err)
+		}
+	}
+	if err := completeEmployeeOperation(ctx, tx, store.tenantID, result.OperationID, now); err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return fixture.EmployeeOperationResult{}, fmt.Errorf("commit employee profile update: %w", err)
+	}
+	return result, nil
+}
+
+func (store *Store) reassignOpenTasks(ctx context.Context, tx *sql.Tx, employeeID string, branch fixture.EmployeeBranch, actor fixture.ReviewActor, operationID string, now time.Time, enabled bool) (int, error) {
+	if !enabled {
+		return 0, nil
+	}
+	rows, err := tx.QueryContext(ctx, `
+		SELECT id, version, payload::VARCHAR FROM practical_tasks
+		WHERE tenant_id = ? AND employee_id = ? AND status <> 'closed'
+		ORDER BY id`, store.tenantID, employeeID)
+	if err != nil {
+		return 0, fmt.Errorf("list open tasks for reassignment: %w", err)
+	}
+	type openTask struct {
+		id, payload string
+		version     int
+	}
+	tasks := make([]openTask, 0)
+	for rows.Next() {
+		var task openTask
+		if err := rows.Scan(&task.id, &task.version, &task.payload); err != nil {
+			rows.Close()
+			return 0, fmt.Errorf("scan open task for reassignment: %w", err)
+		}
+		tasks = append(tasks, task)
+	}
+	if err := rows.Close(); err != nil {
+		return 0, fmt.Errorf("close open task reassignment rows: %w", err)
+	}
+	if err := rows.Err(); err != nil {
+		return 0, fmt.Errorf("iterate open tasks for reassignment: %w", err)
+	}
+	reassigned := 0
+	for _, task := range tasks {
+		view, err := fixture.NewPracticalTaskStore([]byte("[" + task.payload + "]"))
+		if err != nil {
+			return 0, fmt.Errorf("build task reassignment view: %w", err)
+		}
+		if view.ReassignOpenTasks(employeeID, branch.Master, actor, now) == 0 {
+			continue
+		}
+		after, ok := view.Get(task.id)
+		if !ok {
+			return 0, fmt.Errorf("reassigned task %q disappeared", task.id)
+		}
+		if err := updateTask(ctx, tx, store.tenantID, task.version, after, now); err != nil {
+			return 0, err
+		}
+		if err := insertAuditEvent(ctx, tx, auditEvent{
+			EventID: fmt.Sprintf("%s-task-%d", operationID, reassigned+1), OperationID: operationID,
+			TenantID: store.tenantID, EntityType: "practical_task", EntityID: task.id,
+			Action: "practice_reviewer_reassigned", Actor: actor, Before: json.RawMessage(task.payload), After: after,
+			Metadata: map[string]any{"employeeId": employeeID, "reviewerId": branch.Master.ID}, OccurredAt: now,
+		}); err != nil {
+			return 0, err
+		}
+		reassigned++
+	}
+	return reassigned, nil
+}
+
+func decodeJSONDocument(raw json.RawMessage) (map[string]any, error) {
+	var document map[string]any
+	if err := json.Unmarshal(raw, &document); err != nil {
+		return nil, fmt.Errorf("decode employee profile document: %w", err)
+	}
+	return document, nil
+}
+
+func jsonString(value any) string {
+	text, _ := value.(string)
+	return text
+}
+
+func changedProfileFields(before, after map[string]any) ([]string, []string) {
+	piiSet := map[string]bool{"lastName": true, "firstName": true, "patronymic": true, "displayName": true}
+	fields := []string{"lastName", "firstName", "patronymic", "displayName", "branchId", "branchTitle", "teamId", "assignedMaster", "employmentStatus", "employmentStatusLabel", "jobTitle", "jobTitleLabel", "access", "learningAccessBlocked"}
+	piiFields := make([]string, 0)
+	regularFields := make([]string, 0)
+	for _, field := range fields {
+		left, _ := json.Marshal(before[field])
+		right, _ := json.Marshal(after[field])
+		if string(left) == string(right) {
+			continue
+		}
+		if piiSet[field] {
+			piiFields = append(piiFields, field)
+		} else {
+			regularFields = append(regularFields, field)
+		}
+	}
+	return piiFields, regularFields
+}
+
+func redactEmployeePII(document map[string]any) (json.RawMessage, error) {
+	clone := make(map[string]any, len(document))
+	for key, value := range document {
+		clone[key] = value
+	}
+	for _, field := range []string{"lastName", "firstName", "patronymic", "displayName"} {
+		delete(clone, field)
+	}
+	return json.Marshal(clone)
+}
+
+func selectEmployeePII(document map[string]any) map[string]any {
+	result := make(map[string]any)
+	for _, field := range []string{"lastName", "firstName", "patronymic", "displayName"} {
+		if value, exists := document[field]; exists {
+			result[field] = value
+		}
+	}
+	return result
+}
+
 // AssignDevelopmentPlan persists the assigned stage and its recalculated risk atomically.
 func (store *Store) AssignDevelopmentPlan(id string, input fixture.AssignDevelopmentPlanInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
 	return store.runEmployeeOperation(id, "development_plan_assignment", "development_plan_assigned", actor, now, func(view *fixture.EmployeeStore) (fixture.EmployeeOperationResult, error) {
@@ -112,6 +320,9 @@ func (store *Store) runEmployeeOperation(id, operationType, action string, actor
 	view, before, databaseVersion, err := store.loadEmployeeForWrite(ctx, tx, id)
 	if err != nil {
 		return fixture.EmployeeOperationResult{}, err
+	}
+	if (operationType == "development_plan_assignment" || operationType == "attestation_recording") && fixture.EmployeeAccessBlocked(before) {
+		return fixture.EmployeeOperationResult{}, &fixture.PracticeError{Code: "access_blocked", Message: "Развитие сотрудника заблокировано его кадровым статусом."}
 	}
 	result, err := mutate(view)
 	if err != nil {

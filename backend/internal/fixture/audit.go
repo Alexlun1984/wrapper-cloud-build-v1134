@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 )
 
 type AuditEventFilter struct {
@@ -38,7 +39,7 @@ func (store *PracticalTaskStore) ListAuditEvents(filter AuditEventFilter) ([]Aud
 	store.mu.RLock()
 	defer store.mu.RUnlock()
 
-	events := make([]AuditEvent, 0)
+	events := append([]AuditEvent(nil), store.auditEvents...)
 	for _, task := range store.tasks {
 		for index, rawEvent := range task.AuditTrail {
 			action, _ := rawEvent["type"].(string)
@@ -64,6 +65,19 @@ func (store *PracticalTaskStore) ListAuditEvents(filter AuditEventFilter) ([]Aud
 		}
 	}
 	return filterAuditEvents(events, filter), nil
+}
+
+// AppendAuditEvent records a non-task event in fixture mode.
+func (store *PracticalTaskStore) AppendAuditEvent(event AuditEvent) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if event.OccurredAt == "" {
+		event.OccurredAt = time.Now().UTC().Format(time.RFC3339Nano)
+	}
+	if event.Metadata == nil {
+		event.Metadata = map[string]any{}
+	}
+	store.auditEvents = append(store.auditEvents, event)
 }
 
 func filterAuditEvents(events []AuditEvent, filter AuditEventFilter) []AuditEvent {

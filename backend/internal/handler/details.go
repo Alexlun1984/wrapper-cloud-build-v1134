@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+
+	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
+	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 )
 
 type rawResponse struct {
@@ -25,13 +28,21 @@ type currentStageResponse struct {
 // EmployeeHandler serves a full HR employee card DTO.
 type EmployeeHandler struct {
 	Store           EmployeeRepository
+	Workflow        EmployeeWorkflow
+	Authenticator   auth.Authenticator
 	ContractVersion string
 	Source          string
 	Now             func() time.Time
 }
 
 func (h *EmployeeHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if !allowGet(w, r) {
+	if r.Method == http.MethodPatch {
+		h.updateProfile(w, r)
+		return
+	}
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", http.MethodGet+", "+http.MethodPatch)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 	employee, ok, err := h.Store.GetEmployee(r.PathValue("id"))
@@ -44,6 +55,30 @@ func (h *EmployeeHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, rawResponse{Data: employee, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
+}
+
+func (h *EmployeeHandler) updateProfile(w http.ResponseWriter, r *http.Request) {
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	var input fixture.EmployeeProfileUpdateInput
+	if err := decodeWriteBody(w, r, &input); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
+			Code: "validation_error", Message: err.Error(),
+		})
+		return
+	}
+	result, err := h.Workflow.UpdateEmployeeProfile(r.PathValue("id"), input, actor, currentTime(h.Now))
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, employeeOperationResponse{
+		Data: result,
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+	})
 }
 
 func (h *EmployeeHandler) writeInternalError(w http.ResponseWriter, r *http.Request) {

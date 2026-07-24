@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { authenticateDemoAccount } from "@/lib/auth/demoAuth";
+import { developmentRepository } from "@/lib/api/repository";
 
 const SESSION_KEY = "wrapper-demo-session-v1";
 const AuthContext = createContext(null);
@@ -11,22 +12,44 @@ export function AuthProvider({ children }) {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(SESSION_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed?.id && parsed?.role && parsed?.displayName) setUser(parsed);
+    let active = true;
+    async function restore() {
+      try {
+        const stored = window.localStorage.getItem(SESSION_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed?.id && parsed?.role && parsed?.displayName) {
+            if (parsed.role === "employee") {
+              const employee = (await developmentRepository.getEmployee(parsed.id)).data;
+              if (employee.access?.blocked || employee.learningAccessBlocked) {
+                window.localStorage.removeItem(SESSION_KEY);
+              } else if (active) {
+                setUser(parsed);
+              }
+            } else if (active) {
+              setUser(parsed);
+            }
+          }
+        }
+      } catch {
+        window.localStorage.removeItem(SESSION_KEY);
+      } finally {
+        if (active) setIsReady(true);
       }
-    } catch {
-      window.localStorage.removeItem(SESSION_KEY);
-    } finally {
-      setIsReady(true);
     }
+    restore();
+    return () => { active = false; };
   }, []);
 
-  function login(email, password) {
+  async function login(email, password) {
     const nextUser = authenticateDemoAccount(email, password);
     if (!nextUser) return null;
+    if (nextUser.role === "employee") {
+      const employee = (await developmentRepository.getEmployee(nextUser.id)).data;
+      if (employee.access?.blocked || employee.learningAccessBlocked) {
+        return { blocked: true, reason: employee.access?.reason || "Доступ сотрудника заблокирован HR." };
+      }
+    }
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(nextUser));
     setUser(nextUser);
     return nextUser;

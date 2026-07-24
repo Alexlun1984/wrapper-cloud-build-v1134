@@ -57,6 +57,38 @@ export const OperationStatus = Object.freeze({
   CONFLICT: "conflict",
 });
 
+export const EmployeeStatus = Object.freeze({
+  NEW: "new",
+  PROBATION: "probation",
+  ACTIVE: "active",
+  SUSPENDED: "suspended",
+  DISMISSED: "dismissed",
+});
+
+export const employeeProfileReferences = Object.freeze({
+  branches: Object.freeze([
+    Object.freeze({ id: "MSQ-01", title: "Филиал №1", teamId: "TEAM-MSQ-01", masterId: "MASTER-01", masterName: "Мастер-01" }),
+    Object.freeze({ id: "MSQ-02", title: "Филиал №2", teamId: "TEAM-MSQ-02", masterId: "MASTER-02", masterName: "Мастер-02" }),
+  ]),
+  statuses: Object.freeze([
+    Object.freeze({ code: EmployeeStatus.NEW, title: "Новый" }),
+    Object.freeze({ code: EmployeeStatus.PROBATION, title: "На испытательном сроке" }),
+    Object.freeze({ code: EmployeeStatus.ACTIVE, title: "Активный" }),
+    Object.freeze({ code: EmployeeStatus.SUSPENDED, title: "Приостановлен" }),
+    Object.freeze({ code: EmployeeStatus.DISMISSED, title: "Уволен" }),
+  ]),
+  jobTitles: Object.freeze([
+    Object.freeze({ code: "candidate", title: "Кандидат" }),
+    Object.freeze({ code: "trainee", title: "Стажёр" }),
+    Object.freeze({ code: "wrapper", title: "Оклейщик" }),
+    Object.freeze({ code: "senior_wrapper", title: "Старший оклейщик" }),
+    Object.freeze({ code: "master", title: "Мастер" }),
+    Object.freeze({ code: "curator", title: "Куратор" }),
+    Object.freeze({ code: "hr", title: "HR" }),
+    Object.freeze({ code: "planner", title: "Планировщик" }),
+  ]),
+});
+
 export const statusLabels = Object.freeze({
   stage: Object.freeze({
     not_started: "Не начат",
@@ -123,4 +155,10 @@ export const businessRules = Object.freeze({
   risk: Object.freeze({ failedChecksThreshold: 2, automaticFromPracticeReview: false }),
   attestation: Object.freeze({ resultRecordedByRole: UserRole.MASTER, scoreRange: Object.freeze({ minimum: 0, maximum: 100 }) }),
   coefficient: Object.freeze({ requiredAttestationStatus: AttestationStatus.PASSED, changedByRole: UserRole.HR, minimumReasonLength: 10 }),
+  employeeProfile: Object.freeze({
+    changedByRole: UserRole.HR,
+    minimumReasonLength: 10,
+    blockedStatuses: Object.freeze([EmployeeStatus.SUSPENDED, EmployeeStatus.DISMISSED]),
+    nameAuditRetentionDays: 365,
+  }),
 });

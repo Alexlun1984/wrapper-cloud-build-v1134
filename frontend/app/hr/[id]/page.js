@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmployeeProgressionClient } from "@/components/EmployeeProgressionClient";
+import { EmployeeProfileEditor } from "@/components/EmployeeProfileEditor";
 import { PracticeAssignmentClient } from "@/components/PracticeAssignmentClient";
 import { Icon } from "@/components/Icons";
 import { Progress } from "@/components/Progress";
@@ -33,9 +34,12 @@ export default async function EmployeeCardPage({ params }) {
     <main className="page">
       <div className="breadcrumb"><Link href="/hr">Сотрудники</Link><Icon name="chevron" size={14} /><span>{employee.displayName}</span></div>
       <header className="profile-header panel">
-        <div className="profile-identity"><span className="profile-avatar">{employee.displayName.slice(-2)}</span><div><span className="eyebrow">{employee.id} · {employee.branchId}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatus} · {employee.jobTitle}</p></div></div>
+        <div className="profile-identity"><span className="profile-avatar">{employee.displayName.slice(-2)}</span><div><span className="eyebrow">{employee.id} · {employee.branchTitle ?? employee.branchId}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p></div></div>
         <div className="profile-status"><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill><span>Обновлено {formatDateTime(employee.updatedAt)}</span></div>
       </header>
+
+      {employee.access?.blocked && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
+      <EmployeeProfileEditor employee={employee} />
 
       <div className="profile-grid">
         <div className="profile-main">

@@ -136,13 +136,13 @@ func writePracticeError(w http.ResponseWriter, r *http.Request, contractVersion,
 		case "unauthorized":
 			status = http.StatusUnauthorized
 			w.Header().Set("WWW-Authenticate", "Bearer")
-		case "forbidden":
+		case "forbidden", "access_blocked":
 			status = http.StatusForbidden
 		case "not_found":
 			status = http.StatusNotFound
 		case "validation_error":
 			status = http.StatusUnprocessableEntity
-		case "version_conflict", "already_exists":
+		case "version_conflict", "already_exists", "stage_in_use":
 			status = http.StatusConflict
 		}
 	}

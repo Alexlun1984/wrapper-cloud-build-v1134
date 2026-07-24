@@ -165,6 +165,59 @@ test("HR создаёт сотрудника, назначает этап и п�
   }, hr), (error) => error.code === "version_conflict");
 });
 
+test("HR редактирует анкету, переносит открытые задания и создаёт аудит", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const before = (await repository.getEmployee("EMP-TEST-002")).data;
+  const openTask = repository.state.practicalTasks.find((item) => item.employee.id === before.id && item.status !== "closed");
+  const closedTask = repository.state.practicalTasks.find((item) => item.employee.id === before.id && item.status === "closed");
+  openTask.assignedReviewer = { id: "MASTER-01", role: "master", displayName: "Мастер-01" };
+  const closedReviewer = closedTask.assignedReviewer.id;
+  const result = (await repository.updateEmployeeProfile(before.id, {
+    lastName: "Петров", firstName: "Пётр", patronymic: "Иванович",
+    branchId: "MSQ-02", employmentStatus: "suspended", jobTitle: "senior_wrapper",
+    reason: "Согласованный перевод сотрудника", expectedVersion: before.version,
+  }, hr)).data;
+
+  const employee = (await repository.getEmployee(before.id)).data;
+  assert.equal(result.accessBlocked, true);
+  assert.equal(employee.displayName, "Петров Пётр Иванович");
+  assert.equal(employee.teamId, "TEAM-MSQ-02");
+  assert.equal(openTask.assignedReviewer.id, "MASTER-02");
+  assert.equal(closedTask.assignedReviewer.id, closedReviewer);
+  await assert.rejects(repository.getMyDevelopment(before.id), (error) => error.code === "access_blocked");
+  const audit = await repository.getAuditEvents({ action: "employee_profile_updated" }, hr);
+  assert.equal(audit.data.total, 1);
+  assert.equal(audit.data.items[0].metadata.reassignedOpenTaskCount, 1);
+  assert.ok(audit.data.items[0].metadata.piiExpiresAt);
+});
+
+test("HR выполняет CRUD этапов, а используемый этап защищён от архивирования", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const initial = await repository.getStages();
+  assert.equal(initial.data.total, 5);
+  const created = (await repository.createStage({
+    id: "STAGE-PRO", code: "PRO", title: "Профессиональный уровень",
+    description: "Сложные элементы.", position: 6, durationDays: 30,
+    reason: "Согласованное добавление этапа",
+  }, hr)).data;
+  const updated = (await repository.updateStage(created.entityId, {
+    title: "Профессиональный уровень оклейщика", description: "Сложные элементы и самостоятельная работа.",
+    position: 6, durationDays: 45, status: "active",
+    reason: "Уточнение содержания этапа", expectedVersion: created.version,
+  }, hr)).data;
+  const archived = (await repository.archiveStage(created.entityId, {
+    reason: "Этап заменён новой программой", expectedVersion: updated.version,
+  }, hr)).data;
+  assert.equal(archived.archived, true);
+  assert.equal((await repository.getStages()).data.total, 5);
+  assert.equal((await repository.getStages({ includeArchived: true })).data.total, 6);
+  await assert.rejects(repository.archiveStage("STAGE-ONBOARDING", {
+    reason: "Попытка удалить используемый этап", expectedVersion: 1,
+  }, hr), (error) => error.code === "stage_in_use");
+  const audit = await repository.getAuditEvents({ entityType: "development_stage" }, hr);
+  assert.equal(audit.data.total, 3);
+});
+
 test("мастер назначает практику, сотрудник отправляет неизменяемую попытку", async () => {
   const repository = new MockDevelopmentRepository({ latencyMs: 0 });
   const assignment = (await repository.assignPracticalTask("EMP-TEST-001", {

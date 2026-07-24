@@ -13,6 +13,11 @@ const actionLabels = Object.freeze({
   development_plan_assigned: "План назначен",
   attestation_recorded: "Аттестация зафиксирована",
   coefficient_changed: "Коэффициент изменён",
+  employee_profile_updated: "Анкета сотрудника изменена",
+  practice_reviewer_reassigned: "Проверяющий переназначен",
+  stage_created: "Этап создан",
+  stage_updated: "Этап изменён",
+  stage_archived: "Этап архивирован",
 });
 
 function metadataLabel(metadata) {
@@ -21,6 +26,8 @@ function metadataLabel(metadata) {
   if (metadata.score !== undefined) parts.push(`оценка: ${metadata.score}`);
   if (metadata.version !== undefined) parts.push(`версия: ${metadata.version}`);
   if (metadata.evidenceCount !== undefined) parts.push(`файлов: ${metadata.evidenceCount}`);
+  if (metadata.reassignedOpenTaskCount !== undefined) parts.push(`переназначено заданий: ${metadata.reassignedOpenTaskCount}`);
+  if (metadata.reason) parts.push(`основание: ${metadata.reason}`);
   return parts.join(" · ") || "Дополнительные поля отсутствуют";
 }
 

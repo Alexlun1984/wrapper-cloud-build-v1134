@@ -5,23 +5,25 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
 import { toErrorMessage } from "@/lib/api/errors";
+import { employeeProfileReferences } from "@/lib/api/statuses";
 
 const initialForm = {
   id: "",
   displayName: "",
   branchId: "MSQ-01",
-  employmentStatus: "стажёр",
-  jobTitle: "оклейщик",
+  employmentStatus: "probation",
+  jobTitle: "wrapper",
   initialCoefficient: "0",
   planId: "WRAPPER-BASE",
   planTitle: "Базовая программа развития оклейщика",
+  stageId: "STAGE-ONBOARDING",
   stageTitle: "Организационный онбординг",
   plannedEndDate: "",
   position: "1",
   total: "5",
 };
 
-export function EmployeeOnboardingClient() {
+export function EmployeeOnboardingClient({ stages = [] }) {
   const router = useRouter();
   const [form, setForm] = useState(initialForm);
   const [state, setState] = useState({ status: "idle", error: "", employeeId: "" });
@@ -47,6 +49,7 @@ export function EmployeeOnboardingClient() {
       await developmentRepository.assignDevelopmentPlan(employeeId, {
         planId: form.planId.trim(),
         planTitle: form.planTitle.trim(),
+        stageId: form.stageId,
         stageTitle: form.stageTitle.trim(),
         plannedEndDate: form.plannedEndDate,
         position: Number(form.position),
@@ -75,18 +78,19 @@ export function EmployeeOnboardingClient() {
             <input required value={form.displayName} onChange={(event) => update("displayName", event.target.value)} />
           </Field>
           <Field label="Филиал *">
-            <input required value={form.branchId} onChange={(event) => update("branchId", event.target.value)} />
+            <select value={form.branchId} onChange={(event) => update("branchId", event.target.value)}>
+              {employeeProfileReferences.branches.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </select>
           </Field>
           <Field label="Статус *">
             <select value={form.employmentStatus} onChange={(event) => update("employmentStatus", event.target.value)}>
-              <option value="кандидат">Кандидат</option>
-              <option value="студент">Студент</option>
-              <option value="стажёр">Стажёр</option>
-              <option value="сотрудник">Сотрудник</option>
+              {employeeProfileReferences.statuses.map((item) => <option key={item.code} value={item.code}>{item.title}</option>)}
             </select>
           </Field>
           <Field label="Должность *">
-            <input required value={form.jobTitle} onChange={(event) => update("jobTitle", event.target.value)} />
+            <select value={form.jobTitle} onChange={(event) => update("jobTitle", event.target.value)}>
+              {employeeProfileReferences.jobTitles.map((item) => <option key={item.code} value={item.code}>{item.title}</option>)}
+            </select>
           </Field>
           <Field label="Начальный коэффициент *" hint="От 0 до 10">
             <input required type="number" min="0" max="10" step="0.01" value={form.initialCoefficient} onChange={(event) => update("initialCoefficient", event.target.value)} />
@@ -106,7 +110,22 @@ export function EmployeeOnboardingClient() {
             <input required value={form.planTitle} onChange={(event) => update("planTitle", event.target.value)} />
           </Field>
           <Field label="Название этапа *">
-            <input required value={form.stageTitle} onChange={(event) => update("stageTitle", event.target.value)} />
+            <select
+              required
+              value={form.stageId}
+              onChange={(event) => {
+                const stage = stages.find((item) => item.id === event.target.value);
+                setForm((current) => ({
+                  ...current,
+                  stageId: event.target.value,
+                  stageTitle: stage?.title ?? "",
+                  position: String(stage?.position ?? current.position),
+                  total: String(stages.length || current.total),
+                }));
+              }}
+            >
+              {stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.position}. {stage.title}</option>)}
+            </select>
           </Field>
           <Field label="Плановая дата *" hint="Просроченная дата сразу создаст сигнал риска">
             <input required type="date" value={form.plannedEndDate} onChange={(event) => update("plannedEndDate", event.target.value)} />

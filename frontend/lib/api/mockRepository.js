@@ -11,6 +11,7 @@ import {
   StageStatus,
   UserRole,
   businessRules,
+  employeeProfileReferences,
   statusLabels,
 } from "./statuses.js";
 
@@ -93,6 +94,40 @@ function assertAssignedReviewer(task, actor) {
   }
 }
 
+/** @param {any} employee */
+function assertEmployeeAccess(employee) {
+  if (employee.access?.blocked || businessRules.employeeProfile.blockedStatuses.includes(employee.employmentStatus)) {
+    throw new RepositoryError(
+      "access_blocked",
+      employee.access?.reason || "Доступ сотрудника заблокирован его кадровым статусом.",
+      403,
+      { employeeId: employee.id, employmentStatus: employee.employmentStatus },
+    );
+  }
+}
+
+function assertHR(actor, message = "Операция доступна только HR.") {
+  if (actor.role !== UserRole.HR) {
+    throw new RepositoryError(ErrorCode.FORBIDDEN, message, 403);
+  }
+}
+
+function validateStageFields(input) {
+  if (!input.title.trim() || input.title.trim().length > 200) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Название этапа обязательно и не должно превышать 200 символов.", 422);
+  }
+  if (input.description.trim().length > 2000) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Описание этапа не должно превышать 2000 символов.", 422);
+  }
+  if (!Number.isInteger(input.position) || input.position < 1 || input.position > 1000
+    || !Number.isInteger(input.durationDays) || input.durationDays < 1 || input.durationDays > 3650) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте позицию и длительность этапа.", 422);
+  }
+  if (input.reason.trim().length < 10 || input.reason.trim().length > 1000) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+  }
+}
+
 export class MockDevelopmentRepository {
   /** @param {{ latencyMs?: number }=} options */
   constructor(options = {}) {
@@ -152,6 +187,119 @@ export class MockDevelopmentRepository {
     const employee = this.state.employees.find((item) => item.id === id);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { id });
     return envelope(employee);
+  }
+
+  /** @param {{ includeArchived?: boolean }=} filters */
+  async getStages(filters = {}) {
+    await this.pause();
+    const items = this.state.stages
+      .filter((stage) => filters.includeArchived || stage.status !== "archived")
+      .sort((left, right) => left.position - right.position || left.id.localeCompare(right.id));
+    return envelope({ items, total: items.length });
+  }
+
+  /** @param {string} id */
+  async getStage(id) {
+    await this.pause();
+    const stage = this.state.stages.find((item) => item.id === id);
+    if (!stage) throw new RepositoryError(ErrorCode.NOT_FOUND, "Этап не найден.", 404, { id });
+    return envelope(stage);
+  }
+
+  /**
+   * @param {import("./contracts.js").StageCreateInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async createStage(input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Создавать этапы может только HR.");
+    const id = input.id.trim().toUpperCase();
+    const code = input.code.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,63}$/.test(id) || !code) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте ID и код этапа.", 422);
+    }
+    if (this.state.stages.some((stage) => stage.id === id || stage.code.toLowerCase() === code.toLowerCase())) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Этап с таким ID или кодом уже существует.", 409);
+    }
+    validateStageFields(input);
+    const timestamp = now();
+    const stage = {
+      id, code, title: input.title.trim(), description: input.description.trim(),
+      position: input.position, durationDays: input.durationDays, status: "active",
+      version: 1, createdAt: timestamp, updatedAt: timestamp,
+    };
+    this.state.stages.push(stage);
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-stage`, operationId, entityType: "development_stage",
+      entityId: id, action: "stage_created", actor: clone(actor), occurredAt: timestamp,
+      metadata: { reason: input.reason.trim(), after: clone(stage) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: 1 });
+  }
+
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").StageUpdateInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async updateStage(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Редактировать этапы может только HR.");
+    const stage = this.state.stages.find((item) => item.id === id);
+    if (!stage) throw new RepositoryError(ErrorCode.NOT_FOUND, "Этап не найден.", 404, { id });
+    assertVersion(stage, input.expectedVersion);
+    if (stage.status === "archived") throw new RepositoryError(ErrorCode.CONFLICT, "Архивный этап нельзя редактировать.", 409);
+    if (!["active", "inactive"].includes(input.status)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Статус этапа должен быть active или inactive.", 422);
+    }
+    validateStageFields(input);
+    const before = clone(stage);
+    Object.assign(stage, {
+      title: input.title.trim(), description: input.description.trim(), position: input.position,
+      durationDays: input.durationDays, status: input.status, updatedAt: now(),
+    });
+    if (["title", "description", "position", "durationDays", "status"].every((field) => JSON.stringify(before[field]) === JSON.stringify(stage[field]))) {
+      Object.assign(stage, before);
+      throw new RepositoryError(ErrorCode.VALIDATION, "В этапе нет изменений для сохранения.", 422);
+    }
+    stage.version += 1;
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-stage`, operationId, entityType: "development_stage",
+      entityId: id, action: "stage_updated", actor: clone(actor), occurredAt: stage.updatedAt,
+      metadata: { reason: input.reason.trim(), before, after: clone(stage) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: stage.version });
+  }
+
+  /**
+   * @param {string} id
+   * @param {{ reason: string, expectedVersion: number }} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async archiveStage(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Архивировать этапы может только HR.");
+    const stage = this.state.stages.find((item) => item.id === id);
+    if (!stage) throw new RepositoryError(ErrorCode.NOT_FOUND, "Этап не найден.", 404, { id });
+    assertVersion(stage, input.expectedVersion);
+    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание архивирования не короче 10 символов.", 422);
+    if (this.state.employees.some((employee) => employee.stage?.id === id || employee.stage?.title === stage.title)) {
+      throw new RepositoryError("stage_in_use", "Этап используется в карточках сотрудников и не может быть архивирован.", 409);
+    }
+    if (stage.status === "archived") throw new RepositoryError(ErrorCode.CONFLICT, "Этап уже находится в архиве.", 409);
+    const before = clone(stage);
+    stage.status = "archived";
+    stage.version += 1;
+    stage.updatedAt = now();
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-stage`, operationId, entityType: "development_stage",
+      entityId: id, action: "stage_archived", actor: clone(actor), occurredAt: stage.updatedAt,
+      metadata: { reason: input.reason.trim(), before, after: clone(stage) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: stage.version, archived: true });
   }
 
   /**
@@ -217,6 +365,96 @@ export class MockDevelopmentRepository {
 
   /**
    * @param {string} employeeId
+   * @param {import("./contracts.js").EmployeeProfileUpdateInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async updateEmployeeProfile(employeeId, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    if (actor.role !== businessRules.employeeProfile.changedByRole) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Редактировать анкету сотрудника может только HR.", 403);
+    }
+    employee.version ??= 1;
+    assertVersion(employee, input.expectedVersion);
+    const lastName = input.lastName.trim();
+    const firstName = input.firstName.trim();
+    const patronymic = input.patronymic.trim();
+    const reason = input.reason.trim();
+    if (!lastName || !firstName || lastName.length > 100 || firstName.length > 100 || patronymic.length > 100) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Фамилия и имя обязательны; длина каждого поля — до 100 символов.", 422);
+    }
+    if (reason.length < businessRules.employeeProfile.minimumReasonLength) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание изменения не короче 10 символов.", 422);
+    }
+    const branch = employeeProfileReferences.branches.find((item) => item.id === input.branchId);
+    const status = employeeProfileReferences.statuses.find((item) => item.code === input.employmentStatus);
+    const job = employeeProfileReferences.jobTitles.find((item) => item.code === input.jobTitle);
+    if (!branch || !status || !job) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Выбран неизвестный филиал, статус или должность.", 422);
+    }
+    const before = clone(employee);
+    const branchChanged = employee.branchId !== branch.id;
+    const displayName = [lastName, firstName, patronymic].filter(Boolean).join(" ");
+    Object.assign(employee, {
+      lastName, firstName, patronymic, displayName,
+      branchId: branch.id, branchTitle: branch.title, teamId: branch.teamId,
+      assignedMaster: { id: branch.masterId, role: UserRole.MASTER, displayName: branch.masterName },
+      employmentStatus: status.code, employmentStatusLabel: status.title,
+      jobTitle: job.code, jobTitleLabel: job.title,
+    });
+    const blocked = businessRules.employeeProfile.blockedStatuses.includes(status.code);
+    employee.access = {
+      blocked,
+      reason: status.code === "suspended" ? "Доступ приостановлен HR." : status.code === "dismissed" ? "Сотрудник уволен." : "",
+      updatedAt: now(),
+    };
+    employee.learningAccessBlocked = blocked;
+    employee.practice.operationsBlocked = blocked;
+    employee.version += 1;
+    employee.updatedAt = now();
+
+    let reassigned = 0;
+    if (branchChanged) {
+      for (const task of this.state.practicalTasks) {
+        if (task.employee.id !== employeeId || task.status === PracticeStatus.CLOSED || task.assignedReviewer.id === branch.masterId) continue;
+        const previousReviewerId = task.assignedReviewer.id;
+        task.assignedReviewer = { id: branch.masterId, role: UserRole.MASTER, displayName: branch.masterName };
+        task.version += 1;
+        task.auditTrail.push({
+          type: "practice_reviewer_reassigned", actorId: actor.id, actorRole: actor.role,
+          previousReviewerId, reviewerId: branch.masterId, version: task.version, at: now(),
+        });
+        reassigned += 1;
+      }
+    }
+    const piiFields = ["lastName", "firstName", "patronymic", "displayName"].filter((field) => JSON.stringify(before[field]) !== JSON.stringify(employee[field]));
+    const changedFields = ["branchId", "teamId", "assignedMaster", "employmentStatus", "jobTitle", "access"]
+      .filter((field) => JSON.stringify(before[field]) !== JSON.stringify(employee[field]));
+    this.state.employeeAuditEvents.push({
+      eventId: `${nextOperationId()}-employee`,
+      operationId: `employee-profile-${employee.version}`,
+      entityType: "employee",
+      entityId: employee.id,
+      action: "employee_profile_updated",
+      actor: clone(actor),
+      occurredAt: employee.updatedAt,
+      metadata: {
+        reason, changedFields, piiChangedFields: piiFields,
+        piiExpiresAt: new Date(Date.now() + businessRules.employeeProfile.nameAuditRetentionDays * 86400000).toISOString(),
+        piiChanges: { before: Object.fromEntries(piiFields.map((field) => [field, before[field]])), after: Object.fromEntries(piiFields.map((field) => [field, employee[field]])) },
+        reassignedOpenTaskCount: reassigned,
+      },
+    });
+    return envelope({
+      operationId: `employee-profile-${employee.version}`, status: "completed", entityId: employee.id,
+      version: employee.version, employmentStatus: employee.employmentStatus, branchId: employee.branchId,
+      teamId: employee.teamId, masterId: employee.assignedMaster.id, accessBlocked: blocked,
+    });
+  }
+
+  /**
+   * @param {string} employeeId
    * @param {import("./contracts.js").AssignDevelopmentPlanInput} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
@@ -224,6 +462,7 @@ export class MockDevelopmentRepository {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    assertEmployeeAccess(employee);
     if (actor.role !== UserRole.HR) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Назначать программу развития может только HR.", 403);
     }
@@ -245,6 +484,7 @@ export class MockDevelopmentRepository {
       assignedBy: actor.id, assignedAt: now(), version: 1,
     };
     employee.stage = {
+      id: input.stageId ?? "",
       title: input.stageTitle.trim(),
       status: isOverdue ? StageStatus.OVERDUE : StageStatus.IN_PROGRESS,
       statusLabel: isOverdue ? statusLabels.stage[StageStatus.OVERDUE] : statusLabels.stage[StageStatus.IN_PROGRESS],
@@ -283,6 +523,7 @@ export class MockDevelopmentRepository {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    assertEmployeeAccess(employee);
     if (actor.role !== UserRole.MASTER) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Назначать практику может только мастер.", 403);
     }
@@ -342,6 +583,7 @@ export class MockDevelopmentRepository {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Траектория сотрудника не найдена.", 404, { employeeId });
+    assertEmployeeAccess(employee);
     const tasks = this.state.practicalTasks
       .filter((item) => item.employee.id === employeeId)
       .sort((left, right) => right.attemptNumber - left.attemptNumber);
@@ -405,7 +647,7 @@ export class MockDevelopmentRepository {
       },
       occurredAt: event.at,
       metadata: Object.fromEntries(Object.entries(event).filter(([key]) => !["type", "actorId", "actorRole", "actorName", "at"].includes(key))),
-    })));
+    }))).concat(this.state.employeeAuditEvents);
     const query = filters.query?.trim().toLowerCase() ?? "";
     const items = events
       .filter((event) => !filters.action || event.action === filters.action)
@@ -425,6 +667,8 @@ export class MockDevelopmentRepository {
     await this.pause();
     const task = this.state.practicalTasks.find((item) => item.id === id);
     if (!task) throw new RepositoryError(ErrorCode.NOT_FOUND, "Практическое задание не найдено.", 404, { id });
+    const employee = this.state.employees.find((item) => item.id === task.employee.id);
+    if (employee) assertEmployeeAccess(employee);
     assertVersion(task, input.expectedVersion);
     if (![PracticeStatus.ASSIGNED, PracticeStatus.IN_PROGRESS].includes(task.status)) {
       throw new RepositoryError(ErrorCode.CONFLICT, "Попытка уже отправлена и не может быть изменена.", 409);
@@ -450,7 +694,6 @@ export class MockDevelopmentRepository {
     task.statusLabel = statusLabels.practice[PracticeStatus.AWAITING_REVIEW];
     task.version += 1;
     task.auditTrail.push({ type: "submission_created", actorId: task.employee.id, at: submittedAt });
-    const employee = this.state.employees.find((item) => item.id === task.employee.id);
     if (employee) {
       employee.practice.status = PracticeStatus.AWAITING_REVIEW;
       employee.practice.statusLabel = statusLabels.practice[PracticeStatus.AWAITING_REVIEW];
@@ -470,6 +713,8 @@ export class MockDevelopmentRepository {
     await this.pause();
     const task = this.state.practicalTasks.find((item) => item.id === id);
     if (!task) throw new RepositoryError(ErrorCode.NOT_FOUND, "Практическое задание не найдено.", 404, { id });
+    const employee = this.state.employees.find((item) => item.id === task.employee.id);
+    if (employee) assertEmployeeAccess(employee);
     assertAssignedReviewer(task, actor);
     assertVersion(task, input.expectedVersion);
     if (task.status !== PracticeStatus.AWAITING_REVIEW || task.currentReview || task.assessments.length > 0) {
@@ -535,7 +780,6 @@ export class MockDevelopmentRepository {
       at: updatedAt,
     });
 
-    const employee = this.state.employees.find((item) => item.id === task.employee.id);
     if (employee) {
       employee.practice.status = PracticeStatus.CLOSED;
       employee.practice.statusLabel = statusLabels.practice[PracticeStatus.CLOSED];
@@ -579,6 +823,7 @@ export class MockDevelopmentRepository {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    assertEmployeeAccess(employee);
     if (actor.role !== businessRules.attestation.resultRecordedByRole) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Результат аттестации фиксирует мастер.", 403, { role: actor.role });
     }

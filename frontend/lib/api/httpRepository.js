@@ -85,10 +85,48 @@ export class HttpDevelopmentRepository {
     return this.request(`/employees/${encodeURIComponent(id)}`);
   }
 
+  /** @param {{ includeArchived?: boolean }=} filters */
+  getStages(filters = {}) {
+    const suffix = filters.includeArchived ? "?includeArchived=true" : "";
+    return this.request(`/stages${suffix}`);
+  }
+
+  /** @param {string} id */
+  getStage(id) {
+    return this.request(`/stages/${encodeURIComponent(id)}`);
+  }
+
+  /** @param {import("./contracts.js").StageCreateInput} input */
+  createStage(input) {
+    return this.request("/stages", { method: "POST", body: input, apiToken: this.hrApiToken });
+  }
+
+  /** @param {string} id @param {import("./contracts.js").StageUpdateInput} input */
+  updateStage(id, input) {
+    return this.request(`/stages/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
+  }
+
+  /** @param {string} id @param {{ reason: string, expectedVersion: number }} input */
+  archiveStage(id, input) {
+    return this.request(`/stages/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.hrApiToken });
+  }
+
   /** @param {import("./contracts.js").CreateEmployeeInput} input */
   createEmployee(input) {
     return this.request("/employees", {
       method: "POST",
+      body: input,
+      apiToken: this.hrApiToken,
+    });
+  }
+
+  /**
+   * @param {string} employeeId
+   * @param {import("./contracts.js").EmployeeProfileUpdateInput} input
+   */
+  updateEmployeeProfile(employeeId, input) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}`, {
+      method: "PATCH",
       body: input,
       apiToken: this.hrApiToken,
     });
