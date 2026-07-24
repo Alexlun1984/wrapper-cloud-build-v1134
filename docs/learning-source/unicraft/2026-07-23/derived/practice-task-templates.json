@@ -1,0 +1,578 @@
+{
+  "version": "learning-derived-2026-07-24-v1",
+  "generatedAt": "2026-07-24T09:41:35+03:00",
+  "sourceVersion": "unicraft-2026-07-23",
+  "items": [
+    {
+      "id": "PTT-001",
+      "code": "trial_day_1_reflection",
+      "title": "Итоги первого дня тестового периода",
+      "taskType": "reflection",
+      "checkpoint": "trial_day_1",
+      "sourcePrompt": "Зафиксируйте выводы по первому дню тестового периода",
+      "responsibleRoles": [
+        "employee",
+        "curator"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "06-practical-trial:002",
+      "sourceCourseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "sourceCourseTitle": "Апробация технологии оклейки на практике",
+      "sourceState": "nextlesson",
+      "sourceAvailability": "available_in_source_session",
+      "extractionStatus": "partially_structured_from_available_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-002",
+      "code": "trial_day_2_reflection",
+      "title": "Итоги второго дня тестового периода",
+      "taskType": "reflection",
+      "checkpoint": "trial_day_2",
+      "sourcePrompt": "Зафиксируйте выводы по второму дню тестового периода",
+      "responsibleRoles": [
+        "employee",
+        "curator"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "06-practical-trial:004",
+      "sourceCourseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "sourceCourseTitle": "Апробация технологии оклейки на практике",
+      "sourceState": "blockedlesson",
+      "sourceAvailability": "blocked_by_course_progress",
+      "extractionStatus": "metadata_only_blocked_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-003",
+      "code": "trial_day_3_reflection",
+      "title": "Итоги третьего дня тестового периода",
+      "taskType": "reflection",
+      "checkpoint": "trial_day_3",
+      "sourcePrompt": "Зафиксируйте выводы по третьему дню тестового периода",
+      "responsibleRoles": [
+        "employee",
+        "curator"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "06-practical-trial:006",
+      "sourceCourseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "sourceCourseTitle": "Апробация технологии оклейки на практике",
+      "sourceState": "blockedlesson",
+      "sourceAvailability": "blocked_by_course_progress",
+      "extractionStatus": "metadata_only_blocked_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-004",
+      "code": "trial_day_4_reflection",
+      "title": "Итоги четвёртого дня тестового периода",
+      "taskType": "reflection",
+      "checkpoint": "trial_day_4",
+      "sourcePrompt": "Зафиксируйте выводы по четвертому дню тестового периода",
+      "responsibleRoles": [
+        "employee",
+        "curator"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "06-practical-trial:008",
+      "sourceCourseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "sourceCourseTitle": "Апробация технологии оклейки на практике",
+      "sourceState": "blockedlesson",
+      "sourceAvailability": "blocked_by_course_progress",
+      "extractionStatus": "metadata_only_blocked_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-005",
+      "code": "trial_day_5_reflection",
+      "title": "Итоги пятого дня тестового периода",
+      "taskType": "reflection",
+      "checkpoint": "trial_day_5",
+      "sourcePrompt": "Зафиксируйте выводы по пятому дню тестового периода",
+      "responsibleRoles": [
+        "employee",
+        "curator"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "06-practical-trial:010",
+      "sourceCourseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "sourceCourseTitle": "Апробация технологии оклейки на практике",
+      "sourceState": "blockedlesson",
+      "sourceAvailability": "blocked_by_course_progress",
+      "extractionStatus": "metadata_only_blocked_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-006",
+      "code": "trial_exam_reflection",
+      "title": "Итоги экзаменационного дня тестового периода",
+      "taskType": "reflection",
+      "checkpoint": "trial_exam",
+      "sourcePrompt": "Зафиксируйте итоговые выводы по экзаменационному дню тестового периода",
+      "responsibleRoles": [
+        "employee",
+        "master",
+        "curator"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "06-practical-trial:012",
+      "sourceCourseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "sourceCourseTitle": "Апробация технологии оклейки на практике",
+      "sourceState": "blockedlesson",
+      "sourceAvailability": "blocked_by_course_progress",
+      "extractionStatus": "metadata_only_blocked_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-007",
+      "code": "probation_day_1_reflection",
+      "title": "Итоги первого рабочего дня",
+      "taskType": "reflection",
+      "checkpoint": "probation_day_1",
+      "sourcePrompt": "Зафиксируйте выводы по первому рабочему дню",
+      "responsibleRoles": [
+        "employee",
+        "curator"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "08-probation:002",
+      "sourceCourseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "sourceCourseTitle": "Испытательный срок",
+      "sourceState": "nextlesson",
+      "sourceAvailability": "available_in_source_session",
+      "extractionStatus": "partially_structured_from_available_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-008",
+      "code": "probation_day_2_reflection",
+      "title": "Итоги второго рабочего дня",
+      "taskType": "reflection",
+      "checkpoint": "probation_day_2",
+      "sourcePrompt": "Зафиксируйте выводы по второму рабочему дню",
+      "responsibleRoles": [
+        "employee",
+        "curator"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "08-probation:004",
+      "sourceCourseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "sourceCourseTitle": "Испытательный срок",
+      "sourceState": "nextlesson",
+      "sourceAvailability": "available_in_source_session",
+      "extractionStatus": "partially_structured_from_available_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-009",
+      "code": "probation_day_14_plan_link",
+      "title": "Проверка ссылки на индивидуальный план развития",
+      "taskType": "link_verification",
+      "checkpoint": "probation_day_14",
+      "sourcePrompt": "Проверьте функционирование ссылки на ваш ИП",
+      "responsibleRoles": [
+        "employee",
+        "hr"
+      ],
+      "requiredFields": [
+        {
+          "code": "developmentPlanUrl",
+          "type": "url",
+          "required": true
+        },
+        {
+          "code": "employeeComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "08-probation:007",
+      "sourceCourseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "sourceCourseTitle": "Испытательный срок",
+      "sourceState": "nextlesson",
+      "sourceAvailability": "available_in_source_session",
+      "extractionStatus": "partially_structured_from_available_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-010",
+      "code": "probation_day_16_attestation_reflection",
+      "title": "Итоги практической аттестации шестнадцатого рабочего дня",
+      "taskType": "reflection",
+      "checkpoint": "probation_day_16",
+      "sourcePrompt": "Зафиксируйте выводы по шестнадцатому рабочему дню",
+      "responsibleRoles": [
+        "employee",
+        "master",
+        "evaluator"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": false,
+        "allowedMediaTypes": [],
+        "maximumFiles": 0,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [
+        {
+          "order": 1,
+          "title": "Мастер-класс по полной оклейке капота",
+          "plannedMinutes": 60
+        },
+        {
+          "order": 2,
+          "title": "Самостоятельная полная оклейка капота",
+          "plannedMinutes": 150
+        },
+        {
+          "order": 3,
+          "title": "Проверка результата и разбор дефектов",
+          "plannedMinutes": 30
+        },
+        {
+          "order": 4,
+          "title": "Повторная попытка при отдельном решении ответственного",
+          "plannedMinutes": 150,
+          "conditional": true
+        },
+        {
+          "order": 5,
+          "title": "Повторная проверка и обратная связь",
+          "plannedMinutes": 20,
+          "conditional": true
+        },
+        {
+          "order": 6,
+          "title": "Итоговый разбор с куратором",
+          "plannedMinutes": 10
+        }
+      ],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "08-probation:009",
+      "sourceCourseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "sourceCourseTitle": "Испытательный срок",
+      "sourceState": "nextlesson",
+      "sourceAvailability": "available_in_source_session",
+      "extractionStatus": "partially_structured_from_available_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "PTT-011",
+      "code": "staff_chatbot_interaction_evidence",
+      "title": "Пример взаимодействия с рабочим чат-ботом",
+      "taskType": "evidence_and_open_response",
+      "checkpoint": "staff_tools_orientation",
+      "sourcePrompt": "Прикрепите пример взаимодействия с чат-ботом и дайте ответы на предложенные вопросы",
+      "responsibleRoles": [
+        "employee",
+        "master"
+      ],
+      "requiredFields": [
+        {
+          "code": "employeeReflection",
+          "type": "text",
+          "required": true
+        },
+        {
+          "code": "questions",
+          "type": "text",
+          "required": false
+        },
+        {
+          "code": "responsibleComment",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "evidencePolicy": {
+        "mediaRequired": true,
+        "allowedMediaTypes": [
+          "image"
+        ],
+        "maximumFiles": 5,
+        "requiresCustomerConfirmation": true
+      },
+      "steps": [],
+      "completionPolicy": {
+        "automaticCompletion": false,
+        "requiresResponsibleConfirmation": true,
+        "createsNextAttemptAutomatically": false
+      },
+      "sourceMaterialKey": "13-staff-specialist-work:002",
+      "sourceCourseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "sourceCourseTitle": "Особенности работы штатного специалиста по оклейке",
+      "sourceState": "blockedlesson",
+      "sourceAvailability": "blocked_by_course_progress",
+      "extractionStatus": "metadata_only_blocked_source",
+      "implementationStatus": "draft_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    }
+  ]
+}

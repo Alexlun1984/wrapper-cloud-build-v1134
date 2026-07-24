@@ -1,0 +1,4794 @@
+{
+  "version": "learning-derived-2026-07-24-v1",
+  "sourceVersion": "unicraft-2026-07-23",
+  "generatedAt": "2026-07-24T09:41:35+03:00",
+  "courses": [
+    {
+      "id": "cf3e1c68-1bf8-4dde-98df-e7f9d1a22d02",
+      "slug": "01-introduction",
+      "title": "Введение",
+      "summary": "Знакомство с вводной информацией по курсу и организацией.",
+      "order": 1,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/cf3e1c68-1bf8-4dde-98df-e7f9d1a22d02"
+    },
+    {
+      "id": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "slug": "02-work-organization",
+      "title": "Организация работы оклейщика",
+      "summary": "Ежедневная работа оклейщика, производственные обязанности и организация труда.",
+      "order": 2,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72"
+    },
+    {
+      "id": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "slug": "03-tools",
+      "title": "Рабочие инструменты оклейщика",
+      "summary": "Инструменты и приспособления, используемые оклейщиком.",
+      "order": 3,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/df2d0673-2100-4969-970e-cff357d3f0b6"
+    },
+    {
+      "id": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "slug": "04-safety",
+      "title": "Техника безопасности на производстве",
+      "summary": "Безопасное выполнение трудовых обязанностей на производстве.",
+      "order": 4,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/c361d4e7-b760-46e0-98f3-278049242fc4"
+    },
+    {
+      "id": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "slug": "05-quality-standards",
+      "title": "Стандарты в сфере оклейки",
+      "summary": "Стандарты оклейки, дефекты и допуски по качеству.",
+      "order": 5,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/730870aa-567c-452b-b926-7a6f4c82e104"
+    },
+    {
+      "id": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "slug": "06-practical-trial",
+      "title": "Апробация технологии оклейки на практике",
+      "summary": "Практическая отработка знаний и формирование навыков оклейки автомобиля полиуретановой плёнкой.",
+      "order": 6,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/be02f1ff-9bb8-4806-8205-174c387924a2"
+    },
+    {
+      "id": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "slug": "07-qualification",
+      "title": "Система повышения квалификации",
+      "summary": "Инструменты развития навыков и уровни квалификации оклейщика.",
+      "order": 7,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/2c81e3cf-ae6a-4463-98a5-74b2b889b971"
+    },
+    {
+      "id": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "slug": "08-probation",
+      "title": "Испытательный срок",
+      "summary": "Обязательные контрольные точки испытательного срока.",
+      "order": 8,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/e3aa91bd-ae63-461e-b412-700b5f57681a"
+    },
+    {
+      "id": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "slug": "09-vehicle-wrap-knowledge-base",
+      "title": "База знаний по оклейке различных авто",
+      "summary": "Практические материалы об особенностях оклейки элементов автомобилей разных марок и моделей.",
+      "order": 9,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb"
+    },
+    {
+      "id": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "slug": "10-film-history-properties",
+      "title": "История создания, свойства и структура полиуретановых пленок",
+      "summary": "Происхождение, состав и свойства полиуретановой плёнки.",
+      "order": 10,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/cd4c4b8f-fc09-4a7b-8645-50bd6897394e"
+    },
+    {
+      "id": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "slug": "11-wrap-technology",
+      "title": "Технологические особенности оклейки пленкой",
+      "summary": "Подготовка к оклейке, алгоритмы процесса, базовые арматурные работы и технологии работы с полиуретановой плёнкой.",
+      "order": 11,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/c4a56fc8-f213-4479-bf95-69d6e58a0457"
+    },
+    {
+      "id": "1698f376-a5a4-41e7-9087-94af45e0456a",
+      "slug": "12-compensation-motivation",
+      "title": "Заработная плата и система мотивации",
+      "summary": "Принципы начисления заработной платы, социальные гарантии и показатели развития дохода.",
+      "order": 12,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/1698f376-a5a4-41e7-9087-94af45e0456a"
+    },
+    {
+      "id": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "slug": "13-staff-specialist-work",
+      "title": "Особенности работы штатного специалиста по оклейке",
+      "summary": "Особенности труда штатного специалиста и практические способы оптимизации работы.",
+      "order": 13,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/5530cc15-2bb6-4529-b957-f7bdc7f79b5b"
+    },
+    {
+      "id": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "slug": "14-tinting",
+      "title": "База знаний по оклейке тонировочной плёнкой",
+      "summary": "Инструменты тонировщика и установка тонировочной плёнки на заднюю полусферу автомобиля.",
+      "order": 14,
+      "sourceUrl": "https://vinylstudio.unicraft.org/student/learning/course/9548270b-0fab-49c8-a469-7c5b0cb9ca22"
+    }
+  ],
+  "materials": [
+    {
+      "id": "01-introduction:001",
+      "courseId": "cf3e1c68-1bf8-4dde-98df-e7f9d1a22d02",
+      "order": 1,
+      "title": "Вводный урок по использованию ресурса и структуре курса",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "01-introduction:002",
+      "courseId": "cf3e1c68-1bf8-4dde-98df-e7f9d1a22d02",
+      "order": 2,
+      "title": "Знакомство и преимущества VinylStudio",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "01-introduction:003",
+      "courseId": "cf3e1c68-1bf8-4dde-98df-e7f9d1a22d02",
+      "order": 3,
+      "title": "История создания VinylStudio",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "02-work-organization:001",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 1,
+      "title": "Рабочие обязанности оклейщика",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:002",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 2,
+      "title": "Дисциплинарные обязанности оклейщика",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:003",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 3,
+      "title": "Документ \"Должностная инструкция оклейщика\"",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:004",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 4,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "checkinglesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:005",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 5,
+      "title": "Принципы сотрудников производства",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:006",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 6,
+      "title": "Документ \"Принципы сотрудников производства\"",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:007",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 7,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "checkinglesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:008",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 8,
+      "title": "Организация труда оклейщика",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:009",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 9,
+      "title": "Разъездной характер работы",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:010",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 10,
+      "title": "Правила использования корпоративного такси",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:011",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 11,
+      "title": "Правила использования личного автомобиля в служебных целях",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:012",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 12,
+      "title": "Правила использования корпоративного авто с водителем",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:013",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 13,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "checkinglesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:014",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 14,
+      "title": "Особенности индивидуальной работы",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:015",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 15,
+      "title": "Особенности командной работы",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:016",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 16,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "checkinglesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:017",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 17,
+      "title": "Оклейщик только клеит!",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:018",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 18,
+      "title": "Документ \"Для специалиста\" (часть)",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:019",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 19,
+      "title": "Халтуры и их последствия",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:020",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 20,
+      "title": "Документ \"Халтуры и их последствия\"",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:021",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 21,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "checkinglesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:022",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 22,
+      "title": "Профессиональные кризисы оклейщика",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "02-work-organization:023",
+      "courseId": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "order": 23,
+      "title": "Причины найма и увольнения сотрудников производства",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "03-tools:001",
+      "courseId": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "order": 1,
+      "title": "Инструменты оклейщика",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "03-tools:002",
+      "courseId": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "order": 2,
+      "title": "Документ \"Для специалиста\" (часть)",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "03-tools:003",
+      "courseId": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "order": 3,
+      "title": "Дополнительный материал \"Обзор ракелей для работы с пленкой\"",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "03-tools:004",
+      "courseId": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "order": 4,
+      "title": "Дополнительный материал \"Обзор диспенсеров для работы с пленкой\"",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "03-tools:005",
+      "courseId": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "order": 5,
+      "title": "Дополнительный материал \"Обзор мед. инструмента для работы с пленкой\"",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "03-tools:006",
+      "courseId": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "order": 6,
+      "title": "Дополнительный материал \"Обзор ножей для работы с пленкой\"",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "03-tools:007",
+      "courseId": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "order": 7,
+      "title": "Дополнительный материал \"Способ доработки турбо-горелки\"",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "03-tools:008",
+      "courseId": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "order": 8,
+      "title": "Выберите верные утверждения",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "03-tools:009",
+      "courseId": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "order": 9,
+      "title": "Способы применения минимального набора инструментов для оклейки авто",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "04-safety:001",
+      "courseId": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "order": 1,
+      "title": "Техника безопасности на производстве",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "04-safety:002",
+      "courseId": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "order": 2,
+      "title": "Дополнительный материал \"Оказание первой помощи\"",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "04-safety:003",
+      "courseId": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "order": 3,
+      "title": "Дополнительный материал \"Оказание первой помощи\"",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "04-safety:004",
+      "courseId": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "order": 4,
+      "title": "Дополнительный материал \"Порядок применения вложений аптечки\"",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "04-safety:005",
+      "courseId": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "order": 5,
+      "title": "Дополнительный материал \"Алгоритм оказания первой помощи\"",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "04-safety:006",
+      "courseId": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "order": 6,
+      "title": "Выберите правильный вариант ответа",
+      "materialType": "other",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "04-safety:007",
+      "courseId": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "order": 7,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "checkinglesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "05-quality-standards:001",
+      "courseId": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "order": 1,
+      "title": "Стандарт качества",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "05-quality-standards:002",
+      "courseId": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "order": 2,
+      "title": "Дефекты, нарушающие стандарт качества оклейки",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "05-quality-standards:003",
+      "courseId": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "order": 3,
+      "title": "Документ \"Стандарт качества\"",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "05-quality-standards:004",
+      "courseId": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "order": 4,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "checkinglesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "05-quality-standards:005",
+      "courseId": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "order": 5,
+      "title": "Стандарт оценки работы оклейщика",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "05-quality-standards:006",
+      "courseId": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "order": 6,
+      "title": "Документ \"Стандарт оценки\"",
+      "materialType": "document",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "05-quality-standards:007",
+      "courseId": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "order": 7,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "05-quality-standards:008",
+      "courseId": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "order": 8,
+      "title": "Почему важно качественно выполнять работу сразу",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:001",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 1,
+      "title": "Первый день тестового периода",
+      "materialType": "other",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "06-practical-trial:002",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 2,
+      "title": "Зафиксируйте выводы по первому дню тестового периода",
+      "materialType": "task",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "06-practical-trial:003",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 3,
+      "title": "Второй день тестового периода",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:004",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 4,
+      "title": "Зафиксируйте выводы по второму дню тестового периода",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:005",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 5,
+      "title": "Третий день тестового периода",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:006",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 6,
+      "title": "Зафиксируйте выводы по третьему дню тестового периода",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:007",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 7,
+      "title": "Четвертый день тестового периода",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:008",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 8,
+      "title": "Зафиксируйте выводы по четвертому дню тестового периода",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:009",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 9,
+      "title": "Пятый день тестового периода",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:010",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 10,
+      "title": "Зафиксируйте выводы по пятому дню тестового периода",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:011",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 11,
+      "title": "Аттестация",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "06-practical-trial:012",
+      "courseId": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "order": 12,
+      "title": "Зафиксируйте итоговые выводы по экзаменационному дню тестового периода",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "07-qualification:001",
+      "courseId": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "order": 1,
+      "title": "Система внутреннего обучения",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "07-qualification:002",
+      "courseId": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "order": 2,
+      "title": "Система коэффициентов",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "07-qualification:003",
+      "courseId": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "order": 3,
+      "title": "Документ \"Система коэффициентов оклейщиков\"",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "07-qualification:004",
+      "courseId": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "order": 4,
+      "title": "Документ \"Положение о внутреннем обучении оклейщиков\"",
+      "materialType": "document",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "07-qualification:005",
+      "courseId": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "order": 5,
+      "title": "Сравните предложенные способы обучения",
+      "materialType": "task",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "07-qualification:006",
+      "courseId": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "order": 6,
+      "title": "Сопоставьте предложенные коэффициенты и их значение",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "07-qualification:007",
+      "courseId": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "order": 7,
+      "title": "Выберите подходящую форму обучения",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "08-probation:001",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 1,
+      "title": "Первый рабочий день",
+      "materialType": "other",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "08-probation:002",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 2,
+      "title": "Зафиксируйте выводы по первому рабочему дню",
+      "materialType": "task",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "08-probation:003",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 3,
+      "title": "Второй рабочий день",
+      "materialType": "other",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "08-probation:004",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 4,
+      "title": "Зафиксируйте выводы по второму рабочему дню",
+      "materialType": "task",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "08-probation:005",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 5,
+      "title": "Пятый рабочий день",
+      "materialType": "other",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "08-probation:006",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 6,
+      "title": "Четырнадцатый рабочий день",
+      "materialType": "other",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "08-probation:007",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 7,
+      "title": "Проверьте функционирование ссылки на ваш ИП",
+      "materialType": "task",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "08-probation:008",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 8,
+      "title": "Шестнадцатый рабочий день",
+      "materialType": "other",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "08-probation:009",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 9,
+      "title": "Зафиксируйте выводы по шестнадцатому рабочему дню",
+      "materialType": "task",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "08-probation:010",
+      "courseId": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "order": 10,
+      "title": "Двадцать пятый рабочий день",
+      "materialType": "other",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:001",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 1,
+      "title": "Belgee X50+ (передние крылья целиком)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:002",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 2,
+      "title": "Belgee X50 (особенности позиционирования стоек лобового стекла).",
+      "materialType": "other",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:003",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 3,
+      "title": "Belgee X50 (зона прилегания расширителя передней арки)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:004",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 4,
+      "title": "Belgee X50 (зона прилегания расширителя задней арки)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:005",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 5,
+      "title": "Belgee X50 (зона прилегания низа передней двери)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:006",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 6,
+      "title": "Belgee X50 (зона прилегания низа задней двери)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:007",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 7,
+      "title": "Belgee X50 (особенности демонтажа номерной рамки крышки багажника)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:008",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 8,
+      "title": "Belgee X50 (зона прилегания номерной рамки)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:009",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 9,
+      "title": "Belgee X50 (зона прилегания верхней части молдинга крышки багажника)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:010",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 10,
+      "title": "Belgee X50 (зона прилегания нижней части молдинга крышки багажника)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:011",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 11,
+      "title": "Belgee X50 (зона прилегания фонарей крышки багажника)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:012",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 12,
+      "title": "Geely Coolray (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:013",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 13,
+      "title": "Geely Coolray (особенности оклейки капота целиком)",
+      "materialType": "other",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:014",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 14,
+      "title": "Geely Coolray (подготовка к оклейке капота целиком)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:015",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 15,
+      "title": "Geely Coolray (монитор мультимедиа)",
+      "materialType": "video",
+      "sourceState": "completedlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:016",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 16,
+      "title": "Geely Atlas (передняя оптика - техника 1)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:017",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 17,
+      "title": "Geely Atlas (передняя оптика - техника 2)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:018",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 18,
+      "title": "Geely Atlas (особенности демонтажа расширителей передних крыльев)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:019",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 19,
+      "title": "Geely EX5 (передняя оптика - верхняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:020",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 20,
+      "title": "Geely EX5 (передняя оптика - нижняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:021",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 21,
+      "title": "Geely EX2 (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:022",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 22,
+      "title": "Geely Galaxy E8 (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:023",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 23,
+      "title": "Geely Galaxy E8 (капот целиком)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:024",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 24,
+      "title": "Geely Preface (стойки лобового стекла)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:025",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 25,
+      "title": "Geely Tugella (наружное зеркало)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:026",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 26,
+      "title": "Geely Monjaro (крыло переднее частично)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:027",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 27,
+      "title": "Geely Monjaro (крыло переднее целиком)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:028",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 28,
+      "title": "Geely Okavango (крыло переднее частично - часть 1)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:029",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 29,
+      "title": "Geely Okavango (крыло переднее частично - часть 2)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:030",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 30,
+      "title": "Geely Okavango (крыло частично - 2й способ)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:031",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 31,
+      "title": "Geely Okavango (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:032",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 32,
+      "title": "Geely Okavango (передний бампер)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:033",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 33,
+      "title": "Geely Cityray (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:034",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 34,
+      "title": "Geely Cityray (стойка лобового стекла)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:035",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 35,
+      "title": "Audi Q8 (крыло переднее целиком)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:036",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 36,
+      "title": "Audi Q8 (наружное зеркало )",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:037",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 37,
+      "title": "Audi Q8 (передний бампер - верхняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:038",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 38,
+      "title": "Audi Q8 (передний бампер - нижняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:039",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 39,
+      "title": "Audi Q8 (губа переднего бампера)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:040",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 40,
+      "title": "Audi Q8 (окантовка решетки радиатора)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:041",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 41,
+      "title": "Audi A6 (A7) (особенности демонтажа декоративной накладки консоли КПП)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:042",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 42,
+      "title": "BYD Yuan Plus (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:043",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 43,
+      "title": "BYD Song Plus (передняя оптика - часть 1)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:044",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 44,
+      "title": "BYD Song Plus (передняя оптика - часть 2)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:045",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 45,
+      "title": "BYD Song Plus (стойки лобового стекла)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:046",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 46,
+      "title": "BYD Song Plus (монитор мультимедиа)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:047",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 47,
+      "title": "BYD Leopard 3 (капот целиком)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:048",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 48,
+      "title": "BYD Leopard 3 (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:049",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 49,
+      "title": "Li L9 (полоса над лобовым стеклом + лидар)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:050",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 50,
+      "title": "Li L9 (площадка под боковую камеру кругового обзора)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:051",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 51,
+      "title": "Voyah Free (монитор мультимедиа)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:052",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 52,
+      "title": "Zeekr 7X (особенности открывания водительской двери - механизм аварийного выхода)",
+      "materialType": "other",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:053",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 53,
+      "title": "Zeekr 7X (особенности открывания водительской двери)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:054",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 54,
+      "title": "Nissan X-trail T33 (передняя оптика - верхняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:055",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 55,
+      "title": "Nissan X-trail T33 (передняя оптика - нижняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:056",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 56,
+      "title": "Nissan Ariya (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:057",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 57,
+      "title": "Hongqi E-QM5 (передняя оптика - верхняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:058",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 58,
+      "title": "Hongqi E-QM5 (передняя оптика - нижняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:059",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 59,
+      "title": "Dong Feng BOX (передняя оптика - техника 1)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:060",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 60,
+      "title": "DongFeng BOX (передняя оптика - техника 2)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:061",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 61,
+      "title": "Dong Feng M5 (передняя оптика - верхняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:062",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 62,
+      "title": "Dong Feng M5 (передняя оптика - нижняя часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:063",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 63,
+      "title": "Dong Feng M5 (полоса над лобовым стеклом)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:064",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 64,
+      "title": "Chery Tiggo 7 PRO MAX (особенности оклейки стоек лобового стекла)",
+      "materialType": "other",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:065",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 65,
+      "title": "Chery Tiggo 7 PRO MAX (подготовка к оклейке стоек лобового стекла)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:066",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 66,
+      "title": "Chery Tiggo 7 PRO MAX (стойки лобового стекла)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:067",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 67,
+      "title": "Chery Tiggo 7 PRO MAX (крыло переднее частично)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:068",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 68,
+      "title": "Chery Tiggo 7 PRO MAX (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:069",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 69,
+      "title": "Chery Tiggo 7 PRO MAX (передняя ПТФ вертикальная часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:070",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 70,
+      "title": "Chery Tiggo 7 PRO MAX (передняя ПТФ горизонтальная часть)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:071",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 71,
+      "title": "JAC T6 (стойка лобового стекла)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:072",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 72,
+      "title": "JAC T6 (крыло переднее частично)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:073",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 73,
+      "title": "JAC T6 (передняя ПТФ)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:074",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 74,
+      "title": "JAC T6 (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:075",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 75,
+      "title": "JAC T6 (особенности позиционирования передней оптики)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:076",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 76,
+      "title": "Jac E30 (внутренние пороги)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:077",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 77,
+      "title": "Jac E30 (крыло переднее частично)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:078",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 78,
+      "title": "Jac E30 (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:079",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 79,
+      "title": "Jac E30 (полка заднего бампера)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:080",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 80,
+      "title": "Jac E30 (стойки лобового стекла)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:081",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 81,
+      "title": "Jac J7 (демонтаж эмблемы капота)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:082",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 82,
+      "title": "Sollers Argo (крыло переднее частично)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:083",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 83,
+      "title": "Sollers Argo (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:084",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 84,
+      "title": "Haval Dargo (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:085",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 85,
+      "title": "Jetour T2 (крыло переднее частично)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:086",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 86,
+      "title": "FAW Bestune T90 (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:087",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 87,
+      "title": "KIA Rio X-line (капот частично)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:088",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 88,
+      "title": "KIA Rio X-line (крыло переднее частично)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:089",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 89,
+      "title": "KIA Rio X-line (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:090",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 90,
+      "title": "KIA Seltos (передняя оптика)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:091",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 91,
+      "title": "Skoda Octavia A8 (консоль селектора КПП)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:092",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 92,
+      "title": "Skoda Octavia A8 (монитор мультимедиа)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "09-vehicle-wrap-knowledge-base:093",
+      "courseId": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "order": 93,
+      "title": "Skoda Octavia A7 рестайлинг (задний фонарь)",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "10-film-history-properties:001",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 1,
+      "title": "История полиуретановых пленок",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "10-film-history-properties:002",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 2,
+      "title": "Структура полиуретановой пленки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:003",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 3,
+      "title": "Верхний слой полиуретановой пленки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:004",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 4,
+      "title": "Базовый слой полиуретановой пленки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:005",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 5,
+      "title": "Адгезивный слой полиуретановой пленки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:006",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 6,
+      "title": "Документ \"Для специалиста\" (часть)",
+      "materialType": "document",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:007",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 7,
+      "title": "Срок службы полиуретановой пленки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:008",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 8,
+      "title": "Влияние температуры на полиуретановую пленку",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:009",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 9,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:010",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 10,
+      "title": "Поколения полиуретановых пленок",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:011",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 11,
+      "title": "Дефекты полиуретановой пленки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:012",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 12,
+      "title": "Документ \"Для специалиста\" (часть)",
+      "materialType": "document",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:013",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 13,
+      "title": "Выберите правильный вариант ответа",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:014",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 14,
+      "title": "Дополнительный материал \"Структура, свойства, поколения полиуретановой пленки\" (часть 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "10-film-history-properties:015",
+      "courseId": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "order": 15,
+      "title": "Дополнительный материал \"Структура, свойства, поколения полиуретановой пленки\" (часть 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:001",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 1,
+      "title": "Технология оклейки полиуретановой пленкой",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "11-wrap-technology:002",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 2,
+      "title": "Документ \"Для специалиста\" (часть)",
+      "materialType": "document",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:003",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 3,
+      "title": "Технология мойки грязного авто с минимальным набором инструмента",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:004",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 4,
+      "title": "Мойка авто с минимальным набором инструмента",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:005",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 5,
+      "title": "Технология базовых арматурных работ для оклейки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:006",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 6,
+      "title": "Базовые арматурные работы для оклейки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:007",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 7,
+      "title": "Арматурные работы по демонтажу декоративных накладок капота (на примере Geely Coolray)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:008",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 8,
+      "title": "Демонтаж эмблемы с капота (на примере Bentley Bentayga)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:009",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 9,
+      "title": "Арматурные работы по демонтажу шильд с кузова авто (на примере Geely Monjaro)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:010",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 10,
+      "title": "Арматурные работы по нанесению двустороннего скотча на шильды (на примере Geely Monjaro и BMW 3)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:011",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 11,
+      "title": "Преимущества оклейки авто комплектами",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:012",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 12,
+      "title": "Базовые комплекты для оклейки авто пленкой",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:013",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 13,
+      "title": "Документ \"Для специалиста\" (часть)",
+      "materialType": "document",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:014",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 14,
+      "title": "Инструкция по оклейке капота частично (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:015",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 15,
+      "title": "Инструкция по оклейке капота частично (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:016",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 16,
+      "title": "Инструкция по оклейке полосы над лобовым стеклом (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:017",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 17,
+      "title": "Инструкция по оклейке полосы над лобовым стеклом (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:018",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 18,
+      "title": "Инструкция по оклейке антиманикюра (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:019",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 19,
+      "title": "Инструкция по оклейке антиманикюра (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:020",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 20,
+      "title": "Инструкция по оклейке кантов дверей (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:021",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 21,
+      "title": "Инструкция по оклейке кантов дверей (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:022",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 22,
+      "title": "Документ \"Для специалиста\" (часть)",
+      "materialType": "document",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:023",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 23,
+      "title": "Инструкция по оклейке переднего крыла частично (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:024",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 24,
+      "title": "Инструкция по оклейке переднего крыла частично (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:025",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 25,
+      "title": "Инструкция по оклейке передней оптики (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:026",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 26,
+      "title": "Инструкция по оклейке передней оптики (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:027",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 27,
+      "title": "Инструкция по оклейке передней оптики (пример - 3)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:028",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 28,
+      "title": "Документ \"Для специалиста\" (часть)",
+      "materialType": "document",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:029",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 29,
+      "title": "Инструкция по оклейке капота целиком (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:030",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 30,
+      "title": "Инструкция по оклейке капота целиком (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:031",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 31,
+      "title": "Технология оклейки капота целиком со сбросом натяжения пленки (способ - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:032",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 32,
+      "title": "Инструкция по оклейке стоек лобового стекла (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:033",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 33,
+      "title": "Инструкция по оклейке стоек лобового стекла (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:034",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 34,
+      "title": "Комментарий по оклейке Комплектов 2.1, 3.1 и 6.1",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:035",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 35,
+      "title": "Инструкция по оклейке внутренних порогов дверей (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:036",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 36,
+      "title": "Инструкция по оклейке внутренних порогов дверей (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:037",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 37,
+      "title": "Инструкция по оклейке полки заднего бампера (пример - 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:038",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 38,
+      "title": "Инструкция по оклейке полки заднего бампера (пример - 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:039",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 39,
+      "title": "Инструкция по оклейке полки заднего бампера (пример - 3)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:040",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 40,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:041",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 41,
+      "title": "Дополнительный материал \"Технология резания\"",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:042",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 42,
+      "title": "Технология подрезки торца капота частично",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:043",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 43,
+      "title": "Технология формирования углов капота",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:044",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 44,
+      "title": "Технология формирования углов передних крыльев",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:045",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 45,
+      "title": "Технология формирования углов стоек лобового стекла",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:046",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 46,
+      "title": "Технология формирования углов полосы над лобовым стеклом",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "11-wrap-technology:047",
+      "courseId": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "order": 47,
+      "title": "Технология оклейки полиуретановой пленкой \"из куска\"",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "12-compensation-motivation:001",
+      "courseId": "1698f376-a5a4-41e7-9087-94af45e0456a",
+      "order": 1,
+      "title": "Заработная плата оклейщика",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "12-compensation-motivation:002",
+      "courseId": "1698f376-a5a4-41e7-9087-94af45e0456a",
+      "order": 2,
+      "title": "Нормы труда: для чего нужны и как работают",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "12-compensation-motivation:003",
+      "courseId": "1698f376-a5a4-41e7-9087-94af45e0456a",
+      "order": 3,
+      "title": "Социальные гарантии",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "12-compensation-motivation:004",
+      "courseId": "1698f376-a5a4-41e7-9087-94af45e0456a",
+      "order": 4,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "12-compensation-motivation:005",
+      "courseId": "1698f376-a5a4-41e7-9087-94af45e0456a",
+      "order": 5,
+      "title": "Сделайте расчеты",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:001",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 1,
+      "title": "Чат-бот и его функционал",
+      "materialType": "other",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "13-staff-specialist-work:002",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 2,
+      "title": "Прикрепите пример взаимодействия с чат-ботом и дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:003",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 3,
+      "title": "Особенности выполнения работ по оклейке на выезде",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:004",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 4,
+      "title": "Особенности выполнения работ в летний и зимний периоды",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:005",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 5,
+      "title": "Особенности взаимодействия с другими отделами",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:006",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 6,
+      "title": "Дайте ответы на предложенные вопросы",
+      "materialType": "task",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:007",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 7,
+      "title": "Обзор локации Geely на Независимости (часть 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:008",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 8,
+      "title": "Обзор локации Geely на Независимости (часть 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:009",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 9,
+      "title": "Обзор локации Lada на Аэродромной",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:010",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 10,
+      "title": "Обзор локации Geely на Маяковского (часть 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:011",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 11,
+      "title": "Обзор локации Geely на Маяковского (часть 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:012",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 12,
+      "title": "Обзор локации Geely на Маяковского (часть 3)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:013",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 13,
+      "title": "Технология подписания документов по разъездному характеру работы",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:014",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 14,
+      "title": "Технология осмотра авто после оклейки",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:015",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 15,
+      "title": "Технология осмотра авто после оклейки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:016",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 16,
+      "title": "Технология подготовки авто к выдаче после оклейки",
+      "materialType": "other",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:017",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 17,
+      "title": "Технология подготовки авто к выдаче после оклейки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:018",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 18,
+      "title": "Технология нанесения праймера (часть 1)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:019",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 19,
+      "title": "Технология нанесения праймера (часть 2)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:020",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 20,
+      "title": "Технология удаления воздушных пузырей",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:021",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 21,
+      "title": "Технология удаления водных пузырей",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:022",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 22,
+      "title": "Технология установки пленки с поврежденным клеевым слоем",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:023",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 23,
+      "title": "Технология прорезания отверстий под парктроники",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:024",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 24,
+      "title": "Технология прорезания отверстий под непропорциональные парктроники (на примере Geely Atlas)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:025",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 25,
+      "title": "Технология прорезания отверстия в бампере под камеру кругового обзора",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:026",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 26,
+      "title": "Уход за диспенсером (одна из причин сорности под пленкой)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:027",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 27,
+      "title": "Технология набора проточной воды в высокий диспенсер из раковины малой глубины",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:028",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 28,
+      "title": "Технология пользования пультом климатической установки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:029",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 29,
+      "title": "Некорректная технология демонтажа пленки",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "13-staff-specialist-work:030",
+      "courseId": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "order": 30,
+      "title": "Последствия складирования рабочего инструмента на элементы авто",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:001",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 1,
+      "title": "Инструменты тонировщика",
+      "materialType": "video",
+      "sourceState": "nextlesson",
+      "availability": "available_in_source_session"
+    },
+    {
+      "id": "14-tinting:002",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 2,
+      "title": "Технология формования тонировочной плёнки на заднее стекло",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:003",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 3,
+      "title": "Технология установки тонировочной пленки на заднее стекло",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:004",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 4,
+      "title": "Технология формования и установки тонировочной плёнки на боковое стекло",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:005",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 5,
+      "title": "Технология установки тонировочной пленки на заднюю форточку авто",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:006",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 6,
+      "title": "Belgee X70 (технология демонтажа дверной карты)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:007",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 7,
+      "title": "Belgee X70 (технология демонтажа обшивки крышки багажника)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:008",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 8,
+      "title": "Belgee X50 (технология демонтажа дверной карты)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:009",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 9,
+      "title": "Belgee X50 (технология монтажа дверной карты)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:010",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 10,
+      "title": "Belgee X50 (технология демонтажа обшивки крышки багажника)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:011",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 11,
+      "title": "Lada Largus (особенности тонировки бокового стекла)",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    },
+    {
+      "id": "14-tinting:012",
+      "courseId": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "order": 12,
+      "title": "Технология устранения мелких дефектов при оклейке тонировочной пленкой",
+      "materialType": "video",
+      "sourceState": "blockedlesson",
+      "availability": "blocked_by_course_progress"
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "DEP-01-introduction-002",
+      "prerequisiteMaterialId": "01-introduction:001",
+      "dependentMaterialId": "01-introduction:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-01-introduction-003",
+      "prerequisiteMaterialId": "01-introduction:002",
+      "dependentMaterialId": "01-introduction:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-002",
+      "prerequisiteMaterialId": "02-work-organization:001",
+      "dependentMaterialId": "02-work-organization:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-003",
+      "prerequisiteMaterialId": "02-work-organization:002",
+      "dependentMaterialId": "02-work-organization:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-004",
+      "prerequisiteMaterialId": "02-work-organization:003",
+      "dependentMaterialId": "02-work-organization:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-005",
+      "prerequisiteMaterialId": "02-work-organization:004",
+      "dependentMaterialId": "02-work-organization:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-006",
+      "prerequisiteMaterialId": "02-work-organization:005",
+      "dependentMaterialId": "02-work-organization:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-007",
+      "prerequisiteMaterialId": "02-work-organization:006",
+      "dependentMaterialId": "02-work-organization:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-008",
+      "prerequisiteMaterialId": "02-work-organization:007",
+      "dependentMaterialId": "02-work-organization:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-009",
+      "prerequisiteMaterialId": "02-work-organization:008",
+      "dependentMaterialId": "02-work-organization:009",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-010",
+      "prerequisiteMaterialId": "02-work-organization:009",
+      "dependentMaterialId": "02-work-organization:010",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-011",
+      "prerequisiteMaterialId": "02-work-organization:010",
+      "dependentMaterialId": "02-work-organization:011",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-012",
+      "prerequisiteMaterialId": "02-work-organization:011",
+      "dependentMaterialId": "02-work-organization:012",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-013",
+      "prerequisiteMaterialId": "02-work-organization:012",
+      "dependentMaterialId": "02-work-organization:013",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-014",
+      "prerequisiteMaterialId": "02-work-organization:013",
+      "dependentMaterialId": "02-work-organization:014",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-015",
+      "prerequisiteMaterialId": "02-work-organization:014",
+      "dependentMaterialId": "02-work-organization:015",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-016",
+      "prerequisiteMaterialId": "02-work-organization:015",
+      "dependentMaterialId": "02-work-organization:016",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-017",
+      "prerequisiteMaterialId": "02-work-organization:016",
+      "dependentMaterialId": "02-work-organization:017",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-018",
+      "prerequisiteMaterialId": "02-work-organization:017",
+      "dependentMaterialId": "02-work-organization:018",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-019",
+      "prerequisiteMaterialId": "02-work-organization:018",
+      "dependentMaterialId": "02-work-organization:019",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-020",
+      "prerequisiteMaterialId": "02-work-organization:019",
+      "dependentMaterialId": "02-work-organization:020",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-021",
+      "prerequisiteMaterialId": "02-work-organization:020",
+      "dependentMaterialId": "02-work-organization:021",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-022",
+      "prerequisiteMaterialId": "02-work-organization:021",
+      "dependentMaterialId": "02-work-organization:022",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-02-work-organization-023",
+      "prerequisiteMaterialId": "02-work-organization:022",
+      "dependentMaterialId": "02-work-organization:023",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-03-tools-002",
+      "prerequisiteMaterialId": "03-tools:001",
+      "dependentMaterialId": "03-tools:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-03-tools-003",
+      "prerequisiteMaterialId": "03-tools:002",
+      "dependentMaterialId": "03-tools:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-03-tools-004",
+      "prerequisiteMaterialId": "03-tools:003",
+      "dependentMaterialId": "03-tools:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-03-tools-005",
+      "prerequisiteMaterialId": "03-tools:004",
+      "dependentMaterialId": "03-tools:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-03-tools-006",
+      "prerequisiteMaterialId": "03-tools:005",
+      "dependentMaterialId": "03-tools:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-03-tools-007",
+      "prerequisiteMaterialId": "03-tools:006",
+      "dependentMaterialId": "03-tools:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-03-tools-008",
+      "prerequisiteMaterialId": "03-tools:007",
+      "dependentMaterialId": "03-tools:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-03-tools-009",
+      "prerequisiteMaterialId": "03-tools:008",
+      "dependentMaterialId": "03-tools:009",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-04-safety-002",
+      "prerequisiteMaterialId": "04-safety:001",
+      "dependentMaterialId": "04-safety:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-04-safety-003",
+      "prerequisiteMaterialId": "04-safety:002",
+      "dependentMaterialId": "04-safety:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-04-safety-004",
+      "prerequisiteMaterialId": "04-safety:003",
+      "dependentMaterialId": "04-safety:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-04-safety-005",
+      "prerequisiteMaterialId": "04-safety:004",
+      "dependentMaterialId": "04-safety:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-04-safety-006",
+      "prerequisiteMaterialId": "04-safety:005",
+      "dependentMaterialId": "04-safety:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-04-safety-007",
+      "prerequisiteMaterialId": "04-safety:006",
+      "dependentMaterialId": "04-safety:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-05-quality-standards-002",
+      "prerequisiteMaterialId": "05-quality-standards:001",
+      "dependentMaterialId": "05-quality-standards:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-05-quality-standards-003",
+      "prerequisiteMaterialId": "05-quality-standards:002",
+      "dependentMaterialId": "05-quality-standards:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-05-quality-standards-004",
+      "prerequisiteMaterialId": "05-quality-standards:003",
+      "dependentMaterialId": "05-quality-standards:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-05-quality-standards-005",
+      "prerequisiteMaterialId": "05-quality-standards:004",
+      "dependentMaterialId": "05-quality-standards:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-05-quality-standards-006",
+      "prerequisiteMaterialId": "05-quality-standards:005",
+      "dependentMaterialId": "05-quality-standards:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-05-quality-standards-007",
+      "prerequisiteMaterialId": "05-quality-standards:006",
+      "dependentMaterialId": "05-quality-standards:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-05-quality-standards-008",
+      "prerequisiteMaterialId": "05-quality-standards:007",
+      "dependentMaterialId": "05-quality-standards:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-002",
+      "prerequisiteMaterialId": "06-practical-trial:001",
+      "dependentMaterialId": "06-practical-trial:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-003",
+      "prerequisiteMaterialId": "06-practical-trial:002",
+      "dependentMaterialId": "06-practical-trial:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-004",
+      "prerequisiteMaterialId": "06-practical-trial:003",
+      "dependentMaterialId": "06-practical-trial:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-005",
+      "prerequisiteMaterialId": "06-practical-trial:004",
+      "dependentMaterialId": "06-practical-trial:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-006",
+      "prerequisiteMaterialId": "06-practical-trial:005",
+      "dependentMaterialId": "06-practical-trial:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-007",
+      "prerequisiteMaterialId": "06-practical-trial:006",
+      "dependentMaterialId": "06-practical-trial:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-008",
+      "prerequisiteMaterialId": "06-practical-trial:007",
+      "dependentMaterialId": "06-practical-trial:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-009",
+      "prerequisiteMaterialId": "06-practical-trial:008",
+      "dependentMaterialId": "06-practical-trial:009",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-010",
+      "prerequisiteMaterialId": "06-practical-trial:009",
+      "dependentMaterialId": "06-practical-trial:010",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-011",
+      "prerequisiteMaterialId": "06-practical-trial:010",
+      "dependentMaterialId": "06-practical-trial:011",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-06-practical-trial-012",
+      "prerequisiteMaterialId": "06-practical-trial:011",
+      "dependentMaterialId": "06-practical-trial:012",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-07-qualification-002",
+      "prerequisiteMaterialId": "07-qualification:001",
+      "dependentMaterialId": "07-qualification:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-07-qualification-003",
+      "prerequisiteMaterialId": "07-qualification:002",
+      "dependentMaterialId": "07-qualification:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-07-qualification-004",
+      "prerequisiteMaterialId": "07-qualification:003",
+      "dependentMaterialId": "07-qualification:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-07-qualification-005",
+      "prerequisiteMaterialId": "07-qualification:004",
+      "dependentMaterialId": "07-qualification:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-07-qualification-006",
+      "prerequisiteMaterialId": "07-qualification:005",
+      "dependentMaterialId": "07-qualification:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-07-qualification-007",
+      "prerequisiteMaterialId": "07-qualification:006",
+      "dependentMaterialId": "07-qualification:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-08-probation-002",
+      "prerequisiteMaterialId": "08-probation:001",
+      "dependentMaterialId": "08-probation:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-08-probation-003",
+      "prerequisiteMaterialId": "08-probation:002",
+      "dependentMaterialId": "08-probation:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-08-probation-004",
+      "prerequisiteMaterialId": "08-probation:003",
+      "dependentMaterialId": "08-probation:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-08-probation-005",
+      "prerequisiteMaterialId": "08-probation:004",
+      "dependentMaterialId": "08-probation:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-08-probation-006",
+      "prerequisiteMaterialId": "08-probation:005",
+      "dependentMaterialId": "08-probation:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-08-probation-007",
+      "prerequisiteMaterialId": "08-probation:006",
+      "dependentMaterialId": "08-probation:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-08-probation-008",
+      "prerequisiteMaterialId": "08-probation:007",
+      "dependentMaterialId": "08-probation:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-08-probation-009",
+      "prerequisiteMaterialId": "08-probation:008",
+      "dependentMaterialId": "08-probation:009",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-08-probation-010",
+      "prerequisiteMaterialId": "08-probation:009",
+      "dependentMaterialId": "08-probation:010",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-002",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:001",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-003",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:002",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-004",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:003",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-005",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:004",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-006",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:005",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-007",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:006",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-008",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:007",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-009",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:008",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:009",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-010",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:009",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:010",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-011",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:010",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:011",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-012",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:011",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:012",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-013",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:012",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:013",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-014",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:013",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:014",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-015",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:014",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:015",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-016",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:015",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:016",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-017",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:016",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:017",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-018",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:017",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:018",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-019",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:018",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:019",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-020",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:019",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:020",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-021",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:020",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:021",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-022",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:021",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:022",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-023",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:022",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:023",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-024",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:023",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:024",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-025",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:024",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:025",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-026",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:025",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:026",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-027",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:026",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:027",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-028",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:027",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:028",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-029",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:028",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:029",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-030",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:029",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:030",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-031",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:030",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:031",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-032",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:031",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:032",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-033",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:032",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:033",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-034",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:033",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:034",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-035",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:034",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:035",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-036",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:035",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:036",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-037",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:036",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:037",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-038",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:037",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:038",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-039",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:038",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:039",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-040",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:039",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:040",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-041",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:040",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:041",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-042",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:041",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:042",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-043",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:042",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:043",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-044",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:043",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:044",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-045",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:044",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:045",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-046",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:045",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:046",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-047",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:046",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:047",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-048",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:047",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:048",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-049",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:048",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:049",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-050",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:049",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:050",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-051",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:050",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:051",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-052",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:051",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:052",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-053",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:052",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:053",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-054",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:053",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:054",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-055",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:054",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:055",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-056",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:055",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:056",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-057",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:056",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:057",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-058",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:057",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:058",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-059",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:058",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:059",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-060",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:059",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:060",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-061",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:060",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:061",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-062",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:061",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:062",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-063",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:062",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:063",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-064",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:063",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:064",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-065",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:064",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:065",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-066",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:065",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:066",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-067",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:066",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:067",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-068",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:067",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:068",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-069",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:068",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:069",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-070",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:069",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:070",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-071",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:070",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:071",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-072",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:071",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:072",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-073",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:072",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:073",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-074",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:073",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:074",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-075",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:074",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:075",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-076",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:075",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:076",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-077",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:076",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:077",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-078",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:077",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:078",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-079",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:078",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:079",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-080",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:079",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:080",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-081",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:080",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:081",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-082",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:081",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:082",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-083",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:082",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:083",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-084",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:083",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:084",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-085",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:084",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:085",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-086",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:085",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:086",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-087",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:086",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:087",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-088",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:087",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:088",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-089",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:088",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:089",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-090",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:089",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:090",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-091",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:090",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:091",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-092",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:091",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:092",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-09-vehicle-wrap-knowledge-base-093",
+      "prerequisiteMaterialId": "09-vehicle-wrap-knowledge-base:092",
+      "dependentMaterialId": "09-vehicle-wrap-knowledge-base:093",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-002",
+      "prerequisiteMaterialId": "10-film-history-properties:001",
+      "dependentMaterialId": "10-film-history-properties:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-003",
+      "prerequisiteMaterialId": "10-film-history-properties:002",
+      "dependentMaterialId": "10-film-history-properties:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-004",
+      "prerequisiteMaterialId": "10-film-history-properties:003",
+      "dependentMaterialId": "10-film-history-properties:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-005",
+      "prerequisiteMaterialId": "10-film-history-properties:004",
+      "dependentMaterialId": "10-film-history-properties:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-006",
+      "prerequisiteMaterialId": "10-film-history-properties:005",
+      "dependentMaterialId": "10-film-history-properties:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-007",
+      "prerequisiteMaterialId": "10-film-history-properties:006",
+      "dependentMaterialId": "10-film-history-properties:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-008",
+      "prerequisiteMaterialId": "10-film-history-properties:007",
+      "dependentMaterialId": "10-film-history-properties:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-009",
+      "prerequisiteMaterialId": "10-film-history-properties:008",
+      "dependentMaterialId": "10-film-history-properties:009",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-010",
+      "prerequisiteMaterialId": "10-film-history-properties:009",
+      "dependentMaterialId": "10-film-history-properties:010",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-011",
+      "prerequisiteMaterialId": "10-film-history-properties:010",
+      "dependentMaterialId": "10-film-history-properties:011",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-012",
+      "prerequisiteMaterialId": "10-film-history-properties:011",
+      "dependentMaterialId": "10-film-history-properties:012",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-013",
+      "prerequisiteMaterialId": "10-film-history-properties:012",
+      "dependentMaterialId": "10-film-history-properties:013",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-014",
+      "prerequisiteMaterialId": "10-film-history-properties:013",
+      "dependentMaterialId": "10-film-history-properties:014",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-10-film-history-properties-015",
+      "prerequisiteMaterialId": "10-film-history-properties:014",
+      "dependentMaterialId": "10-film-history-properties:015",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-002",
+      "prerequisiteMaterialId": "11-wrap-technology:001",
+      "dependentMaterialId": "11-wrap-technology:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-003",
+      "prerequisiteMaterialId": "11-wrap-technology:002",
+      "dependentMaterialId": "11-wrap-technology:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-004",
+      "prerequisiteMaterialId": "11-wrap-technology:003",
+      "dependentMaterialId": "11-wrap-technology:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-005",
+      "prerequisiteMaterialId": "11-wrap-technology:004",
+      "dependentMaterialId": "11-wrap-technology:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-006",
+      "prerequisiteMaterialId": "11-wrap-technology:005",
+      "dependentMaterialId": "11-wrap-technology:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-007",
+      "prerequisiteMaterialId": "11-wrap-technology:006",
+      "dependentMaterialId": "11-wrap-technology:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-008",
+      "prerequisiteMaterialId": "11-wrap-technology:007",
+      "dependentMaterialId": "11-wrap-technology:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-009",
+      "prerequisiteMaterialId": "11-wrap-technology:008",
+      "dependentMaterialId": "11-wrap-technology:009",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-010",
+      "prerequisiteMaterialId": "11-wrap-technology:009",
+      "dependentMaterialId": "11-wrap-technology:010",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-011",
+      "prerequisiteMaterialId": "11-wrap-technology:010",
+      "dependentMaterialId": "11-wrap-technology:011",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-012",
+      "prerequisiteMaterialId": "11-wrap-technology:011",
+      "dependentMaterialId": "11-wrap-technology:012",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-013",
+      "prerequisiteMaterialId": "11-wrap-technology:012",
+      "dependentMaterialId": "11-wrap-technology:013",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-014",
+      "prerequisiteMaterialId": "11-wrap-technology:013",
+      "dependentMaterialId": "11-wrap-technology:014",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-015",
+      "prerequisiteMaterialId": "11-wrap-technology:014",
+      "dependentMaterialId": "11-wrap-technology:015",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-016",
+      "prerequisiteMaterialId": "11-wrap-technology:015",
+      "dependentMaterialId": "11-wrap-technology:016",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-017",
+      "prerequisiteMaterialId": "11-wrap-technology:016",
+      "dependentMaterialId": "11-wrap-technology:017",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-018",
+      "prerequisiteMaterialId": "11-wrap-technology:017",
+      "dependentMaterialId": "11-wrap-technology:018",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-019",
+      "prerequisiteMaterialId": "11-wrap-technology:018",
+      "dependentMaterialId": "11-wrap-technology:019",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-020",
+      "prerequisiteMaterialId": "11-wrap-technology:019",
+      "dependentMaterialId": "11-wrap-technology:020",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-021",
+      "prerequisiteMaterialId": "11-wrap-technology:020",
+      "dependentMaterialId": "11-wrap-technology:021",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-022",
+      "prerequisiteMaterialId": "11-wrap-technology:021",
+      "dependentMaterialId": "11-wrap-technology:022",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-023",
+      "prerequisiteMaterialId": "11-wrap-technology:022",
+      "dependentMaterialId": "11-wrap-technology:023",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-024",
+      "prerequisiteMaterialId": "11-wrap-technology:023",
+      "dependentMaterialId": "11-wrap-technology:024",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-025",
+      "prerequisiteMaterialId": "11-wrap-technology:024",
+      "dependentMaterialId": "11-wrap-technology:025",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-026",
+      "prerequisiteMaterialId": "11-wrap-technology:025",
+      "dependentMaterialId": "11-wrap-technology:026",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-027",
+      "prerequisiteMaterialId": "11-wrap-technology:026",
+      "dependentMaterialId": "11-wrap-technology:027",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-028",
+      "prerequisiteMaterialId": "11-wrap-technology:027",
+      "dependentMaterialId": "11-wrap-technology:028",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-029",
+      "prerequisiteMaterialId": "11-wrap-technology:028",
+      "dependentMaterialId": "11-wrap-technology:029",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-030",
+      "prerequisiteMaterialId": "11-wrap-technology:029",
+      "dependentMaterialId": "11-wrap-technology:030",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-031",
+      "prerequisiteMaterialId": "11-wrap-technology:030",
+      "dependentMaterialId": "11-wrap-technology:031",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-032",
+      "prerequisiteMaterialId": "11-wrap-technology:031",
+      "dependentMaterialId": "11-wrap-technology:032",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-033",
+      "prerequisiteMaterialId": "11-wrap-technology:032",
+      "dependentMaterialId": "11-wrap-technology:033",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-034",
+      "prerequisiteMaterialId": "11-wrap-technology:033",
+      "dependentMaterialId": "11-wrap-technology:034",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-035",
+      "prerequisiteMaterialId": "11-wrap-technology:034",
+      "dependentMaterialId": "11-wrap-technology:035",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-036",
+      "prerequisiteMaterialId": "11-wrap-technology:035",
+      "dependentMaterialId": "11-wrap-technology:036",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-037",
+      "prerequisiteMaterialId": "11-wrap-technology:036",
+      "dependentMaterialId": "11-wrap-technology:037",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-038",
+      "prerequisiteMaterialId": "11-wrap-technology:037",
+      "dependentMaterialId": "11-wrap-technology:038",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-039",
+      "prerequisiteMaterialId": "11-wrap-technology:038",
+      "dependentMaterialId": "11-wrap-technology:039",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-040",
+      "prerequisiteMaterialId": "11-wrap-technology:039",
+      "dependentMaterialId": "11-wrap-technology:040",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-041",
+      "prerequisiteMaterialId": "11-wrap-technology:040",
+      "dependentMaterialId": "11-wrap-technology:041",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-042",
+      "prerequisiteMaterialId": "11-wrap-technology:041",
+      "dependentMaterialId": "11-wrap-technology:042",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-043",
+      "prerequisiteMaterialId": "11-wrap-technology:042",
+      "dependentMaterialId": "11-wrap-technology:043",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-044",
+      "prerequisiteMaterialId": "11-wrap-technology:043",
+      "dependentMaterialId": "11-wrap-technology:044",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-045",
+      "prerequisiteMaterialId": "11-wrap-technology:044",
+      "dependentMaterialId": "11-wrap-technology:045",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-046",
+      "prerequisiteMaterialId": "11-wrap-technology:045",
+      "dependentMaterialId": "11-wrap-technology:046",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-11-wrap-technology-047",
+      "prerequisiteMaterialId": "11-wrap-technology:046",
+      "dependentMaterialId": "11-wrap-technology:047",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-12-compensation-motivation-002",
+      "prerequisiteMaterialId": "12-compensation-motivation:001",
+      "dependentMaterialId": "12-compensation-motivation:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-12-compensation-motivation-003",
+      "prerequisiteMaterialId": "12-compensation-motivation:002",
+      "dependentMaterialId": "12-compensation-motivation:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-12-compensation-motivation-004",
+      "prerequisiteMaterialId": "12-compensation-motivation:003",
+      "dependentMaterialId": "12-compensation-motivation:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-12-compensation-motivation-005",
+      "prerequisiteMaterialId": "12-compensation-motivation:004",
+      "dependentMaterialId": "12-compensation-motivation:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-002",
+      "prerequisiteMaterialId": "13-staff-specialist-work:001",
+      "dependentMaterialId": "13-staff-specialist-work:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-003",
+      "prerequisiteMaterialId": "13-staff-specialist-work:002",
+      "dependentMaterialId": "13-staff-specialist-work:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-004",
+      "prerequisiteMaterialId": "13-staff-specialist-work:003",
+      "dependentMaterialId": "13-staff-specialist-work:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-005",
+      "prerequisiteMaterialId": "13-staff-specialist-work:004",
+      "dependentMaterialId": "13-staff-specialist-work:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-006",
+      "prerequisiteMaterialId": "13-staff-specialist-work:005",
+      "dependentMaterialId": "13-staff-specialist-work:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-007",
+      "prerequisiteMaterialId": "13-staff-specialist-work:006",
+      "dependentMaterialId": "13-staff-specialist-work:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-008",
+      "prerequisiteMaterialId": "13-staff-specialist-work:007",
+      "dependentMaterialId": "13-staff-specialist-work:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-009",
+      "prerequisiteMaterialId": "13-staff-specialist-work:008",
+      "dependentMaterialId": "13-staff-specialist-work:009",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-010",
+      "prerequisiteMaterialId": "13-staff-specialist-work:009",
+      "dependentMaterialId": "13-staff-specialist-work:010",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-011",
+      "prerequisiteMaterialId": "13-staff-specialist-work:010",
+      "dependentMaterialId": "13-staff-specialist-work:011",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-012",
+      "prerequisiteMaterialId": "13-staff-specialist-work:011",
+      "dependentMaterialId": "13-staff-specialist-work:012",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-013",
+      "prerequisiteMaterialId": "13-staff-specialist-work:012",
+      "dependentMaterialId": "13-staff-specialist-work:013",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-014",
+      "prerequisiteMaterialId": "13-staff-specialist-work:013",
+      "dependentMaterialId": "13-staff-specialist-work:014",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-015",
+      "prerequisiteMaterialId": "13-staff-specialist-work:014",
+      "dependentMaterialId": "13-staff-specialist-work:015",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-016",
+      "prerequisiteMaterialId": "13-staff-specialist-work:015",
+      "dependentMaterialId": "13-staff-specialist-work:016",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-017",
+      "prerequisiteMaterialId": "13-staff-specialist-work:016",
+      "dependentMaterialId": "13-staff-specialist-work:017",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-018",
+      "prerequisiteMaterialId": "13-staff-specialist-work:017",
+      "dependentMaterialId": "13-staff-specialist-work:018",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-019",
+      "prerequisiteMaterialId": "13-staff-specialist-work:018",
+      "dependentMaterialId": "13-staff-specialist-work:019",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-020",
+      "prerequisiteMaterialId": "13-staff-specialist-work:019",
+      "dependentMaterialId": "13-staff-specialist-work:020",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-021",
+      "prerequisiteMaterialId": "13-staff-specialist-work:020",
+      "dependentMaterialId": "13-staff-specialist-work:021",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-022",
+      "prerequisiteMaterialId": "13-staff-specialist-work:021",
+      "dependentMaterialId": "13-staff-specialist-work:022",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-023",
+      "prerequisiteMaterialId": "13-staff-specialist-work:022",
+      "dependentMaterialId": "13-staff-specialist-work:023",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-024",
+      "prerequisiteMaterialId": "13-staff-specialist-work:023",
+      "dependentMaterialId": "13-staff-specialist-work:024",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-025",
+      "prerequisiteMaterialId": "13-staff-specialist-work:024",
+      "dependentMaterialId": "13-staff-specialist-work:025",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-026",
+      "prerequisiteMaterialId": "13-staff-specialist-work:025",
+      "dependentMaterialId": "13-staff-specialist-work:026",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-027",
+      "prerequisiteMaterialId": "13-staff-specialist-work:026",
+      "dependentMaterialId": "13-staff-specialist-work:027",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-028",
+      "prerequisiteMaterialId": "13-staff-specialist-work:027",
+      "dependentMaterialId": "13-staff-specialist-work:028",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-029",
+      "prerequisiteMaterialId": "13-staff-specialist-work:028",
+      "dependentMaterialId": "13-staff-specialist-work:029",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-13-staff-specialist-work-030",
+      "prerequisiteMaterialId": "13-staff-specialist-work:029",
+      "dependentMaterialId": "13-staff-specialist-work:030",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-002",
+      "prerequisiteMaterialId": "14-tinting:001",
+      "dependentMaterialId": "14-tinting:002",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-003",
+      "prerequisiteMaterialId": "14-tinting:002",
+      "dependentMaterialId": "14-tinting:003",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-004",
+      "prerequisiteMaterialId": "14-tinting:003",
+      "dependentMaterialId": "14-tinting:004",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-005",
+      "prerequisiteMaterialId": "14-tinting:004",
+      "dependentMaterialId": "14-tinting:005",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-006",
+      "prerequisiteMaterialId": "14-tinting:005",
+      "dependentMaterialId": "14-tinting:006",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-007",
+      "prerequisiteMaterialId": "14-tinting:006",
+      "dependentMaterialId": "14-tinting:007",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-008",
+      "prerequisiteMaterialId": "14-tinting:007",
+      "dependentMaterialId": "14-tinting:008",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-009",
+      "prerequisiteMaterialId": "14-tinting:008",
+      "dependentMaterialId": "14-tinting:009",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-010",
+      "prerequisiteMaterialId": "14-tinting:009",
+      "dependentMaterialId": "14-tinting:010",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-011",
+      "prerequisiteMaterialId": "14-tinting:010",
+      "dependentMaterialId": "14-tinting:011",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    },
+    {
+      "id": "DEP-14-tinting-012",
+      "prerequisiteMaterialId": "14-tinting:011",
+      "dependentMaterialId": "14-tinting:012",
+      "dependencyType": "sequential_inferred",
+      "enforcementStatus": "requires_platform_owner_confirmation",
+      "sourceEvidence": "portal_order_and_locked_state"
+    }
+  ],
+  "crossCourseDependencies": [],
+  "limitations": [
+    "Связи внутри курса выведены из порядка уроков и состояний портала.",
+    "Межкурсовые зависимости в доступном источнике не определены.",
+    "Граф нельзя использовать для автоматического допуска без подтверждения владельца процесса."
+  ]
+}

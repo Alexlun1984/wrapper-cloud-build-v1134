@@ -1,0 +1,34 @@
+{
+  "version": "learning-derived-2026-07-24-v1",
+  "sourceVersion": "unicraft-2026-07-23",
+  "status": "draft_requires_customer_and_methodologist_approval",
+  "stateModel": [
+    "viewed",
+    "completed",
+    "passed",
+    "approved"
+  ],
+  "rules": [
+    "Открытие материала не означает выполнение.",
+    "Выполнение задания не означает успешную проверку знаний.",
+    "Успешный учебный тест не является практической аттестацией или допуском к работе.",
+    "Ответы, варианты, проходной балл и число попыток нельзя выдумывать при отсутствии исходных данных.",
+    "Результат теста должен храниться отдельно от оценки практики и решения по аттестации.",
+    "Публикация банка вопросов и ключей ответов требует проверки владельца учебного контента."
+  ],
+  "unknowns": [
+    "answer_options",
+    "answer_keys",
+    "pass_thresholds",
+    "maximum_attempts",
+    "time_limits",
+    "randomization_rules",
+    "retake_cooldowns"
+  ],
+  "productRestrictions": {
+    "automaticWorkAdmission": false,
+    "automaticCoefficientChange": false,
+    "automaticRiskCreation": false,
+    "usePersonalSourceProgress": false
+  }
+}

@@ -1,0 +1,713 @@
+{
+  "version": "learning-derived-2026-07-24-v1",
+  "sourceVersion": "unicraft-2026-07-23",
+  "generatedAt": "2026-07-24T09:41:35+03:00",
+  "vehicleBrands": [
+    {
+      "code": "belgee",
+      "title": "Belgee"
+    },
+    {
+      "code": "geely",
+      "title": "Geely"
+    },
+    {
+      "code": "audi",
+      "title": "Audi"
+    },
+    {
+      "code": "byd",
+      "title": "BYD"
+    },
+    {
+      "code": "li_auto",
+      "title": "Li Auto"
+    },
+    {
+      "code": "voyah",
+      "title": "Voyah"
+    },
+    {
+      "code": "zeekr",
+      "title": "Zeekr"
+    },
+    {
+      "code": "nissan",
+      "title": "Nissan"
+    },
+    {
+      "code": "hongqi",
+      "title": "Hongqi"
+    },
+    {
+      "code": "dongfeng",
+      "title": "DongFeng"
+    },
+    {
+      "code": "chery",
+      "title": "Chery"
+    },
+    {
+      "code": "jac",
+      "title": "JAC"
+    },
+    {
+      "code": "sollers",
+      "title": "Sollers"
+    },
+    {
+      "code": "haval",
+      "title": "Haval"
+    },
+    {
+      "code": "jetour",
+      "title": "Jetour"
+    },
+    {
+      "code": "faw",
+      "title": "FAW"
+    },
+    {
+      "code": "kia",
+      "title": "Kia"
+    },
+    {
+      "code": "skoda",
+      "title": "Skoda"
+    },
+    {
+      "code": "lada",
+      "title": "Lada"
+    }
+  ],
+  "vehicleModels": [
+    {
+      "code": "belgee_x50_",
+      "brand": "Belgee",
+      "title": "X50+"
+    },
+    {
+      "code": "belgee_x50",
+      "brand": "Belgee",
+      "title": "X50"
+    },
+    {
+      "code": "geely_coolray",
+      "brand": "Geely",
+      "title": "Coolray"
+    },
+    {
+      "code": "geely_atlas",
+      "brand": "Geely",
+      "title": "Atlas"
+    },
+    {
+      "code": "geely_ex5",
+      "brand": "Geely",
+      "title": "EX5"
+    },
+    {
+      "code": "geely_ex2",
+      "brand": "Geely",
+      "title": "EX2"
+    },
+    {
+      "code": "geely_galaxy_e8",
+      "brand": "Geely",
+      "title": "Galaxy E8"
+    },
+    {
+      "code": "geely_preface",
+      "brand": "Geely",
+      "title": "Preface"
+    },
+    {
+      "code": "geely_tugella",
+      "brand": "Geely",
+      "title": "Tugella"
+    },
+    {
+      "code": "geely_monjaro",
+      "brand": "Geely",
+      "title": "Monjaro"
+    },
+    {
+      "code": "geely_okavango",
+      "brand": "Geely",
+      "title": "Okavango"
+    },
+    {
+      "code": "geely_cityray",
+      "brand": "Geely",
+      "title": "Cityray"
+    },
+    {
+      "code": "audi_q8",
+      "brand": "Audi",
+      "title": "Q8"
+    },
+    {
+      "code": "audi_a6",
+      "brand": "Audi",
+      "title": "A6"
+    },
+    {
+      "code": "byd_yuan_plus",
+      "brand": "BYD",
+      "title": "Yuan Plus"
+    },
+    {
+      "code": "byd_song_plus",
+      "brand": "BYD",
+      "title": "Song Plus"
+    },
+    {
+      "code": "byd_leopard_3",
+      "brand": "BYD",
+      "title": "Leopard 3"
+    },
+    {
+      "code": "li_auto_l9",
+      "brand": "Li Auto",
+      "title": "L9"
+    },
+    {
+      "code": "voyah_free",
+      "brand": "Voyah",
+      "title": "Free"
+    },
+    {
+      "code": "zeekr_7x",
+      "brand": "Zeekr",
+      "title": "7X"
+    },
+    {
+      "code": "nissan_x_trail_t33",
+      "brand": "Nissan",
+      "title": "X-trail T33"
+    },
+    {
+      "code": "nissan_ariya",
+      "brand": "Nissan",
+      "title": "Ariya"
+    },
+    {
+      "code": "hongqi_e_qm5",
+      "brand": "Hongqi",
+      "title": "E-QM5"
+    },
+    {
+      "code": "dongfeng_box",
+      "brand": "DongFeng",
+      "title": "BOX"
+    },
+    {
+      "code": "dongfeng_m5",
+      "brand": "DongFeng",
+      "title": "M5"
+    },
+    {
+      "code": "chery_tiggo_7_pro_max",
+      "brand": "Chery",
+      "title": "Tiggo 7 PRO MAX"
+    },
+    {
+      "code": "jac_t6",
+      "brand": "JAC",
+      "title": "T6"
+    },
+    {
+      "code": "jac_e30",
+      "brand": "JAC",
+      "title": "E30"
+    },
+    {
+      "code": "jac_j7",
+      "brand": "JAC",
+      "title": "J7"
+    },
+    {
+      "code": "sollers_argo",
+      "brand": "Sollers",
+      "title": "Argo"
+    },
+    {
+      "code": "haval_dargo",
+      "brand": "Haval",
+      "title": "Dargo"
+    },
+    {
+      "code": "jetour_t2",
+      "brand": "Jetour",
+      "title": "T2"
+    },
+    {
+      "code": "faw_bestune_t90",
+      "brand": "FAW",
+      "title": "Bestune T90"
+    },
+    {
+      "code": "kia_rio_x_line",
+      "brand": "Kia",
+      "title": "Rio X-line"
+    },
+    {
+      "code": "kia_seltos",
+      "brand": "Kia",
+      "title": "Seltos"
+    },
+    {
+      "code": "skoda_octavia_a8",
+      "brand": "Skoda",
+      "title": "Octavia A8"
+    },
+    {
+      "code": "skoda_octavia_a7_рестайлинг",
+      "brand": "Skoda",
+      "title": "Octavia A7 рестайлинг"
+    },
+    {
+      "code": "belgee_x70",
+      "brand": "Belgee",
+      "title": "X70"
+    },
+    {
+      "code": "lada_largus",
+      "brand": "Lada",
+      "title": "Largus"
+    }
+  ],
+  "components": [
+    {
+      "code": "front_fender",
+      "title": "Переднее крыло"
+    },
+    {
+      "code": "windshield_pillar",
+      "title": "Стойка лобового стекла"
+    },
+    {
+      "code": "fender_extension",
+      "title": "Расширитель арки"
+    },
+    {
+      "code": "door",
+      "title": "Дверь"
+    },
+    {
+      "code": "trunk_lid",
+      "title": "Крышка багажника"
+    },
+    {
+      "code": "license_plate_frame",
+      "title": "Номерная рамка"
+    },
+    {
+      "code": "front_lighting",
+      "title": "Передняя оптика"
+    },
+    {
+      "code": "hood",
+      "title": "Капот"
+    },
+    {
+      "code": "multimedia_display",
+      "title": "Монитор мультимедиа"
+    },
+    {
+      "code": "side_mirror",
+      "title": "Наружное зеркало"
+    },
+    {
+      "code": "fender",
+      "title": "Крыло"
+    },
+    {
+      "code": "front_bumper",
+      "title": "Передний бампер"
+    },
+    {
+      "code": "radiator_grille",
+      "title": "Решётка радиатора"
+    },
+    {
+      "code": "selector_console",
+      "title": "Консоль селектора КПП"
+    },
+    {
+      "code": "windshield_strip",
+      "title": "Полоса над лобовым стеклом"
+    },
+    {
+      "code": "camera",
+      "title": "Камера кругового обзора"
+    },
+    {
+      "code": "fog_lamp",
+      "title": "Противотуманная фара"
+    },
+    {
+      "code": "door_sill",
+      "title": "Порог двери"
+    },
+    {
+      "code": "bumper_shelf",
+      "title": "Полка заднего бампера"
+    },
+    {
+      "code": "rear_lamp",
+      "title": "Задний фонарь"
+    },
+    {
+      "code": "unclassified",
+      "title": "Требует классификации"
+    },
+    {
+      "code": "rear_glass",
+      "title": "Заднее стекло"
+    },
+    {
+      "code": "side_glass",
+      "title": "Боковое стекло"
+    },
+    {
+      "code": "quarter_glass",
+      "title": "Задняя форточка"
+    },
+    {
+      "code": "door_card",
+      "title": "Дверная карта"
+    },
+    {
+      "code": "trunk_trim",
+      "title": "Обшивка крышки багажника"
+    },
+    {
+      "code": "film_surface",
+      "title": "Поверхность плёнки"
+    }
+  ],
+  "operations": [
+    {
+      "code": "instruction",
+      "title": "Практическая инструкция"
+    },
+    {
+      "code": "positioning",
+      "title": "Позиционирование"
+    },
+    {
+      "code": "adhesion_zone",
+      "title": "Работа с зоной прилегания"
+    },
+    {
+      "code": "disassembly",
+      "title": "Демонтаж"
+    },
+    {
+      "code": "wrapping",
+      "title": "Оклейка"
+    },
+    {
+      "code": "preparation",
+      "title": "Подготовка"
+    },
+    {
+      "code": "opening_mechanism",
+      "title": "Работа с механизмом открывания"
+    },
+    {
+      "code": "forming",
+      "title": "Формование плёнки"
+    },
+    {
+      "code": "installation",
+      "title": "Установка плёнки или элемента"
+    },
+    {
+      "code": "assembly",
+      "title": "Монтаж"
+    },
+    {
+      "code": "technology_feature",
+      "title": "Технологическая особенность"
+    }
+  ],
+  "tools": [
+    {
+      "code": "squeegee",
+      "title": "Ракель",
+      "category": "application",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "water_squeegee",
+      "title": "Сгон для воды",
+      "category": "surface_preparation",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "dispenser",
+      "title": "Диспенсер",
+      "category": "solution_application",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "sprayer",
+      "title": "Распылитель",
+      "category": "solution_application",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "knife",
+      "title": "Нож",
+      "category": "cutting",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "snail_knife",
+      "title": "Нож-улитка",
+      "category": "cutting",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "circle_cutter",
+      "title": "Циркуль для резки",
+      "category": "cutting",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "tucking_tool",
+      "title": "Штопфер-гладилка",
+      "category": "edge_finishing",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "trim_removal_set",
+      "title": "Набор съёмников обшивок и клипс",
+      "category": "disassembly",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "masking_tape",
+      "title": "Малярная лента",
+      "category": "marking_and_protection",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "air_wedge",
+      "title": "Пневмоклин",
+      "category": "fixation",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "flashlight",
+      "title": "Фонарик",
+      "category": "inspection",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "microfiber",
+      "title": "Микрофибра",
+      "category": "surface_preparation",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "turbo_torch",
+      "title": "Турбогорелка",
+      "category": "heating",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "heat_gun",
+      "title": "Промышленный фен",
+      "category": "heating",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "air_blow_gun",
+      "title": "Продувочный пистолет",
+      "category": "drying",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "turbo_dryer",
+      "title": "Турбосушка",
+      "category": "drying",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "creeper",
+      "title": "Подкат",
+      "category": "access",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "bench_vise",
+      "title": "Настольные тиски",
+      "category": "fixation",
+      "sourceVersion": "unicraft-2026-07-23"
+    }
+  ],
+  "filmTypes": [
+    {
+      "code": "polyurethane",
+      "title": "Полиуретановая антигравийная плёнка"
+    },
+    {
+      "code": "vinyl_pvc",
+      "title": "Виниловая ПВХ-плёнка"
+    },
+    {
+      "code": "tinting",
+      "title": "Тонировочная плёнка"
+    }
+  ],
+  "kitCodes": [
+    {
+      "code": "K2.1",
+      "title": "Комплект К2.1",
+      "confirmationStatus": "requires_catalog_owner_review"
+    },
+    {
+      "code": "K3.1",
+      "title": "Комплект К3.1",
+      "confirmationStatus": "confirmed_in_qualification_source"
+    },
+    {
+      "code": "K4",
+      "title": "Комплект К4",
+      "confirmationStatus": "confirmed_in_learning_source"
+    },
+    {
+      "code": "K6",
+      "title": "Комплект К6",
+      "confirmationStatus": "confirmed_in_qualification_source"
+    },
+    {
+      "code": "K6.1",
+      "title": "Комплект К6.1",
+      "confirmationStatus": "requires_catalog_owner_review"
+    },
+    {
+      "code": "FULL_VEHICLE",
+      "title": "Автомобиль целиком",
+      "confirmationStatus": "confirmed_in_qualification_source"
+    }
+  ],
+  "learningFormats": [
+    {
+      "code": "self_study",
+      "title": "Самообучение"
+    },
+    {
+      "code": "master_class",
+      "title": "Мастер-класс"
+    },
+    {
+      "code": "paired_training",
+      "title": "Постоянное обучение в паре или команде"
+    },
+    {
+      "code": "periodic_audit",
+      "title": "Периодический аудит"
+    }
+  ],
+  "roles": [
+    {
+      "code": "employee",
+      "title": "Сотрудник",
+      "practiceConfirmationAllowed": false
+    },
+    {
+      "code": "master",
+      "title": "Мастер",
+      "practiceConfirmationAllowed": true
+    },
+    {
+      "code": "mentor",
+      "title": "Наставник",
+      "practiceConfirmationAllowed": false
+    },
+    {
+      "code": "hr",
+      "title": "HR",
+      "coefficientChangeAllowed": true
+    },
+    {
+      "code": "evaluator",
+      "title": "Специалист по оценке",
+      "practiceConfirmationAllowed": false
+    },
+    {
+      "code": "content_owner",
+      "title": "Владелец учебного контента",
+      "publishingAllowed": true
+    },
+    {
+      "code": "safety_owner",
+      "title": "Ответственный за охрану труда",
+      "safetyApprovalAllowed": true
+    }
+  ],
+  "defects": [
+    {
+      "code": "paint_damage",
+      "title": "Повреждение лакокрасочного покрытия"
+    },
+    {
+      "code": "loose_wrapped_edge",
+      "title": "Свободно висящий край на подвороте"
+    },
+    {
+      "code": "incorrect_corner_preparation",
+      "title": "Неправильная подготовка угла"
+    },
+    {
+      "code": "crooked_cut",
+      "title": "Кривой рез"
+    },
+    {
+      "code": "incorrect_joint",
+      "title": "Неправильный стык"
+    },
+    {
+      "code": "film_stretch_marks",
+      "title": "Растяжки плёнки"
+    },
+    {
+      "code": "air_bubbles",
+      "title": "Воздушные пузыри"
+    },
+    {
+      "code": "debris_under_film",
+      "title": "Мусор под плёнкой"
+    },
+    {
+      "code": "incorrect_template_positioning",
+      "title": "Неправильное позиционирование лекала"
+    }
+  ],
+  "governanceStatuses": [
+    {
+      "code": "metadata_only",
+      "title": "Доступны только метаданные"
+    },
+    {
+      "code": "requires_domain_review",
+      "title": "Требуется проверка эксперта предметной области"
+    },
+    {
+      "code": "requires_customer_approval",
+      "title": "Требуется решение заказчика"
+    },
+    {
+      "code": "approved",
+      "title": "Утверждено владельцем данных"
+    },
+    {
+      "code": "retired",
+      "title": "Выведено из действия с сохранением истории"
+    }
+  ]
+}

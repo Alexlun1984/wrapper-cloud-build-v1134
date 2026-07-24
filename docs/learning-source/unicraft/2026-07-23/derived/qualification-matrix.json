@@ -1,0 +1,237 @@
+{
+  "version": "learning-derived-2026-07-24-v1",
+  "generatedAt": "2026-07-24T09:41:35+03:00",
+  "sourceVersion": "unicraft-2026-07-23",
+  "items": [
+    {
+      "id": "QL-01",
+      "coefficient": 1,
+      "levelCode": "beginner",
+      "levelTitle": "Начинающий специалист",
+      "track": "anti_gravel",
+      "scope": "Оклейка до К3.1 включительно и передние крылья целиком на любых моделях.",
+      "decisionType": "exam_on_hire",
+      "evidenceRequirements": [],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    },
+    {
+      "id": "QL-02",
+      "coefficient": 1,
+      "levelCode": "beginner",
+      "levelTitle": "Начинающий специалист",
+      "track": "vinyl",
+      "scope": "Оклейка до К3.1, передние крылья целиком и простое брендирование плоских поверхностей.",
+      "decisionType": "exam_on_hire",
+      "evidenceRequirements": [],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    },
+    {
+      "id": "QL-03",
+      "coefficient": 1.05,
+      "levelCode": "young_specialist",
+      "levelTitle": "Молодой специалист",
+      "track": "anti_gravel",
+      "scope": "Оклейка до К6 включительно на автомобилях массового сегмента.",
+      "decisionType": "exam",
+      "evidenceRequirements": [
+        {
+          "type": "accepted_vehicle_jobs",
+          "minimum": 3
+        }
+      ],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    },
+    {
+      "id": "QL-04",
+      "coefficient": 1.05,
+      "levelCode": "young_specialist",
+      "levelTitle": "Молодой специалист",
+      "track": "vinyl",
+      "scope": "Брендирование автомобилей со сложно-искривлёнными поверхностями.",
+      "decisionType": "exam",
+      "evidenceRequirements": [
+        {
+          "type": "accepted_vehicle_jobs",
+          "minimum": 3
+        }
+      ],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    },
+    {
+      "id": "QL-05",
+      "coefficient": 1.1,
+      "levelCode": "professional",
+      "levelTitle": "Профессионал",
+      "track": "anti_gravel",
+      "scope": "К6 на премиальных автомобилях и полная оклейка автомобилей массового сегмента.",
+      "decisionType": "exam",
+      "evidenceRequirements": [
+        {
+          "type": "accepted_k6_jobs",
+          "minimum": 2
+        },
+        {
+          "type": "accepted_full_vehicle_jobs",
+          "minimum": 2
+        }
+      ],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    },
+    {
+      "id": "QL-06",
+      "coefficient": 1.1,
+      "levelCode": "professional",
+      "levelTitle": "Профессионал",
+      "track": "vinyl",
+      "scope": "Комплекты ЧГ и антихром; работа бригадиром с планированием, отчётностью и распределением задач.",
+      "decisionType": "exam",
+      "evidenceRequirements": [
+        {
+          "type": "accepted_vehicle_jobs",
+          "minimum": 3
+        },
+        {
+          "type": "team_leadership_months",
+          "minimum": 1
+        }
+      ],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    },
+    {
+      "id": "QL-07",
+      "coefficient": 1.15,
+      "levelCode": "master",
+      "levelTitle": "Мастер",
+      "track": "anti_gravel",
+      "scope": "Полная оклейка автомобилей премиального сегмента и работа бригадиром.",
+      "decisionType": "exam",
+      "evidenceRequirements": [
+        {
+          "type": "accepted_full_premium_vehicle_jobs",
+          "minimum": 3
+        },
+        {
+          "type": "team_leadership_months",
+          "minimum": 1
+        }
+      ],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    },
+    {
+      "id": "QL-08",
+      "coefficient": 1.15,
+      "levelCode": "master",
+      "levelTitle": "Мастер",
+      "track": "vinyl",
+      "scope": "Полное брендирование сложно-искривлённых автомобилей и помощь в адаптации макетов.",
+      "decisionType": "exam",
+      "evidenceRequirements": [
+        {
+          "type": "accepted_vehicle_jobs",
+          "minimum": 3
+        }
+      ],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    },
+    {
+      "id": "QL-09",
+      "coefficient": 1.2,
+      "levelCode": "expert",
+      "levelTitle": "Эксперт",
+      "track": "anti_gravel",
+      "scope": "Работы любой сложности, проведение мастер-классов и обучение молодых специалистов.",
+      "decisionType": "interview",
+      "evidenceRequirements": [
+        {
+          "type": "master_classes_delivered",
+          "minimum": 3
+        },
+        {
+          "type": "employees_mentored",
+          "minimum": 2
+        }
+      ],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    },
+    {
+      "id": "QL-10",
+      "coefficient": 1.2,
+      "levelCode": "expert",
+      "levelTitle": "Эксперт",
+      "track": "vinyl",
+      "scope": "Работы любой сложности, проведение мастер-классов и обучение молодых специалистов.",
+      "decisionType": "interview",
+      "evidenceRequirements": [
+        {
+          "type": "master_classes_delivered",
+          "minimum": 3
+        },
+        {
+          "type": "employees_mentored",
+          "minimum": 1
+        }
+      ],
+      "attestationRequired": true,
+      "coefficientChangeOwner": "hr",
+      "automaticPromotion": false,
+      "sourceDecisionNeedsConfirmation": true,
+      "sourceDocument": "Система коэффициентов оклейщиков",
+      "sourceVersion": "unicraft-2026-07-23",
+      "reviewStatus": "extracted_requires_customer_approval"
+    }
+  ]
+}

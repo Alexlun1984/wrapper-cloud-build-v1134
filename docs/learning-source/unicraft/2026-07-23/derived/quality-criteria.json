@@ -1,0 +1,76 @@
+{
+  "version": "learning-derived-2026-07-24-v1",
+  "generatedAt": "2026-07-24T09:41:35+03:00",
+  "sourceVersion": "unicraft-2026-07-23",
+  "items": [
+    {
+      "id": "QC-01",
+      "code": "surface_integrity",
+      "title": "Целостность поверхности автомобиля",
+      "defectCodes": [
+        "paint_damage"
+      ],
+      "mandatory": true,
+      "evidenceRequired": true,
+      "automaticDecision": false,
+      "reviewStatus": "derived_from_defect_catalog_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "QC-02",
+      "code": "edge_and_corner_finish",
+      "title": "Качество подворотов и углов",
+      "defectCodes": [
+        "loose_wrapped_edge",
+        "incorrect_corner_preparation"
+      ],
+      "mandatory": true,
+      "evidenceRequired": true,
+      "automaticDecision": false,
+      "reviewStatus": "derived_from_defect_catalog_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "QC-03",
+      "code": "cut_and_joint_accuracy",
+      "title": "Точность реза и стыков",
+      "defectCodes": [
+        "crooked_cut",
+        "incorrect_joint"
+      ],
+      "mandatory": true,
+      "evidenceRequired": true,
+      "automaticDecision": false,
+      "reviewStatus": "derived_from_defect_catalog_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "QC-04",
+      "code": "film_surface_quality",
+      "title": "Состояние поверхности плёнки",
+      "defectCodes": [
+        "film_stretch_marks",
+        "air_bubbles",
+        "debris_under_film"
+      ],
+      "mandatory": true,
+      "evidenceRequired": true,
+      "automaticDecision": false,
+      "reviewStatus": "derived_from_defect_catalog_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "id": "QC-05",
+      "code": "template_positioning",
+      "title": "Позиционирование лекала",
+      "defectCodes": [
+        "incorrect_template_positioning"
+      ],
+      "mandatory": true,
+      "evidenceRequired": true,
+      "automaticDecision": false,
+      "reviewStatus": "derived_from_defect_catalog_requires_customer_approval",
+      "sourceVersion": "unicraft-2026-07-23"
+    }
+  ]
+}

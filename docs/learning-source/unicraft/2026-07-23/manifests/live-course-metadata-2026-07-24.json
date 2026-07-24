@@ -1,0 +1,103 @@
+{
+  "capturedAt": "2026-07-24T09:41:35+03:00",
+  "sourceUrl": "https://vinylstudio.unicraft.org/student/learning",
+  "scope": "Санитизированные общие метаданные курсов. Личный прогресс, баллы и показатели учётной записи не сохраняются.",
+  "program": {
+    "title": "Обучение оклейке пленкой с нуля",
+    "declaredCourseCount": 15,
+    "visibleCourseCount": 14,
+    "courseCountDiscrepancy": 1,
+    "discrepancyStatus": "requires_source_owner_review"
+  },
+  "courses": [
+    {
+      "id": "cf3e1c68-1bf8-4dde-98df-e7f9d1a22d02",
+      "title": "Введение",
+      "summary": "Знакомство с вводной информацией по курсу и организацией.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/cf3e1c68-1bf8-4dde-98df-e7f9d1a22d02"
+    },
+    {
+      "id": "ebed6cef-ed52-4b2f-a14a-48caaf4c4c72",
+      "title": "Организация работы оклейщика",
+      "summary": "Ежедневная работа оклейщика, производственные обязанности и организация труда.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72"
+    },
+    {
+      "id": "cd4c4b8f-fc09-4a7b-8645-50bd6897394e",
+      "title": "История создания, свойства и структура полиуретановых пленок",
+      "summary": "Происхождение, состав и свойства полиуретановой плёнки.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/cd4c4b8f-fc09-4a7b-8645-50bd6897394e"
+    },
+    {
+      "id": "df2d0673-2100-4969-970e-cff357d3f0b6",
+      "title": "Рабочие инструменты оклейщика",
+      "summary": "Инструменты и приспособления, используемые оклейщиком.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/df2d0673-2100-4969-970e-cff357d3f0b6"
+    },
+    {
+      "id": "c361d4e7-b760-46e0-98f3-278049242fc4",
+      "title": "Техника безопасности на производстве",
+      "summary": "Безопасное выполнение трудовых обязанностей на производстве.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/c361d4e7-b760-46e0-98f3-278049242fc4"
+    },
+    {
+      "id": "c4a56fc8-f213-4479-bf95-69d6e58a0457",
+      "title": "Технологические особенности оклейки пленкой",
+      "summary": "Подготовка к оклейке, алгоритмы процесса, базовые арматурные работы и технологии работы с полиуретановой плёнкой.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/c4a56fc8-f213-4479-bf95-69d6e58a0457"
+    },
+    {
+      "id": "730870aa-567c-452b-b926-7a6f4c82e104",
+      "title": "Стандарты в сфере оклейки",
+      "summary": "Стандарты оклейки, дефекты и допуски по качеству.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/730870aa-567c-452b-b926-7a6f4c82e104"
+    },
+    {
+      "id": "be02f1ff-9bb8-4806-8205-174c387924a2",
+      "title": "Апробация технологии оклейки на практике",
+      "summary": "Практическая отработка знаний и формирование навыков оклейки автомобиля полиуретановой плёнкой.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/be02f1ff-9bb8-4806-8205-174c387924a2"
+    },
+    {
+      "id": "1698f376-a5a4-41e7-9087-94af45e0456a",
+      "title": "Заработная плата и система мотивации",
+      "summary": "Принципы начисления заработной платы, социальные гарантии и показатели развития дохода.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/1698f376-a5a4-41e7-9087-94af45e0456a"
+    },
+    {
+      "id": "2c81e3cf-ae6a-4463-98a5-74b2b889b971",
+      "title": "Система повышения квалификации",
+      "summary": "Инструменты развития навыков и уровни квалификации оклейщика.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/2c81e3cf-ae6a-4463-98a5-74b2b889b971"
+    },
+    {
+      "id": "e3aa91bd-ae63-461e-b412-700b5f57681a",
+      "title": "Испытательный срок",
+      "summary": "Обязательные контрольные точки испытательного срока.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/e3aa91bd-ae63-461e-b412-700b5f57681a"
+    },
+    {
+      "id": "48a4f0cc-0d5d-4104-9c8b-12f09351f6cb",
+      "title": "База знаний по оклейке различных авто",
+      "summary": "Практические материалы об особенностях оклейки элементов автомобилей разных марок и моделей.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb"
+    },
+    {
+      "id": "9548270b-0fab-49c8-a469-7c5b0cb9ca22",
+      "title": "База знаний по оклейке тонировочной плёнкой",
+      "summary": "Инструменты тонировщика и установка тонировочной плёнки на заднюю полусферу автомобиля.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/9548270b-0fab-49c8-a469-7c5b0cb9ca22"
+    },
+    {
+      "id": "5530cc15-2bb6-4529-b957-f7bdc7f79b5b",
+      "title": "Особенности работы штатного специалиста по оклейке",
+      "summary": "Особенности труда штатного специалиста и практические способы оптимизации работы.",
+      "url": "https://vinylstudio.unicraft.org/student/learning/course/5530cc15-2bb6-4529-b957-f7bdc7f79b5b"
+    }
+  ],
+  "privacy": {
+    "containsPersonalProgress": false,
+    "containsCredentials": false,
+    "containsSignedMediaUrls": false
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "version": "learning-derived-2026-07-24-v1",
+  "generatedAt": "2026-07-24T09:41:35+03:00",
+  "items": [
+    {
+      "code": "source_quality_mark_v1",
+      "title": "Экспертная отметка качества из учебного стандарта",
+      "range": {
+        "minimum": 1,
+        "maximum": 5,
+        "step": 1
+      },
+      "values": [
+        {
+          "value": 1,
+          "meaning": "Грубые и мелкие дефекты, включая повреждение ЛКП; результат нельзя принимать или выдавать."
+        },
+        {
+          "value": 2,
+          "meaning": "Полный набор грубых и мелких дефектов; часть дефектов может быть неисправима."
+        },
+        {
+          "value": 3,
+          "meaning": "Грубые и мелкие дефекты с заметным эстетическим или практическим влиянием."
+        },
+        {
+          "value": 4,
+          "meaning": "Грубых дефектов нет; мелкие дефекты исправимы и не влияют на эксплуатацию."
+        },
+        {
+          "value": 5,
+          "meaning": "Аккуратная работа без грубых дефектов; замечания не влияют на внешний вид и использование."
+        }
+      ],
+      "purpose": "quality_inspection",
+      "automaticProductDecision": false,
+      "sourceVersion": "unicraft-2026-07-23"
+    },
+    {
+      "code": "product_practice_score_v1",
+      "title": "Согласованная оценка практического задания",
+      "range": {
+        "minimum": 0,
+        "maximum": 10,
+        "step": 1
+      },
+      "values": [],
+      "purpose": "practical_task_review",
+      "automaticProductDecision": false,
+      "sourceVersion": "product-contract-v0.9",
+      "note": "Хранится отдельно от экспертной отметки качества 1–5."
+    }
+  ]
+}
