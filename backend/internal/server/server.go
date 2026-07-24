@@ -169,10 +169,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 		mux.Handle("/api/v1/learning-materials", withCORS(cfg.AllowedOrigin, &handler.LearningMaterialsHandler{
-			Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 		mux.Handle("/api/v1/learning-materials/{id}", withCORS(cfg.AllowedOrigin, &handler.LearningMaterialHandler{
-			Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}
 
