@@ -627,6 +627,16 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 .stage-archive-row input { flex: 1; }
 
 .skill-catalog-layout { display: grid; gap: 18px; }
+.material-admin-layout { display: grid; gap: 18px; }
+.material-admin-list { display: grid; gap: 14px; margin-top: 16px; }
+.material-admin-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.material-admin-card.is-archived { opacity: .7; background: var(--canvas); }
+.material-admin-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.material-admin-heading h3 { margin: 5px 0 0; }
+.material-admin-card > p { color: var(--muted); }
+.material-admin-actions { display: grid; grid-template-columns: auto minmax(220px, 1fr) auto; gap: 10px; align-items: center; margin-top: 16px; }
+.material-edit-form { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .material-admin-actions { grid-template-columns: 1fr; } }
 .coefficient-catalog-layout { display: grid; gap: 18px; }
 .coefficient-source, .coefficient-count { color: var(--muted); font-size: 13px; font-weight: 700; }
 .coefficient-rule-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
