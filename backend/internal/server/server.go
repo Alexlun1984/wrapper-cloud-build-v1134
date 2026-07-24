@@ -77,6 +77,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			Source:          cfg.StorageMode,
 		}))
 	}
+	if learningWorkflow, ok := employees.(handler.LearningProgressWorkflow); ok {
+		mux.Handle("/api/v1/employees/{id}/learning-completions", withCORS(cfg.AllowedOrigin, &handler.LearningCompletionHandler{
+			Workflow: learningWorkflow, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
 	mux.Handle("/api/v1/employees/{id}/attestations", withCORS(cfg.AllowedOrigin, &handler.AttestationHandler{
 		Workflow:        employeeWorkflow,
 		Authenticator:   authenticator,
@@ -176,6 +182,10 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			Store: catalog, Workflow: catalog, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
+		mux.Handle("/api/v1/learning-courses", withCORS(cfg.AllowedOrigin, &handler.LearningCoursesHandler{Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
+		mux.Handle("/api/v1/learning-courses/{id}", withCORS(cfg.AllowedOrigin, &handler.LearningCourseHandler{Store: catalog, Workflow: catalog, Authenticator: authenticator, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
+		mux.Handle("/api/v1/learning-lessons", withCORS(cfg.AllowedOrigin, &handler.LearningLessonsHandler{Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
+		mux.Handle("/api/v1/learning-lessons/{id}", withCORS(cfg.AllowedOrigin, &handler.LearningLessonHandler{Store: catalog, Workflow: catalog, Authenticator: authenticator, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
 	}
 
 	return &http.Server{

@@ -321,7 +321,7 @@ func TestServerRegistersLearningMaterialCatalogRoutes(t *testing.T) {
 
 	for _, path := range []string{
 		"/api/v1/learning-materials?courseId=COURSE-SAFETY",
-		"/api/v1/learning-materials/COURSE-SAFETY-MAT-02",
+		"/api/v1/learning-materials/WRAP-SAFE-02",
 	} {
 		recorder := httptest.NewRecorder()
 		srv.Handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
