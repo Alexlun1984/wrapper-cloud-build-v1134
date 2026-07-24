@@ -9,7 +9,7 @@ export default async function CoefficientCatalogPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">Контур HR</span>
+          <span className="eyebrow">Система мотивации</span>
           <h1>Справочник коэффициентов</h1>
           <p>Шкала от 0 до 1.2 зафиксирована квалификационной моделью. HR может уточнять названия уровней; каждое изменение требует причины и сохраняется в аудите.</p>
         </div>

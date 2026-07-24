@@ -15,7 +15,7 @@ export function PracticeBreadcrumb({ task }) {
     <div className="breadcrumb">
       <Link href={parent.href}>{parent.label}</Link>
       <Icon name="chevron" size={14} />
-      <span>{task.id}</span>
+      <span>{task.title}</span>
     </div>
   );
 }

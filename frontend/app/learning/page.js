@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Icon } from "@/components/Icons";
 import { LearningCatalogClient } from "@/components/LearningCatalogClient";
 import {
-  learningContentVersion,
   learningCourses,
   learningSource,
   getLearningStats,
@@ -19,7 +18,7 @@ export default function LearningPage() {
     <main className="page learning-page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">База знаний · {learningContentVersion}</span>
+          <span className="eyebrow">База знаний</span>
           <h1>Обучение</h1>
           <p>Структурированные материалы, стандарты и правила развития специалиста.</p>
         </div>
@@ -27,7 +26,7 @@ export default function LearningPage() {
           <Link className="button button-secondary" href="/learning/materials">
             Все материалы <Icon name="arrow" size={16} />
           </Link>
-          <span className="learning-source-badge">OCR + материалы LMS</span>
+          <span className="learning-source-badge">Учебные материалы</span>
         </div>
       </header>
 
@@ -35,10 +34,7 @@ export default function LearningPage() {
         <div>
           <span className="eyebrow">Учебная программа</span>
           <h2>{learningSource.program}</h2>
-          <p>
-            Конспекты подготовлены по материалам {learningSource.system}. Источник, версия и
-            дата извлечения сохранены, чтобы последующие изменения можно было проверять.
-          </p>
+          <p>Конспекты подготовлены по утверждённым учебным материалам и регулярно актуализируются.</p>
         </div>
         <div className="learning-hero-mark" aria-hidden="true">
           <Icon name="book" size={44} />
@@ -57,8 +53,8 @@ export default function LearningPage() {
       <section className="learning-notice">
         <Icon name="alert" />
         <div>
-          <strong>Контент не принимает решения за мастера, HR или специалиста по охране труда</strong>
-          <span>{learningSource.notice}</span>
+          <strong>Материалы помогают в обучении и подготовке к практике</strong>
+          <span>Итоговые решения принимают ответственные специалисты.</span>
         </div>
       </section>
     </main>

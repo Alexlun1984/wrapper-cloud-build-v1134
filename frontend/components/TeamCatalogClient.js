@@ -137,7 +137,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
     setState({ pending: "create", message: "", error: "" });
     try {
       await developmentRepository.createTeam({
-        id: create.id.trim().toUpperCase(),
+        id: `TEAM-${Date.now().toString().slice(-10)}`,
         title: create.title.trim(),
         branchId: create.branchId,
         masterId: create.masterId,
@@ -306,9 +306,8 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
   return (
     <div className="stage-catalog-layout">
       <form className="panel stage-create-form" onSubmit={createTeam}>
-        <div className="section-heading"><div><span className="eyebrow">Create</span><h2>Новая команда</h2></div></div>
+        <div className="section-heading"><div><span className="eyebrow">Добавление</span><h2>Новая команда</h2></div></div>
         <div className="stage-form-grid">
-          <label><span>ID</span><input required pattern="[A-Z0-9_-]{3,64}" value={create.id} onChange={(event) => setCreate({ ...create, id: event.target.value.toUpperCase() })} placeholder="TEAM-ALPHA" /></label>
           <label className="stage-form-wide"><span>Название</span><input required maxLength="200" value={create.title} onChange={(event) => setCreate({ ...create, title: event.target.value })} /></label>
           <label>
             <span>Филиал</span>
@@ -329,7 +328,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
 
       <section className="panel stage-catalog">
         <div className="section-heading">
-          <div><span className="eyebrow">Read · Update · Archive</span><h2>Справочник команд</h2></div>
+          <div><span className="eyebrow">Управление</span><h2>Справочник команд</h2></div>
           <label className="stage-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchived} /> Показывать архив</label>
         </div>
         <div className="stage-catalog-list">
@@ -370,8 +369,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
                               return (
                                 <li key={employeeId}>
                                   <span>
-                                    <strong>{employee?.displayName ?? employeeId}</strong>
-                                    <small>{employeeId}</small>
+                                    <strong>{employee?.displayName ?? "Сотрудник"}</strong>
                                   </span>
                                   <button className="button button-ghost" type="button" onClick={() => removeMember(employeeId)}>Убрать</button>
                                 </li>
@@ -396,11 +394,11 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
                 ) : (
                   <>
                     <div className="stage-item-main">
-                      <span className="stage-position">{team.branchId}</span>
+                      <span className="stage-position">{members.length}</span>
                       <div>
-                        <span className="eyebrow">{team.id} · v{team.version}</span>
+                        <span className="eyebrow">{team.branchTitle ?? "Филиал не указан"}</span>
                         <h3>{team.title}</h3>
-                        <p>Мастер: <strong>{team.master?.displayName ?? team.masterId}</strong> · {team.branchTitle ?? team.branchId}</p>
+                        <p>Мастер: <strong>{team.master?.displayName ?? "не назначен"}</strong></p>
                       </div>
                       <span className={`stage-catalog-status status-${team.status}`}>{team.status === "active" ? "Активна" : team.status === "inactive" ? "Неактивна" : "Архив"}</span>
                     </div>
@@ -415,7 +413,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
                               <li key={employee.id}>
                                 <span>
                                   <strong>{employee.displayName}</strong>
-                                  <small>{employee.id} · {employee.jobTitleLabel ?? employee.jobTitle}</small>
+                                  <small>{employee.jobTitleLabel ?? employee.jobTitle}</small>
                                 </span>
                               </li>
                             ))}
@@ -468,7 +466,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
                 autoFocus
                 value={pickerQuery}
                 onChange={(event) => setPickerQuery(event.target.value)}
-                placeholder="Поиск по ФИО, ID или должности"
+                placeholder="Поиск по имени или должности"
               />
             </label>
             <div className="team-picker-meta">{pickerCandidates.length} кандидатов филиала</div>
@@ -480,11 +478,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
                   <li key={employee.id}>
                     <span>
                       <strong>{employee.displayName}</strong>
-                      <small>
-                        {employee.id}
-                        {employee.jobTitleLabel ? ` · ${employee.jobTitleLabel}` : ""}
-                        {employee.teamId ? ` · сейчас ${employee.teamId}` : ""}
-                      </small>
+                      <small>{employee.jobTitleLabel ?? "Должность не указана"}</small>
                     </span>
                     <button className="button button-secondary" type="button" onClick={() => addMember(employee.id)}>Добавить</button>
                   </li>

@@ -10,6 +10,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { ErrorCode, RepositoryError } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
 import { formatCoefficient, formatDate, formatDateTime } from "@/lib/formatters";
+import { userInitials } from "@/lib/auth/demoAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function EmployeeCardPage({ params }) {
     <main className="page">
       <div className="breadcrumb"><Link href="/hr">Сотрудники</Link><Icon name="chevron" size={14} /><span>{employee.displayName}</span></div>
       <header className="profile-header panel">
-        <div className="profile-identity"><span className="profile-avatar">{employee.displayName.slice(-2)}</span><div><span className="eyebrow">{employee.id} · {employee.branchTitle ?? employee.branchId}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? employee.teamId ?? "—"} · Мастер: {employee.assignedMaster?.displayName ?? employee.assignedMaster?.id ?? "—"}</p></div></div>
+        <div className="profile-identity"><span className="profile-avatar">{userInitials(employee.displayName)}</span><div><span className="eyebrow">{employee.branchTitle ?? "Филиал не указан"}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? "не назначена"} · Мастер: {employee.assignedMaster?.displayName ?? "не назначен"}</p></div></div>
         <div className="profile-status"><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill><span>Обновлено {formatDateTime(employee.updatedAt)}</span></div>
       </header>
 
@@ -64,14 +65,14 @@ export default async function EmployeeCardPage({ params }) {
           <EmployeeLearningCard progress={learningProgress} />
 
           <section className="panel">
-            <div className="section-heading"><div><span className="eyebrow">Матрица развития</span><h2>Навыки</h2></div><span className="muted-count">{employee.skills.length} позиции</span></div>
+            <div className="section-heading"><div><span className="eyebrow">Развитие сотрудника</span><h2>Навыки</h2></div><span className="muted-count">Навыков: {employee.skills.length}</span></div>
             <div className="skill-table">
               {employee.skills.map((skill, index) => <div key={skill.id}><span className="skill-index">{index + 1}</span><strong>{skill.name}</strong><span className="skill-state">{skill.statusLabel}</span></div>)}
             </div>
           </section>
 
           <section className="panel">
-            <div className="section-heading"><div><span className="eyebrow">История мастера</span><h2>Проверки практики</h2></div><span className="muted-count">{(employee.reviewHistory ?? []).length}</span></div>
+            <div className="section-heading"><div><span className="eyebrow">История проверок</span><h2>Проверки практики</h2></div><span className="muted-count">{(employee.reviewHistory ?? []).length}</span></div>
             {(employee.reviewHistory ?? []).length ? (
               <div className="attempt-list">
                 {employee.reviewHistory.map((review) => (
@@ -80,7 +81,7 @@ export default async function EmployeeCardPage({ params }) {
                     <div>
                       <strong>{review.taskTitle}</strong>
                       <span>
-                        {formatDate(review.reviewedAt)} · {review.reviewerId} · оценка {review.score}/10
+                        {formatDate(review.reviewedAt)} · оценка {review.score}/10
                         {review.comment ? ` · ${review.comment}` : ""}
                       </span>
                       {review.taskId ? <Link className="inline-task-link" href={`/practice/${review.taskId}`}>Открыть задание</Link> : null}
@@ -99,7 +100,7 @@ export default async function EmployeeCardPage({ params }) {
 
         <aside className="profile-aside">
           {employee.risk.isInRiskZone ? <section className={`risk-card risk-${employee.risk.severity}`}><div className="risk-card-icon"><Icon name="alert" /></div><span className="eyebrow">Причина сигнала</span><h2>{employee.risk.reason}</h2><dl><div><dt>Владелец</dt><dd>{employee.risk.owner}</dd></div><div><dt>Срок реакции</dt><dd>22.07.2026</dd></div></dl></section> : <section className="panel compact-panel no-risk-card"><Icon name="check" /><h2>Открытых рисков нет</h2><p>Карточка развивается по согласованному плану.</p></section>}
-          <section className="panel compact-panel action-card"><span className="eyebrow">Следующее действие</span><h2>{employee.nextStep.description}</h2><p>Сценарий: {employee.nextStep.scenario}. Ответственный — {employee.nextStep.owner}.</p></section>
+          <section className="panel compact-panel action-card"><span className="eyebrow">Следующее действие</span><h2>{employee.nextStep.description}</h2><p>Контекст: {employee.nextStep.scenario}. Ответственный: {employee.nextStep.owner}.</p></section>
           {employee.coefficient.eligibleAfterAttestation && <section className="ready-note"><Icon name="spark" /><div><strong>Аттестация пройдена</strong><span>Сотрудник готов к следующему коэффициенту; изменение фиксирует уполномоченный пользователь.</span></div></section>}
         </aside>
       </div>

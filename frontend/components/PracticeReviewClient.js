@@ -27,7 +27,6 @@ export function PracticeReviewClient({ task }) {
   const isPending = operation.status === OperationStatus.PENDING;
   const canReview = user?.role === task.assignedReviewer.role && user?.id === task.assignedReviewer.id;
   const isReadOnly = developmentRepository.isReadOnly || !canReview;
-  const usesDevelopmentBearerToken = developmentRepository.usesDevelopmentBearerToken;
   const isFinal = Boolean(finalReview);
 
   async function submit(decision) {
@@ -76,7 +75,7 @@ export function PracticeReviewClient({ task }) {
                 <span className="evidence-preview">
                   {item.url ? <img src={evidenceUrl(item.url)} alt={item.label || `Фото ${index + 1}`} /> : <Icon name={item.type === "video" ? "video" : "image"} size={26} />}
                 </span>
-                <span><strong>{item.label}</strong><small>{item.type === "video" ? "Видео" : "Фото"}{item.sizeBytes ? ` · ${(item.sizeBytes / (1024 * 1024)).toFixed(1)} МБ` : " · синтетический файл"}</small></span>
+                <span><strong>{item.label}</strong><small>{item.type === "video" ? "Видео" : "Фото"}{item.sizeBytes ? ` · ${(item.sizeBytes / (1024 * 1024)).toFixed(1)} МБ` : ""}</small></span>
               </a>
             ))}
           </div>
@@ -84,7 +83,7 @@ export function PracticeReviewClient({ task }) {
         {task.draftComment && <div className="employee-submission-comment"><span className="eyebrow">Комментарий сотрудника</span><p>{task.draftComment}</p></div>}
 
         <div className="divider" />
-        <div className="section-heading"><div><span className="eyebrow">Версия {task.criteriaVersion}</span><h2>Критерии оценки</h2></div><span className="criteria-score">{checkedCount}/{task.criteria.length}</span></div>
+        <div className="section-heading"><div><span className="eyebrow">Проверка работы</span><h2>Критерии оценки</h2></div><span className="criteria-score">{checkedCount}/{task.criteria.length}</span></div>
         <div className="criteria-list">
           {task.criteria.map((criterion) => (
             <label className={`criterion-row ${checked[criterion.id] ? "criterion-checked" : ""}`} key={criterion.id}>
@@ -113,13 +112,12 @@ export function PracticeReviewClient({ task }) {
             <span>
               <strong>{statusLabels.practiceDecision[finalReview.decision]}</strong> · {finalReview.score}/10.
               {finalReview.comment ? ` ${finalReview.comment}` : ""}
-              <small>{finalReview.reviewerName || task.assignedReviewer.displayName} · {formatDateTime(finalReview.updatedAt)} · версия {version}</small>
+              <small>Мастер · {formatDateTime(finalReview.updatedAt)}</small>
             </span>
           </div>
         )}
         {developmentRepository.isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Текущий источник данных работает только для чтения.</span></div>}
         {!canReview && !isFinal && <div className="form-notice notice-error" role="alert"><Icon name="shield" size={19} /><span>Оценить работу может только назначенный проверяющий {task.assignedReviewer.displayName}.</span></div>}
-        {usesDevelopmentBearerToken && operation.status === OperationStatus.IDLE && !isFinal && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Dev-режим API: финальный результат сохраняется в DuckDB вместе с автором, ролью, временем, версией и аудитом. Для production потребуется корпоративный SSO/IdP.</span></div>}
         {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем финальное решение…</span></div>}
         {(operation.status === OperationStatus.FAILED || operation.status === OperationStatus.CONFLICT) && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.error}</span></div>}
 
@@ -141,12 +139,11 @@ export function PracticeReviewClient({ task }) {
             <div><dt>Попытка</dt><dd>№ {task.attemptNumber}</dd></div>
             <div><dt>Назначено</dt><dd>{formatDate(task.assignedAt)}</dd></div>
             <div><dt>Срок</dt><dd>{formatDateTime(task.dueAt)}</dd></div>
-            <div><dt>Версия</dt><dd>{version}</dd></div>
           </dl>
         </section>
         <section className="panel compact-panel reviewer-card">
           <span className="eyebrow">Назначенный проверяющий</span>
-          <div className="reviewer"><span className="employee-avatar">ПР</span><div><strong>{task.assignedReviewer.displayName}</strong><span>Роль: {task.assignedReviewer.role} · {task.kitCode}</span></div></div>
+          <div className="reviewer"><span className="employee-avatar">М</span><div><strong>Назначенный мастер</strong><span>Комплект: {task.kitCode}</span></div></div>
           <p>Оценить практику может только назначенный проверяющий. После сохранения задание закрывается, а финальное решение остаётся неизменяемым.</p>
         </section>
       </aside>

@@ -13,7 +13,7 @@ export default async function MyStagePage() {
   return (
     <main className="page">
       <header className="page-header">
-        <div><span className="eyebrow">Личная траектория</span><h1>Мой этап</h1><p>Текущий прогресс и один понятный следующий шаг.</p></div>
+        <div><span className="eyebrow">Профессиональное развитие</span><h1>Мой этап</h1><p>Ваш прогресс и ближайший шаг.</p></div>
         <StatusPill tone={employee.risk.isInRiskZone ? employee.risk.severity : "onTrack"}>{employee.risk.isInRiskZone ? employee.risk.statusLabel : "По плану"}</StatusPill>
       </header>
 
@@ -34,8 +34,8 @@ export default async function MyStagePage() {
         <section className="next-action panel">
           {nextPracticeTask ? <>
             <div className="section-heading"><div><span className="eyebrow">Следующий шаг</span><h2>{nextPracticeTask.title}</h2></div><span className="date-chip">до {formatDateTime(nextPracticeTask.dueAt)}</span></div>
-            <p>{employee.nextStep.description}. Задание назначено в студии {employee.branchId}.</p>
-            <div className="action-meta"><span><Icon name="clock" size={17} /> {nextPracticeTask.statusLabel}</span><span><Icon name="users" size={17} /> {nextPracticeTask.assignedReviewer.displayName}</span></div>
+            <p>{employee.nextStep.description}. Задание доступно для выполнения.</p>
+            <div className="action-meta"><span><Icon name="clock" size={17} /> {nextPracticeTask.statusLabel}</span><span><Icon name="users" size={17} /> Назначенный мастер</span></div>
             <Link className="button button-primary" href={`/practice/${nextPracticeTask.id}`}>Открыть задание <Icon name="arrow" size={17} /></Link>
           </> : <div className="empty-inline"><strong>Следующая практика ещё не назначена</strong><span>После назначения она появится в этом блоке.</span></div>}
         </section>
@@ -48,7 +48,7 @@ export default async function MyStagePage() {
         </section>
       </div>
 
-      <section className="info-banner"><Icon name="spark" /><div><strong>Коэффициент меняется только после аттестации</strong><span>Практику подтверждает мастер; AI и интерфейс не принимают итоговое решение автоматически.</span></div></section>
+      <section className="info-banner"><Icon name="spark" /><div><strong>Коэффициент меняется только после аттестации</strong></div></section>
     </main>
   );
 }

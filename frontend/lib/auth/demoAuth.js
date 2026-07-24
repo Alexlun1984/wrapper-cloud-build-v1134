@@ -18,7 +18,7 @@ export const demoAccounts = Object.freeze([
     email: "employee@wrapper.local",
     password: "Employee2026!",
     role: DemoRole.EMPLOYEE,
-    displayName: "Сотрудник-02",
+    displayName: "Алексей Морозов",
     branchId: "MSQ-01",
   },
   {
@@ -26,7 +26,7 @@ export const demoAccounts = Object.freeze([
     email: "master@wrapper.local",
     password: "Master2026!",
     role: DemoRole.MASTER,
-    displayName: "Мастер-02",
+    displayName: "Михаил Смирнов",
     branchId: "MSQ-01",
   },
   {
@@ -34,7 +34,7 @@ export const demoAccounts = Object.freeze([
     email: "hr@wrapper.local",
     password: "Hr2026!",
     role: DemoRole.HR,
-    displayName: "HR-01",
+    displayName: "Елена Соколова",
     branchId: "MSQ-01",
   },
 ]);

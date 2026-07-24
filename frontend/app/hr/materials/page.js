@@ -9,7 +9,7 @@ export default async function LearningMaterialCatalogPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">Контур HR</span>
+          <span className="eyebrow">База обучения</span>
           <h1>Учебные материалы</h1>
           <p>Создание, редактирование и архивирование материалов. Каждое изменение требует основания, защищено версией и фиксируется в журнале аудита.</p>
         </div>

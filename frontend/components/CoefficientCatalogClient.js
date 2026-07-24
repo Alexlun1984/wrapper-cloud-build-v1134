@@ -60,7 +60,7 @@ export function CoefficientCatalogClient({ initialCoefficients }) {
 
       <section className="panel">
         <div className="section-heading">
-          <div><span className="eyebrow">Seed · Update label</span><h2>Уровни коэффициента</h2></div>
+          <div><span className="eyebrow">Настройка справочника</span><h2>Уровни коэффициента</h2></div>
           <span className="coefficient-count">{coefficients.length} уровней</span>
         </div>
         <div className="coefficient-catalog-grid">
@@ -68,7 +68,6 @@ export function CoefficientCatalogClient({ initialCoefficients }) {
             <article className="coefficient-card" key={coefficient.id}>
               <div className="coefficient-card-head">
                 <span className="coefficient-value">{formatCatalogCoefficient(coefficient.value)}</span>
-                <span className="coefficient-version">v{coefficient.version}</span>
               </div>
               {editingId === coefficient.id ? (
                 <form className="coefficient-edit-form" onSubmit={saveLabel}>
@@ -89,7 +88,6 @@ export function CoefficientCatalogClient({ initialCoefficients }) {
                 <>
                   <div className="coefficient-label"><span>Название уровня</span><strong>{coefficient.label}</strong></div>
                   <div className="coefficient-card-foot">
-                    <small>{coefficient.id}</small>
                     <button className="button button-secondary" type="button" onClick={() => beginEdit(coefficient)}><Icon name="spark" size={16} /> Изменить название</button>
                   </div>
                 </>

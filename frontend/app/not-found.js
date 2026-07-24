@@ -6,8 +6,8 @@ export default function NotFound() {
       <div className="empty-state panel">
         <span className="eyebrow">404</span>
         <h1>Такой карточки нет</h1>
-        <p>В stub используются только синтетические сотрудники и задания из локального набора.</p>
-        <Link className="button button-primary" href="/hr">Вернуться к списку HR</Link>
+        <p>Возможно, запись была перемещена, удалена или ссылка устарела.</p>
+        <Link className="button button-primary" href="/hr">Вернуться к списку сотрудников</Link>
       </div>
     </main>
   );

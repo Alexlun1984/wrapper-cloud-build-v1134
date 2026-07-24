@@ -8,7 +8,7 @@ export default async function MyPracticePage() {
   return (
     <main className="page">
       <header className="page-header">
-        <div><span className="eyebrow">Личная траектория</span><h1>Моя практика</h1><p>Назначения, отправленные материалы и неизменяемые результаты проверок.</p></div>
+        <div><span className="eyebrow">Профессиональное развитие</span><h1>Моя практика</h1><p>Весь путь практики — от назначения до итогов проверки.</p></div>
       </header>
       <PracticeJournalClient initialTasks={response.data.items} summary={response.data.summary} mode="employee" title="Показано" />
     </main>

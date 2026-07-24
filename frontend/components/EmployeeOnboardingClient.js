@@ -38,7 +38,7 @@ export function EmployeeOnboardingClient({ stages = [] }) {
     setState({ status: "pending", error: "", employeeId: "" });
     try {
       const employee = await developmentRepository.createEmployee({
-        id: form.id.trim().toUpperCase(),
+        id: `EMP-${Date.now().toString().slice(-10)}`,
         displayName: form.displayName.trim(),
         branchId: form.branchId.trim(),
         employmentStatus: form.employmentStatus.trim(),
@@ -71,10 +71,7 @@ export function EmployeeOnboardingClient({ stages = [] }) {
           <span className="required-note">* обязательные поля</span>
         </div>
         <div className="form-grid">
-          <Field label="ID сотрудника *" hint="Например, EMP-2026-011">
-            <input required pattern="[A-Z0-9_-]{3,32}" value={form.id} onChange={(event) => update("id", event.target.value.toUpperCase())} />
-          </Field>
-          <Field label="Отображаемое имя *">
+          <Field label="Имя сотрудника *">
             <input required value={form.displayName} onChange={(event) => update("displayName", event.target.value)} />
           </Field>
           <Field label="Филиал *">
@@ -92,8 +89,8 @@ export function EmployeeOnboardingClient({ stages = [] }) {
               {employeeProfileReferences.jobTitles.map((item) => <option key={item.code} value={item.code}>{item.title}</option>)}
             </select>
           </Field>
-          <Field label="Начальный коэффициент *" hint="От 0 до 10">
-            <input required type="number" min="0" max="10" step="0.01" value={form.initialCoefficient} onChange={(event) => update("initialCoefficient", event.target.value)} />
+          <Field label="Начальный коэффициент *" hint="От 0 до 1,2">
+            <input required type="number" min="0" max="1.2" step="0.01" value={form.initialCoefficient} onChange={(event) => update("initialCoefficient", event.target.value)} />
           </Field>
         </div>
       </section>
@@ -103,9 +100,6 @@ export function EmployeeOnboardingClient({ stages = [] }) {
           <div><span className="eyebrow">Шаг 2</span><h2>Программа и первый этап</h2></div>
         </div>
         <div className="form-grid">
-          <Field label="Код программы *">
-            <input required value={form.planId} onChange={(event) => update("planId", event.target.value)} />
-          </Field>
           <Field label="Название программы *">
             <input required value={form.planTitle} onChange={(event) => update("planTitle", event.target.value)} />
           </Field>
@@ -129,12 +123,6 @@ export function EmployeeOnboardingClient({ stages = [] }) {
           </Field>
           <Field label="Плановая дата *" hint="Просроченная дата сразу создаст сигнал риска">
             <input required type="date" value={form.plannedEndDate} onChange={(event) => update("plannedEndDate", event.target.value)} />
-          </Field>
-          <Field label="Номер этапа *">
-            <input required type="number" min="1" value={form.position} onChange={(event) => update("position", event.target.value)} />
-          </Field>
-          <Field label="Всего этапов *">
-            <input required type="number" min="1" value={form.total} onChange={(event) => update("total", event.target.value)} />
           </Field>
         </div>
       </section>

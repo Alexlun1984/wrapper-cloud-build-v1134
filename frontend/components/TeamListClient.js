@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PracticeStatus } from "@/lib/api/statuses";
+import { userInitials } from "@/lib/auth/demoAuth";
 import { Icon } from "./Icons";
 import { Progress } from "./Progress";
 import { StatusPill } from "./StatusPill";
@@ -78,7 +79,7 @@ export function TeamListClient({ initialEmployees, tasksByEmployeeId }) {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Имя, ID, этап, команда или практика"
+            placeholder="Имя, этап, команда или практика"
           />
         </label>
         <div className="segment-control" aria-label="Фильтр по риску">
@@ -115,10 +116,10 @@ export function TeamListClient({ initialEmployees, tasksByEmployeeId }) {
             return (
               <article className="panel team-card" key={employee.id}>
                 <div className="team-card-header">
-                  <span className="profile-avatar">{employee.displayName.slice(-2)}</span>
+                  <span className="profile-avatar">{userInitials(employee.displayName)}</span>
                   <span>
                     <h2>{employee.displayName}</h2>
-                    <small>{employee.id} · {employee.teamTitle ?? employee.teamId ?? employee.branchId}</small>
+                    <small>{employee.teamTitle ?? employee.branchTitle ?? "Команда не назначена"}</small>
                   </span>
                   <StatusPill tone={employee.risk.isInRiskZone ? employee.risk.severity : "safe"}>
                     {employee.risk.statusLabel}

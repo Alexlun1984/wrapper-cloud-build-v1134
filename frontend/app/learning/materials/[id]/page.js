@@ -44,8 +44,6 @@ export default async function LearningMaterialPage({ params }) {
         <div className="learning-source-card">
           <span>Источник</span>
           <strong>{learningSource.system}</strong>
-          <small>Ключ: {material.sourceMaterialKey}</small>
-          <small>Версия: {material.sourceVersion}</small>
         </div>
       </header>
 

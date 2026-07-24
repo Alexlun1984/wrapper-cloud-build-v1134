@@ -45,6 +45,13 @@ function lines(value) {
   return [...new Set(value.split("\n").map((item) => item.trim()).filter(Boolean))];
 }
 
+function countLabel(value, one, few, many) {
+  const mod10 = value % 10;
+  const mod100 = value % 100;
+  const form = mod10 === 1 && mod100 !== 11 ? one : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? few : many;
+  return `${value} ${form}`;
+}
+
 function EvidenceSelector({ value, onChange }) {
   function toggle(code) {
     onChange(value.includes(code) ? value.filter((item) => item !== code) : [...value, code]);
@@ -93,8 +100,9 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
     event.preventDefault();
     setState({ pending: "create", message: "", error: "" });
     try {
+      const generatedCode = `SKILL-${Date.now().toString().slice(-10)}`;
       await developmentRepository.createSkill({
-        id: create.id.trim().toUpperCase(), code: create.code.trim().toUpperCase(),
+        id: generatedCode, code: generatedCode,
         title: create.title.trim(), description: create.description.trim(),
         category: create.category, level: create.level, criteria: lines(create.criteriaText),
         evidenceTypes: create.evidenceTypes, validityDays: Number(create.validityDays),
@@ -157,32 +165,29 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
     <div className="skill-catalog-layout">
       <section className="panel kit-catalog">
         <div className="section-heading">
-          <div><span className="eyebrow">Seed · read-only</span><h2>Комплекты Кx.y</h2></div>
-          <span className="muted-count">{initialKits.length} комплектов</span>
+          <div><span className="eyebrow">Квалификационные комплекты</span><h2>Комплекты навыков</h2></div>
+          <span className="muted-count">{countLabel(initialKits.length, "комплект", "комплекта", "комплектов")}</span>
         </div>
         <div className="kit-grid">
           {initialKits.map((kit) => (
             <article className="kit-card" key={kit.id}>
-              <div className="kit-card-heading"><strong>{kit.code}</strong><span>{kit.skillIds.length} навыков</span></div>
+              <div className="kit-card-heading"><strong>{kit.code}</strong><span>{countLabel(kit.skillIds.length, "навык", "навыка", "навыков")}</span></div>
               <h3>{kit.title}</h3>
               <p>{kit.description}</p>
               <div className={`kit-confirmation ${kit.confirmationStatus === "requires_catalog_owner_review" ? "kit-review" : ""}`}>
                 {confirmationLabels[kit.confirmationStatus]}
               </div>
               <ul>
-                {kit.skillIds.map((skillId) => <li key={skillId}>{skillById.get(skillId)?.title ?? skillId}</li>)}
+                {kit.skillIds.map((skillId) => <li key={skillId}>{skillById.get(skillId)?.title ?? "Навык недоступен"}</li>)}
               </ul>
-              <small>{kit.id} · v{kit.version} · {kit.sourceRef}</small>
             </article>
           ))}
         </div>
       </section>
 
       <form className="panel stage-create-form" onSubmit={createSkill}>
-        <div className="section-heading"><div><span className="eyebrow">Create</span><h2>Новый навык</h2></div></div>
+        <div className="section-heading"><div><span className="eyebrow">Добавление</span><h2>Новый навык</h2></div></div>
         <div className="stage-form-grid">
-          <label><span>ID</span><input required pattern="[A-Z0-9_-]{3,64}" value={create.id} onChange={(event) => setCreate({ ...create, id: event.target.value.toUpperCase() })} placeholder="SKILL-DOOR-FULL" /></label>
-          <label><span>Код</span><input required value={create.code} onChange={(event) => setCreate({ ...create, code: event.target.value.toUpperCase() })} placeholder="DOOR_FULL" /></label>
           <label className="stage-form-wide"><span>Название</span><input required maxLength="200" value={create.title} onChange={(event) => setCreate({ ...create, title: event.target.value })} /></label>
           <label><span>Категория</span><select value={create.category} onChange={(event) => setCreate({ ...create, category: event.target.value })}>{Object.entries(categoryLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
           <label><span>Уровень</span><select value={create.level} onChange={(event) => setCreate({ ...create, level: event.target.value })}>{Object.entries(levelLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
@@ -198,7 +203,7 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
 
       <section className="panel stage-catalog">
         <div className="section-heading">
-          <div><span className="eyebrow">Read · Update · Archive</span><h2>Справочник навыков</h2></div>
+          <div><span className="eyebrow">Управление</span><h2>Справочник навыков</h2></div>
           <label className="stage-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchived} /> Показывать архив</label>
         </div>
         <div className="stage-catalog-list">
@@ -225,10 +230,10 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
                   <div className="stage-item-main">
                     <span className="stage-position">{skill.position}</span>
                     <div>
-                      <span className="eyebrow">{skill.id} · {skill.code} · v{skill.version}</span>
+                      <span className="eyebrow">{categoryLabels[skill.category]} · {levelLabels[skill.level]}</span>
                       <h3>{skill.title}</h3>
                       <p>{skill.description || "Описание не задано"}</p>
-                      <div className="skill-tags"><span>{categoryLabels[skill.category]}</span><span>{levelLabels[skill.level]}</span><span>{skill.validityDays ? `${skill.validityDays} дней` : "Бессрочно"}</span></div>
+                      <div className="skill-tags"><span>{categoryLabels[skill.category]}</span><span>{levelLabels[skill.level]}</span><span>{skill.validityDays ? `${skill.validityDays} дн.` : "Бессрочно"}</span></div>
                     </div>
                     <span className={`stage-catalog-status status-${skill.status}`}>{skill.status === "active" ? "Активен" : skill.status === "inactive" ? "Неактивен" : "Архив"}</span>
                   </div>

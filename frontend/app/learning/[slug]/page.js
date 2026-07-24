@@ -6,7 +6,6 @@ import {
   getLearningCourse,
   formatLearningCoefficient,
   learningCourses,
-  learningSource,
   qualificationLevels,
   qualityMarks,
 } from "@/lib/learningContent";
@@ -40,12 +39,6 @@ export default async function LearningCoursePage({ params }) {
           <span className="eyebrow">{course.category}</span>
           <h1>{course.title}</h1>
           <p>{course.summary}</p>
-        </div>
-        <div className="learning-source-card">
-          <span>Источник</span>
-          <strong>{learningSource.system}</strong>
-          <small>ID: {course.sourceId}</small>
-          <small>Извлечено: {learningSource.extractedAt}</small>
         </div>
       </header>
       <LearningCompletionPanel courseSlug={course.slug} />

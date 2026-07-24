@@ -26,11 +26,34 @@ const actionLabels = Object.freeze({
   learning_material_archived: "Учебный материал архивирован",
 });
 
+const entityLabels = Object.freeze({
+  practical_task: "Практическое задание",
+  employee: "Сотрудник",
+  development_stage: "Этап развития",
+  skill: "Навык",
+  learning_material: "Учебный материал",
+  coefficient: "Коэффициент",
+  team: "Команда",
+});
+
+const actorLabels = Object.freeze({
+  employee: "Сотрудник",
+  master: "Мастер",
+  hr: "HR",
+  admin: "Администратор",
+  system: "Система",
+});
+
+const decisionLabels = Object.freeze({
+  accepted: "принято",
+  accepted_with_comments: "принято с замечаниями",
+  not_accepted: "не принято",
+});
+
 function metadataLabel(metadata) {
   const parts = [];
-  if (metadata.decision) parts.push(`решение: ${metadata.decision}`);
+  if (metadata.decision) parts.push(`решение: ${decisionLabels[metadata.decision] ?? metadata.decision}`);
   if (metadata.score !== undefined) parts.push(`оценка: ${metadata.score}`);
-  if (metadata.version !== undefined) parts.push(`версия: ${metadata.version}`);
   if (metadata.evidenceCount !== undefined) parts.push(`файлов: ${metadata.evidenceCount}`);
   if (metadata.reassignedOpenTaskCount !== undefined) parts.push(`переназначено заданий: ${metadata.reassignedOpenTaskCount}`);
   if (metadata.reason) parts.push(`основание: ${metadata.reason}`);
@@ -92,10 +115,10 @@ export function AuditListClient({ initialEvents }) {
           <tbody>
             {visible.map((event) => (
               <tr key={event.eventId}>
-                <td><strong>{formatDateTime(event.occurredAt)}</strong><span>{event.eventId}</span></td>
-                <td><strong>{actionLabels[event.action] ?? event.action}</strong><span>{event.operationId}</span></td>
-                <td><Link href={entityHref(event)}>{event.entityId}</Link><span>{event.entityType}</span></td>
-                <td><strong>{event.actor.displayName || event.actor.id || "Система"}</strong><span>{event.actor.role || "system"}</span></td>
+                <td><strong>{formatDateTime(event.occurredAt)}</strong></td>
+                <td><strong>{actionLabels[event.action] ?? "Действие выполнено"}</strong></td>
+                <td><Link href={entityHref(event)}>{entityLabels[event.entityType] ?? "Запись"}</Link></td>
+                <td><strong>{actorLabels[event.actor.role] ?? "Система"}</strong></td>
                 <td><span>{metadataLabel(event.metadata)}</span></td>
               </tr>
             ))}

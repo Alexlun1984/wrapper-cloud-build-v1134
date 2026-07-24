@@ -12,9 +12,9 @@ export default async function SkillCatalogPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">Контур HR</span>
+          <span className="eyebrow">Модель квалификации</span>
           <h1>Навыки и комплекты</h1>
-          <p>Версионируемый справочник наблюдаемых навыков и исходный seed комплектов Кx.y. Изменения навыков фиксируются в транзакционном аудите.</p>
+          <p>Настройка навыков и квалификационных комплектов. История изменений сохраняется в журнале действий.</p>
         </div>
       </header>
       <SkillCatalogClient initialSkills={skills.data.items} initialKits={kits.data.items} />

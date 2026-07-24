@@ -26,7 +26,7 @@ export default async function PracticePage({ params }) {
     <main className="page">
       <PracticeBreadcrumb task={task} />
       <header className="page-header practice-header">
-        <div><span className="eyebrow">{task.id} · попытка {task.attemptNumber}</span><h1>{task.kitCode}: {task.title}</h1><p>{task.employee.displayName} · версия критериев {task.criteriaVersion}</p></div>
+        <div><span className="eyebrow">Попытка {task.attemptNumber}</span><h1>{task.title}</h1><p>Комплект: {task.kitCode}</p></div>
         <span className="status-pill status-onTrack"><span className="status-dot" />{task.statusLabel}</span>
       </header>
       {[PracticeStatus.ASSIGNED, PracticeStatus.IN_PROGRESS].includes(task.status)

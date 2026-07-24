@@ -12,7 +12,7 @@ export default async function TeamCatalogPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">Контур HR</span>
+          <span className="eyebrow">Организационная структура</span>
           <h1>Команды</h1>
           <p>Справочник команд: мастер, состав и назначение сотрудников прямо в карточке команды.</p>
         </div>

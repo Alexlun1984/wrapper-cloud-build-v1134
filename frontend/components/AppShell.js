@@ -10,7 +10,6 @@ import {
   roleLabels,
   userInitials,
 } from "@/lib/auth/demoAuth";
-import { repositoryDataSource } from "@/lib/api/repository";
 import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
@@ -21,7 +20,7 @@ const navigationByRole = Object.freeze({
     { href: "/learning", label: "Обучение", icon: "book" },
   ],
   [DemoRole.MASTER]: [
-    { href: "/reviews", label: "Master board", icon: "check" },
+    { href: "/reviews", label: "Проверка практики", icon: "check" },
     { href: "/team", label: "Моя команда", icon: "users" },
     { href: "/learning", label: "База обучения", icon: "book" },
   ],
@@ -67,7 +66,7 @@ function isNavigationActive(pathname, item) {
 }
 
 function AuthLoading() {
-  return <div className="auth-loading"><span className="state-spinner" /><span>Проверяем локальную сессию…</span></div>;
+  return <div className="auth-loading"><span className="state-spinner" /><span>Подготавливаем рабочее пространство…</span></div>;
 }
 
 function AccessDenied({ user }) {
@@ -92,7 +91,6 @@ export function AppShell({ children }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const profileRef = useRef(null);
-  const usesApi = repositoryDataSource === "api";
   const isLogin = pathname.startsWith("/login");
   const navigation = useMemo(() => navigationByRole[user?.role] ?? [], [user?.role]);
   const notifications = notificationsByRole[user?.role] ?? [];
@@ -156,13 +154,6 @@ export function AppShell({ children }) {
             <span>Профиль</span>
           </Link>
         </nav>
-        <div className="sidebar-note">
-          <span className="demo-dot" />
-          <div>
-            <strong>{usesApi ? "LOCAL API" : "DEMO MODE"}</strong>
-            <span>{usesApi ? "Go API · DuckDB" : "Mock repository · без HTTP"}</span>
-          </div>
-        </div>
       </aside>
 
       {open && <button className="sidebar-overlay" type="button" aria-label="Закрыть меню" onClick={() => setOpen(false)} />}
@@ -170,9 +161,8 @@ export function AppShell({ children }) {
       <div className="app-main">
         <header className="topbar">
           <button className="icon-button mobile-menu" type="button" aria-label="Открыть меню" onClick={() => setOpen(true)}><Icon name="menu" /></button>
-          <div className="topbar-context"><span>Цифровая платформа развития</span><strong>{user.branchId} · {roleLabels[user.role]}</strong></div>
+          <div className="topbar-context"><span>Цифровая платформа развития</span><strong>{roleLabels[user.role]}</strong></div>
           <div className="topbar-actions" ref={profileRef}>
-            <span className="stub-badge">Синтетические данные</span>
             <div className="topbar-popover-anchor">
               <button
                 className="icon-button notification-button"
@@ -189,7 +179,7 @@ export function AppShell({ children }) {
               </button>
               {notificationsOpen && (
                 <div className="topbar-popover notification-popover">
-                  <div className="popover-heading"><strong>Уведомления</strong><span>{notifications.length} новых</span></div>
+                  <div className="popover-heading"><strong>Уведомления</strong><span>Новых: {notifications.length}</span></div>
                   {notifications.map((item) => (
                     <Link key={item.href} href={item.href} onClick={() => setNotificationsOpen(false)}>
                       <span className="notification-dot" />
@@ -204,20 +194,20 @@ export function AppShell({ children }) {
               <button
                 className="avatar avatar-button"
                 type="button"
-                aria-label={`Профиль: ${user.displayName}`}
+                aria-label={`Профиль: ${roleLabels[user.role]}`}
                 aria-expanded={profileOpen}
                 onClick={() => {
                   setProfileOpen((value) => !value);
                   setNotificationsOpen(false);
                 }}
               >
-                {userInitials(user.displayName)}
+                {userInitials(roleLabels[user.role])}
               </button>
               {profileOpen && (
                 <div className="topbar-popover profile-popover">
                   <div className="profile-popover-user">
-                    <span className="avatar">{userInitials(user.displayName)}</span>
-                    <span><strong>{user.displayName}</strong><small>{roleLabels[user.role]} · {user.id}</small></span>
+                    <span className="avatar">{userInitials(roleLabels[user.role])}</span>
+                    <span><strong>{roleLabels[user.role]}</strong></span>
                   </div>
                   <Link href="/profile" onClick={() => setProfileOpen(false)}><Icon name="profile" size={17} /> Профиль</Link>
                   <button type="button" onClick={signOut}><Icon name="logout" size={17} /> Выйти</button>

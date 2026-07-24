@@ -159,12 +159,6 @@ export function EmployeeProgressionClient({ employee }) {
         </form>
       </div>
 
-      {developmentRepository.usesDevelopmentBearerToken && operation.status === OperationStatus.IDLE && (
-        <div className="form-notice notice-pending" role="status">
-          <Icon name="alert" size={19} />
-          <span>Dev-режим: мастер и HR определяются отдельными Bearer-токенами; обе операции записываются в DuckDB и аудит.</span>
-        </div>
-      )}
       {operation.status === OperationStatus.PENDING && (
         <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем операцию…</span></div>
       )}

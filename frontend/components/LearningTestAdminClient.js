@@ -120,7 +120,7 @@ export function LearningTestAdminClient({ initialTests, courses }) {
       if (selected.isNew) await developmentRepository.createLearningTest(payload);
       else await developmentRepository.updateLearningTest(selected.id, payload);
       await reload(selected.id);
-      setState({ pending: false, message: "Тест сохранён. Версия и изменение записаны в аудит.", error: "" });
+      setState({ pending: false, message: "Тест сохранён, изменение добавлено в журнал действий.", error: "" });
     } catch (error) {
       setState({ pending: false, message: "", error: toErrorMessage(error) });
     }
@@ -144,7 +144,7 @@ export function LearningTestAdminClient({ initialTests, courses }) {
           {tests.map((test) => (
             <button key={test.id} type="button" className={selectedId === test.id ? "is-selected" : ""} onClick={() => setSelectedId(test.id)}>
               <strong>{test.title}</strong>
-              <span>{test.id} · {test.status === "published" ? "Опубликован" : test.status === "archived" ? "Архив" : "Черновик"}</span>
+              <span>{test.status === "published" ? "Опубликован" : test.status === "archived" ? "В архиве" : "Черновик"}</span>
             </button>
           ))}
         </div>
@@ -154,19 +154,14 @@ export function LearningTestAdminClient({ initialTests, courses }) {
       {selected && (
         <section className="panel test-admin-editor">
           <div className="section-heading">
-            <div><span className="eyebrow">{selected.isNew ? "Новый тест" : `Версия ${selected.version}`}</span><h2>{selected.id}</h2></div>
-            <span className={`test-status test-status-${selected.status}`}>{selected.status}</span>
+            <div><span className="eyebrow">{selected.isNew ? "Новый тест" : "Редактирование"}</span><h2>{selected.title}</h2></div>
+            <span className={`test-status test-status-${selected.status}`}>{selected.status === "published" ? "Опубликован" : selected.status === "archived" ? "В архиве" : "Черновик"}</span>
           </div>
 
           {state.message && <div className="success-banner">{state.message}</div>}
           {state.error && <div className="error-banner">{state.error}</div>}
 
           <div className="test-admin-fields">
-            {selected.isNew && <label>ID теста<input value={selected.id} onChange={(event) => {
-              const id = event.target.value.toUpperCase();
-              updateTest({ id });
-              setSelectedId(id);
-            }} /></label>}
             <label>Курс<select value={selected.courseId} disabled={!selected.isNew} onChange={(event) => updateTest({ courseId: event.target.value })}>
               {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
             </select></label>
@@ -186,13 +181,11 @@ export function LearningTestAdminClient({ initialTests, courses }) {
                   <strong>Вопрос {questionIndex + 1}</strong>
                   <button className="button button-ghost" type="button" disabled={selected.questions.length === 1} onClick={() => removeQuestion(question.id)}>Удалить</button>
                 </div>
-                <label>ID<input value={question.id} onChange={(event) => updateQuestion(question.id, { id: event.target.value.toUpperCase() })} /></label>
                 <label>Текст<textarea rows="2" value={question.text} onChange={(event) => updateQuestion(question.id, { text: event.target.value })} /></label>
                 <div className="test-option-list">
                   {question.options.map((option) => (
                     <div className="test-option-editor" key={option.id}>
                       <input type="radio" name={`correct-${question.id}`} checked={question.correctOptionId === option.id} onChange={() => updateQuestion(question.id, { correctOptionId: option.id })} aria-label="Правильный вариант" />
-                      <input value={option.id} onChange={(event) => updateOption(question.id, option.id, { id: event.target.value.toUpperCase() })} aria-label="ID варианта" />
                       <input value={option.text} onChange={(event) => updateOption(question.id, option.id, { text: event.target.value })} aria-label="Текст варианта" />
                       <button className="icon-button" type="button" disabled={question.options.length === 2} onClick={() => removeOption(question.id, option.id)} aria-label="Удалить вариант"><Icon name="close" size={15} /></button>
                     </div>
@@ -205,7 +198,7 @@ export function LearningTestAdminClient({ initialTests, courses }) {
           <button className="button button-secondary" type="button" disabled={selected.questions.length >= 50} onClick={addQuestion}>Добавить вопрос</button>
           <label className="test-reason">Основание изменения<textarea rows="2" value={reason} onChange={(event) => setReason(event.target.value)} /></label>
           <div className="test-admin-actions">
-            <small>Ключи ответов доступны только администратору и не возвращаются сотруднику.</small>
+            <small>Правильные ответы доступны только администратору.</small>
             <button className="button button-primary" type="button" disabled={state.pending} onClick={save}>{state.pending ? "Сохраняем…" : "Сохранить тест"}</button>
           </div>
         </section>

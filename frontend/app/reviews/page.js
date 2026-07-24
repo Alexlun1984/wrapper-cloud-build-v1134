@@ -8,9 +8,9 @@ export default async function ReviewsPage() {
   return (
     <main className="page">
       <header className="page-header">
-        <div><span className="eyebrow">Рабочее пространство мастера</span><h1>Master board</h1><p>Колонки статусов практики для заданий, назначенных текущему мастеру.</p></div>
+        <div><span className="eyebrow">Рабочее пространство мастера</span><h1>Проверка практики</h1><p>Задания, распределённые по текущему статусу проверки.</p></div>
       </header>
-      <MasterBoardClient initialTasks={response.data.items} summary={response.data.summary} title="Master board" />
+      <MasterBoardClient initialTasks={response.data.items} summary={response.data.summary} title="Задания" />
     </main>
   );
 }

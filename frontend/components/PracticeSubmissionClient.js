@@ -57,7 +57,7 @@ export function PracticeSubmissionClient({ task }) {
       });
       setOperation({
         status: OperationStatus.COMPLETED,
-        message: `Попытка отправлена мастеру. Версия задания: ${response.data.version}.`,
+        message: "Попытка отправлена мастеру.",
       });
       router.refresh();
     } catch (error) {

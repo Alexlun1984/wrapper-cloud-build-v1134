@@ -120,7 +120,6 @@ export function EmployeeProfileEditor({ employee }) {
       <section className="panel employee-profile-editor employee-profile-archived">
         <div className="section-heading">
           <div><span className="eyebrow">Удалено</span><h2>Карточка в архиве</h2></div>
-          <span className="muted-count">версия {version}</span>
         </div>
         <p>Сотрудник скрыт из основного списка HR. Новые назначения, правки анкеты и практика недоступны. История сохранена.</p>
         {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.message}</span></div>}
@@ -132,7 +131,6 @@ export function EmployeeProfileEditor({ employee }) {
     <section className="panel employee-profile-editor">
       <div className="section-heading">
         <div><span className="eyebrow">Доступно только HR</span><h2>Редактирование анкеты</h2></div>
-        <span className="muted-count">версия {version}</span>
       </div>
       <form onSubmit={submit}>
         <div className="employee-profile-fields">
@@ -165,8 +163,8 @@ export function EmployeeProfileEditor({ employee }) {
           </label>
         </div>
         <div className="employee-profile-impact">
-          <span><Icon name="check" size={16} /> Команда: <strong>{selectedTeam?.title ?? form.teamId}</strong></span>
-          <span><Icon name="check" size={16} /> Мастер: <strong>{selectedTeam?.master?.displayName ?? selectedTeam?.masterId ?? "—"}</strong></span>
+          <span><Icon name="check" size={16} /> Команда: <strong>{selectedTeam?.title ?? "не назначена"}</strong></span>
+          <span><Icon name="check" size={16} /> Мастер: <strong>{selectedTeam?.master?.displayName ?? "не назначен"}</strong></span>
           {blocked && <span className="profile-impact-warning"><Icon name="alert" size={16} /> Будут заблокированы вход, практика и обучение.</span>}
         </div>
         <label className="progression-comment">
@@ -181,7 +179,7 @@ export function EmployeeProfileEditor({ employee }) {
 
       <div className="employee-delete-panel">
         <div className="section-heading">
-          <div><span className="eyebrow">Delete</span><h2>Удаление сотрудника</h2></div>
+          <div><span className="eyebrow">Архивирование</span><h2>Удаление сотрудника</h2></div>
         </div>
         <p className="employee-delete-hint">Карточка исчезнет из активного списка, но история и аудит останутся. Жёсткое удаление данных не выполняется.</p>
         <label className="progression-comment">

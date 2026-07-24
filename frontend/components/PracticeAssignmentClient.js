@@ -71,7 +71,6 @@ export function PracticeAssignmentClient({ employee }) {
             <label><span>Название</span><input required value={title} onChange={(event) => setTitle(event.target.value)} /></label>
             <label><span>Комплект</span><input required value={kitCode} onChange={(event) => setKitCode(event.target.value)} /></label>
             <label><span>Срок выполнения</span><input required type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} /></label>
-            <label><span>Версия критериев</span><input required value={criteriaVersion} onChange={(event) => setCriteriaVersion(event.target.value)} /></label>
           </div>
           <div className="assignment-criteria">
             {defaultCriteria.map((criterion) => <span key={criterion.id}><Icon name="check" size={14} />{criterion.label}</span>)}

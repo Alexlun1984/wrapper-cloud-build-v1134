@@ -6,6 +6,7 @@ import { developmentRepository } from "@/lib/api/repository";
 import { requestState } from "@/lib/api/requestState";
 import { OperationStatus } from "@/lib/api/statuses";
 import { toErrorMessage } from "@/lib/api/errors";
+import { userInitials } from "@/lib/auth/demoAuth";
 import { Icon } from "./Icons";
 import { Progress } from "./Progress";
 import { StatusPill } from "./StatusPill";
@@ -62,7 +63,7 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
         <label className="search-field">
           <Icon name="search" size={18} />
           <span className="sr-only">Найти сотрудника</span>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Имя, ID, этап или сценарий" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Имя, этап или сценарий" />
         </label>
         {!lockScope && <div className="segment-control" aria-label="Фильтр сотрудников">
           {filters.map((item) => (
@@ -97,7 +98,7 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
                   }
                 }}
               >
-                <td><div className="employee-identity"><span className="employee-avatar">{employee.displayName.slice(-2)}</span><div><strong>{employee.displayName}</strong><span>{employee.id} · {employee.branchId}{employee.archived ? " · удалён" : ""}</span></div></div></td>
+                <td><div className="employee-identity"><span className="employee-avatar">{userInitials(employee.displayName)}</span><div><strong>{employee.displayName}</strong><span>{employee.branchTitle ?? "Филиал не указан"}{employee.archived ? " · в архиве" : ""}</span></div></div></td>
                 <td><strong className="cell-title">{employee.stage.title}</strong><span className="cell-subtitle">{employee.nextStep.scenario}</span></td>
                 <td className="progress-cell"><Progress value={employee.stage.progressPercent} label="" /></td>
                 <td>{employee.archived ? <StatusPill tone="watch">Удалён</StatusPill> : <StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill>}</td>

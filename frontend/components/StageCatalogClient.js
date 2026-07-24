@@ -37,9 +37,10 @@ export function StageCatalogClient({ initialStages }) {
     event.preventDefault();
     setState({ pending: "create", message: "", error: "" });
     try {
+      const generatedCode = `STAGE-${Date.now().toString().slice(-10)}`;
       await developmentRepository.createStage({
         ...create,
-        id: create.id.trim().toUpperCase(), code: create.code.trim().toUpperCase(),
+        id: generatedCode, code: generatedCode,
         title: create.title.trim(), description: create.description.trim(),
         position: Number(create.position), durationDays: Number(create.durationDays), reason: create.reason.trim(),
       });
@@ -94,10 +95,8 @@ export function StageCatalogClient({ initialStages }) {
   return (
     <div className="stage-catalog-layout">
       <form className="panel stage-create-form" onSubmit={createStage}>
-        <div className="section-heading"><div><span className="eyebrow">Create</span><h2>Новый этап</h2></div></div>
+        <div className="section-heading"><div><span className="eyebrow">Добавление</span><h2>Новый этап</h2></div></div>
         <div className="stage-form-grid">
-          <label><span>ID</span><input required pattern="[A-Z0-9_-]{3,64}" value={create.id} onChange={(event) => setCreate({ ...create, id: event.target.value.toUpperCase() })} placeholder="STAGE-PRO" /></label>
-          <label><span>Код</span><input required value={create.code} onChange={(event) => setCreate({ ...create, code: event.target.value.toUpperCase() })} placeholder="PRO" /></label>
           <label className="stage-form-wide"><span>Название</span><input required maxLength="200" value={create.title} onChange={(event) => setCreate({ ...create, title: event.target.value })} /></label>
           <label><span>Позиция</span><input required type="number" min="1" max="1000" value={create.position} onChange={(event) => setCreate({ ...create, position: event.target.value })} /></label>
           <label><span>Длительность, дней</span><input required type="number" min="1" max="3650" value={create.durationDays} onChange={(event) => setCreate({ ...create, durationDays: event.target.value })} /></label>
@@ -109,7 +108,7 @@ export function StageCatalogClient({ initialStages }) {
 
       <section className="panel stage-catalog">
         <div className="section-heading">
-          <div><span className="eyebrow">Read · Update · Archive</span><h2>Справочник этапов</h2></div>
+          <div><span className="eyebrow">Управление</span><h2>Справочник этапов</h2></div>
           <label className="stage-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchived} /> Показывать архив</label>
         </div>
         <div className="stage-catalog-list">
@@ -131,11 +130,11 @@ export function StageCatalogClient({ initialStages }) {
                 <>
                   <div className="stage-item-main">
                     <span className="stage-position">{stage.position}</span>
-                    <div><span className="eyebrow">{stage.id} · {stage.code} · v{stage.version}</span><h3>{stage.title}</h3><p>{stage.description || "Описание не задано"}</p></div>
+                    <div><span className="eyebrow">Этап {stage.position}</span><h3>{stage.title}</h3><p>{stage.description || "Описание не задано"}</p></div>
                     <span className={`stage-catalog-status status-${stage.status}`}>{stage.status === "active" ? "Активен" : stage.status === "inactive" ? "Неактивен" : "Архив"}</span>
                   </div>
                   <div className="stage-item-footer">
-                    <span>{stage.durationDays} дней</span>
+                    <span>{stage.durationDays} дн.</span>
                     {stage.status !== "archived" && <div className="stage-item-actions"><button className="button button-secondary" type="button" onClick={() => beginEdit(stage)}>Редактировать</button></div>}
                   </div>
                   {stage.status !== "archived" && <div className="stage-archive-row"><input minLength="10" value={archiveReason[stage.id] ?? ""} onChange={(event) => setArchiveReason({ ...archiveReason, [stage.id]: event.target.value })} placeholder="Основание архивирования (не менее 10 символов)" /><button className="button button-ghost" type="button" disabled={state.pending === `archive-${stage.id}`} onClick={() => archive(stage)}>В архив</button></div>}

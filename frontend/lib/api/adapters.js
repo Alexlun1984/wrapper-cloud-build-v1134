@@ -185,7 +185,7 @@ export function toEmployeeDto(employee) {
 export function toPracticalTaskDto(task) {
   const status = practiceStatusByLabel[task.status] ?? PracticeStatus.ASSIGNED;
   const reviewerId = task.reviewerId ?? "MASTER-02";
-  const reviewerName = task.reviewerName ?? "Мастер-02";
+  const reviewerName = task.reviewerName ?? "Михаил Смирнов";
   const assessment = task.review ? {
     id: task.review.id,
     reviewerId,
@@ -272,8 +272,8 @@ export function createMockDataSet() {
       { id: "KIT-K61", code: "K6.1", title: "Комплект К6.1", description: "Расширенный комплект К6; состав требует подтверждения владельца каталога.", position: 5, skillIds: ["SKILL-WORKSPACE-SAFETY", "SKILL-SURFACE-PREP", "SKILL-EDGE-FINISH", "SKILL-DEFECT-CONTROL", "SKILL-HOOD-FULL", "SKILL-MIRROR", "SKILL-BUMPER", "SKILL-REAR-FENDER", "SKILL-TEAMWORK"], confirmationStatus: "requires_catalog_owner_review", sourceRef: "domain-dictionaries.json", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ],
     teams: [
-      { id: "TEAM-MSQ-01", title: "Команда филиала №1", branchId: "MSQ-01", branchTitle: "Филиал №1", masterId: "MASTER-01", master: { id: "MASTER-01", role: "master", displayName: "Мастер-01" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
-      { id: "TEAM-MSQ-02", title: "Команда филиала №2", branchId: "MSQ-02", branchTitle: "Филиал №2", masterId: "MASTER-02", master: { id: "MASTER-02", role: "master", displayName: "Мастер-02" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "TEAM-MSQ-01", title: "Команда филиала №1", branchId: "MSQ-01", branchTitle: "Филиал №1", masterId: "MASTER-01", master: { id: "MASTER-01", role: "master", displayName: "Александр Петров" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "TEAM-MSQ-02", title: "Команда филиала №2", branchId: "MSQ-02", branchTitle: "Филиал №2", masterId: "MASTER-02", master: { id: "MASTER-02", role: "master", displayName: "Михаил Смирнов" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ],
   };
 }

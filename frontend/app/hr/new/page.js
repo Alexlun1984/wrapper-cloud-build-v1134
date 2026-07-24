@@ -16,7 +16,7 @@ export default async function NewEmployeePage() {
       </div>
       <header className="page-header">
         <div>
-          <span className="eyebrow">Контур HR</span>
+          <span className="eyebrow">Команда и развитие</span>
           <h1>Добавить сотрудника</h1>
           <p>Карточка, программа и первый этап сохраняются последовательно; каждая операция попадёт в аудит.</p>
         </div>

@@ -76,9 +76,9 @@ export function PracticeJournalClient({ initialTasks, summary, mode = "employee"
             <article className="practice-journal-card panel" key={task.id}>
               <div className="practice-journal-header">
                 <div>
-                  <span className="eyebrow">{task.id} · попытка {task.attemptNumber}</span>
-                  <h2>{task.kitCode}: {task.title}</h2>
-                  {mode === "master" && <p>{task.employee.displayName} · {task.employee.id}</p>}
+                  <span className="eyebrow">Попытка {task.attemptNumber}</span>
+                  <h2>{task.title}</h2>
+                  {mode === "master" && <p>{task.employee.displayName}</p>}
                 </div>
                 <StatusPill tone={taskTone(task)}>{task.statusLabel ?? statusLabels.practice[task.status]}</StatusPill>
               </div>
@@ -86,7 +86,7 @@ export function PracticeJournalClient({ initialTasks, summary, mode = "employee"
               <div className="practice-journal-facts">
                 <div><span>Назначено</span><strong>{formatDate(task.assignedAt)}</strong></div>
                 <div><span>Срок</span><strong>{formatDateTime(task.dueAt)}</strong></div>
-                <div><span>Проверяющий</span><strong>{task.assignedReviewer.displayName}</strong></div>
+                <div><span>Проверяющий</span><strong>Назначенный мастер</strong></div>
                 <div><span>Материалы</span><strong>{task.evidence.length} из 5</strong></div>
               </div>
 
@@ -94,7 +94,7 @@ export function PracticeJournalClient({ initialTasks, summary, mode = "employee"
                 <div className="journal-review-result">
                   <span><strong>{statusLabels.practiceDecision[task.currentReview.decision]}</strong><small>Финальное решение</small></span>
                   <span><strong>{task.currentReview.score}/10</strong><small>Оценка</small></span>
-                  <span><strong>{task.currentReview.reviewerName}</strong><small>{formatDateTime(task.currentReview.updatedAt)}</small></span>
+                  <span><strong>Мастер</strong><small>{formatDateTime(task.currentReview.updatedAt)}</small></span>
                 </div>
               ) : task.draftComment ? (
                 <p className="journal-comment"><strong>Комментарий сотрудника:</strong> {task.draftComment}</p>
@@ -112,7 +112,7 @@ export function PracticeJournalClient({ initialTasks, summary, mode = "employee"
               )}
 
               <div className="practice-journal-footer">
-                <span>Версия критериев: {task.criteriaVersion}</span>
+                <span>Комплект: {task.kitCode}</span>
                 <Link className="button button-secondary" href={`/practice/${task.id}`}>{actionLabel(task, mode)} <Icon name="arrow" size={16} /></Link>
               </div>
             </article>

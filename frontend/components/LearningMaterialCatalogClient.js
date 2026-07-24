@@ -6,7 +6,7 @@ import { toErrorMessage } from "@/lib/api/errors";
 import { learningCourses, learningContentVersion } from "@/lib/learningContent";
 
 const typeLabels = {
-  text: "Текст", video_summary: "Конспект видео", ocr_document: "OCR-документ",
+  text: "Текст", video_summary: "Конспект видео", ocr_document: "Документ",
   checklist: "Чек-лист", quality_standard: "Стандарт качества", safety_instruction: "Инструкция по безопасности",
 };
 const lines = (value) => [...new Set(String(value).split("\n").map((item) => item.trim()).filter(Boolean))];
@@ -24,8 +24,6 @@ function MaterialFields({ value, setValue, editing = false }) {
   const selectCourse = (courseId) => setValue((current) => ({ ...current, ...courseDefaults(courseId) }));
   return (
     <div className="stage-form-grid">
-      {!editing && <label>ID<input value={value.id} onChange={(e) => update("id", e.target.value.toUpperCase())} placeholder="COURSE-NEW-MAT-01" required /></label>}
-      <label>Slug<input value={value.slug} onChange={(e) => update("slug", e.target.value.toLowerCase())} placeholder="new-material" required /></label>
       <label>Курс<select value={value.courseId} onChange={(e) => selectCourse(e.target.value)}>{learningCourses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
       <label>Тип<select value={value.materialType} onChange={(e) => update("materialType", e.target.value)}>{Object.entries(typeLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
       <label className="stage-form-wide">Название<input value={value.title} onChange={(e) => update("title", e.target.value)} required /></label>
@@ -36,8 +34,6 @@ function MaterialFields({ value, setValue, editing = false }) {
       <label className="checkbox-row"><input type="checkbox" checked={value.required} onChange={(e) => update("required", e.target.checked)} /> Обязательный</label>
       <label className="stage-form-wide">Теги, по одному на строке<textarea value={value.tagsText} onChange={(e) => update("tagsText", e.target.value)} rows="3" /></label>
       <label className="stage-form-wide">Содержимое, один блок на строке<textarea value={value.contentText} onChange={(e) => update("contentText", e.target.value)} rows="5" required /></label>
-      <label>Ключ источника<input value={value.sourceMaterialKey} onChange={(e) => update("sourceMaterialKey", e.target.value)} required /></label>
-      <label>Версия источника<input value={value.sourceVersion} onChange={(e) => update("sourceVersion", e.target.value)} required /></label>
       <label className="stage-form-wide">Основание изменения (не менее 10 символов)<textarea value={value.reason} onChange={(e) => update("reason", e.target.value)} rows="2" required /></label>
     </div>
   );
@@ -60,7 +56,14 @@ export function LearningMaterialCatalogClient({ initialMaterials }) {
   }
   async function submitCreate(event) {
     event.preventDefault(); setState({ pending: "create", message: "", error: "" });
-    try { await developmentRepository.createLearningMaterial(payload(create)); setCreate(emptyForm()); await reload();
+    try {
+      const suffix = Date.now().toString().slice(-10);
+      await developmentRepository.createLearningMaterial(payload({
+        ...create,
+        id: `MATERIAL-${suffix}`,
+        slug: `material-${suffix}`,
+        sourceMaterialKey: `material-${suffix}`,
+      })); setCreate(emptyForm()); await reload();
       setState({ pending: "", message: "Материал создан; действие записано в аудит.", error: "" });
     } catch (error) { setState({ pending: "", message: "", error: toErrorMessage(error) }); }
   }
@@ -98,8 +101,8 @@ export function LearningMaterialCatalogClient({ initialMaterials }) {
         <div className="material-admin-list">
           {materials.map((item) => (
             <article className={`material-admin-card ${item.status === "archived" ? "is-archived" : ""}`} key={item.id}>
-              <div className="material-admin-heading"><div><span className="eyebrow">{item.courseTitle}</span><h3>{item.title}</h3></div><span className="status-badge">{item.status === "archived" ? "Архив" : `v${item.version}`}</span></div>
-              <p>{item.summary}</p><small>{item.id} · {typeLabels[item.materialType] ?? item.materialType} · {item.estimatedMinutes} мин.</small>
+              <div className="material-admin-heading"><div><span className="eyebrow">{item.courseTitle}</span><h3>{item.title}</h3></div>{item.status === "archived" && <span className="status-badge">В архиве</span>}</div>
+              <p>{item.summary}</p><small>{typeLabels[item.materialType] ?? item.materialType} · {item.estimatedMinutes} мин.</small>
               {edit?.id === item.id ? <form className="stage-form material-edit-form" onSubmit={submitEdit}><MaterialFields value={edit} setValue={setEdit} editing /><div className="form-actions"><button className="button button-primary">Сохранить</button><button type="button" className="button button-secondary" onClick={() => setEdit(null)}>Отмена</button></div></form>
                 : item.status !== "archived" && <div className="material-admin-actions"><button className="button button-secondary" type="button" onClick={() => beginEdit(item)}>Редактировать</button><input value={archiveReasons[item.id] ?? ""} onChange={(e) => setArchiveReasons((current) => ({ ...current, [item.id]: e.target.value }))} placeholder="Причина архивирования" /><button className="button button-danger" type="button" onClick={() => archive(item)}>В архив</button></div>}
             </article>

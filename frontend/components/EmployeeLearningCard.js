@@ -38,7 +38,6 @@ export function EmployeeLearningCard({ progress }) {
           <span className="eyebrow">Учебная траектория</span>
           <h2>Уроки и тесты</h2>
         </div>
-        <span className="learning-source-badge">{progress.sourceVersion}</span>
       </div>
 
       <Progress value={summary.progressPercent} label="Завершение назначенных уроков" />
