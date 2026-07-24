@@ -126,7 +126,7 @@ func NewCatalogStore(employees *EmployeeStore, audit *PracticalTaskStore) *Catal
 		StageStore:            NewStageStore(employees, audit),
 		SkillStore:            NewSkillStore(employees, audit),
 		CoefficientStore:      NewCoefficientStore(audit),
-		LearningMaterialStore: NewLearningMaterialStore(),
+		LearningMaterialStore: NewLearningMaterialStoreWithAudit(audit),
 	}
 }
 
