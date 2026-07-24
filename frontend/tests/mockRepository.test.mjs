@@ -317,3 +317,29 @@ test("HR performs skill CRUD while seeded kits protect linked skills", async () 
   const audit = await repository.getAuditEvents({ entityType: "skill" }, hr);
   assert.equal(audit.data.total, 3);
 });
+
+test("HR creates, edits and archives a learning material with audit", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const input = {
+    id: "COURSE-ORG-MAT-99", slug: "work-organization-99", courseId: "COURSE-ORG",
+    courseSlug: "work-organization", courseTitle: "Организация работы", category: "Рабочие процессы",
+    title: "Тестовый материал", summary: "Описание", materialType: "checklist", required: true,
+    position: 99, estimatedMinutes: 10, tags: ["процесс"], content: ["Первый пункт"],
+    sourceMaterialKey: "02-work-organization:099", sourceVersion: "test-v1", reviewStatus: "draft",
+    reason: "Добавление тестового материала",
+  };
+  const created = (await repository.createLearningMaterial(input, hr)).data;
+  assert.equal(created.version, 1);
+  const updated = (await repository.updateLearningMaterial(created.entityId, {
+    ...input, id: undefined, title: "Проверенный материал", reviewStatus: "reviewed",
+    reason: "Материал проверен владельцем", expectedVersion: 1,
+  }, hr)).data;
+  assert.equal(updated.version, 2);
+  const archived = (await repository.archiveLearningMaterial(created.entityId, {
+    reason: "Материал заменён новой редакцией", expectedVersion: 2,
+  }, hr)).data;
+  assert.equal(archived.archived, true);
+  assert.equal((await repository.getLearningMaterials()).data.total, 18);
+  assert.equal((await repository.getLearningMaterials({ includeArchived: true })).data.total, 19);
+  assert.equal((await repository.getAuditEvents({ entityType: "learning_material" }, hr)).data.total, 3);
+});
