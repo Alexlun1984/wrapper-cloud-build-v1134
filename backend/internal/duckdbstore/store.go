@@ -81,6 +81,10 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	if err := store.ensureDefaultLearningCatalog(ctx); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	if err := store.ensureDefaultLearningProgress(ctx); err != nil {
 		_ = db.Close()
 		return nil, err
@@ -88,12 +92,41 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 	return store, nil
 }
 
-func (store *Store) ensureDefaultLearningMaterials(ctx context.Context) error {
+func (store *Store) ensureDefaultLearningCatalog(ctx context.Context) error {
 	var count int
-	if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM learning_material_catalog WHERE tenant_id = ?", store.tenantID).Scan(&count); err != nil {
-		return fmt.Errorf("count learning materials: %w", err)
+	if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM learning_course_catalog WHERE tenant_id = ?", store.tenantID).Scan(&count); err != nil {
+		return err
 	}
 	if count > 0 {
+		return nil
+	}
+	courses, lessons := fixture.DefaultLearningCatalog()
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, item := range courses {
+		payload, _ := json.Marshal(item)
+		if _, err := tx.ExecContext(ctx, `INSERT INTO learning_course_catalog(tenant_id,id,position,version,payload,updated_at) VALUES(?,?,?,?,CAST(? AS JSON),?)`, store.tenantID, item.ID, item.Position, item.Version, string(payload), time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC)); err != nil {
+			return err
+		}
+	}
+	for _, item := range lessons {
+		payload, _ := json.Marshal(item)
+		if _, err := tx.ExecContext(ctx, `INSERT INTO learning_lesson_catalog(tenant_id,id,course_id,material_id,position,version,payload,updated_at) VALUES(?,?,?,?,?,?,CAST(? AS JSON),?)`, store.tenantID, item.ID, item.CourseID, item.MaterialID, item.Position, item.Version, string(payload), time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC)); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+func (store *Store) ensureDefaultLearningMaterials(ctx context.Context) error {
+	var count int
+	if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM learning_material_catalog WHERE tenant_id = ? AND id LIKE 'WRAP-%'", store.tenantID).Scan(&count); err != nil {
+		return fmt.Errorf("count learning materials: %w", err)
+	}
+	if count >= len(fixture.DefaultLearningMaterials()) {
 		return nil
 	}
 	tx, err := store.db.BeginTx(ctx, nil)
@@ -101,6 +134,20 @@ func (store *Store) ensureDefaultLearningMaterials(ctx context.Context) error {
 		return fmt.Errorf("begin learning material seed: %w", err)
 	}
 	defer tx.Rollback()
+	// Remove only untouched v14 seed rows. User-created or edited records are
+	// preserved, while the reviewed wrapping core becomes available on upgrade.
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM learning_material_catalog
+		WHERE tenant_id = ? AND version = 1 AND id IN (
+			'COURSE-ORG-MAT-01','COURSE-ORG-MAT-02','COURSE-ORG-MAT-03',
+			'COURSE-PROBATION-MAT-01','COURSE-PROBATION-MAT-02','COURSE-PROBATION-MAT-03',
+			'COURSE-TOOLS-MAT-01','COURSE-TOOLS-MAT-02','COURSE-TOOLS-MAT-03',
+			'COURSE-SAFETY-MAT-01','COURSE-SAFETY-MAT-02','COURSE-SAFETY-MAT-03',
+			'COURSE-QUALITY-MAT-01','COURSE-QUALITY-MAT-02','COURSE-QUALITY-MAT-03',
+			'COURSE-QUALIFICATION-MAT-01','COURSE-QUALIFICATION-MAT-02','COURSE-QUALIFICATION-MAT-03'
+		)`, store.tenantID); err != nil {
+		return fmt.Errorf("retire legacy learning material seed: %w", err)
+	}
 	for _, item := range fixture.DefaultLearningMaterials() {
 		payload, err := json.Marshal(item)
 		if err != nil {
@@ -108,7 +155,8 @@ func (store *Store) ensureDefaultLearningMaterials(ctx context.Context) error {
 		}
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO learning_material_catalog(tenant_id, id, course_id, position, status, version, payload, created_at, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?)`,
+			VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?)
+			ON CONFLICT (tenant_id, id) DO NOTHING`,
 			store.tenantID, item.ID, item.CourseID, item.Position, item.Status, item.Version, string(payload),
 			time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC), time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC)); err != nil {
 			return fmt.Errorf("seed learning material: %w", err)

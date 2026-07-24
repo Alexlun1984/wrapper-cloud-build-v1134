@@ -96,3 +96,71 @@ func insertEmployeeLearningProgress(ctx context.Context, tx *sql.Tx, tenantID, e
 	}
 	return nil
 }
+
+func (store *Store) CompleteLearningLesson(employeeID string, input fixture.LearningCompletionInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningCompletionResult, error) {
+	store.writeMu.Lock()
+	defer store.writeMu.Unlock()
+	ctx := context.Background()
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fixture.LearningCompletionResult{}, fmt.Errorf("begin learning completion: %w", err)
+	}
+	defer tx.Rollback()
+	var payload string
+	var currentVersion int
+	err = tx.QueryRowContext(ctx, `
+		SELECT payload::VARCHAR, version FROM employee_learning_progress
+		WHERE tenant_id = ? AND employee_id = ?`, store.tenantID, employeeID).Scan(&payload, &currentVersion)
+	if err == sql.ErrNoRows {
+		return fixture.LearningCompletionResult{}, &fixture.PracticeError{Code: "not_found", Message: "Сотрудник не найден."}
+	}
+	if err != nil {
+		return fixture.LearningCompletionResult{}, fmt.Errorf("load learning progress for completion: %w", err)
+	}
+	var before fixture.EmployeeLearningProgress
+	if err := json.Unmarshal([]byte(payload), &before); err != nil {
+		return fixture.LearningCompletionResult{}, fmt.Errorf("decode learning progress for completion: %w", err)
+	}
+	result, err := fixture.CompleteLearningLesson(before, input, actor, now)
+	if err != nil {
+		return fixture.LearningCompletionResult{}, err
+	}
+	if result.Version == currentVersion {
+		return result, nil
+	}
+	afterPayload, err := json.Marshal(result.Progress)
+	if err != nil {
+		return fixture.LearningCompletionResult{}, fmt.Errorf("encode completed learning progress: %w", err)
+	}
+	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, "learning_lesson_completion", "employee_learning_progress", employeeID, actor, now); err != nil {
+		return fixture.LearningCompletionResult{}, err
+	}
+	update, err := tx.ExecContext(ctx, `
+		UPDATE employee_learning_progress
+		SET version = ?, payload = CAST(? AS JSON), updated_at = ?
+		WHERE tenant_id = ? AND employee_id = ? AND version = ?`,
+		result.Version, string(afterPayload), now.UTC(), store.tenantID, employeeID, currentVersion)
+	if err != nil {
+		return fixture.LearningCompletionResult{}, fmt.Errorf("persist learning completion: %w", err)
+	}
+	affected, _ := update.RowsAffected()
+	if affected != 1 {
+		return fixture.LearningCompletionResult{}, &fixture.PracticeError{Code: "version_conflict", Message: "Прогресс обучения уже изменён. Обновите данные и повторите действие."}
+	}
+	beforePayload, _ := json.Marshal(before)
+	if err := insertAuditEvent(ctx, tx, auditEvent{
+		EventID: result.OperationID + "-lesson", OperationID: result.OperationID,
+		TenantID: store.tenantID, EntityType: "learning_lesson", EntityID: result.EntityID,
+		Action: "learning_lesson_completed", Actor: actor, Before: beforePayload, After: afterPayload,
+		Metadata: map[string]any{"employeeId": employeeID, "lessonId": result.EntityID}, OccurredAt: now,
+	}); err != nil {
+		return fixture.LearningCompletionResult{}, err
+	}
+	if err := completeEmployeeOperation(ctx, tx, store.tenantID, result.OperationID, now); err != nil {
+		return fixture.LearningCompletionResult{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return fixture.LearningCompletionResult{}, fmt.Errorf("commit learning completion: %w", err)
+	}
+	return result, nil
+}
