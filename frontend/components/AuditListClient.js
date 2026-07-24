@@ -21,6 +21,9 @@ const actionLabels = Object.freeze({
   skill_created: "Навык создан",
   skill_updated: "Навык изменён",
   skill_archived: "Навык архивирован",
+  learning_material_created: "Учебный материал создан",
+  learning_material_updated: "Учебный материал изменён",
+  learning_material_archived: "Учебный материал архивирован",
 });
 
 function metadataLabel(metadata) {
@@ -39,6 +42,7 @@ function entityHref(event) {
   if (event.entityType === "employee") return `/hr/${event.entityId}`;
   if (event.entityType === "development_stage") return "/hr/stages";
   if (event.entityType === "skill") return "/hr/skills";
+  if (event.entityType === "learning_material") return "/hr/materials";
   return "#";
 }
 

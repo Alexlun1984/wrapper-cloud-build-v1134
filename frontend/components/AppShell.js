@@ -29,6 +29,7 @@ const navigationByRole = Object.freeze({
     { href: "/hr", label: "Сотрудники", icon: "users", exact: true },
     { href: "/hr/stages", label: "Этапы", icon: "stage" },
     { href: "/hr/skills", label: "Навыки и комплекты", icon: "spark" },
+    { href: "/hr/materials", label: "Учебные материалы", icon: "book" },
     { href: "/hr/coefficients", label: "Коэффициенты", icon: "history" },
     { href: "/risk", label: "Зона риска", icon: "alert" },
     { href: "/audit", label: "Журнал действий", icon: "history" },
