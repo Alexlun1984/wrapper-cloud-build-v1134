@@ -32,6 +32,10 @@ export const learningMaterials = learningCourses.flatMap((course) =>
       sourceMaterialKey: `${sourcePrefixes[course.id]}:${sourceNumber}`,
       sourceVersion: learningContentVersion,
       reviewStatus: "reviewed",
+      status: "active",
+      version: 1,
+      createdAt: "2026-07-24T00:00:00Z",
+      updatedAt: "2026-07-24T00:00:00Z",
       sourceId: course.sourceId,
     };
   }),
