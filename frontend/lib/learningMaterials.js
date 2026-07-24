@@ -1,4 +1,5 @@
 import { learningContentVersion, learningCourses } from "./learningContent.js";
+import { wrappingLearningMaterials } from "./wrappingLearningMaterials.js";
 
 const sourcePrefixes = {
   "COURSE-ORG": "02-work-organization",
@@ -9,7 +10,7 @@ const sourcePrefixes = {
   "COURSE-QUALIFICATION": "07-qualification",
 };
 
-export const learningMaterials = learningCourses.flatMap((course) =>
+const legacyLearningMaterials = learningCourses.flatMap((course) =>
   course.sections.slice(0, 3).map((section, index) => {
     const number = String(index + 1).padStart(2, "0");
     const sourceNumber = String(index + 1).padStart(3, "0");
@@ -40,6 +41,9 @@ export const learningMaterials = learningCourses.flatMap((course) =>
     };
   }),
 );
+
+void legacyLearningMaterials;
+export const learningMaterials = wrappingLearningMaterials;
 
 export function getLearningMaterial(id) {
   return learningMaterials.find((material) => material.id === id) ?? null;
