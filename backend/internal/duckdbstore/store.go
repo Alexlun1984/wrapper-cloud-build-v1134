@@ -107,9 +107,10 @@ func (store *Store) ensureDefaultLearningMaterials(ctx context.Context) error {
 			return fmt.Errorf("encode learning material: %w", err)
 		}
 		if _, err := tx.ExecContext(ctx, `
-			INSERT INTO learning_material_catalog(tenant_id, id, course_id, position, payload)
-			VALUES (?, ?, ?, ?, CAST(? AS JSON))`,
-			store.tenantID, item.ID, item.CourseID, item.Position, string(payload)); err != nil {
+			INSERT INTO learning_material_catalog(tenant_id, id, course_id, position, status, version, payload, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?)`,
+			store.tenantID, item.ID, item.CourseID, item.Position, item.Status, item.Version, string(payload),
+			time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC), time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC)); err != nil {
 			return fmt.Errorf("seed learning material: %w", err)
 		}
 	}
