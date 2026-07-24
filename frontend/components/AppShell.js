@@ -121,8 +121,14 @@ export function AppShell({ children }) {
     <div className="app-shell">
       <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
         <div className="brand">
-          <span className="brand-mark">W</span>
-          <div><strong>WRAP</strong><span>development</span></div>
+          <span className="brand-mark" aria-hidden="true">
+            <span className="brand-mark-stroke brand-mark-stroke-left" />
+            <span className="brand-mark-stroke brand-mark-stroke-right" />
+          </span>
+          <div className="brand-copy">
+            <strong><span>VINYL</span>STUDIO<sup>BY</sup></strong>
+            <span>Платформа развития</span>
+          </div>
         </div>
         <button className="icon-button sidebar-close" type="button" aria-label="Закрыть меню" onClick={() => setOpen(false)}><Icon name="close" /></button>
         <nav className="sidebar-nav" aria-label="Основная навигация">

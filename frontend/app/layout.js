@@ -3,7 +3,7 @@ import { AppShell } from "@/components/AppShell";
 import { AuthProvider } from "@/components/AuthProvider";
 
 export const metadata = {
-  title: "WRAP development",
+  title: "VinylStudio — платформа развития",
   description: "Цифровая платформа развития оклейщика автомобилей",
 };
 

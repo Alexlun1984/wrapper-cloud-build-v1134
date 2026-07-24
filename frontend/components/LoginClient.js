@@ -63,8 +63,14 @@ export function LoginClient() {
     <main className="login-page">
       <section className="login-brand-panel">
         <div className="login-brand">
-          <span className="brand-mark">W</span>
-          <div><strong>WRAP</strong><span>development</span></div>
+          <span className="brand-mark" aria-hidden="true">
+            <span className="brand-mark-stroke brand-mark-stroke-left" />
+            <span className="brand-mark-stroke brand-mark-stroke-right" />
+          </span>
+          <div className="brand-copy">
+            <strong><span>VINYL</span>STUDIO<sup>BY</sup></strong>
+            <span>Платформа развития</span>
+          </div>
         </div>
         <div>
           <span className="eyebrow">Цифровая платформа развития</span>
