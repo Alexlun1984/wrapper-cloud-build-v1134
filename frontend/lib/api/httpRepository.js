@@ -150,12 +150,13 @@ export class HttpDevelopmentRepository {
     return this.request(`/coefficients/${encodeURIComponent(id)}`);
   }
 
-  /** @param {{ query?: string, courseId?: string, category?: string, materialType?: string }=} filters */
+  /** @param {{ query?: string, courseId?: string, category?: string, materialType?: string, includeArchived?: boolean }=} filters */
   getLearningMaterials(filters = {}) {
     const params = new URLSearchParams();
     for (const key of ["query", "courseId", "category", "materialType"]) {
       if (filters[key]) params.set(key, filters[key]);
     }
+    if (filters.includeArchived) params.set("includeArchived", "true");
     const suffix = params.size ? `?${params.toString()}` : "";
     return this.request(`/learning-materials${suffix}`);
   }
@@ -163,6 +164,18 @@ export class HttpDevelopmentRepository {
   /** @param {string} id */
   getLearningMaterial(id) {
     return this.request(`/learning-materials/${encodeURIComponent(id)}`);
+  }
+
+  createLearningMaterial(input) {
+    return this.request("/learning-materials", { method: "POST", body: input, apiToken: this.hrApiToken });
+  }
+
+  updateLearningMaterial(id, input) {
+    return this.request(`/learning-materials/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
+  }
+
+  archiveLearningMaterial(id, input) {
+    return this.request(`/learning-materials/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.hrApiToken });
   }
 
   /** @param {string} id @param {import("./contracts.js").CoefficientLabelUpdateInput} input */

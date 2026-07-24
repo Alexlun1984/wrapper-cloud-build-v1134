@@ -156,6 +156,10 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v14";
  * @property {string} sourceMaterialKey
  * @property {string} sourceVersion
  * @property {"draft" | "reviewed" | "retired"} reviewStatus
+ * @property {"active" | "archived"} status
+ * @property {number} version
+ * @property {string} createdAt
+ * @property {string} updatedAt
  */
 
 /**

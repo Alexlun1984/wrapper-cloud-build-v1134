@@ -169,12 +169,43 @@ function validateSkillFields(input) {
   return { criteria, evidenceTypes };
 }
 
+const allowedLearningMaterialTypes = new Set([
+  "text", "video_summary", "ocr_document", "checklist", "quality_standard", "safety_instruction",
+]);
+
+function assertLearningMaterialReason(reason) {
+  const length = String(reason ?? "").trim().length;
+  if (length < 10 || length > 1000) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+  }
+}
+
+function validateLearningMaterialInput(input) {
+  assertLearningMaterialReason(input.reason);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)
+    || !input.courseId?.trim() || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.courseSlug)
+    || !input.courseTitle?.trim() || !input.category?.trim() || !input.title?.trim()) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте название, slug и данные курса.", 422);
+  }
+  if (!allowedLearningMaterialTypes.has(input.materialType)
+    || !["draft", "reviewed"].includes(input.reviewStatus)
+    || !Number.isInteger(input.position) || input.position < 1 || input.position > 10000
+    || !Number.isInteger(input.estimatedMinutes) || input.estimatedMinutes < 1 || input.estimatedMinutes > 600) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте тип, статус, позицию и длительность материала.", 422);
+  }
+  if (!Array.isArray(input.content) || input.content.length < 1 || input.content.length > 100
+    || !input.sourceMaterialKey?.trim() || !input.sourceVersion?.trim()) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Нужны источник и содержимое материала.", 422);
+  }
+}
+
 export class MockDevelopmentRepository {
   /** @param {{ latencyMs?: number }=} options */
   constructor(options = {}) {
     this.latencyMs = options.latencyMs ?? 120;
     this.state = createMockDataSet();
     this.state.coefficients = createDefaultCoefficientLevels();
+    this.state.learningMaterials = clone(learningMaterials);
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = false;
   }
@@ -256,7 +287,8 @@ export class MockDevelopmentRepository {
   async getLearningMaterials(filters = {}) {
     await this.pause();
     const query = String(filters.query ?? "").trim().toLowerCase();
-    const items = learningMaterials.filter((item) => {
+    const items = this.state.learningMaterials.filter((item) => {
+      if (!filters.includeArchived && item.status === "archived") return false;
       if (filters.courseId && item.courseId !== filters.courseId) return false;
       if (filters.category && item.category !== filters.category) return false;
       if (filters.materialType && item.materialType !== filters.materialType) return false;
@@ -268,9 +300,67 @@ export class MockDevelopmentRepository {
 
   async getLearningMaterial(id) {
     await this.pause();
-    const item = learningMaterials.find((material) => material.id === id);
+    const item = this.state.learningMaterials.find((material) => material.id === id);
     if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Учебный материал не найден.", 404);
     return envelope(item);
+  }
+
+  async createLearningMaterial(input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Управлять учебными материалами может только HR.");
+    const id = input.id.trim().toUpperCase();
+    validateLearningMaterialInput(input);
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,79}$/.test(id)
+      || this.state.learningMaterials.some((item) => item.id === id || item.slug === input.slug || item.sourceMaterialKey === input.sourceMaterialKey)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "ID, slug или ключ источника некорректен либо уже используется.", 422);
+    }
+    const timestamp = now();
+    const item = { ...clone(input), id, reason: undefined, status: "active", version: 1, createdAt: timestamp, updatedAt: timestamp };
+    this.state.learningMaterials.push(item);
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({ eventId: `${operationId}-learning-material`, operationId,
+      entityType: "learning_material", entityId: id, action: "learning_material_created",
+      actor: clone(actor), occurredAt: timestamp, metadata: { reason: input.reason, before: null, after: clone(item) } });
+    return envelope({ operationId, status: "completed", entityId: id, version: 1 });
+  }
+
+  async updateLearningMaterial(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Управлять учебными материалами может только HR.");
+    const item = this.state.learningMaterials.find((material) => material.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Учебный материал не найден.", 404);
+    if (item.status === "archived") throw new RepositoryError(ErrorCode.CONFLICT, "Архивный материал нельзя редактировать.", 409);
+    assertVersion(item, input.expectedVersion);
+    validateLearningMaterialInput(input);
+    if (this.state.learningMaterials.some((current) => current.id !== id
+      && (current.slug === input.slug || current.sourceMaterialKey === input.sourceMaterialKey))) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Slug или ключ источника уже используется.", 422);
+    }
+    const before = clone(item);
+    const { reason, expectedVersion, ...fields } = clone(input);
+    Object.assign(item, fields, { version: item.version + 1, updatedAt: now() });
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({ eventId: `${operationId}-learning-material`, operationId,
+      entityType: "learning_material", entityId: id, action: "learning_material_updated",
+      actor: clone(actor), occurredAt: item.updatedAt, metadata: { reason, before, after: clone(item) } });
+    return envelope({ operationId, status: "completed", entityId: id, version: item.version });
+  }
+
+  async archiveLearningMaterial(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Управлять учебными материалами может только HR.");
+    const item = this.state.learningMaterials.find((material) => material.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Учебный материал не найден.", 404);
+    assertVersion(item, input.expectedVersion);
+    assertLearningMaterialReason(input.reason);
+    if (item.status === "archived") throw new RepositoryError(ErrorCode.CONFLICT, "Материал уже находится в архиве.", 409);
+    const before = clone(item);
+    item.status = "archived"; item.reviewStatus = "retired"; item.version += 1; item.updatedAt = now();
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({ eventId: `${operationId}-learning-material`, operationId,
+      entityType: "learning_material", entityId: id, action: "learning_material_archived",
+      actor: clone(actor), occurredAt: item.updatedAt, metadata: { reason: input.reason.trim(), before, after: clone(item) } });
+    return envelope({ operationId, status: "completed", entityId: id, version: item.version, archived: true });
   }
 
   /**
