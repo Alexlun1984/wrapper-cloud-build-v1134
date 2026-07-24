@@ -71,6 +71,9 @@ func (store *Store) SeedFixtures(ctx context.Context, employeesPath, tasksPath s
 			identity.ID, store.tenantID, index, string(raw), now, now); err != nil {
 			return fmt.Errorf("seed employee %q: %w", identity.ID, err)
 		}
+		if err := insertEmployeeLearningProgress(ctx, tx, store.tenantID, identity.ID, now); err != nil {
+			return err
+		}
 	}
 	for _, raw := range rawTasks {
 		var identity struct {

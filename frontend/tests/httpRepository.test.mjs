@@ -76,6 +76,21 @@ test("HTTP repository читает аудит с HR-токеном", async () =>
   assert.equal(requests[0].options.headers.Authorization, "Bearer test-hr-token");
 });
 
+test("HTTP repository читает учебный прогресс сотрудника с HR-токеном", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { employeeId: "EMP/1", courses: [], summary: {} }, meta: {} });
+    },
+  });
+  await repository.getEmployeeLearningProgress("EMP/1");
+  assert.equal(requests[0].url, "http://api.test/api/v1/employees/EMP%2F1/learning-progress");
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-hr-token");
+});
+
 test("HTTP repository использует read-only detail endpoints", async () => {
   const requested = [];
   const repository = new HttpDevelopmentRepository({

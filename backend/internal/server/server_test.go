@@ -120,6 +120,37 @@ func TestServerRegistersReadOnlyDetailRoutes(t *testing.T) {
 	}
 }
 
+func TestServerRegistersHRLearningProgressRoute(t *testing.T) {
+	employees, err := fixture.NewEmployeeStore([]byte(`[
+      {"id":"EMP-TEST-002","displayName":"Сотрудник-02"}
+    ]`))
+	if err != nil {
+		t.Fatalf("new employee store: %v", err)
+	}
+	tasks, err := fixture.NewPracticalTaskStore([]byte(`[
+      {"id":"PT-1","employee":{"id":"EMP-TEST-002"},"attemptNumber":1,"status":"assigned"}
+    ]`))
+	if err != nil {
+		t.Fatalf("new task store: %v", err)
+	}
+	cfg := config.Config{
+		Port: 8080, ContractVersion: "contract-v12", AllowedOrigin: "http://localhost:3000",
+		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
+		UploadDirectory: t.TempDir(),
+	}
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	if err != nil {
+		t.Fatalf("new server: %v", err)
+	}
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/employees/EMP-TEST-002/learning-progress", nil)
+	request.Header.Set("Authorization", "Bearer test-hr-token")
+	recorder := httptest.NewRecorder()
+	srv.Handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", recorder.Code, recorder.Body.String())
+	}
+}
+
 func TestServerRegistersAttestationAndCoefficientRoutes(t *testing.T) {
 	employees, err := fixture.NewEmployeeStore([]byte(`[
       {"id":"EMP-1","displayName":"Сотрудник-01","coefficient":{"current":1,"version":1,"history":[],"eligibleAfterAttestation":false,"attestation":{"status":"ready","version":1,"history":[]}}}

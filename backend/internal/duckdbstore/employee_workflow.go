@@ -57,6 +57,9 @@ func (store *Store) CreateEmployee(input fixture.CreateEmployeeInput, actor fixt
 		result.EntityID, store.tenantID, displayOrder, string(after), now.UTC(), now.UTC()); err != nil {
 		return fixture.EmployeeOperationResult{}, fmt.Errorf("insert employee: %w", err)
 	}
+	if err := insertEmployeeLearningProgress(ctx, tx, store.tenantID, result.EntityID, now); err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
 	if err := insertAuditEvent(ctx, tx, auditEvent{
 		EventID: result.OperationID + "-employee", OperationID: result.OperationID,
 		TenantID: store.tenantID, EntityType: "employee", EntityID: result.EntityID,

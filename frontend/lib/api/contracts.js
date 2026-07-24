@@ -5,7 +5,7 @@
  * описывают форму данных, которую позднее должен вернуть backend.
  */
 
-export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v11";
+export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v12";
 
 /** @typedef {"employee" | "hr" | "master" | "mentor" | "manager" | "admin"} UserRole */
 /** @typedef {"not_started" | "in_progress" | "blocked" | "overdue" | "ready_for_review" | "completed"} StageStatus */
@@ -15,6 +15,8 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v11";
 /** @typedef {"accepted" | "accepted_with_comments" | "not_accepted"} PracticeDecision */
 /** @typedef {"idle" | "loading" | "success" | "empty" | "pending" | "completed" | "failed" | "conflict"} OperationStatus */
 /** @typedef {"not_started" | "viewed" | "completed" | "passed" | "approved"} LearningProgressStatus */
+/** @typedef {"not_started" | "in_progress" | "completed"} LearningCourseProgressStatus */
+/** @typedef {"not_started" | "submitted" | "reviewed"} LearningTestStatus */
 /** @typedef {"self_study" | "master_class" | "continuous_pair" | "audit" | "peer_to_peer"} LearningFormat */
 /** @typedef {"new" | "probation" | "active" | "suspended" | "dismissed"} EmployeeStatus */
 /** @typedef {"active" | "inactive" | "archived"} DevelopmentStageCatalogStatus */
@@ -297,7 +299,48 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v11";
  * @property {number=} testScore
  * @property {string=} approvedBy
  * @property {string=} approvedAt
- * @property {number} sourceVersion
+ * @property {string} sourceVersion
+ */
+
+/**
+ * @typedef EmployeeLearningLesson
+ * @property {string} id
+ * @property {string} title
+ * @property {string} materialType
+ * @property {boolean} required
+ * @property {"not_started" | "viewed" | "completed"} status
+ * @property {string=} viewedAt
+ * @property {string=} completedAt
+ * @property {string} sourceMaterialKey
+ */
+
+/**
+ * @typedef EmployeeLearningTest
+ * @property {string} id
+ * @property {string} title
+ * @property {string} questionType
+ * @property {LearningTestStatus} status
+ * @property {number=} scorePercent
+ * @property {number} attemptCount
+ * @property {string=} submittedAt
+ * @property {string=} reviewedAt
+ * @property {string=} reviewedBy
+ * @property {boolean} requiresSubjectMatterReview
+ */
+
+/**
+ * @typedef EmployeeLearningCourse
+ * @property {string} courseId
+ * @property {string} slug
+ * @property {string} title
+ * @property {string} category
+ * @property {LearningCourseProgressStatus} status
+ * @property {number} progressPercent
+ * @property {number} completedLessons
+ * @property {number} totalLessons
+ * @property {EmployeeLearningLesson[]} lessons
+ * @property {EmployeeLearningTest[]} tests
+ * @property {string} sourceVersion
  */
 
 /**

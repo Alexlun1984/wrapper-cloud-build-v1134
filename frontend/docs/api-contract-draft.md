@@ -1,6 +1,6 @@
 # Черновой API-контракт frontend ↔ backend
 
-Версия DTO: `development-draft-2026-07-24-v11`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
+Версия DTO: `development-draft-2026-07-24-v12`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
 
 ## Методы repository и реализованные endpoints
 
@@ -22,6 +22,7 @@
 | `createEmployee(input)` | `POST /api/v1/employees` | HR создаёт полную карточку сотрудника |
 | `assignDevelopmentPlan(id, input)` | `POST /api/v1/employees/{id}/development-plan-assignments` | HR назначает программу и текущий этап |
 | `getAssessmentHistory(id)` | `GET /api/v1/employees/{id}/assessment-history` | История оценок; реализовано |
+| `getEmployeeLearningProgress(id)` | `GET /api/v1/employees/{id}/learning-progress` | Уроки и тесты в HR-карточке; read-only, только HR |
 | `getPracticalTask(id)` | `GET /api/v1/practical-tasks/{id}` | Данные проверки практики; реализовано |
 | `getPracticalTasks(filters)` | `GET /api/v1/practical-tasks?employeeId=&reviewerId=&status=&query=` | Журнал сотрудника и очередь назначенного проверяющего |
 | `getAuditEvents(filters)` | `GET /api/v1/audit-events` | Неизменяемый журнал операций; только HR |
@@ -35,7 +36,7 @@
 {
   "data": {},
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v11",
+    "contractVersion": "development-draft-2026-07-24-v12",
     "requestId": "mock-request-0001",
     "generatedAt": "2026-07-22T09:00:00.000Z",
     "source": "mock"
@@ -58,7 +59,7 @@
     }
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v11",
+    "contractVersion": "development-draft-2026-07-24-v12",
     "requestId": "local-0001",
     "generatedAt": "2026-07-22T09:00:00Z",
     "source": "fixture"
@@ -78,6 +79,13 @@
 - операция UI: `idle`, `loading`, `success`, `empty`, `pending`, `completed`, `failed`, `conflict`.
 - навык: `active`, `inactive`, `archived`;
 - подтверждение состава комплекта: `confirmed_in_qualification_source`, `confirmed_in_learning_source`, `requires_catalog_owner_review`.
+- курс сотрудника: `not_started`, `in_progress`, `completed`;
+- урок: `not_started`, `viewed`, `completed`;
+- тест: `not_started`, `submitted`, `reviewed`.
+
+Учебный балл отображается как зафиксированный результат без автоматического
+`passed`: ключи ответов, проходные баллы и число попыток пока не согласованы.
+Учебный тест не выдаёт допуск, не меняет коэффициент и не создаёт риск.
 
 Коды передаются на английском, русские подписи строятся на frontend. Даты передаются в ISO 8601, коэффициенты — числами.
 
@@ -130,7 +138,7 @@
     "effectiveDecision": "accepted_with_comments"
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v11",
+    "contractVersion": "development-draft-2026-07-24-v12",
     "requestId": "mock-request-0005",
     "generatedAt": "2026-07-22T09:05:00.000Z",
     "source": "mock"

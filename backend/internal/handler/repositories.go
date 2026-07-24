@@ -14,6 +14,11 @@ type EmployeeRepository interface {
 	EmployeeAssessmentHistory(id string) (json.RawMessage, bool, error)
 }
 
+// LearningProgressRepository is the read model used by the HR learning block.
+type LearningProgressRepository interface {
+	EmployeeLearningProgress(id string) (fixture.EmployeeLearningProgress, bool, error)
+}
+
 // PracticalTaskRepository is the read model required by the stage and practice screens.
 type PracticalTaskRepository interface {
 	ListPracticalTasks(fixture.PracticalTaskFilter) ([]json.RawMessage, fixture.PracticalTaskSummary, error)

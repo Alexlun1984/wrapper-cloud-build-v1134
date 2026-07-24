@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Integration contract for the frontend screens and persistent employee onboarding,
-    versioned stage and skill catalogs, seeded qualification kits, manual practice assignment,
+    versioned stage and skill catalogs, seeded qualification kits, read-only employee learning
+    progress with lessons and tests, manual practice assignment,
     local photo submission, attestation and coefficient writes. Each mutation and its immutable
     audit event are committed in one DuckDB transaction. Mutations require a
     role-specific development Bearer token whose actor is resolved by the backend.
@@ -330,6 +331,28 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AssessmentHistoryEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /employees/{employeeId}/learning-progress:
+    get:
+      operationId: getEmployeeLearningProgress
+      summary: Read assigned lessons and test history for the HR employee card
+      description: >-
+        Returns a read-only progress projection. A recorded test score does not
+        grant work admission, change a coefficient or create a risk automatically.
+        Pass thresholds and answer keys remain unconfigured until the learning
+        content owner approves them.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      responses:
+        "200":
+          description: Employee learning progress
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployeeLearningProgressEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
   /employees/{employeeId}/attestations:
     post:
@@ -822,6 +845,86 @@ components:
           items: { $ref: "#/components/schemas/PracticeCriterionInput" }
         updatedAt: { type: string, format: date-time }
         version: { type: integer, minimum: 1 }
+    LearningLessonProgress:
+      type: object
+      required: [id, title, materialType, required, status, sourceMaterialKey]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        materialType: { type: string }
+        required: { type: boolean }
+        status: { type: string, enum: [not_started, viewed, completed] }
+        viewedAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+        sourceMaterialKey: { type: string }
+    LearningTestProgress:
+      type: object
+      required: [id, title, questionType, status, attemptCount, requiresSubjectMatterReview]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        questionType:
+          type: string
+          enum: [open_response, reflection, selection, comparison, matching, calculation, link_verification, evidence_and_open_response]
+        status: { type: string, enum: [not_started, submitted, reviewed] }
+        scorePercent: { type: integer, minimum: 0, maximum: 100 }
+        attemptCount: { type: integer, minimum: 0 }
+        submittedAt: { type: string, format: date-time }
+        reviewedAt: { type: string, format: date-time }
+        reviewedBy: { type: string }
+        requiresSubjectMatterReview: { type: boolean }
+    LearningCourseProgress:
+      type: object
+      required: [courseId, slug, title, category, status, progressPercent, completedLessons, totalLessons, lessons, tests, sourceVersion]
+      properties:
+        courseId: { type: string }
+        slug: { type: string }
+        title: { type: string }
+        category: { type: string }
+        status: { type: string, enum: [not_started, in_progress, completed] }
+        progressPercent: { type: integer, minimum: 0, maximum: 100 }
+        completedLessons: { type: integer, minimum: 0 }
+        totalLessons: { type: integer, minimum: 0 }
+        lessons:
+          type: array
+          items: { $ref: "#/components/schemas/LearningLessonProgress" }
+        tests:
+          type: array
+          items: { $ref: "#/components/schemas/LearningTestProgress" }
+        sourceVersion: { type: string }
+    LearningProgressSummary:
+      type: object
+      required: [assignedCourses, completedCourses, completedLessons, totalLessons, testsRecorded, testsAwaitingReview, progressPercent]
+      properties:
+        assignedCourses: { type: integer, minimum: 0 }
+        completedCourses: { type: integer, minimum: 0 }
+        completedLessons: { type: integer, minimum: 0 }
+        totalLessons: { type: integer, minimum: 0 }
+        testsRecorded: { type: integer, minimum: 0 }
+        testsAwaitingReview: { type: integer, minimum: 0 }
+        progressPercent: { type: integer, minimum: 0, maximum: 100 }
+    LearningProgressPolicy:
+      type: object
+      required: [passThresholdsConfigured, automaticWorkAdmission, automaticCoefficientChange, automaticRiskCreation, notice]
+      properties:
+        passThresholdsConfigured: { type: boolean, const: false }
+        automaticWorkAdmission: { type: boolean, const: false }
+        automaticCoefficientChange: { type: boolean, const: false }
+        automaticRiskCreation: { type: boolean, const: false }
+        notice: { type: string }
+    EmployeeLearningProgress:
+      type: object
+      required: [employeeId, summary, courses, policy, sourceVersion, version, updatedAt]
+      properties:
+        employeeId: { type: string }
+        summary: { $ref: "#/components/schemas/LearningProgressSummary" }
+        courses:
+          type: array
+          items: { $ref: "#/components/schemas/LearningCourseProgress" }
+        policy: { $ref: "#/components/schemas/LearningProgressPolicy" }
+        sourceVersion: { type: string }
+        version: { type: integer, minimum: 1 }
+        updatedAt: { type: string, format: date-time }
     AttestationInput:
       type: object
       required: [status, score, comment, expectedVersion]
@@ -1162,6 +1265,12 @@ components:
         data:
           type: array
           items: { type: object, additionalProperties: true }
+        meta: { $ref: "#/components/schemas/Meta" }
+    EmployeeLearningProgressEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/EmployeeLearningProgress" }
         meta: { $ref: "#/components/schemas/Meta" }
     PracticalTaskEnvelope:
       type: object

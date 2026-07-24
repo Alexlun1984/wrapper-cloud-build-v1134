@@ -473,6 +473,44 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 .learning-human-note svg { flex: 0 0 auto; }
 .learning-human-note div { display: grid; gap: 3px; }
 .learning-human-note span { font-size: 11px; }
+.employee-learning-panel { padding: 25px 27px; }
+.employee-learning-heading { align-items: flex-start; }
+.employee-learning-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 20px 0; border: 1px solid var(--line); background: #f8fafb; }
+.employee-learning-summary > div { display: grid; gap: 2px; min-height: 72px; align-content: center; padding: 12px 15px; border-left: 1px solid var(--line); }
+.employee-learning-summary > div:first-child { border-left: 0; }
+.employee-learning-summary strong { color: var(--navy-900); font-size: 19px; }
+.employee-learning-summary span { color: var(--muted); font-size: 10px; }
+.employee-learning-courses { display: grid; gap: 13px; }
+.employee-learning-course { padding: 20px; border: 1px solid var(--line); background: #fff; }
+.employee-learning-course-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+.employee-learning-course-head h3 { margin-top: 3px; font-size: 16px; }
+.learning-progress-state { display: inline-flex; align-items: center; min-height: 24px; padding: 4px 8px; white-space: nowrap; font-size: 9px; font-weight: 800; }
+.learning-progress-complete { color: var(--green); background: var(--green-bg); }
+.learning-progress-progress { color: #815e1c; background: var(--amber-bg); }
+.learning-progress-idle { color: #627681; background: #edf3f5; }
+.employee-learning-course-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; padding-top: 11px; color: var(--muted); border-top: 1px solid var(--line); font-size: 10px; }
+.employee-learning-course-meta strong { color: var(--navy-900); font-size: 12px; }
+.employee-learning-course-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(220px, .65fr); gap: 18px; margin-top: 16px; }
+.employee-learning-subtitle { display: block; margin-bottom: 9px; color: var(--muted); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; }
+.employee-learning-lessons ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.employee-learning-lessons li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 9px; align-items: center; min-height: 38px; }
+.employee-learning-lessons li > div { display: grid; gap: 2px; }
+.employee-learning-lessons li strong { font-size: 11px; }
+.employee-learning-lessons li span { color: var(--muted); font-size: 9px; }
+.learning-item-marker { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid #d6e0e4; background: #f3f7f8; }
+.learning-item-complete { color: var(--green); border-color: #bfe1d2; background: var(--green-bg); }
+.learning-item-progress { border-color: #ead3a8; background: var(--amber-bg); }
+.employee-learning-test { display: grid; gap: 9px; padding: 13px; border-left: 2px solid #9fcdd5; background: #f2f8f9; }
+.employee-learning-test > div:first-child { display: grid; gap: 7px; align-items: start; }
+.employee-learning-test > div:first-child .learning-progress-state { justify-self: start; }
+.employee-learning-test > div:first-child > strong { font-size: 11px; }
+.employee-learning-test dl { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0; }
+.employee-learning-test dl div { display: grid; gap: 2px; }
+.employee-learning-test dt { color: var(--muted); font-size: 8px; text-transform: uppercase; }
+.employee-learning-test dd { margin: 0; color: var(--navy-900); font-size: 11px; font-weight: 800; }
+.employee-learning-test small { color: #6d4e20; font-size: 9px; line-height: 1.45; }
+.employee-learning-link { display: inline-flex; gap: 7px; align-items: center; margin-top: 15px; color: var(--blue-700); font-size: 10px; font-weight: 800; }
+.employee-learning-policy { margin-top: 16px; }
 .coefficient-grid { display: grid; gap: 10px; }
 .coefficient-level { display: grid; grid-template-columns: 70px 1fr; gap: 17px; padding: 17px; border: 1px solid var(--line); background: #fbfcfc; }
 .coefficient-level > strong { color: var(--blue-700); font-size: 26px; line-height: 1.15; }
@@ -511,6 +549,7 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
   .stage-hero { grid-template-columns: 1fr 230px; }
   .metric-strip { grid-template-columns: repeat(2, 1fr); }
   .profile-grid, .review-layout { grid-template-columns: 1fr; }
+  .employee-learning-course-grid { grid-template-columns: 1fr; }
   .practice-summary { grid-template-columns: repeat(2, 1fr); }
   .learning-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .learning-detail-layout { grid-template-columns: 1fr; }
@@ -541,6 +580,9 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
   .stage-visual { min-height: 180px; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .learning-stats { grid-template-columns: repeat(2, 1fr); }
+  .employee-learning-summary { grid-template-columns: repeat(2, 1fr); }
+  .employee-learning-summary > div:nth-child(odd) { border-left: 0; }
+  .employee-learning-summary > div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .learning-stats div:nth-child(odd) { border-left: 0; }
   .learning-stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .learning-detail-header { grid-template-columns: 1fr; }
@@ -632,6 +674,10 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
   .learning-grid { grid-template-columns: 1fr; }
   .learning-card { min-height: 0; }
   .learning-aside { grid-template-columns: 1fr; }
+  .employee-learning-panel { padding: 20px; }
+  .employee-learning-course { padding: 16px; }
+  .employee-learning-course-head { align-items: stretch; flex-direction: column; }
+  .employee-learning-course-head .learning-progress-state { align-self: flex-start; }
   .coefficient-level { grid-template-columns: 1fr; }
   .stage-title-row { flex-direction: column; }
   .coefficient-chip { width: 100%; }

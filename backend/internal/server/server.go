@@ -69,6 +69,14 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
+	if learningProgress, ok := employees.(handler.LearningProgressRepository); ok {
+		mux.Handle("/api/v1/employees/{id}/learning-progress", withCORS(cfg.AllowedOrigin, &handler.EmployeeLearningProgressHandler{
+			Store:           learningProgress,
+			Authenticator:   authenticator,
+			ContractVersion: cfg.ContractVersion,
+			Source:          cfg.StorageMode,
+		}))
+	}
 	mux.Handle("/api/v1/employees/{id}/attestations", withCORS(cfg.AllowedOrigin, &handler.AttestationHandler{
 		Workflow:        employeeWorkflow,
 		Authenticator:   authenticator,

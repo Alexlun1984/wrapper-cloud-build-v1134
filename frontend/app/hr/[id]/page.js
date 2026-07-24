@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EmployeeLearningCard } from "@/components/EmployeeLearningCard";
 import { EmployeeProgressionClient } from "@/components/EmployeeProgressionClient";
 import { EmployeeProfileEditor } from "@/components/EmployeeProfileEditor";
 import { PracticeAssignmentClient } from "@/components/PracticeAssignmentClient";
@@ -23,8 +24,14 @@ function riskLabel(employee) {
 export default async function EmployeeCardPage({ params }) {
   const { id } = await params;
   let employee;
+  let learningProgress;
   try {
-    employee = (await developmentRepository.getEmployee(id)).data;
+    const [employeeResponse, learningResponse] = await Promise.all([
+      developmentRepository.getEmployee(id),
+      developmentRepository.getEmployeeLearningProgress(id),
+    ]);
+    employee = employeeResponse.data;
+    learningProgress = learningResponse.data;
   } catch (error) {
     if (error instanceof RepositoryError && error.code === ErrorCode.NOT_FOUND) notFound();
     throw error;
@@ -52,6 +59,8 @@ export default async function EmployeeCardPage({ params }) {
           <PracticeAssignmentClient employee={employee} />
 
           <EmployeeProgressionClient employee={employee} />
+
+          <EmployeeLearningCard progress={learningProgress} />
 
           <section className="panel">
             <div className="section-heading"><div><span className="eyebrow">Матрица развития</span><h2>Навыки</h2></div><span className="muted-count">{employee.skills.length} позиции</span></div>

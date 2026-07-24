@@ -201,6 +201,13 @@ export class HttpDevelopmentRepository {
     return this.request(`/employees/${encodeURIComponent(employeeId)}/assessment-history`);
   }
 
+  /** @param {string} employeeId */
+  getEmployeeLearningProgress(employeeId) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/learning-progress`, {
+      apiToken: this.hrApiToken,
+    });
+  }
+
   /** @param {string} id */
   getPracticalTask(id) {
     return this.request(`/practical-tasks/${encodeURIComponent(id)}`);

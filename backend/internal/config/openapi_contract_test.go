@@ -8,18 +8,18 @@ import (
 	"testing"
 )
 
-func TestOpenAPIContractHasSkillCatalogAndResolvedLocalRefs(t *testing.T) {
+func TestOpenAPIContractHasCurrentCatalogsLearningAndResolvedLocalRefs(t *testing.T) {
 	payload, err := os.ReadFile("../../../docs/openapi-v0.2.yaml")
 	if err != nil {
 		t.Fatalf("read OpenAPI contract: %v", err)
 	}
 
 	contract := string(payload)
-	if !strings.Contains(contract, "\n  version: 1.1.0\n") {
-		t.Fatal("OpenAPI contract must declare version 1.1.0")
+	if !strings.Contains(contract, "\n  version: 1.2.0\n") {
+		t.Fatal("OpenAPI contract must declare version 1.2.0")
 	}
 
-	for _, path := range []string{"/skills", "/skills/{skillId}", "/skill-kits", "/skill-kits/{kitId}"} {
+	for _, path := range []string{"/skills", "/skills/{skillId}", "/skill-kits", "/skill-kits/{kitId}", "/employees/{employeeId}/learning-progress"} {
 		if !strings.Contains(contract, "\n  "+path+":\n") {
 			t.Errorf("missing skill-catalog path %q", path)
 		}

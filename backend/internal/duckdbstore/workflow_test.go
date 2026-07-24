@@ -355,6 +355,46 @@ func TestSkillCRUDPersistsAndSeedsKits(t *testing.T) {
 	}
 }
 
+func TestEmployeeLearningProgressPersistsAcrossReopen(t *testing.T) {
+	databasePath := filepath.Join(t.TempDir(), "employee-learning.duckdb")
+	store := openSeededStore(t, databasePath)
+	progress, ok, err := store.EmployeeLearningProgress("EMP-TEST-002")
+	if err != nil || !ok {
+		store.Close()
+		t.Fatalf("get seeded learning progress: ok=%v err=%v", ok, err)
+	}
+	if progress.SourceVersion != fixture.LearningSourceVersion || progress.Summary.AssignedCourses != 3 {
+		store.Close()
+		t.Fatalf("unexpected seeded learning progress: %+v", progress)
+	}
+	if got := scalarCount(t, store,
+		"SELECT COUNT(*) FROM employee_learning_progress WHERE tenant_id = ?",
+		"TENANT-TEST",
+	); got != 10 {
+		store.Close()
+		t.Fatalf("learning progress rows=%d", got)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatalf("close seeded store: %v", err)
+	}
+
+	reopened, err := Open(context.Background(), Options{
+		DatabasePath: databasePath,
+		TenantID:     "TENANT-TEST",
+	})
+	if err != nil {
+		t.Fatalf("reopen store: %v", err)
+	}
+	defer reopened.Close()
+	persisted, ok, err := reopened.EmployeeLearningProgress("EMP-TEST-002")
+	if err != nil || !ok {
+		t.Fatalf("get persisted learning progress: ok=%v err=%v", ok, err)
+	}
+	if persisted.Version != 1 || persisted.Summary.CompletedLessons != 6 {
+		t.Fatalf("unexpected persisted learning progress: %+v", persisted)
+	}
+}
+
 func openSeededStore(t *testing.T, databasePath string) *Store {
 	t.Helper()
 	store, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})

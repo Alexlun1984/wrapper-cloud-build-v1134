@@ -3,6 +3,7 @@
 import { API_CONTRACT_VERSION } from "./contracts.js";
 import { createMockDataSet, getFixtureEmployeeIds, getFixturePracticalTaskIds } from "./adapters.js";
 import { ErrorCode, RepositoryError } from "./errors.js";
+import { buildEmployeeLearningProgress } from "../employeeLearningProgress.js";
 import {
   AttestationStatus,
   PracticeDecision,
@@ -225,6 +226,14 @@ export class MockDevelopmentRepository {
     const employee = this.state.employees.find((item) => item.id === id);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { id });
     return envelope(employee);
+  }
+
+  /** @param {string} employeeId */
+  async getEmployeeLearningProgress(employeeId) {
+    await this.pause();
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    return envelope(buildEmployeeLearningProgress(employeeId));
   }
 
   /** @param {{ includeArchived?: boolean }=} filters */
