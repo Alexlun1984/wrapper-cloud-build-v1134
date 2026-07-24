@@ -21,7 +21,7 @@ const navigationByRole = Object.freeze({
     { href: "/learning", label: "Обучение", icon: "book" },
   ],
   [DemoRole.MASTER]: [
-    { href: "/reviews", label: "Проверка практики", icon: "check" },
+    { href: "/reviews", label: "Master board", icon: "check" },
     { href: "/team", label: "Моя команда", icon: "users" },
     { href: "/learning", label: "База обучения", icon: "book" },
   ],
@@ -34,6 +34,10 @@ const navigationByRole = Object.freeze({
     { href: "/hr/coefficients", label: "Коэффициенты", icon: "history" },
     { href: "/risk", label: "Зона риска", icon: "alert" },
     { href: "/audit", label: "Журнал действий", icon: "history" },
+    { href: "/learning", label: "База обучения", icon: "book" },
+  ],
+  [DemoRole.ADMIN]: [
+    { href: "/admin/tests", label: "Тесты", icon: "check" },
     { href: "/learning", label: "База обучения", icon: "book" },
   ],
 });
@@ -50,6 +54,9 @@ const notificationsByRole = Object.freeze({
   [DemoRole.HR]: [
     { href: "/risk", text: "Есть сотрудники, требующие внимания" },
     { href: "/audit", text: "Доступен журнал зафиксированных операций" },
+  ],
+  [DemoRole.ADMIN]: [
+    { href: "/admin/tests", text: "Доступно управление учебными тестами" },
   ],
 });
 
