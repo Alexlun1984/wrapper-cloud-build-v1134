@@ -5,7 +5,6 @@ import (
 	"log"
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
-	"github.com/wearminsk-collab/wrapper/backend/internal/duckdbstore"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
 	"github.com/wearminsk-collab/wrapper/backend/internal/server"
@@ -22,25 +21,15 @@ func main() {
 	var workflow handler.PracticeWorkflow
 	var employeeWorkflow handler.EmployeeWorkflow
 	var catalog handler.CatalogService
+	var teams handler.TeamService
 	var closeStorage func() error
 
 	switch cfg.StorageMode {
 	case "duckdb":
-		store, err := duckdbstore.Open(context.Background(), duckdbstore.Options{
-			DatabasePath: cfg.DatabasePath,
-			TenantID:     cfg.TenantID,
-		})
+		employees, tasks, workflow, employeeWorkflow, catalog, teams, closeStorage, err = openDuckDBStorage(context.Background(), cfg)
 		if err != nil {
 			log.Fatalf("duckdb storage: %v", err)
 		}
-		if cfg.SeedFixtures {
-			if err := store.SeedFixtures(context.Background(), cfg.EmployeesFixturePath, cfg.PracticalTasksFixturePath); err != nil {
-				_ = store.Close()
-				log.Fatalf("seed duckdb storage: %v", err)
-			}
-		}
-		employees, tasks, workflow, employeeWorkflow, catalog = store, store, store, store, store
-		closeStorage = store.Close
 	case "fixture":
 		employeeFixtures, err := fixture.LoadEmployees(cfg.EmployeesFixturePath)
 		if err != nil {
@@ -55,6 +44,7 @@ func main() {
 		workflow = fixtureWorkflow
 		employeeWorkflow = fixtureWorkflow
 		catalog = fixture.NewCatalogStore(employeeFixtures, taskFixtures)
+		teams = fixture.NewTeamStore(employeeFixtures, taskFixtures)
 		closeStorage = func() error { return nil }
 	default:
 		log.Fatalf("unsupported storage mode %q", cfg.StorageMode)
@@ -65,7 +55,7 @@ func main() {
 		}
 	}()
 
-	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog)
+	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams)
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)
 	}

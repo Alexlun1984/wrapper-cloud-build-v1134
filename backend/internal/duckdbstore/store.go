@@ -69,6 +69,10 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	if err := store.ensureDefaultTeams(ctx); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	if err := store.ensureDefaultSkillsAndKits(ctx); err != nil {
 		_ = db.Close()
 		return nil, err
@@ -229,6 +233,39 @@ func (store *Store) ensureDefaultStages(ctx context.Context) error {
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit default stage seed: %w", err)
+	}
+	return nil
+}
+
+func (store *Store) ensureDefaultTeams(ctx context.Context) error {
+	var count int
+	if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM teams WHERE tenant_id = ?", store.tenantID).Scan(&count); err != nil {
+		return fmt.Errorf("count teams: %w", err)
+	}
+	if count > 0 {
+		return nil
+	}
+	items, _ := fixture.NewTeamStore(nil, nil).ListTeams(true)
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin default team seed: %w", err)
+	}
+	defer tx.Rollback()
+	for _, team := range items {
+		payload, err := json.Marshal(team)
+		if err != nil {
+			return fmt.Errorf("encode default team: %w", err)
+		}
+		createdAt, _ := time.Parse(time.RFC3339Nano, team.CreatedAt)
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO teams(tenant_id, id, branch_id, master_id, status, version, payload, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?)`,
+			store.tenantID, team.ID, team.BranchID, team.MasterID, team.Status, team.Version, string(payload), createdAt, createdAt); err != nil {
+			return fmt.Errorf("seed default team: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit default team seed: %w", err)
 	}
 	return nil
 }

@@ -190,6 +190,100 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /teams:
+    get:
+      operationId: listTeams
+      summary: List teams for HR assignment
+      parameters:
+        - name: includeArchived
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Team catalog
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TeamListEnvelope" }
+    post:
+      operationId: createTeam
+      summary: Create a team as HR
+      security:
+        - devBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamCreateInput" }
+      responses:
+        "201":
+          description: Team created with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TeamOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /teams/{teamId}:
+    get:
+      operationId: getTeam
+      summary: Get one team
+      parameters:
+        - $ref: "#/components/parameters/TeamId"
+      responses:
+        "200":
+          description: Team card
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TeamEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateTeam
+      summary: Update team title, branch, master or status as HR
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TeamId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamUpdateInput" }
+      responses:
+        "200":
+          description: Team updated with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TeamOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+    delete:
+      operationId: archiveTeam
+      summary: Soft-archive an unused team as HR
+      description: A team referenced by any employee card cannot be archived.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TeamId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamArchiveInput" }
+      responses:
+        "200":
+          description: Team archived with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TeamOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /skills:
     get:
       operationId: listSkills
@@ -859,6 +953,11 @@ components:
       in: path
       required: true
       schema: { type: string }
+    TeamId:
+      name: teamId
+      in: path
+      required: true
+      schema: { type: string }
     SkillId:
       name: skillId
       in: path
@@ -1243,6 +1342,62 @@ components:
       properties:
         reason: { type: string, minLength: 10, maxLength: 1000 }
         expectedVersion: { type: integer, minimum: 1 }
+    Team:
+      type: object
+      required: [id, title, branchId, masterId, status, version, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        branchId: { type: string, enum: [MSQ-01, MSQ-02] }
+        branchTitle: { type: string }
+        masterId: { type: string }
+        master:
+          type: object
+          properties:
+            id: { type: string }
+            role: { type: string }
+            displayName: { type: string }
+        status: { type: string, enum: [active, inactive, archived] }
+        version: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    TeamCreateInput:
+      type: object
+      required: [id, title, branchId, masterId, reason]
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: "^[A-Z0-9][A-Z0-9_-]{2,63}$" }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        branchId: { type: string, enum: [MSQ-01, MSQ-02] }
+        masterId: { type: string, enum: [MASTER-01, MASTER-02, MASTER-03] }
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+    TeamUpdateInput:
+      type: object
+      required: [title, branchId, masterId, status, reason, expectedVersion]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        branchId: { type: string, enum: [MSQ-01, MSQ-02] }
+        masterId: { type: string, enum: [MASTER-01, MASTER-02, MASTER-03] }
+        status: { type: string, enum: [active, inactive] }
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+    TeamArchiveInput:
+      type: object
+      required: [reason, expectedVersion]
+      additionalProperties: false
+      properties:
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+    TeamOperation:
+      type: object
+      required: [operationId, status, entityId, version]
+      properties:
+        operationId: { type: string }
+        status: { type: string, enum: [completed] }
+        entityId: { type: string }
+        version: { type: integer, minimum: 1 }
+        archived: { type: boolean }
     StageOperation:
       type: object
       required: [operationId, status, entityId, version]
@@ -1685,6 +1840,31 @@ components:
       required: [data, meta]
       properties:
         data: { $ref: "#/components/schemas/StageOperation" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    TeamListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, total]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Team" }
+            total: { type: integer, minimum: 0 }
+        meta: { $ref: "#/components/schemas/Meta" }
+    TeamEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/Team" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    TeamOperationEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/TeamOperation" }
         meta: { $ref: "#/components/schemas/Meta" }
     SkillListEnvelope:
       type: object

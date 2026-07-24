@@ -43,6 +43,7 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v15";
  * @typedef EmployeeListFilters
  * @property {string=} query
  * @property {"all" | "risk" | "ready"=} scope
+ * @property {boolean=} includeArchived
  */
 
 /**

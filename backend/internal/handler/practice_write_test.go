@@ -81,6 +81,13 @@ func TestPracticeReviewHandlerCreatesReview(t *testing.T) {
 	if !ok || !containsPayload(payload, `"status":"closed"`) {
 		t.Fatalf("task was not updated: %s", payload)
 	}
+	employeePayload, ok := employees.Get("EMP-1")
+	if !ok || !containsPayload(employeePayload, `"decision":"accepted"`) || !containsPayload(employeePayload, `"reviewHistory"`) {
+		t.Fatalf("employee review history was not synced: %s", employeePayload)
+	}
+	if !containsPayload(employeePayload, `"score":9`) || !containsPayload(employeePayload, `"reviewerId":"MASTER-1"`) {
+		t.Fatalf("employee review history missing score/reviewer: %s", employeePayload)
+	}
 }
 
 func TestPracticeReviewHandlerMapsAuthorizationAndValidationErrors(t *testing.T) {

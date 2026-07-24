@@ -271,6 +271,10 @@ export function createMockDataSet() {
       { id: "KIT-K6", code: "K6", title: "Комплект К6", description: "Сложные объёмные и крупные элементы автомобиля.", position: 4, skillIds: ["SKILL-WORKSPACE-SAFETY", "SKILL-SURFACE-PREP", "SKILL-EDGE-FINISH", "SKILL-DEFECT-CONTROL", "SKILL-HOOD-FULL", "SKILL-MIRROR", "SKILL-BUMPER", "SKILL-REAR-FENDER"], confirmationStatus: "confirmed_in_qualification_source", sourceRef: "qualification-source", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "KIT-K61", code: "K6.1", title: "Комплект К6.1", description: "Расширенный комплект К6; состав требует подтверждения владельца каталога.", position: 5, skillIds: ["SKILL-WORKSPACE-SAFETY", "SKILL-SURFACE-PREP", "SKILL-EDGE-FINISH", "SKILL-DEFECT-CONTROL", "SKILL-HOOD-FULL", "SKILL-MIRROR", "SKILL-BUMPER", "SKILL-REAR-FENDER", "SKILL-TEAMWORK"], confirmationStatus: "requires_catalog_owner_review", sourceRef: "domain-dictionaries.json", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ],
+    teams: [
+      { id: "TEAM-MSQ-01", title: "Команда филиала №1", branchId: "MSQ-01", branchTitle: "Филиал №1", masterId: "MASTER-01", master: { id: "MASTER-01", role: "master", displayName: "Мастер-01" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "TEAM-MSQ-02", title: "Команда филиала №2", branchId: "MSQ-02", branchTitle: "Филиал №2", masterId: "MASTER-02", master: { id: "MASTER-02", role: "master", displayName: "Мастер-02" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+    ],
   };
 }
 

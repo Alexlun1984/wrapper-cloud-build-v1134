@@ -15,10 +15,17 @@ type EmployeeProfileUpdateInput struct {
 	FirstName        string `json:"firstName"`
 	Patronymic       string `json:"patronymic"`
 	BranchID         string `json:"branchId"`
+	TeamID           string `json:"teamId"`
 	EmploymentStatus string `json:"employmentStatus"`
 	JobTitle         string `json:"jobTitle"`
 	Reason           string `json:"reason"`
 	ExpectedVersion  int    `json:"expectedVersion"`
+}
+
+// EmployeeArchiveInput soft-deletes an employee card (archive) without hard delete.
+type EmployeeArchiveInput struct {
+	Reason          string `json:"reason"`
+	ExpectedVersion int    `json:"expectedVersion"`
 }
 
 type EmployeeBranch struct {
@@ -112,6 +119,9 @@ func EmployeeAccessBlocked(raw json.RawMessage) bool {
 	if json.Unmarshal(raw, &document) != nil {
 		return false
 	}
+	if employeeDocumentArchived(document) {
+		return true
+	}
 	if access, ok := document["access"].(map[string]any); ok {
 		if blocked, ok := access["blocked"].(bool); ok {
 			return blocked
@@ -124,6 +134,20 @@ func EmployeeAccessBlocked(raw json.RawMessage) bool {
 	return EmployeeStatusBlocksAccess(status)
 }
 
+// EmployeeArchived reports whether the employee card was soft-deleted.
+func EmployeeArchived(raw json.RawMessage) bool {
+	var document map[string]any
+	if json.Unmarshal(raw, &document) != nil {
+		return false
+	}
+	return employeeDocumentArchived(document)
+}
+
+func employeeDocumentArchived(document map[string]any) bool {
+	archived, _ := document["archived"].(bool)
+	return archived
+}
+
 // IsAccessBlocked reports whether an employee is blocked by HR status.
 func (store *EmployeeStore) IsAccessBlocked(id string) (bool, bool) {
 	raw, ok := store.Get(id)
@@ -134,13 +158,6 @@ func (store *EmployeeStore) IsAccessBlocked(id string) (bool, bool) {
 }
 
 func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfileUpdateInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
-	store.mu.Lock()
-	defer store.mu.Unlock()
-
-	index, exists := store.byID[id]
-	if !exists {
-		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
-	}
 	if actor.ID == "" || actor.Role == "" {
 		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
@@ -165,6 +182,14 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 	if !ok {
 		return EmployeeOperationResult{}, practiceError("validation_error", "Неизвестный филиал. Допустимы MSQ-01 и MSQ-02.")
 	}
+	teamID := strings.TrimSpace(input.TeamID)
+	if teamID == "" {
+		teamID = branch.TeamID
+	}
+	team, err := store.resolveTeamForProfile(teamID, branch.ID)
+	if err != nil {
+		return EmployeeOperationResult{}, err
+	}
 	statusTitle, ok := EmployeeStatusTitle(input.EmploymentStatus)
 	if !ok {
 		return EmployeeOperationResult{}, practiceError("validation_error", "Неизвестный статус сотрудника.")
@@ -180,9 +205,20 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 		return EmployeeOperationResult{}, practiceError("validation_error", "Основание изменения не должно превышать 1000 символов.")
 	}
 
+	store.mu.Lock()
+	defer store.mu.Unlock()
+
+	index, exists := store.byID[id]
+	if !exists {
+		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+
 	document, err := decodeEmployeeDocument(store.employees[index].raw)
 	if err != nil {
 		return EmployeeOperationResult{}, err
+	}
+	if employeeDocumentArchived(document) {
+		return EmployeeOperationResult{}, practiceError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.")
 	}
 	version := jsonInteger(document["version"])
 	if version < 1 {
@@ -200,14 +236,15 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 	changed = assignIfChanged(document, "displayName", displayName) || changed
 	changed = assignIfChanged(document, "branchId", branch.ID) || changed
 	changed = assignIfChanged(document, "branchTitle", branch.Title) || changed
-	changed = assignIfChanged(document, "teamId", branch.TeamID) || changed
+	changed = assignIfChanged(document, "teamId", team.ID) || changed
+	changed = assignIfChanged(document, "teamTitle", team.Title) || changed
 	changed = assignIfChanged(document, "employmentStatus", input.EmploymentStatus) || changed
 	changed = assignIfChanged(document, "employmentStatusLabel", statusTitle) || changed
 	changed = assignIfChanged(document, "jobTitle", input.JobTitle) || changed
 	changed = assignIfChanged(document, "jobTitleLabel", jobTitle) || changed
 
 	assignedMaster := map[string]any{
-		"id": branch.Master.ID, "role": branch.Master.Role, "displayName": branch.Master.DisplayName,
+		"id": team.Master.ID, "role": team.Master.Role, "displayName": team.Master.DisplayName,
 	}
 	previousMaster, _ := json.Marshal(document["assignedMaster"])
 	nextMaster, _ := json.Marshal(assignedMaster)
@@ -237,7 +274,122 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 		OperationID: fmt.Sprintf("employee-profile-update-%d", now.UnixNano()),
 		Status:      "completed", EntityID: id, Version: version + 1,
 		EmploymentStatus: input.EmploymentStatus, BranchID: branch.ID,
-		TeamID: branch.TeamID, MasterID: branch.Master.ID, AccessBlocked: blocked,
+		TeamID: team.ID, MasterID: team.Master.ID, AccessBlocked: blocked,
+	}, nil
+}
+
+func (store *EmployeeStore) resolveTeamForProfile(teamID, branchID string) (Team, error) {
+	teams := store.teamsCatalog()
+	if teams == nil {
+		branch, ok := EmployeeBranchByID(branchID)
+		if !ok {
+			return Team{}, practiceError("validation_error", "Неизвестный филиал.")
+		}
+		if teamID != "" && teamID != branch.TeamID {
+			return Team{}, practiceError("validation_error", "Справочник команд недоступен для выбранной команды.")
+		}
+		return Team{
+			ID: branch.TeamID, Title: branch.Title, BranchID: branch.ID, BranchTitle: branch.Title,
+			MasterID: branch.Master.ID, Master: branch.Master, Status: TeamCatalogActive,
+		}, nil
+	}
+	team, ok, err := teams.GetTeam(teamID)
+	if err != nil {
+		return Team{}, err
+	}
+	if !ok {
+		return Team{}, practiceError("validation_error", "Неизвестная команда.")
+	}
+	if team.Status == TeamCatalogArchived {
+		return Team{}, practiceError("validation_error", "Нельзя назначить архивную команду.")
+	}
+	if team.BranchID != branchID {
+		return Team{}, practiceError("validation_error", "Команда должна относиться к выбранному филиалу.")
+	}
+	return team, nil
+}
+
+func (store *EmployeeStore) teamsCatalog() *TeamStore {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
+	return store.teams
+}
+
+// SetTeams wires the team catalog used for employee assignment.
+func (store *EmployeeStore) SetTeams(teams *TeamStore) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	store.teams = teams
+}
+
+// TeamByID looks up a team from the bound catalog.
+func (store *EmployeeStore) TeamByID(id string) (Team, bool, error) {
+	teams := store.teamsCatalog()
+	if teams == nil {
+		return Team{}, false, nil
+	}
+	return teams.GetTeam(id)
+}
+
+// ArchiveEmployee soft-deletes an employee card: hides it from the default HR list,
+// blocks access and further mutations, and keeps history for audit.
+func (store *EmployeeStore) ArchiveEmployee(id string, input EmployeeArchiveInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+
+	index, exists := store.byID[id]
+	if !exists {
+		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+	if actor.ID == "" || actor.Role == "" {
+		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if actor.Role != "hr" {
+		return EmployeeOperationResult{}, practiceError("forbidden", "Удалять карточки сотрудников может только HR.")
+	}
+	reason := strings.TrimSpace(input.Reason)
+	if utf8.RuneCountInString(reason) < employeeProfileReasonMinLength {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Укажите основание удаления не короче 10 символов.")
+	}
+	if utf8.RuneCountInString(reason) > 1000 {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Основание удаления не должно превышать 1000 символов.")
+	}
+
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	if employeeDocumentArchived(document) {
+		return EmployeeOperationResult{}, practiceError("version_conflict", "Карточка сотрудника уже удалена.")
+	}
+	version := jsonInteger(document["version"])
+	if version < 1 {
+		version = 1
+	}
+	if input.ExpectedVersion != version {
+		return EmployeeOperationResult{}, practiceError("version_conflict", "Карточка сотрудника была изменена. Обновите данные и повторите действие.")
+	}
+
+	timestamp := now.UTC().Format(time.RFC3339Nano)
+	document["archived"] = true
+	document["archivedAt"] = timestamp
+	document["archivedReason"] = reason
+	access := ensureObject(document, "access")
+	access["blocked"] = true
+	access["reason"] = "Карточка сотрудника удалена."
+	access["updatedAt"] = timestamp
+	practice := ensureObject(document, "practice")
+	practice["operationsBlocked"] = true
+	document["learningAccessBlocked"] = true
+	document["version"] = version + 1
+	document["updatedAt"] = timestamp
+	if err := store.replaceEmployeeLocked(index, document); err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	return EmployeeOperationResult{
+		OperationID: fmt.Sprintf("employee-archive-%d", now.UnixNano()),
+		Status:      "completed", EntityID: id, Version: version + 1,
+		AccessBlocked: true, Archived: true,
 	}, nil
 }
 

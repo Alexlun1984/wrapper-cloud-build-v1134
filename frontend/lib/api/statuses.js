@@ -70,6 +70,11 @@ export const employeeProfileReferences = Object.freeze({
     Object.freeze({ id: "MSQ-01", title: "Филиал №1", teamId: "TEAM-MSQ-01", masterId: "MASTER-01", masterName: "Мастер-01" }),
     Object.freeze({ id: "MSQ-02", title: "Филиал №2", teamId: "TEAM-MSQ-02", masterId: "MASTER-02", masterName: "Мастер-02" }),
   ]),
+  masters: Object.freeze([
+    Object.freeze({ id: "MASTER-01", displayName: "Мастер-01" }),
+    Object.freeze({ id: "MASTER-02", displayName: "Мастер-02" }),
+    Object.freeze({ id: "MASTER-03", displayName: "Мастер-03" }),
+  ]),
   statuses: Object.freeze([
     Object.freeze({ code: EmployeeStatus.NEW, title: "Новый" }),
     Object.freeze({ code: EmployeeStatus.PROBATION, title: "На испытательном сроке" }),

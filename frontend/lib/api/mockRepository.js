@@ -100,11 +100,13 @@ function assertAssignedReviewer(task, actor) {
 
 /** @param {any} employee */
 function assertEmployeeAccess(employee) {
-  if (employee.access?.blocked || businessRules.employeeProfile.blockedStatuses.includes(employee.employmentStatus)) {
+  if (employee.archived || employee.access?.blocked || businessRules.employeeProfile.blockedStatuses.includes(employee.employmentStatus)) {
     throw new RepositoryError(
-      "access_blocked",
-      employee.access?.reason || "Доступ сотрудника заблокирован его кадровым статусом.",
-      403,
+      employee.archived ? "employee_archived" : "access_blocked",
+      employee.archived
+        ? "Карточка сотрудника удалена и недоступна для изменений."
+        : (employee.access?.reason || "Доступ сотрудника заблокирован его кадровым статусом."),
+      employee.archived ? 409 : 403,
       { employeeId: employee.id, employmentStatus: employee.employmentStatus },
     );
   }
@@ -232,8 +234,11 @@ export class MockDevelopmentRepository {
     await this.pause();
     const query = filters.query?.trim().toLowerCase() ?? "";
     const scope = filters.scope ?? "all";
+    const includeArchived = Boolean(filters.includeArchived);
     const allItems = this.state.employees;
-    const items = allItems.filter((employee) => {
+    const activeItems = allItems.filter((employee) => !employee.archived);
+    const sourceItems = includeArchived ? allItems : activeItems;
+    const items = sourceItems.filter((employee) => {
       const searchable = [
         employee.displayName,
         employee.id,
@@ -251,10 +256,10 @@ export class MockDevelopmentRepository {
       items,
       total: items.length,
       summary: {
-        total: allItems.length,
-        risk: allItems.filter((employee) => employee.risk.isInRiskZone).length,
-        overdue: allItems.filter((employee) => employee.stage.status === "overdue").length,
-        readyAfterAttestation: allItems.filter((employee) => employee.coefficient.eligibleAfterAttestation).length,
+        total: activeItems.length,
+        risk: activeItems.filter((employee) => employee.risk.isInRiskZone).length,
+        overdue: activeItems.filter((employee) => employee.stage.status === "overdue").length,
+        readyAfterAttestation: activeItems.filter((employee) => employee.coefficient.eligibleAfterAttestation).length,
       },
     });
   }
@@ -681,6 +686,144 @@ export class MockDevelopmentRepository {
     return envelope(kit);
   }
 
+  /** @param {{ includeArchived?: boolean }=} filters */
+  async getTeams(filters = {}) {
+    await this.pause();
+    const items = this.state.teams
+      .filter((team) => filters.includeArchived || team.status !== "archived")
+      .sort((left, right) => left.branchId.localeCompare(right.branchId) || left.id.localeCompare(right.id));
+    return envelope({ items, total: items.length });
+  }
+
+  /** @param {string} id */
+  async getTeam(id) {
+    await this.pause();
+    const team = this.state.teams.find((item) => item.id === id);
+    if (!team) throw new RepositoryError(ErrorCode.NOT_FOUND, "Команда не найдена.", 404, { id });
+    return envelope(team);
+  }
+
+  /**
+   * @param {{ id: string, title: string, branchId: string, masterId: string, reason: string }} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async createTeam(input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Создавать команды может только HR.");
+    const id = input.id.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,63}$/.test(id)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте ID команды.", 422);
+    }
+    if (this.state.teams.some((team) => team.id === id)) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Команда с таким ID уже существует.", 409);
+    }
+    const branch = employeeProfileReferences.branches.find((item) => item.id === input.branchId);
+    const master = employeeProfileReferences.masters.find((item) => item.id === input.masterId);
+    if (!branch || !master) throw new RepositoryError(ErrorCode.VALIDATION, "Неизвестный филиал или мастер.", 422);
+    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+    if (!input.title.trim() || input.title.trim().length > 200) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Название команды обязательно и не должно превышать 200 символов.", 422);
+    }
+    const timestamp = now();
+    const team = {
+      id, title: input.title.trim(), branchId: branch.id, branchTitle: branch.title,
+      masterId: master.id, master: { id: master.id, role: UserRole.MASTER, displayName: master.displayName },
+      status: "active", version: 1, createdAt: timestamp, updatedAt: timestamp,
+    };
+    this.state.teams.push(team);
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-team`, operationId, entityType: "team",
+      entityId: id, action: "team_created", actor: clone(actor), occurredAt: timestamp,
+      metadata: { reason: input.reason.trim(), after: clone(team) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: 1 });
+  }
+
+  /**
+   * @param {string} id
+   * @param {{ title: string, branchId: string, masterId: string, status: string, reason: string, expectedVersion: number }} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async updateTeam(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Редактировать команды может только HR.");
+    const team = this.state.teams.find((item) => item.id === id);
+    if (!team) throw new RepositoryError(ErrorCode.NOT_FOUND, "Команда не найдена.", 404, { id });
+    assertVersion(team, input.expectedVersion);
+    if (team.status === "archived") throw new RepositoryError(ErrorCode.CONFLICT, "Архивную команду нельзя редактировать.", 409);
+    if (!["active", "inactive"].includes(input.status)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Статус команды должен быть active или inactive.", 422);
+    }
+    const branch = employeeProfileReferences.branches.find((item) => item.id === input.branchId);
+    const master = employeeProfileReferences.masters.find((item) => item.id === input.masterId);
+    if (!branch || !master) throw new RepositoryError(ErrorCode.VALIDATION, "Неизвестный филиал или мастер.", 422);
+    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+    if (!input.title.trim() || input.title.trim().length > 200) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Название команды обязательно и не должно превышать 200 символов.", 422);
+    }
+    const before = clone(team);
+    Object.assign(team, {
+      title: input.title.trim(), branchId: branch.id, branchTitle: branch.title,
+      masterId: master.id, master: { id: master.id, role: UserRole.MASTER, displayName: master.displayName },
+      status: input.status, updatedAt: now(),
+    });
+    if (["title", "branchId", "masterId", "status"].every((field) => JSON.stringify(before[field]) === JSON.stringify(team[field]))) {
+      Object.assign(team, before);
+      throw new RepositoryError(ErrorCode.VALIDATION, "В команде нет изменений для сохранения.", 422);
+    }
+    team.version += 1;
+    if (before.masterId !== team.masterId) {
+      for (const employee of this.state.employees) {
+        if (employee.archived || employee.teamId !== id) continue;
+        const previousMasterId = employee.assignedMaster?.id;
+        employee.assignedMaster = { id: team.masterId, role: UserRole.MASTER, displayName: team.master.displayName };
+        if (previousMasterId === team.masterId) continue;
+        for (const task of this.state.practicalTasks) {
+          if (task.employee.id !== employee.id || task.status === PracticeStatus.CLOSED || task.assignedReviewer.id === team.masterId) continue;
+          task.assignedReviewer = { id: team.masterId, role: UserRole.MASTER, displayName: team.master.displayName };
+          task.version += 1;
+        }
+      }
+    }
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-team`, operationId, entityType: "team",
+      entityId: id, action: "team_updated", actor: clone(actor), occurredAt: team.updatedAt,
+      metadata: { reason: input.reason.trim(), before, after: clone(team) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: team.version });
+  }
+
+  /**
+   * @param {string} id
+   * @param {{ reason: string, expectedVersion: number }} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async archiveTeam(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Архивировать команды может только HR.");
+    const team = this.state.teams.find((item) => item.id === id);
+    if (!team) throw new RepositoryError(ErrorCode.NOT_FOUND, "Команда не найдена.", 404, { id });
+    assertVersion(team, input.expectedVersion);
+    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание архивирования не короче 10 символов.", 422);
+    if (this.state.employees.some((employee) => !employee.archived && employee.teamId === id)) {
+      throw new RepositoryError("team_in_use", "Команда используется в карточках сотрудников и не может быть архивирована.", 409);
+    }
+    if (team.status === "archived") throw new RepositoryError(ErrorCode.CONFLICT, "Команда уже находится в архиве.", 409);
+    const before = clone(team);
+    team.status = "archived";
+    team.version += 1;
+    team.updatedAt = now();
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-team`, operationId, entityType: "team",
+      entityId: id, action: "team_archived", actor: clone(actor), occurredAt: team.updatedAt,
+      metadata: { reason: input.reason.trim(), before, after: clone(team) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: team.version, archived: true });
+  }
+
   /**
    * @param {import("./contracts.js").CreateEmployeeInput} input
    * @param {import("./contracts.js").ReviewActor=} actor
@@ -711,6 +854,7 @@ export class MockDevelopmentRepository {
       employmentStatus: input.employmentStatus.trim(),
       jobTitle: input.jobTitle.trim(),
       version: 1,
+      archived: false,
       developmentPlan: { id: "", title: "Не назначена", status: "not_assigned", version: 0 },
       stage: {
         title: "Этап не назначен", status: StageStatus.NOT_STARTED, statusLabel: "Не назначен",
@@ -751,6 +895,9 @@ export class MockDevelopmentRepository {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    if (employee.archived) {
+      throw new RepositoryError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.", 409);
+    }
     if (actor.role !== businessRules.employeeProfile.changedByRole) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Редактировать анкету сотрудника может только HR.", 403);
     }
@@ -772,13 +919,21 @@ export class MockDevelopmentRepository {
     if (!branch || !status || !job) {
       throw new RepositoryError(ErrorCode.VALIDATION, "Выбран неизвестный филиал, статус или должность.", 422);
     }
+    const teamId = String(input.teamId ?? branch.teamId).trim() || branch.teamId;
+    const team = this.state.teams.find((item) => item.id === teamId);
+    if (!team || team.status === "archived") {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Неизвестная или архивная команда.", 422);
+    }
+    if (team.branchId !== branch.id) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Команда должна относиться к выбранному филиалу.", 422);
+    }
     const before = clone(employee);
-    const branchChanged = employee.branchId !== branch.id;
+    const previousMasterId = employee.assignedMaster?.id;
     const displayName = [lastName, firstName, patronymic].filter(Boolean).join(" ");
     Object.assign(employee, {
       lastName, firstName, patronymic, displayName,
-      branchId: branch.id, branchTitle: branch.title, teamId: branch.teamId,
-      assignedMaster: { id: branch.masterId, role: UserRole.MASTER, displayName: branch.masterName },
+      branchId: branch.id, branchTitle: branch.title, teamId: team.id, teamTitle: team.title,
+      assignedMaster: { id: team.masterId, role: UserRole.MASTER, displayName: team.master.displayName },
       employmentStatus: status.code, employmentStatusLabel: status.title,
       jobTitle: job.code, jobTitleLabel: job.title,
     });
@@ -794,15 +949,15 @@ export class MockDevelopmentRepository {
     employee.updatedAt = now();
 
     let reassigned = 0;
-    if (branchChanged) {
+    if (previousMasterId !== team.masterId) {
       for (const task of this.state.practicalTasks) {
-        if (task.employee.id !== employeeId || task.status === PracticeStatus.CLOSED || task.assignedReviewer.id === branch.masterId) continue;
+        if (task.employee.id !== employeeId || task.status === PracticeStatus.CLOSED || task.assignedReviewer.id === team.masterId) continue;
         const previousReviewerId = task.assignedReviewer.id;
-        task.assignedReviewer = { id: branch.masterId, role: UserRole.MASTER, displayName: branch.masterName };
+        task.assignedReviewer = { id: team.masterId, role: UserRole.MASTER, displayName: team.master.displayName };
         task.version += 1;
         task.auditTrail.push({
           type: "practice_reviewer_reassigned", actorId: actor.id, actorRole: actor.role,
-          previousReviewerId, reviewerId: branch.masterId, version: task.version, at: now(),
+          previousReviewerId, reviewerId: team.masterId, version: task.version, at: now(),
         });
         reassigned += 1;
       }
@@ -829,6 +984,51 @@ export class MockDevelopmentRepository {
       operationId: `employee-profile-${employee.version}`, status: "completed", entityId: employee.id,
       version: employee.version, employmentStatus: employee.employmentStatus, branchId: employee.branchId,
       teamId: employee.teamId, masterId: employee.assignedMaster.id, accessBlocked: blocked,
+    });
+  }
+
+  /**
+   * Soft-delete employee card (archive). History remains available via includeArchived.
+   * @param {string} employeeId
+   * @param {{ reason: string, expectedVersion: number }} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async deleteEmployee(employeeId, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Удалять карточки сотрудников может только HR.");
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    assertVersion(employee, input.expectedVersion);
+    const reason = String(input.reason ?? "").trim();
+    if (reason.length < businessRules.employeeProfile.minimumReasonLength) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание удаления не короче 10 символов.", 422);
+    }
+    if (employee.archived) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Карточка сотрудника уже удалена.", 409);
+    }
+    const timestamp = now();
+    employee.archived = true;
+    employee.archivedAt = timestamp;
+    employee.archivedReason = reason;
+    employee.access = { blocked: true, reason: "Карточка сотрудника удалена.", updatedAt: timestamp };
+    employee.learningAccessBlocked = true;
+    employee.practice.operationsBlocked = true;
+    employee.version += 1;
+    employee.updatedAt = timestamp;
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-employee`,
+      operationId,
+      entityType: "employee",
+      entityId: employee.id,
+      action: "employee_archived",
+      actor: clone(actor),
+      occurredAt: timestamp,
+      metadata: { reason },
+    });
+    return envelope({
+      operationId, status: "completed", entityId: employee.id,
+      version: employee.version, accessBlocked: true, archived: true,
     });
   }
 
@@ -1164,6 +1364,19 @@ export class MockDevelopmentRepository {
       employee.practice.statusLabel = statusLabels.practice[PracticeStatus.CLOSED];
       employee.practice.decision = input.decision;
       employee.practice.decisionLabel = statusLabels.practiceDecision[input.decision];
+      employee.reviewHistory = Array.isArray(employee.reviewHistory) ? employee.reviewHistory : [];
+      employee.reviewHistory.push({
+        id: assessment.id,
+        taskId: task.id,
+        reviewedAt: updatedAt,
+        taskTitle: task.title,
+        decision: input.decision,
+        decisionLabel: statusLabels.practiceDecision[input.decision],
+        score: input.score,
+        reviewerId: actor.id,
+        comment: assessment.comment || undefined,
+      });
+      employee.updatedAt = updatedAt;
     }
 
     return envelope({

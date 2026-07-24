@@ -36,25 +36,26 @@ type EmployeeHandler struct {
 }
 
 func (h *EmployeeHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodPatch {
+	switch r.Method {
+	case http.MethodPatch:
 		h.updateProfile(w, r)
-		return
-	}
-	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", http.MethodGet+", "+http.MethodPatch)
+	case http.MethodDelete:
+		h.archiveEmployee(w, r)
+	case http.MethodGet:
+		employee, ok, err := h.Store.GetEmployee(r.PathValue("id"))
+		if err != nil {
+			h.writeInternalError(w, r)
+			return
+		}
+		if !ok {
+			h.writeNotFound(w, r, "employee", r.PathValue("id"))
+			return
+		}
+		writeJSON(w, http.StatusOK, rawResponse{Data: employee, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
+	default:
+		w.Header().Set("Allow", http.MethodGet+", "+http.MethodPatch+", "+http.MethodDelete)
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		return
 	}
-	employee, ok, err := h.Store.GetEmployee(r.PathValue("id"))
-	if err != nil {
-		h.writeInternalError(w, r)
-		return
-	}
-	if !ok {
-		h.writeNotFound(w, r, "employee", r.PathValue("id"))
-		return
-	}
-	writeJSON(w, http.StatusOK, rawResponse{Data: employee, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
 }
 
 func (h *EmployeeHandler) updateProfile(w http.ResponseWriter, r *http.Request) {
@@ -71,6 +72,30 @@ func (h *EmployeeHandler) updateProfile(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	result, err := h.Workflow.UpdateEmployeeProfile(r.PathValue("id"), input, actor, currentTime(h.Now))
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, employeeOperationResponse{
+		Data: result,
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+	})
+}
+
+func (h *EmployeeHandler) archiveEmployee(w http.ResponseWriter, r *http.Request) {
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	var input fixture.EmployeeArchiveInput
+	if err := decodeWriteBody(w, r, &input); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
+			Code: "validation_error", Message: err.Error(),
+		})
+		return
+	}
+	result, err := h.Workflow.ArchiveEmployee(r.PathValue("id"), input, actor, currentTime(h.Now))
 	if err != nil {
 		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 		return

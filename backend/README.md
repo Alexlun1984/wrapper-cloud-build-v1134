@@ -10,15 +10,19 @@ Go API использует DuckDB как постоянное операцио�
 | `GET` | `/api/v1/employees` | Список сотрудников и HR-метрики |
 | `POST` | `/api/v1/employees` | Создать карточку сотрудника от HR |
 | `GET` | `/api/v1/employees/{id}` | Карточка сотрудника для HR |
-| `PATCH` | `/api/v1/employees/{id}` | Изменить ФИО, филиал, статус и должность от HR |
+| `PATCH` | `/api/v1/employees/{id}` | Изменить ФИО, филиал, команду (мастера), статус и должность от HR |
+| `DELETE` | `/api/v1/employees/{id}` | Мягкое удаление (архивация) карточки сотрудника от HR |
 | `GET/POST` | `/api/v1/stages` | Получить справочник или создать этап от HR |
 | `GET/PATCH/DELETE` | `/api/v1/stages/{id}` | Получить, изменить или безопасно архивировать этап |
+| `GET/POST` | `/api/v1/teams` | Получить справочник или создать команду от HR |
+| `GET/PATCH/DELETE` | `/api/v1/teams/{id}` | Получить, изменить или безопасно архивировать команду |
 | `GET/POST` | `/api/v1/skills` | Получить справочник или создать версионируемый навык от HR |
 | `GET/PATCH/DELETE` | `/api/v1/skills/{id}` | Получить, изменить или безопасно архивировать навык |
 | `GET` | `/api/v1/skill-kits` | Получить seed-комплекты квалификации |
 | `GET` | `/api/v1/skill-kits/{id}` | Получить комплект и связанные навыки |
 | `GET` | `/api/v1/coefficients[/{id}]` | Получить фиксированный справочник коэффициентов 0…1.2 |
 | `PATCH` | `/api/v1/coefficients/{id}` | Изменить только название уровня от HR с причиной и аудитом |
+
 | `GET` | `/api/v1/employees/{id}/current-stage` | Мой этап и следующая практика |
 | `GET` | `/api/v1/employees/{id}/assessment-history` | История оценок сотрудника |
 | `GET` | `/api/v1/employees/{id}/learning-progress` | Read-only уроки и тесты в HR-карточке; доступ только HR |

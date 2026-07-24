@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
 import { requestState } from "@/lib/api/requestState";
@@ -24,17 +24,23 @@ function riskLabel(employee) {
 }
 
 export function HrListClient({ initialEmployees, initialFilter = "all", lockScope = false }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(initialFilter);
+  const [includeArchived, setIncludeArchived] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [resource, setResource] = useState(() => requestState.success(initialEmployees));
+
+  function openEmployee(id) {
+    router.push(`/hr/${id}`);
+  }
 
   useEffect(() => {
     let active = true;
     const timer = setTimeout(async () => {
       setResource((current) => requestState.loading(current.data));
       try {
-        const response = await developmentRepository.getEmployees({ query, scope: filter });
+        const response = await developmentRepository.getEmployees({ query, scope: filter, includeArchived });
         if (!active) return;
         setResource(response.data.items.length ? requestState.success(response.data.items) : requestState.empty());
       } catch (error) {
@@ -45,7 +51,7 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
       active = false;
       clearTimeout(timer);
     };
-  }, [filter, query, reloadKey]);
+  }, [filter, query, includeArchived, reloadKey]);
 
   const visible = resource.data ?? [];
   const isLoading = resource.status === OperationStatus.LOADING;
@@ -63,6 +69,10 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
             <button key={item.value} type="button" className={filter === item.value ? "segment-active" : ""} onClick={() => setFilter(item.value)}>{item.label}</button>
           ))}
         </div>}
+        <label className="stage-archive-toggle">
+          <input type="checkbox" checked={includeArchived} onChange={(event) => setIncludeArchived(event.target.checked)} />
+          Показывать удалённых
+        </label>
         <span className="result-count">{isLoading ? "Обновление…" : <>Показано: <strong>{visible.length}</strong></>}</span>
       </div>
 
@@ -73,13 +83,26 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
           </thead>
           <tbody>
             {visible.map((employee) => (
-              <tr key={employee.id}>
-                <td><div className="employee-identity"><span className="employee-avatar">{employee.displayName.slice(-2)}</span><div><strong>{employee.displayName}</strong><span>{employee.id} · {employee.branchId}</span></div></div></td>
+              <tr
+                key={employee.id}
+                className={`employee-row-clickable${employee.archived ? " employee-row-archived" : ""}`}
+                tabIndex={0}
+                role="link"
+                aria-label={`Открыть карточку ${employee.displayName}`}
+                onClick={() => openEmployee(employee.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openEmployee(employee.id);
+                  }
+                }}
+              >
+                <td><div className="employee-identity"><span className="employee-avatar">{employee.displayName.slice(-2)}</span><div><strong>{employee.displayName}</strong><span>{employee.id} · {employee.branchId}{employee.archived ? " · удалён" : ""}</span></div></div></td>
                 <td><strong className="cell-title">{employee.stage.title}</strong><span className="cell-subtitle">{employee.nextStep.scenario}</span></td>
                 <td className="progress-cell"><Progress value={employee.stage.progressPercent} label="" /></td>
-                <td><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill></td>
+                <td>{employee.archived ? <StatusPill tone="watch">Удалён</StatusPill> : <StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill>}</td>
                 <td><span className="next-step-cell">{employee.nextStep.description}</span></td>
-                <td><Link className="row-link" href={`/hr/${employee.id}`} aria-label={`Открыть карточку ${employee.displayName}`}><Icon name="chevron" size={18} /></Link></td>
+                <td><span className="row-link" aria-hidden="true"><Icon name="chevron" size={18} /></span></td>
               </tr>
             ))}
           </tbody>

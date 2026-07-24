@@ -95,6 +95,11 @@ func (store *Store) UpdateEmployeeProfile(id string, input fixture.EmployeeProfi
 	if err != nil {
 		return fixture.EmployeeOperationResult{}, err
 	}
+	teamItems, err := loadTeamsForWrite(ctx, tx, store.tenantID)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	view.SetTeams(fixture.NewTeamStoreWithItems(teamItems))
 	result, err := view.UpdateEmployeeProfile(id, input, actor, now)
 	if err != nil {
 		return fixture.EmployeeOperationResult{}, err
@@ -112,7 +117,14 @@ func (store *Store) UpdateEmployeeProfile(id string, input fixture.EmployeeProfi
 		return fixture.EmployeeOperationResult{}, err
 	}
 	branchChanged := jsonString(beforeDocument["branchId"]) != jsonString(afterDocument["branchId"])
-	branch, _ := fixture.EmployeeBranchByID(input.BranchID)
+	masterChanged := jsonString(beforeDocument["assignedMaster"]) != jsonString(afterDocument["assignedMaster"])
+	master := fixture.ReviewActor{ID: result.MasterID, Role: "master"}
+	if team, ok := fixture.MasterByID(result.MasterID); ok {
+		master = team
+	}
+	branch := fixture.EmployeeBranch{
+		ID: result.BranchID, TeamID: result.TeamID, Master: master,
+	}
 
 	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, "employee_profile_update", "employee", id, actor, now); err != nil {
 		return fixture.EmployeeOperationResult{}, err
@@ -121,7 +133,7 @@ func (store *Store) UpdateEmployeeProfile(id string, input fixture.EmployeeProfi
 		return fixture.EmployeeOperationResult{}, err
 	}
 
-	reassigned, err := store.reassignOpenTasks(ctx, tx, id, branch, actor, result.OperationID, now, branchChanged)
+	reassigned, err := store.reassignOpenTasks(ctx, tx, id, branch, actor, result.OperationID, now, branchChanged || masterChanged)
 	if err != nil {
 		return fixture.EmployeeOperationResult{}, err
 	}
@@ -170,6 +182,13 @@ func (store *Store) UpdateEmployeeProfile(id string, input fixture.EmployeeProfi
 		return fixture.EmployeeOperationResult{}, fmt.Errorf("commit employee profile update: %w", err)
 	}
 	return result, nil
+}
+
+// ArchiveEmployee soft-deletes an employee card with an audit event.
+func (store *Store) ArchiveEmployee(id string, input fixture.EmployeeArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
+	return store.runEmployeeOperation(id, "employee_archive", "employee_archived", actor, now, func(view *fixture.EmployeeStore) (fixture.EmployeeOperationResult, error) {
+		return view.ArchiveEmployee(id, input, actor, now)
+	}, map[string]any{"reason": input.Reason})
 }
 
 func (store *Store) reassignOpenTasks(ctx context.Context, tx *sql.Tx, employeeID string, branch fixture.EmployeeBranch, actor fixture.ReviewActor, operationID string, now time.Time, enabled bool) (int, error) {
@@ -246,7 +265,7 @@ func jsonString(value any) string {
 
 func changedProfileFields(before, after map[string]any) ([]string, []string) {
 	piiSet := map[string]bool{"lastName": true, "firstName": true, "patronymic": true, "displayName": true}
-	fields := []string{"lastName", "firstName", "patronymic", "displayName", "branchId", "branchTitle", "teamId", "assignedMaster", "employmentStatus", "employmentStatusLabel", "jobTitle", "jobTitleLabel", "access", "learningAccessBlocked"}
+	fields := []string{"lastName", "firstName", "patronymic", "displayName", "branchId", "branchTitle", "teamId", "teamTitle", "assignedMaster", "employmentStatus", "employmentStatusLabel", "jobTitle", "jobTitleLabel", "access", "learningAccessBlocked"}
 	piiFields := make([]string, 0)
 	regularFields := make([]string, 0)
 	for _, field := range fields {

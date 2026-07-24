@@ -120,6 +120,7 @@ type CatalogStore struct {
 	*CoefficientStore
 	*LearningMaterialStore
 	*LearningCatalogStore
+	*LearningTestStore
 }
 
 func NewCatalogStore(employees *EmployeeStore, audit *PracticalTaskStore) *CatalogStore {
@@ -130,6 +131,7 @@ func NewCatalogStore(employees *EmployeeStore, audit *PracticalTaskStore) *Catal
 		CoefficientStore:      NewCoefficientStore(audit),
 		LearningMaterialStore: materials,
 		LearningCatalogStore:  NewLearningCatalogStore(materials, audit),
+		LearningTestStore:     NewLearningTestStore(employees, audit),
 	}
 }
 

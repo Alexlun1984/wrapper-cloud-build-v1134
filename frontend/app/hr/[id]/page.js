@@ -41,11 +41,12 @@ export default async function EmployeeCardPage({ params }) {
     <main className="page">
       <div className="breadcrumb"><Link href="/hr">Сотрудники</Link><Icon name="chevron" size={14} /><span>{employee.displayName}</span></div>
       <header className="profile-header panel">
-        <div className="profile-identity"><span className="profile-avatar">{employee.displayName.slice(-2)}</span><div><span className="eyebrow">{employee.id} · {employee.branchTitle ?? employee.branchId}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p></div></div>
+        <div className="profile-identity"><span className="profile-avatar">{employee.displayName.slice(-2)}</span><div><span className="eyebrow">{employee.id} · {employee.branchTitle ?? employee.branchId}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? employee.teamId ?? "—"} · Мастер: {employee.assignedMaster?.displayName ?? employee.assignedMaster?.id ?? "—"}</p></div></div>
         <div className="profile-status"><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill><span>Обновлено {formatDateTime(employee.updatedAt)}</span></div>
       </header>
 
-      {employee.access?.blocked && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
+      {employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Сотрудник удалён.</strong> Карточка в архиве; новые назначения недоступны.</span></div>}
+      {employee.access?.blocked && !employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
       <EmployeeProfileEditor employee={employee} />
 
       <div className="profile-grid">
@@ -70,8 +71,29 @@ export default async function EmployeeCardPage({ params }) {
           </section>
 
           <section className="panel">
-            <div className="section-heading"><div><span className="eyebrow">Неизменяемая история</span><h2>Проверки</h2></div><span className="muted-count">{employee.reviewHistory.length}</span></div>
-            {employee.reviewHistory.length ? <div className="attempt-list">{employee.reviewHistory.map((review) => <div key={review.id}><span className="attempt-marker" /><div><strong>{review.taskTitle}</strong><span>{formatDate(review.reviewedAt)} · {review.reviewerId} · оценка {review.score}/10</span></div><StatusPill tone={review.decision === "accepted" ? "safe" : "watch"}>{review.decisionLabel}</StatusPill></div>)}</div> : <div className="empty-inline"><strong>Проверок пока нет</strong><span>История появится после первой отправленной попытки.</span></div>}
+            <div className="section-heading"><div><span className="eyebrow">История мастера</span><h2>Проверки практики</h2></div><span className="muted-count">{(employee.reviewHistory ?? []).length}</span></div>
+            {(employee.reviewHistory ?? []).length ? (
+              <div className="attempt-list">
+                {employee.reviewHistory.map((review) => (
+                  <div key={review.id}>
+                    <span className="attempt-marker" />
+                    <div>
+                      <strong>{review.taskTitle}</strong>
+                      <span>
+                        {formatDate(review.reviewedAt)} · {review.reviewerId} · оценка {review.score}/10
+                        {review.comment ? ` · ${review.comment}` : ""}
+                      </span>
+                      {review.taskId ? <Link className="inline-task-link" href={`/practice/${review.taskId}`}>Открыть задание</Link> : null}
+                    </div>
+                    <StatusPill tone={review.decision === "accepted" ? "safe" : review.decision === "not_accepted" ? "high" : "watch"}>
+                      {review.decisionLabel}
+                    </StatusPill>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="empty-inline"><strong>Проверок пока нет</strong><span>После проверки мастером запись появится здесь автоматически.</span></div>
+            )}
           </section>
         </div>
 

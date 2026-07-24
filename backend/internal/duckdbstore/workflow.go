@@ -44,7 +44,7 @@ func (store *Store) SubmitReview(id string, input fixture.PracticeReviewInput, a
 	return store.runPracticeOperation(id, "practice_review", actor, now, func(tasks *fixture.PracticalTaskStore) (fixture.PracticeOperationResult, error) {
 		return tasks.SubmitReview(id, input, actor, now)
 	}, func(employees *fixture.EmployeeStore, result fixture.PracticeOperationResult) error {
-		return employees.ApplyPracticeReview(result.EmployeeID, result.PreviousStatus, result.EffectiveDecision)
+		return employees.ApplyPracticeReview(result.EmployeeID, result)
 	}, func(_ taskDocument, result fixture.PracticeOperationResult) (string, map[string]any) {
 		return "review_created", map[string]any{
 			"effectiveDecision": result.EffectiveDecision,

@@ -10,7 +10,9 @@ export class HttpDevelopmentRepository {
   /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string }=} options */
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API_URL).replace(/\/$/, "");
-    this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
+    // Bind fetch: bare `globalThis.fetch` throws "Illegal invocation" in the browser
+    // when called as `this.fetchImpl(...)`.
+    this.fetchImpl = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
     this.apiToken = options.apiToken ?? "";
     this.hrApiToken = options.hrApiToken ?? this.apiToken;
     this.employeeApiToken = options.employeeApiToken ?? "";
@@ -76,6 +78,7 @@ export class HttpDevelopmentRepository {
     const query = new URLSearchParams();
     if (filters.query?.trim()) query.set("query", filters.query.trim());
     if (filters.scope && filters.scope !== "all") query.set("scope", filters.scope);
+    if (filters.includeArchived) query.set("includeArchived", "true");
     const suffix = query.size ? `?${query.toString()}` : "";
     return this.request(`/employees${suffix}`);
   }
@@ -204,6 +207,31 @@ export class HttpDevelopmentRepository {
     return this.request(`/skill-kits/${encodeURIComponent(id)}`);
   }
 
+  getTeams(filters = {}) {
+    const suffix = filters.includeArchived ? "?includeArchived=true" : "";
+    return this.request(`/teams${suffix}`);
+  }
+
+  /** @param {string} id */
+  getTeam(id) {
+    return this.request(`/teams/${encodeURIComponent(id)}`);
+  }
+
+  /** @param {{ id: string, title: string, branchId: string, masterId: string, reason: string }} input */
+  createTeam(input) {
+    return this.request("/teams", { method: "POST", body: input, apiToken: this.hrApiToken });
+  }
+
+  /** @param {string} id @param {{ title: string, branchId: string, masterId: string, status: string, reason: string, expectedVersion: number }} input */
+  updateTeam(id, input) {
+    return this.request(`/teams/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
+  }
+
+  /** @param {string} id @param {{ reason: string, expectedVersion: number }} input */
+  archiveTeam(id, input) {
+    return this.request(`/teams/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.hrApiToken });
+  }
+
   /** @param {import("./contracts.js").CreateEmployeeInput} input */
   createEmployee(input) {
     return this.request("/employees", {
@@ -220,6 +248,19 @@ export class HttpDevelopmentRepository {
   updateEmployeeProfile(employeeId, input) {
     return this.request(`/employees/${encodeURIComponent(employeeId)}`, {
       method: "PATCH",
+      body: input,
+      apiToken: this.hrApiToken,
+    });
+  }
+
+  /**
+   * Soft-delete: archives the employee card while preserving history.
+   * @param {string} employeeId
+   * @param {{ reason: string, expectedVersion: number }} input
+   */
+  deleteEmployee(employeeId, input) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}`, {
+      method: "DELETE",
       body: input,
       apiToken: this.hrApiToken,
     });

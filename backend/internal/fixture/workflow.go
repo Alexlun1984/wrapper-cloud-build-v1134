@@ -55,8 +55,13 @@ func (workflow *PracticeWorkflow) UpdateEmployeeProfile(id string, input Employe
 		return EmployeeOperationResult{}, err
 	}
 	after, _ := workflow.Employees.Get(id)
-	branch, _ := EmployeeBranchByID(input.BranchID)
-	reassigned := workflow.Tasks.ReassignOpenTasks(id, branch.Master, actor, now)
+	master := ReviewActor{ID: result.MasterID, Role: "master"}
+	if team, ok, _ := workflow.Employees.TeamByID(result.TeamID); ok {
+		master = team.Master
+	} else if branch, ok := EmployeeBranchByID(input.BranchID); ok {
+		master = branch.Master
+	}
+	reassigned := workflow.Tasks.ReassignOpenTasks(id, master, actor, now)
 	workflow.Tasks.AppendAuditEvent(AuditEvent{
 		EventID: result.OperationID + "-employee", OperationID: result.OperationID,
 		EntityType: "employee", EntityID: id, Action: "employee_profile_updated",
@@ -72,12 +77,40 @@ func (workflow *PracticeWorkflow) UpdateEmployeeProfile(id string, input Employe
 	return result, nil
 }
 
+// ArchiveEmployee soft-deletes an employee card with an audit event.
+func (workflow *PracticeWorkflow) ArchiveEmployee(id string, input EmployeeArchiveInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	workflow.mu.Lock()
+	defer workflow.mu.Unlock()
+	if workflow.Tasks == nil || workflow.Employees == nil {
+		return EmployeeOperationResult{}, fmt.Errorf("fixture workflow is not configured")
+	}
+	before, ok := workflow.Employees.Get(id)
+	if !ok {
+		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+	result, err := workflow.Employees.ArchiveEmployee(id, input, actor, now)
+	if err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	after, _ := workflow.Employees.Get(id)
+	workflow.Tasks.AppendAuditEvent(AuditEvent{
+		EventID: result.OperationID + "-employee", OperationID: result.OperationID,
+		EntityType: "employee", EntityID: id, Action: "employee_archived",
+		Actor:      AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
+		OccurredAt: now.UTC().Format(time.RFC3339Nano),
+		Metadata: map[string]any{
+			"reason": input.Reason, "beforeArchived": EmployeeArchived(before), "afterArchived": EmployeeArchived(after),
+		},
+	})
+	return result, nil
+}
+
 func changedEmployeeFields(before, after json.RawMessage, pii bool) []string {
 	var previous, next map[string]any
 	_ = json.Unmarshal(before, &previous)
 	_ = json.Unmarshal(after, &next)
 	piiFields := map[string]bool{"lastName": true, "firstName": true, "patronymic": true, "displayName": true}
-	fields := []string{"lastName", "firstName", "patronymic", "displayName", "branchId", "teamId", "assignedMaster", "employmentStatus", "jobTitle", "access"}
+	fields := []string{"lastName", "firstName", "patronymic", "displayName", "branchId", "teamId", "teamTitle", "assignedMaster", "employmentStatus", "jobTitle", "access"}
 	result := make([]string, 0)
 	for _, field := range fields {
 		if piiFields[field] != pii {
@@ -187,7 +220,7 @@ func (workflow *PracticeWorkflow) SubmitReview(id string, input PracticeReviewIn
 	if err != nil {
 		return PracticeOperationResult{}, err
 	}
-	if err := workflow.Employees.ApplyPracticeReview(result.EmployeeID, result.PreviousStatus, result.EffectiveDecision); err != nil {
+	if err := workflow.Employees.ApplyPracticeReview(result.EmployeeID, result); err != nil {
 		return PracticeOperationResult{}, err
 	}
 	return result, nil

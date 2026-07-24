@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
@@ -61,9 +62,11 @@ func (h *EmployeesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	meta := h.meta(r)
+	includeArchived, _ := strconv.ParseBool(r.URL.Query().Get("includeArchived"))
 	employees, summary, err := h.Store.ListEmployees(fixture.EmployeeFilter{
-		Query: r.URL.Query().Get("query"),
-		Scope: r.URL.Query().Get("scope"),
+		Query:           r.URL.Query().Get("query"),
+		Scope:           r.URL.Query().Get("scope"),
+		IncludeArchived: includeArchived,
 	})
 	if errors.Is(err, fixture.ErrInvalidScope) {
 		writeJSON(w, http.StatusBadRequest, errorResponse{

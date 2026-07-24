@@ -106,6 +106,12 @@ test("оценка практики не меняет риск и счётчик
   assert.deepEqual(after.risk, before.risk);
   assert.equal(after.practice.failedChecks, before.practice.failedChecks);
   assert.equal(after.practice.decision, "not_accepted");
+  const synced = after.reviewHistory.at(-1);
+  assert.equal(synced.taskId, task.id);
+  assert.equal(synced.decision, "not_accepted");
+  assert.equal(synced.score, 3);
+  assert.equal(synced.reviewerId, master2.id);
+  assert.match(synced.comment, /не соответствует/);
 });
 
 test("финальную оценку нельзя изменить или отменить", async () => {
@@ -174,7 +180,7 @@ test("HR редактирует анкету, переносит открыты�
   const closedReviewer = closedTask.assignedReviewer.id;
   const result = (await repository.updateEmployeeProfile(before.id, {
     lastName: "Петров", firstName: "Пётр", patronymic: "Иванович",
-    branchId: "MSQ-02", employmentStatus: "suspended", jobTitle: "senior_wrapper",
+    branchId: "MSQ-02", teamId: "TEAM-MSQ-02", employmentStatus: "suspended", jobTitle: "senior_wrapper",
     reason: "Согласованный перевод сотрудника", expectedVersion: before.version,
   }, hr)).data;
 
@@ -189,6 +195,31 @@ test("HR редактирует анкету, переносит открыты�
   assert.equal(audit.data.total, 1);
   assert.equal(audit.data.items[0].metadata.reassignedOpenTaskCount, 1);
   assert.ok(audit.data.items[0].metadata.piiExpiresAt);
+});
+
+test("HR удаляет сотрудника (soft-delete) и скрывает из активного списка", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const before = (await repository.getEmployees()).data.total;
+  const employee = (await repository.getEmployee("EMP-TEST-001")).data;
+  const deleted = (await repository.deleteEmployee(employee.id, {
+    reason: "Дубликат карточки после миграции",
+    expectedVersion: employee.version,
+  }, hr)).data;
+  assert.equal(deleted.archived, true);
+  assert.equal((await repository.getEmployees()).data.total, before - 1);
+  assert.equal((await repository.getEmployees({ includeArchived: true })).data.total, before);
+  const archived = (await repository.getEmployee(employee.id)).data;
+  assert.equal(archived.archived, true);
+  await assert.rejects(repository.updateEmployeeProfile(employee.id, {
+    lastName: "Иванов", firstName: "Иван", patronymic: "",
+    branchId: "MSQ-01", teamId: "TEAM-MSQ-01", employmentStatus: "active", jobTitle: "wrapper",
+    reason: "Попытка изменить удалённую карточку", expectedVersion: deleted.version,
+  }, hr), (error) => error.code === "employee_archived");
+  await assert.rejects(repository.deleteEmployee(employee.id, {
+    reason: "Повторное удаление карточки", expectedVersion: deleted.version,
+  }, hr), (error) => error.code === "version_conflict");
+  const audit = await repository.getAuditEvents({ action: "employee_archived" }, hr);
+  assert.equal(audit.data.total, 1);
 });
 
 test("HR выполняет CRUD этапов, а используемый этап защищён от архивирования", async () => {
@@ -216,6 +247,59 @@ test("HR выполняет CRUD этапов, а используемый эт�
   }, hr), (error) => error.code === "stage_in_use");
   const audit = await repository.getAuditEvents({ entityType: "development_stage" }, hr);
   assert.equal(audit.data.total, 3);
+});
+
+test("HR выполняет CRUD команд и закрепляет сотрудника за мастером через teamId", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const created = (await repository.createTeam({
+    id: "TEAM-ALPHA", title: "Команда Альфа", branchId: "MSQ-01", masterId: "MASTER-03",
+    reason: "Создание новой команды филиала",
+  }, hr)).data;
+  const updated = (await repository.updateTeam(created.entityId, {
+    title: "Команда Альфа+", branchId: "MSQ-01", masterId: "MASTER-01", status: "active",
+    reason: "Смена мастера команды", expectedVersion: created.version,
+  }, hr)).data;
+  const archived = (await repository.archiveTeam(created.entityId, {
+    reason: "Команда расформирована после пилота", expectedVersion: updated.version,
+  }, hr)).data;
+  assert.equal(archived.archived, true);
+  await assert.rejects(repository.archiveTeam("TEAM-MSQ-01", {
+    reason: "Попытка архивировать занятую команду", expectedVersion: 1,
+  }, hr), (error) => error.code === "team_in_use");
+
+  const before = (await repository.getEmployee("EMP-TEST-001")).data;
+  const assigned = (await repository.updateEmployeeProfile(before.id, {
+    lastName: before.lastName ?? "Сотрудник", firstName: before.firstName ?? "001", patronymic: before.patronymic ?? "",
+    branchId: "MSQ-02", teamId: "TEAM-MSQ-02", employmentStatus: before.employmentStatus ?? "active",
+    jobTitle: before.jobTitle ?? "wrapper", reason: "Закрепление за мастером второй команды",
+    expectedVersion: before.version,
+  }, hr)).data;
+  assert.equal(assigned.teamId, "TEAM-MSQ-02");
+  assert.equal(assigned.masterId, "MASTER-02");
+  const after = (await repository.getEmployee(before.id)).data;
+  assert.equal(after.assignedMaster.id, "MASTER-02");
+
+  const teamBefore = (await repository.getTeams()).data.items.find((item) => item.id === "TEAM-MSQ-02");
+  await repository.updateTeam("TEAM-MSQ-02", {
+    title: teamBefore.title, branchId: teamBefore.branchId, masterId: "MASTER-03", status: "active",
+    reason: "Смена мастера команды с синхронизацией состава", expectedVersion: teamBefore.version,
+  }, hr);
+  const afterMasterChange = (await repository.getEmployee(before.id)).data;
+  assert.equal(afterMasterChange.teamId, "TEAM-MSQ-02");
+  assert.equal(afterMasterChange.assignedMaster.id, "MASTER-03");
+
+  await repository.createTeam({
+    id: "TEAM-MSQ-02B", title: "Вторая команда филиала 2", branchId: "MSQ-02", masterId: "MASTER-02",
+    reason: "Создание команды для перевода состава",
+  }, hr);
+  const moved = (await repository.updateEmployeeProfile(before.id, {
+    lastName: afterMasterChange.lastName, firstName: afterMasterChange.firstName, patronymic: afterMasterChange.patronymic ?? "",
+    branchId: "MSQ-02", teamId: "TEAM-MSQ-02B", employmentStatus: afterMasterChange.employmentStatus,
+    jobTitle: afterMasterChange.jobTitle, reason: "Перевод в другую команду филиала",
+    expectedVersion: afterMasterChange.version,
+  }, hr)).data;
+  assert.equal(moved.teamId, "TEAM-MSQ-02B");
+  assert.equal(moved.masterId, "MASTER-02");
 });
 
 test("мастер назначает практику, сотрудник отправляет неизменяемую попытку", async () => {

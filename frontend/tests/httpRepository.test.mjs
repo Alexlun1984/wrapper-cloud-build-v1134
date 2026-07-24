@@ -224,7 +224,7 @@ test("HTTP repository обновляет анкету сотрудника PATCH
   });
   const input = {
     lastName: "Петров", firstName: "Пётр", patronymic: "Иванович",
-    branchId: "MSQ-02", employmentStatus: "active", jobTitle: "wrapper",
+    branchId: "MSQ-02", teamId: "TEAM-MSQ-02", employmentStatus: "active", jobTitle: "wrapper",
     reason: "Согласованный перевод", expectedVersion: 1,
   };
   await repository.updateEmployeeProfile("EMP/1", input);
@@ -232,6 +232,26 @@ test("HTTP repository обновляет анкету сотрудника PATCH
   assert.equal(requests[0].options.method, "PATCH");
   assert.equal(requests[0].options.headers.Authorization, "Bearer test-hr-token");
   assert.deepEqual(JSON.parse(requests[0].options.body), input);
+});
+
+test("HTTP repository удаляет сотрудника DELETE-запросом с HR-токеном", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { operationId: "op-delete", status: "completed", entityId: "EMP-1", version: 3, archived: true }, meta: {} });
+    },
+  });
+  const input = { reason: "Дубликат карточки после миграции", expectedVersion: 2 };
+  await repository.deleteEmployee("EMP/1", input);
+  await repository.getEmployees({ includeArchived: true });
+  assert.equal(requests[0].url, "http://api.test/api/v1/employees/EMP%2F1");
+  assert.equal(requests[0].options.method, "DELETE");
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-hr-token");
+  assert.deepEqual(JSON.parse(requests[0].options.body), input);
+  assert.equal(requests[1].url, "http://api.test/api/v1/employees?includeArchived=true");
 });
 
 test("HTTP repository поддерживает CRUD справочника этапов", async () => {
@@ -262,6 +282,34 @@ test("HTTP repository поддерживает CRUD справочника эт�
   assert.deepEqual(requests.map((item) => item.options.method), ["GET", "GET", "POST", "PATCH", "DELETE"]);
   assert.equal(requests[2].options.headers.Authorization, "Bearer test-hr-token");
   assert.equal(requests[4].options.headers.Authorization, "Bearer test-hr-token");
+});
+
+test("HTTP repository поддерживает CRUD команд", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { operationId: "op-team", status: "completed", entityId: "TEAM-X", version: 1 }, meta: {} });
+    },
+  });
+  const create = { id: "TEAM-X", title: "Команда X", branchId: "MSQ-01", masterId: "MASTER-03", reason: "Согласованное добавление" };
+  const update = { title: "Команда X+", branchId: "MSQ-01", masterId: "MASTER-01", status: "active", reason: "Согласованное изменение", expectedVersion: 1 };
+  const archive = { reason: "Согласованное архивирование", expectedVersion: 2 };
+  await repository.getTeams({ includeArchived: true });
+  await repository.getTeam("TEAM/X");
+  await repository.createTeam(create);
+  await repository.updateTeam("TEAM/X", update);
+  await repository.archiveTeam("TEAM/X", archive);
+  assert.deepEqual(requests.map((item) => item.url), [
+    "http://api.test/api/v1/teams?includeArchived=true",
+    "http://api.test/api/v1/teams/TEAM%2FX",
+    "http://api.test/api/v1/teams",
+    "http://api.test/api/v1/teams/TEAM%2FX",
+    "http://api.test/api/v1/teams/TEAM%2FX",
+  ]);
+  assert.deepEqual(requests.map((item) => item.options.method), ["GET", "GET", "POST", "PATCH", "DELETE"]);
 });
 
 test("HTTP repository назначает практику мастером и отправляет multipart от сотрудника", async () => {

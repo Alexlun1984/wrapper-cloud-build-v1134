@@ -15,6 +15,7 @@ func TestEmployeeProfileUpdateReassignsOnlyOpenTasksAndBlocksAccess(t *testing.T
 	if err != nil {
 		t.Fatalf("employees: %v", err)
 	}
+	_ = NewTeamStore(employees, nil)
 	tasks, err := NewPracticalTaskStore([]byte(`[
 	  {"id":"PT-OPEN","employee":{"id":"EMP-1"},"attemptNumber":1,"status":"assigned",
 	   "assignedReviewer":{"id":"MASTER-01","role":"master","displayName":"Мастер-01"},"auditTrail":[],"version":1},
@@ -28,7 +29,7 @@ func TestEmployeeProfileUpdateReassignsOnlyOpenTasksAndBlocksAccess(t *testing.T
 	now := time.Date(2026, 7, 24, 9, 0, 0, 0, time.UTC)
 	result, err := workflow.UpdateEmployeeProfile("EMP-1", EmployeeProfileUpdateInput{
 		LastName: "Петров", FirstName: "Пётр", Patronymic: "Иванович",
-		BranchID: "MSQ-02", EmploymentStatus: "suspended", JobTitle: "senior_wrapper",
+		BranchID: "MSQ-02", TeamID: "TEAM-MSQ-02", EmploymentStatus: "suspended", JobTitle: "senior_wrapper",
 		Reason: "Перевод в другой филиал", ExpectedVersion: 1,
 	}, ReviewActor{ID: "HR-01", Role: "hr", DisplayName: "HR-01"}, now)
 	if err != nil {
@@ -73,7 +74,7 @@ func TestEmployeeProfileUpdateRequiresHRReasonAndCurrentVersion(t *testing.T) {
 		t.Fatalf("employees: %v", err)
 	}
 	input := EmployeeProfileUpdateInput{
-		LastName: "Иванов", FirstName: "Иван", BranchID: "MSQ-01",
+		LastName: "Иванов", FirstName: "Иван", BranchID: "MSQ-01", TeamID: "TEAM-MSQ-01",
 		EmploymentStatus: "active", JobTitle: "wrapper", Reason: "Достаточное основание", ExpectedVersion: 2,
 	}
 	if _, err := employees.UpdateEmployeeProfile("EMP-1", input, ReviewActor{ID: "MASTER-01", Role: "master"}, time.Now()); practiceErrorCode(err) != "forbidden" {
@@ -87,6 +88,62 @@ func TestEmployeeProfileUpdateRequiresHRReasonAndCurrentVersion(t *testing.T) {
 	input.ExpectedVersion = 1
 	if _, err := employees.UpdateEmployeeProfile("EMP-1", input, ReviewActor{ID: "HR-01", Role: "hr"}, time.Now()); practiceErrorCode(err) != "version_conflict" {
 		t.Fatalf("version error = %v", err)
+	}
+}
+
+func TestEmployeeArchiveSoftDeletesAndBlocksWrites(t *testing.T) {
+	employees, err := NewEmployeeStore([]byte(`[
+	  {"id":"EMP-1","displayName":"Иванов Иван","branchId":"MSQ-01","employmentStatus":"active","jobTitle":"wrapper","version":1,"archived":false}
+	]`))
+	if err != nil {
+		t.Fatalf("employees: %v", err)
+	}
+	tasks := NewEmptyPracticalTaskStore()
+	workflow := NewPracticeWorkflow(tasks, employees)
+	now := time.Date(2026, 7, 24, 12, 0, 0, 0, time.UTC)
+
+	items, summary, err := employees.ListEmployees(EmployeeFilter{})
+	if err != nil || len(items) != 1 || summary.Total != 1 {
+		t.Fatalf("active list before archive: len=%d summary=%+v err=%v", len(items), summary, err)
+	}
+
+	result, err := workflow.ArchiveEmployee("EMP-1", EmployeeArchiveInput{
+		Reason: "Дубликат карточки после миграции", ExpectedVersion: 1,
+	}, ReviewActor{ID: "HR-01", Role: "hr", DisplayName: "HR-01"}, now)
+	if err != nil {
+		t.Fatalf("archive: %v", err)
+	}
+	if !result.Archived || result.Version != 2 {
+		t.Fatalf("unexpected archive result: %+v", result)
+	}
+
+	items, summary, err = employees.ListEmployees(EmployeeFilter{})
+	if err != nil || len(items) != 0 || summary.Total != 0 {
+		t.Fatalf("active list after archive: len=%d summary=%+v err=%v", len(items), summary, err)
+	}
+	archivedItems, _, err := employees.ListEmployees(EmployeeFilter{IncludeArchived: true})
+	if err != nil || len(archivedItems) != 1 {
+		t.Fatalf("archived list: len=%d err=%v", len(archivedItems), err)
+	}
+
+	raw, ok := employees.Get("EMP-1")
+	if !ok || !EmployeeArchived(raw) || !EmployeeAccessBlocked(raw) {
+		t.Fatalf("employee not archived/blocked")
+	}
+	if _, err := employees.UpdateEmployeeProfile("EMP-1", EmployeeProfileUpdateInput{
+		LastName: "Иванов", FirstName: "Иван", BranchID: "MSQ-01",
+		EmploymentStatus: "active", JobTitle: "wrapper", Reason: "Попытка изменить удалённого", ExpectedVersion: 2,
+	}, ReviewActor{ID: "HR-01", Role: "hr"}, now); practiceErrorCode(err) != "employee_archived" {
+		t.Fatalf("update archived error = %v", err)
+	}
+	if _, err := workflow.ArchiveEmployee("EMP-1", EmployeeArchiveInput{
+		Reason: "Повторное удаление карточки", ExpectedVersion: 2,
+	}, ReviewActor{ID: "HR-01", Role: "hr"}, now); practiceErrorCode(err) != "version_conflict" {
+		t.Fatalf("re-archive error = %v", err)
+	}
+	events, err := tasks.ListAuditEvents(AuditEventFilter{Action: "employee_archived"})
+	if err != nil || len(events) != 1 {
+		t.Fatalf("archive audit: len=%d err=%v", len(events), err)
 	}
 }
 

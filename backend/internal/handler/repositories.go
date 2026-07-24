@@ -48,6 +48,7 @@ type PracticeWorkflow interface {
 type EmployeeWorkflow interface {
 	CreateEmployee(input fixture.CreateEmployeeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	UpdateEmployeeProfile(id string, input fixture.EmployeeProfileUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
+	ArchiveEmployee(id string, input fixture.EmployeeArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	AssignDevelopmentPlan(id string, input fixture.AssignDevelopmentPlanInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	RecordAttestation(id string, input fixture.AttestationInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	ChangeCoefficient(id string, input fixture.CoefficientChangeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
@@ -138,10 +139,44 @@ type LearningCatalogService interface {
 	LearningCatalogWorkflow
 }
 
+type LearningTestRepository interface {
+	ListLearningTests(courseID string) ([]fixture.LearningTest, error)
+	GetLearningTest(id string) (fixture.LearningTest, bool, error)
+	ListLearningTestAttempts(employeeID, testID string) ([]fixture.LearningTestAttempt, error)
+}
+
+type LearningTestWorkflow interface {
+	CreateLearningTest(input fixture.LearningTestCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningTestOperationResult, error)
+	UpdateLearningTest(id string, input fixture.LearningTestUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningTestOperationResult, error)
+	SubmitLearningTestAttempt(employeeID string, input fixture.LearningTestAttemptInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningTestAttemptResult, error)
+}
+
+type LearningTestService interface {
+	LearningTestRepository
+	LearningTestWorkflow
+}
+
 type CatalogService interface {
 	StageService
 	SkillService
 	CoefficientService
 	LearningMaterialService
 	LearningCatalogService
+	LearningTestService
+}
+
+type TeamRepository interface {
+	ListTeams(includeArchived bool) ([]fixture.Team, error)
+	GetTeam(id string) (fixture.Team, bool, error)
+}
+
+type TeamWorkflow interface {
+	CreateTeam(input fixture.TeamCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.TeamOperationResult, error)
+	UpdateTeam(id string, input fixture.TeamUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.TeamOperationResult, error)
+	ArchiveTeam(id string, input fixture.TeamArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.TeamOperationResult, error)
+}
+
+type TeamService interface {
+	TeamRepository
+	TeamWorkflow
 }

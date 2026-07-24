@@ -157,6 +157,11 @@ type PracticeOperationResult struct {
 	Cancelled         bool   `json:"cancelled,omitempty"`
 	EmployeeID        string `json:"-"`
 	PreviousStatus    string `json:"-"`
+	TaskTitle         string `json:"-"`
+	AssessmentID      string `json:"-"`
+	ReviewerID        string `json:"-"`
+	ReviewedAt        string `json:"-"`
+	Comment           string `json:"-"`
 }
 
 // PracticalTaskStore is a concurrency-safe in-memory domain view. Fixture mode
@@ -597,6 +602,11 @@ func (store *PracticalTaskStore) SubmitReview(id string, input PracticeReviewInp
 		EffectiveDecision: input.Decision,
 		EmployeeID:        task.Employee.ID,
 		PreviousStatus:    previousStatus,
+		TaskTitle:         task.Title,
+		AssessmentID:      assessment.ID,
+		ReviewerID:        actor.ID,
+		ReviewedAt:        timestamp,
+		Comment:           comment,
 	}, nil
 }
 

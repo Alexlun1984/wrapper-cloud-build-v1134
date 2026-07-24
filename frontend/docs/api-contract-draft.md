@@ -7,9 +7,10 @@
 | Метод UI | Предлагаемый endpoint | Назначение |
 |---|---|---|
 | `getMyDevelopment()` | `GET /api/v1/employees/{id}/current-stage` | Мой этап и следующая практика; временный ID до появления авторизации |
-| `getEmployees(filters)` | `GET /api/v1/employees?query=&scope=` | Список HR и метрики; реализовано |
+| `getEmployees(filters)` | `GET /api/v1/employees?query=&scope=&includeArchived=` | Список HR и метрики; реализовано |
 | `getEmployee(id)` | `GET /api/v1/employees/{id}` | Карточка сотрудника; реализовано |
 | `updateEmployeeProfile(id, input)` | `PATCH /api/v1/employees/{id}` | HR изменяет ФИО, филиал, статус и должность; реализовано |
+| `deleteEmployee(id, input)` | `DELETE /api/v1/employees/{id}` | HR мягко удаляет (архивирует) карточку; реализовано |
 | `getStages()` / `getStage(id)` | `GET /api/v1/stages[/{id}]` | Справочник этапов; реализовано |
 | `createStage(input)` | `POST /api/v1/stages` | HR создаёт этап; реализовано |
 | `updateStage(id, input)` | `PATCH /api/v1/stages/{id}` | HR редактирует этап; реализовано |
@@ -21,6 +22,10 @@
 | `getSkillKits()` / `getSkillKit(id)` | `GET /api/v1/skill-kits[/{id}]` | Seed-комплекты К2.1, К3.1, К4, К6 и К6.1; реализовано |
 | `getCoefficients()` / `getCoefficient(id)` | `GET /api/v1/coefficients[/{id}]` | Фиксированная шкала 0, 1, 1.05, 1.1, 1.15, 1.2; реализовано |
 | `updateCoefficientLabel(id, input)` | `PATCH /api/v1/coefficients/{id}` | HR меняет только название; причина, версия и аудит обязательны |
+| `getTeams(filters)` / `getTeam(id)` | `GET /api/v1/teams[/{id}]` | Справочник команд; реализовано |
+| `createTeam(input)` | `POST /api/v1/teams` | HR создаёт команду; реализовано |
+| `updateTeam(id, input)` | `PATCH /api/v1/teams/{id}` | HR редактирует команду; реализовано |
+| `archiveTeam(id, input)` | `DELETE /api/v1/teams/{id}` | HR архивирует неиспользуемую команду; реализовано |
 | `createEmployee(input)` | `POST /api/v1/employees` | HR создаёт полную карточку сотрудника |
 | `assignDevelopmentPlan(id, input)` | `POST /api/v1/employees/{id}/development-plan-assignments` | HR назначает программу и текущий этап |
 | `getAssessmentHistory(id)` | `GET /api/v1/employees/{id}/assessment-history` | История оценок; реализовано |

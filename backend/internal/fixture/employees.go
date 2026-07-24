@@ -16,8 +16,9 @@ var ErrInvalidScope = errors.New("scope must be one of: all, risk, ready")
 
 // EmployeeFilter contains supported query parameters for the HR list.
 type EmployeeFilter struct {
-	Query string
-	Scope string
+	Query           string
+	Scope           string
+	IncludeArchived bool
 }
 
 // EmployeeSummary contains aggregate counters for the HR screen.
@@ -140,12 +141,14 @@ type EmployeeOperationResult struct {
 	TeamID            string  `json:"teamId,omitempty"`
 	MasterID          string  `json:"masterId,omitempty"`
 	AccessBlocked     bool    `json:"accessBlocked"`
+	Archived          bool    `json:"archived,omitempty"`
 }
 
 type employeeProjection struct {
 	ID          string `json:"id"`
 	DisplayName string `json:"displayName"`
 	BranchID    string `json:"branchId"`
+	Archived    bool   `json:"archived"`
 	Stage       struct {
 		Title  string `json:"title"`
 		Status string `json:"status"`
@@ -173,6 +176,7 @@ type EmployeeStore struct {
 	employees []employeeRecord
 	byID      map[string]int
 	learning  map[string]EmployeeLearningProgress
+	teams     *TeamStore
 }
 
 // LoadEmployees reads and validates employee fixtures from disk.
@@ -277,6 +281,9 @@ func (store *EmployeeStore) List(filter EmployeeFilter) ([]json.RawMessage, erro
 	query := strings.ToLower(strings.TrimSpace(filter.Query))
 	result := make([]json.RawMessage, 0, len(store.employees))
 	for _, employee := range store.employees {
+		if employee.projection.Archived && !filter.IncludeArchived {
+			continue
+		}
 		if query != "" && !matchesQuery(employee.projection, query) {
 			continue
 		}
@@ -291,12 +298,16 @@ func (store *EmployeeStore) List(filter EmployeeFilter) ([]json.RawMessage, erro
 	return result, nil
 }
 
-// Summary calculates unfiltered counters used by the HR list header.
+// Summary calculates counters for active (non-archived) employees.
 func (store *EmployeeStore) Summary() EmployeeSummary {
 	store.mu.RLock()
 	defer store.mu.RUnlock()
-	summary := EmployeeSummary{Total: len(store.employees)}
+	summary := EmployeeSummary{}
 	for _, employee := range store.employees {
+		if employee.projection.Archived {
+			continue
+		}
+		summary.Total++
 		if employee.projection.Risk.IsInRiskZone {
 			summary.Risk++
 		}
@@ -352,7 +363,7 @@ func (store *EmployeeStore) CreateEmployee(input CreateEmployeeInput, actor Revi
 	}
 	document := map[string]any{
 		"id": id, "displayName": displayName, "lastName": lastName, "firstName": firstName, "patronymic": patronymic, "branchId": branchID,
-		"employmentStatus": employmentStatus, "jobTitle": jobTitle, "version": 1,
+		"employmentStatus": employmentStatus, "jobTitle": jobTitle, "version": 1, "archived": false,
 		"developmentPlan": map[string]any{
 			"id": "", "title": "Не назначена", "status": "not_assigned", "version": 0,
 		},
@@ -443,6 +454,9 @@ func (store *EmployeeStore) AssignDevelopmentPlan(id string, input AssignDevelop
 	if err != nil {
 		return EmployeeOperationResult{}, err
 	}
+	if employeeDocumentArchived(document) {
+		return EmployeeOperationResult{}, practiceError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.")
+	}
 	version := jsonInteger(document["version"])
 	if version < 1 {
 		version = 1
@@ -520,10 +534,9 @@ func (store *EmployeeStore) ListEmployees(filter EmployeeFilter) ([]json.RawMess
 	return items, store.Summary(), nil
 }
 
-// ApplyPracticeReview closes the task projection while keeping the assessment
-// decision separate from the task lifecycle. Risk and retry policy are outside
-// this operation.
-func (store *EmployeeStore) ApplyPracticeReview(id, previousStatus, effectiveDecision string) error {
+// ApplyPracticeReview closes the task projection and appends an immutable entry
+// to the employee reviewHistory so HR sees the same master checks.
+func (store *EmployeeStore) ApplyPracticeReview(id string, result PracticeOperationResult) error {
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	index, exists := store.byID[id]
@@ -537,17 +550,45 @@ func (store *EmployeeStore) ApplyPracticeReview(id, previousStatus, effectiveDec
 	practice := ensureObject(document, "practice")
 	practice["status"] = "closed"
 	practice["statusLabel"] = "Закрыто"
-	practice["decision"] = effectiveDecision
-	switch effectiveDecision {
+	practice["decision"] = result.EffectiveDecision
+	decisionLabel := ""
+	switch result.EffectiveDecision {
 	case PracticeDecisionAccepted:
-		practice["decisionLabel"] = "Принято"
+		decisionLabel = "Принято"
 	case PracticeDecisionAcceptedWithComments:
-		practice["decisionLabel"] = "Принято с замечаниями"
+		decisionLabel = "Принято с замечаниями"
 	case PracticeDecisionNotAccepted:
-		practice["decisionLabel"] = "Не принято"
+		decisionLabel = "Не принято"
 	default:
-		return fmt.Errorf("unsupported practice decision %q", effectiveDecision)
+		return fmt.Errorf("unsupported practice decision %q", result.EffectiveDecision)
 	}
+	practice["decisionLabel"] = decisionLabel
+
+	historyID := strings.TrimSpace(result.AssessmentID)
+	if historyID == "" {
+		historyID = fmt.Sprintf("%s-REVIEW-%d", result.EntityID, len(ensureArray(document, "reviewHistory"))+1)
+	}
+	taskTitle := strings.TrimSpace(result.TaskTitle)
+	if taskTitle == "" {
+		taskTitle = result.EntityID
+	}
+	entry := map[string]any{
+		"id":            historyID,
+		"taskId":        result.EntityID,
+		"reviewedAt":    result.ReviewedAt,
+		"taskTitle":     taskTitle,
+		"decision":      result.EffectiveDecision,
+		"decisionLabel": decisionLabel,
+		"score":         result.EffectiveScore,
+		"reviewerId":    result.ReviewerID,
+	}
+	if comment := strings.TrimSpace(result.Comment); comment != "" {
+		entry["comment"] = comment
+	}
+	history := ensureArray(document, "reviewHistory")
+	history = append(history, entry)
+	document["reviewHistory"] = history
+	document["updatedAt"] = result.ReviewedAt
 	return store.replaceEmployeeLocked(index, document)
 }
 
@@ -576,6 +617,9 @@ func (store *EmployeeStore) RecordAttestation(id string, input AttestationInput,
 	document, err := decodeEmployeeDocument(store.employees[index].raw)
 	if err != nil {
 		return EmployeeOperationResult{}, err
+	}
+	if employeeDocumentArchived(document) {
+		return EmployeeOperationResult{}, practiceError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.")
 	}
 	coefficient := ensureObject(document, "coefficient")
 	attestation := ensureObject(coefficient, "attestation")
@@ -644,6 +688,9 @@ func (store *EmployeeStore) ChangeCoefficient(id string, input CoefficientChange
 	document, err := decodeEmployeeDocument(store.employees[index].raw)
 	if err != nil {
 		return EmployeeOperationResult{}, err
+	}
+	if employeeDocumentArchived(document) {
+		return EmployeeOperationResult{}, practiceError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.")
 	}
 	coefficient := ensureObject(document, "coefficient")
 	version := jsonInteger(coefficient["version"])
@@ -728,6 +775,49 @@ func (store *EmployeeStore) replaceEmployeeLocked(index int, document map[string
 	}
 	store.employees[index] = employeeRecord{raw: payload, projection: projection}
 	return nil
+}
+
+// SyncTeamMaster updates assignedMaster for every active employee on the team.
+func (store *EmployeeStore) SyncTeamMaster(teamID string, master ReviewActor, now time.Time) ([]string, error) {
+	if store == nil {
+		return nil, nil
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	updated := make([]string, 0)
+	timestamp := now.UTC().Format(time.RFC3339Nano)
+	for index := range store.employees {
+		document, err := decodeEmployeeDocument(store.employees[index].raw)
+		if err != nil {
+			return nil, err
+		}
+		if employeeDocumentArchived(document) {
+			continue
+		}
+		if strings.TrimSpace(fmt.Sprint(document["teamId"])) != teamID {
+			continue
+		}
+		assignedMaster := map[string]any{
+			"id": master.ID, "role": master.Role, "displayName": master.DisplayName,
+		}
+		previous, _ := json.Marshal(document["assignedMaster"])
+		next, _ := json.Marshal(assignedMaster)
+		if string(previous) == string(next) {
+			continue
+		}
+		document["assignedMaster"] = assignedMaster
+		version := jsonInteger(document["version"])
+		if version < 1 {
+			version = 1
+		}
+		document["version"] = version + 1
+		document["updatedAt"] = timestamp
+		if err := store.replaceEmployeeLocked(index, document); err != nil {
+			return nil, err
+		}
+		updated = append(updated, fmt.Sprint(document["id"]))
+	}
+	return updated, nil
 }
 
 func matchesQuery(employee employeeProjection, query string) bool {

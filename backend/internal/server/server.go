@@ -14,7 +14,7 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalogServices ...handler.CatalogService) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
@@ -32,12 +32,18 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		}),
 	}
 	authenticator := employeeStatusAuthenticator{next: baseAuthenticator, employees: employees}
-	var catalog handler.CatalogService
-	if len(catalogServices) > 0 {
-		catalog = catalogServices[0]
-	} else if employeeFixtures, ok := employees.(*fixture.EmployeeStore); ok {
-		if taskFixtures, ok := tasks.(*fixture.PracticalTaskStore); ok {
-			catalog = fixture.NewCatalogStore(employeeFixtures, taskFixtures)
+	if catalog == nil {
+		if employeeFixtures, ok := employees.(*fixture.EmployeeStore); ok {
+			if taskFixtures, ok := tasks.(*fixture.PracticalTaskStore); ok {
+				catalog = fixture.NewCatalogStore(employeeFixtures, taskFixtures)
+			}
+		}
+	}
+	if teams == nil {
+		if employeeFixtures, ok := employees.(*fixture.EmployeeStore); ok {
+			if taskFixtures, ok := tasks.(*fixture.PracticalTaskStore); ok {
+				teams = fixture.NewTeamStore(employeeFixtures, taskFixtures)
+			}
 		}
 	}
 	mux.Handle("/health", withCORS(cfg.AllowedOrigin, &handler.HealthHandler{
@@ -186,6 +192,28 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		mux.Handle("/api/v1/learning-courses/{id}", withCORS(cfg.AllowedOrigin, &handler.LearningCourseHandler{Store: catalog, Workflow: catalog, Authenticator: authenticator, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
 		mux.Handle("/api/v1/learning-lessons", withCORS(cfg.AllowedOrigin, &handler.LearningLessonsHandler{Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
 		mux.Handle("/api/v1/learning-lessons/{id}", withCORS(cfg.AllowedOrigin, &handler.LearningLessonHandler{Store: catalog, Workflow: catalog, Authenticator: authenticator, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
+		mux.Handle("/api/v1/learning-tests", withCORS(cfg.AllowedOrigin, &handler.LearningTestsHandler{
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/learning-tests/{id}", withCORS(cfg.AllowedOrigin, &handler.LearningTestHandler{
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/employees/{id}/learning-test-attempts", withCORS(cfg.AllowedOrigin, &handler.LearningTestAttemptsHandler{
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
+	if teams != nil {
+		mux.Handle("/api/v1/teams", withCORS(cfg.AllowedOrigin, &handler.TeamsHandler{
+			Store: teams, Workflow: teams, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/teams/{id}", withCORS(cfg.AllowedOrigin, &handler.TeamHandler{
+			Store: teams, Workflow: teams, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
 	}
 
 	return &http.Server{
