@@ -6,6 +6,7 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 import { buildEmployeeLearningProgress } from "../employeeLearningProgress.js";
 import { createDefaultCoefficientLevels } from "../coefficientCatalog.js";
 import { learningMaterials } from "../learningMaterials.js";
+import { createDefaultLearningCatalog } from "../learningCatalogAdmin.js";
 import {
   AttestationStatus,
   PracticeDecision,
@@ -206,6 +207,10 @@ export class MockDevelopmentRepository {
     this.state = createMockDataSet();
     this.state.coefficients = createDefaultCoefficientLevels();
     this.state.learningMaterials = clone(learningMaterials);
+    const learningCatalog = createDefaultLearningCatalog();
+    this.state.learningCourses = clone(learningCatalog.courses);
+    this.state.learningLessons = clone(learningCatalog.lessons);
+    this.state.learningProgress = {};
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = false;
   }
@@ -267,8 +272,41 @@ export class MockDevelopmentRepository {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
-    return envelope(buildEmployeeLearningProgress(employeeId));
+    this.state.learningProgress[employeeId] ??= buildEmployeeLearningProgress(employeeId);
+    return envelope(this.state.learningProgress[employeeId]);
   }
+
+  async getMyLearningProgress(employeeId) { return this.getEmployeeLearningProgress(employeeId); }
+
+  async completeLearningLesson(employeeId, input) {
+    await this.pause();
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404);
+    this.state.learningProgress[employeeId] ??= buildEmployeeLearningProgress(employeeId);
+    const progress = this.state.learningProgress[employeeId];
+    assertVersion(progress, input.expectedVersion);
+    const lesson = progress.courses.flatMap((course) => course.lessons).find((item) => item.id === input.lessonId);
+    if (!lesson) throw new RepositoryError(ErrorCode.NOT_FOUND, "Урок не найден.", 404);
+    if (lesson.status !== "completed") {
+      lesson.status = "completed"; lesson.viewedAt ||= now(); lesson.completedAt = now(); progress.version += 1; progress.updatedAt = now();
+      for (const course of progress.courses) {
+        course.completedLessons = course.lessons.filter((item) => item.status === "completed").length;
+        course.totalLessons = course.lessons.length;
+        course.progressPercent = course.totalLessons ? Math.floor(course.completedLessons * 100 / course.totalLessons) : 0;
+        course.status = course.completedLessons === course.totalLessons ? "completed" : course.completedLessons ? "in_progress" : "not_started";
+      }
+      progress.summary.completedLessons = progress.courses.reduce((sum, course) => sum + course.completedLessons, 0);
+      progress.summary.totalLessons = progress.courses.reduce((sum, course) => sum + course.totalLessons, 0);
+      progress.summary.completedCourses = progress.courses.filter((course) => course.status === "completed").length;
+      progress.summary.progressPercent = progress.summary.totalLessons ? Math.floor(progress.summary.completedLessons * 100 / progress.summary.totalLessons) : 0;
+    }
+    return envelope({ operationId: `mock-learning-${Date.now()}`, status: "completed", entityId: lesson.id, version: progress.version, progress });
+  }
+
+  async getLearningCourses() { await this.pause(); return envelope({ items: [...this.state.learningCourses].sort((a,b)=>a.position-b.position), total: this.state.learningCourses.length }); }
+  async getLearningLessons(courseId = "") { await this.pause(); const items=this.state.learningLessons.filter((item)=>!courseId||item.courseId===courseId).sort((a,b)=>a.position-b.position); return envelope({items,total:items.length}); }
+  async updateLearningCourse(id,input) { await this.pause(); const item=this.state.learningCourses.find((entry)=>entry.id===id); if(!item)throw new RepositoryError(ErrorCode.NOT_FOUND,"Курс не найден.",404); assertVersion(item,input.expectedVersion); if(input.reason.trim().length<10)throw new RepositoryError(ErrorCode.VALIDATION,"Укажите основание не короче 10 символов.",422); Object.assign(item,{title:input.title.trim(),summary:input.summary.trim(),position:Number(input.position),version:item.version+1,updatedAt:now()}); return envelope({operationId:`mock-course-${Date.now()}`,status:"completed",entityId:id,version:item.version}); }
+  async updateLearningLesson(id,input) { await this.pause(); const item=this.state.learningLessons.find((entry)=>entry.id===id); if(!item)throw new RepositoryError(ErrorCode.NOT_FOUND,"Урок не найден.",404); assertVersion(item,input.expectedVersion); if(!this.state.learningMaterials.some((material)=>material.id===input.materialId&&material.status==="active"))throw new RepositoryError(ErrorCode.VALIDATION,"Выберите активный материал.",422); if(input.reason.trim().length<10)throw new RepositoryError(ErrorCode.VALIDATION,"Укажите основание не короче 10 символов.",422); Object.assign(item,{title:input.title.trim(),position:Number(input.position),materialId:input.materialId,required:Boolean(input.required),version:item.version+1,updatedAt:now()}); return envelope({operationId:`mock-lesson-${Date.now()}`,status:"completed",entityId:id,version:item.version}); }
 
   async getCoefficients() {
     await this.pause();

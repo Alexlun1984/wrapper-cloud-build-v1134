@@ -178,6 +178,18 @@ export class HttpDevelopmentRepository {
     return this.request(`/learning-materials/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.hrApiToken });
   }
 
+  getLearningCourses() { return this.request("/learning-courses"); }
+  getLearningLessons(courseId = "") {
+    const suffix = courseId ? `?courseId=${encodeURIComponent(courseId)}` : "";
+    return this.request(`/learning-lessons${suffix}`);
+  }
+  updateLearningCourse(id, input) {
+    return this.request(`/learning-courses/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
+  }
+  updateLearningLesson(id, input) {
+    return this.request(`/learning-lessons/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
+  }
+
   /** @param {string} id @param {import("./contracts.js").CoefficientLabelUpdateInput} input */
   updateCoefficientLabel(id, input) {
     return this.request(`/coefficients/${encodeURIComponent(id)}`, {
@@ -252,6 +264,14 @@ export class HttpDevelopmentRepository {
     return this.request(`/employees/${encodeURIComponent(employeeId)}/learning-progress`, {
       apiToken: this.hrApiToken,
     });
+  }
+
+  getMyLearningProgress(employeeId) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/learning-progress`, { apiToken: this.employeeApiToken });
+  }
+
+  completeLearningLesson(employeeId, input) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/learning-completions`, { method: "POST", body: input, apiToken: this.employeeApiToken });
   }
 
   /** @param {string} id */
