@@ -1,12 +1,12 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 1.4.0
+  version: 1.5.0
   description: >-
     Integration contract for the frontend screens and persistent employee onboarding,
     versioned stage and skill catalogs, seeded qualification kits and coefficient levels,
-    read-only learning material catalog and employee learning
-    progress with lessons and tests, manual practice assignment,
+    learning materials, administrable courses and ordered lessons, durable employee
+    lesson completion and progress with tests, manual practice assignment,
     local photo submission, attestation and coefficient writes. Each mutation and its immutable
     audit event are committed in one DuckDB transaction. Mutations require a
     role-specific development Bearer token whose actor is resolved by the backend.
@@ -746,6 +746,76 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PracticeOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /learning-courses:
+    get:
+      operationId: listLearningCourses
+      summary: List ordered learning courses
+      responses:
+        "200": { description: Ordered course catalog }
+  /learning-courses/{courseId}:
+    get:
+      operationId: getLearningCourse
+      summary: Read a learning course
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Learning course }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateLearningCourse
+      summary: HR updates title, summary and position of a course
+      security: [{ devBearerAuth: [] }]
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Course updated transactionally with audit }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /learning-lessons:
+    get:
+      operationId: listLearningLessons
+      summary: List ordered lessons, optionally filtered by course
+      parameters:
+        - { name: courseId, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Ordered lesson catalog }
+  /learning-lessons/{lessonId}:
+    get:
+      operationId: getLearningLesson
+      summary: Read a learning lesson
+      parameters:
+        - { name: lessonId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Learning lesson }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateLearningLesson
+      summary: HR updates lesson order, required flag and material link
+      security: [{ devBearerAuth: [] }]
+      parameters:
+        - { name: lessonId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Lesson updated transactionally with audit }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /employees/{employeeId}/learning-completions:
+    post:
+      operationId: completeLearningLesson
+      summary: Employee marks one assigned lesson completed
+      security: [{ devBearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/EmployeeId"
+      responses:
+        "200": { description: Durable progress snapshot after completion }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
