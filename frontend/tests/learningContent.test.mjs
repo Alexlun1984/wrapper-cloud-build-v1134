@@ -21,12 +21,12 @@ test("learning catalog has stable unique identifiers", () => {
   assert.equal(getLearningCourse("quality-standards")?.id, "COURSE-QUALITY");
 });
 
-test("learning material catalog exposes 18 stable lesson cards", () => {
-  assert.equal(learningMaterials.length, 18);
-  assert.equal(new Set(learningMaterials.map((material) => material.id)).size, 18);
+test("learning material catalog exposes 14 wrapping-specific cards", () => {
+  assert.equal(learningMaterials.length, 14);
+  assert.equal(new Set(learningMaterials.map((material) => material.id)).size, 14);
   assert.ok(learningMaterials.every((material) => material.content.length > 0));
-  assert.equal(getLearningMaterial("COURSE-SAFETY-MAT-02")?.title, "Алгоритм первой помощи");
-  assert.equal(getLearningMaterialBySourceKey("04-safety:002")?.id, "COURSE-SAFETY-MAT-02");
+  assert.equal(getLearningMaterial("WRAP-SAFE-02")?.title, "Фен и нож без повреждения автомобиля");
+  assert.equal(getLearningMaterialBySourceKey("wrapping-core:heat-gun-and-knife")?.id, "WRAP-SAFE-02");
 });
 
 test("qualification catalog covers the approved coefficient path", () => {

@@ -429,3 +429,19 @@ test("HTTP repository writes learning materials with the HR token", async () => 
     "http://api.test/api/v1/learning-materials/MAT%2F1",
   ]);
 });
+
+test("HTTP repository manages courses and completes lessons with role tokens", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1", hrApiToken: "hr-token", employeeApiToken: "employee-token",
+    fetchImpl: async (url, options) => { requests.push({ url: String(url), options }); return jsonResponse({ data: {}, meta: {} }); },
+  });
+  await repository.getLearningCourses();
+  await repository.getLearningLessons("COURSE-SAFETY");
+  await repository.updateLearningCourse("COURSE-SAFETY", { expectedVersion: 1 });
+  await repository.updateLearningLesson("LESSON-1", { expectedVersion: 1 });
+  await repository.getMyLearningProgress("EMP-TEST-002");
+  await repository.completeLearningLesson("EMP-TEST-002", { lessonId: "LESSON-1", expectedVersion: 1 });
+  assert.deepEqual(requests.map((item)=>item.options.headers.Authorization ?? ""), ["", "", "Bearer hr-token", "Bearer hr-token", "Bearer employee-token", "Bearer employee-token"]);
+  assert.deepEqual(requests.map((item)=>item.options.method), ["GET","GET","PATCH","PATCH","GET","POST"]);
+});

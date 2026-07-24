@@ -339,7 +339,26 @@ test("HR creates, edits and archives a learning material with audit", async () =
     reason: "Материал заменён новой редакцией", expectedVersion: 2,
   }, hr)).data;
   assert.equal(archived.archived, true);
-  assert.equal((await repository.getLearningMaterials()).data.total, 18);
-  assert.equal((await repository.getLearningMaterials({ includeArchived: true })).data.total, 19);
+  assert.equal((await repository.getLearningMaterials()).data.total, 14);
+  assert.equal((await repository.getLearningMaterials({ includeArchived: true })).data.total, 15);
   assert.equal((await repository.getAuditEvents({ entityType: "learning_material" }, hr)).data.total, 3);
+});
+
+test("HR orders lessons and employee completes an assigned lesson", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const lessons = (await repository.getLearningLessons()).data.items;
+  const lesson = lessons[0];
+  const updated = await repository.updateLearningLesson(lesson.id, {
+    title: lesson.title, position: 2, materialId: lesson.materialId, required: true,
+    reason: "Меняем порядок учебной программы", expectedVersion: lesson.version,
+  });
+  assert.equal(updated.data.version, 2);
+
+  const before = (await repository.getMyLearningProgress("EMP-TEST-002")).data;
+  const target = before.courses.flatMap((course) => course.lessons).find((item) => item.status !== "completed");
+  const completed = await repository.completeLearningLesson("EMP-TEST-002", {
+    lessonId: target.id, expectedVersion: before.version,
+  });
+  assert.equal(completed.data.progress.version, before.version + 1);
+  assert.equal(completed.data.progress.courses.flatMap((course) => course.lessons).find((item) => item.id === target.id).status, "completed");
 });
