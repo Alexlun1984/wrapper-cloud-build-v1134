@@ -249,3 +249,71 @@ test("мастер назначает практику, сотрудник от�
     expectedVersion: task.version,
   }), (error) => error.code === "version_conflict");
 });
+
+test("HR performs skill CRUD while seeded kits protect linked skills", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  assert.equal((await repository.getSkills()).data.total, 10);
+
+  const kits = (await repository.getSkillKits()).data;
+  assert.equal(kits.total, 5);
+  assert.equal(kits.items.find((item) => item.code === "K2.1").confirmationStatus, "requires_catalog_owner_review");
+
+  const created = (await repository.createSkill({
+    id: "SKILL-TEST-CUSTOM",
+    code: "TEST_CUSTOM",
+    title: "Тестовый навык",
+    description: "Синтетический навык для проверки CRUD.",
+    category: "quality",
+    level: "basic",
+    criteria: ["Результат соответствует тестовому критерию"],
+    evidenceTypes: ["photo", "practical_review"],
+    validityDays: 365,
+    position: 99,
+    reason: "Создание навыка для проверки каталога",
+  }, hr)).data;
+  assert.equal(created.version, 1);
+
+  const updated = (await repository.updateSkill(created.entityId, {
+    title: "Тестовый навык качества",
+    description: "Обновлённый синтетический навык для проверки CRUD.",
+    category: "quality",
+    level: "intermediate",
+    criteria: ["Результат соответствует тестовому критерию", "Дефекты отсутствуют"],
+    evidenceTypes: ["photo", "video", "practical_review"],
+    validityDays: 180,
+    position: 99,
+    status: "active",
+    reason: "Уточнение критериев тестового навыка",
+    expectedVersion: created.version,
+  }, hr)).data;
+  assert.equal(updated.version, 2);
+
+  const archived = (await repository.archiveSkill(created.entityId, {
+    reason: "Тестовый навык больше не используется",
+    expectedVersion: updated.version,
+  }, hr)).data;
+  assert.equal(archived.archived, true);
+  assert.equal((await repository.getSkills()).data.total, 10);
+  assert.equal((await repository.getSkills({ includeArchived: true })).data.total, 11);
+
+  await assert.rejects(repository.archiveSkill("SKILL-SURFACE-PREP", {
+    reason: "Проверка защиты связанного навыка",
+    expectedVersion: 1,
+  }, hr), (error) => error.code === "skill_in_use");
+  await assert.rejects(repository.createSkill({
+    id: "SKILL-FORBIDDEN",
+    code: "FORBIDDEN",
+    title: "Недоступный навык",
+    description: "",
+    category: "quality",
+    level: "basic",
+    criteria: ["Критерий"],
+    evidenceTypes: ["photo"],
+    validityDays: 0,
+    position: 100,
+    reason: "Проверка ролевого ограничения каталога",
+  }, master2), (error) => error.code === "forbidden");
+
+  const audit = await repository.getAuditEvents({ entityType: "skill" }, hr);
+  assert.equal(audit.data.total, 3);
+});

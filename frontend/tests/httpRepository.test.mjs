@@ -291,3 +291,51 @@ test("HTTP repository назначает практику мастером и о
   assert.equal(requests[1].options.body.get("expectedVersion"), "1");
   assert.equal(requests[1].options.body.getAll("photos").length, 1);
 });
+
+test("HTTP repository supports skill CRUD and seeded kit reads", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { operationId: "op-skill", status: "completed", entityId: "SKILL-X", version: 1 }, meta: {} });
+    },
+  });
+  const create = {
+    id: "SKILL-X", code: "X_SKILL", title: "Навык X", description: "",
+    category: "quality", level: "basic", criteria: ["Критерий"],
+    evidenceTypes: ["photo"], validityDays: 0, position: 20,
+    reason: "Согласованное добавление навыка",
+  };
+  const update = {
+    title: "Навык X+", description: "Уточнённое описание.",
+    category: "quality", level: "intermediate", criteria: ["Критерий"],
+    evidenceTypes: ["photo", "practical_review"], validityDays: 365, position: 20,
+    status: "active", reason: "Согласованное изменение навыка", expectedVersion: 1,
+  };
+  const archive = { reason: "Согласованное архивирование навыка", expectedVersion: 2 };
+
+  await repository.getSkills({ includeArchived: true });
+  await repository.getSkill("SKILL/X");
+  await repository.createSkill(create);
+  await repository.updateSkill("SKILL/X", update);
+  await repository.archiveSkill("SKILL/X", archive);
+  await repository.getSkillKits();
+  await repository.getSkillKit("KIT/K21");
+
+  assert.deepEqual(requests.map((item) => item.url), [
+    "http://api.test/api/v1/skills?includeArchived=true",
+    "http://api.test/api/v1/skills/SKILL%2FX",
+    "http://api.test/api/v1/skills",
+    "http://api.test/api/v1/skills/SKILL%2FX",
+    "http://api.test/api/v1/skills/SKILL%2FX",
+    "http://api.test/api/v1/skill-kits",
+    "http://api.test/api/v1/skill-kits/KIT%2FK21",
+  ]);
+  assert.deepEqual(requests.map((item) => item.options.method), [
+    "GET", "GET", "POST", "PATCH", "DELETE", "GET", "GET",
+  ]);
+  assert.equal(requests[2].options.headers.Authorization, "Bearer test-hr-token");
+  assert.equal(requests[4].options.headers.Authorization, "Bearer test-hr-token");
+});

@@ -5,7 +5,7 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
-/** HTTP adapter for API v0.9. Writes use role-specific temporary development Bearer tokens. */
+/** HTTP adapter for the current API contract. Writes use role-specific temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
   /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string }=} options */
   constructor(options = {}) {
@@ -109,6 +109,41 @@ export class HttpDevelopmentRepository {
   /** @param {string} id @param {{ reason: string, expectedVersion: number }} input */
   archiveStage(id, input) {
     return this.request(`/stages/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.hrApiToken });
+  }
+
+  /** @param {{ includeArchived?: boolean }=} filters */
+  getSkills(filters = {}) {
+    const suffix = filters.includeArchived ? "?includeArchived=true" : "";
+    return this.request(`/skills${suffix}`);
+  }
+
+  /** @param {string} id */
+  getSkill(id) {
+    return this.request(`/skills/${encodeURIComponent(id)}`);
+  }
+
+  /** @param {import("./contracts.js").SkillCreateInput} input */
+  createSkill(input) {
+    return this.request("/skills", { method: "POST", body: input, apiToken: this.hrApiToken });
+  }
+
+  /** @param {string} id @param {import("./contracts.js").SkillUpdateInput} input */
+  updateSkill(id, input) {
+    return this.request(`/skills/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
+  }
+
+  /** @param {string} id @param {{ reason: string, expectedVersion: number }} input */
+  archiveSkill(id, input) {
+    return this.request(`/skills/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.hrApiToken });
+  }
+
+  getSkillKits() {
+    return this.request("/skill-kits");
+  }
+
+  /** @param {string} id */
+  getSkillKit(id) {
+    return this.request(`/skill-kits/${encodeURIComponent(id)}`);
   }
 
   /** @param {import("./contracts.js").CreateEmployeeInput} input */

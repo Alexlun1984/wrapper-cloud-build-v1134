@@ -307,6 +307,54 @@ func TestDevelopmentStageCRUDPersistsAndProtectsUsage(t *testing.T) {
 	}
 }
 
+func TestSkillCRUDPersistsAndSeedsKits(t *testing.T) {
+	store := openSeededStore(t, filepath.Join(t.TempDir(), "skills.duckdb"))
+	defer store.Close()
+	skills, err := store.ListSkills(false)
+	if err != nil || len(skills) != 10 {
+		t.Fatalf("seed skills=%d err=%v", len(skills), err)
+	}
+	kits, err := store.ListSkillKits()
+	if err != nil || len(kits) != 5 {
+		t.Fatalf("seed kits=%d err=%v", len(kits), err)
+	}
+	now := time.Date(2026, 7, 24, 16, 0, 0, 0, time.UTC)
+	hr := fixture.ReviewActor{ID: "HR-01", Role: "hr", DisplayName: "HR-01"}
+	created, err := store.CreateSkill(fixture.SkillCreateInput{
+		ID: "SKILL-TEST", Code: "TEST_SKILL", Title: "Тестовый навык", Description: "Навык для проверки.",
+		Category: "quality", Level: "basic", Criteria: []string{"Критерий выполнен"},
+		EvidenceTypes: []string{"checklist"}, Position: 20, Reason: "Согласованное добавление навыка",
+	}, hr, now)
+	if err != nil {
+		t.Fatalf("create skill: %v", err)
+	}
+	updated, err := store.UpdateSkill(created.EntityID, fixture.SkillUpdateInput{
+		Title: "Тестовый навык качества", Description: "Навык для проверки CRUD.",
+		Category: "quality", Level: "intermediate", Criteria: []string{"Критерий выполнен", "Результат проверен"},
+		EvidenceTypes: []string{"checklist"}, Position: 20, Status: fixture.SkillCatalogActive,
+		Reason: "Уточнение критериев навыка", ExpectedVersion: created.Version,
+	}, hr, now.Add(time.Minute))
+	if err != nil {
+		t.Fatalf("update skill: %v", err)
+	}
+	archived, err := store.ArchiveSkill(created.EntityID, fixture.SkillArchiveInput{
+		Reason: "Навык заменён утверждённой версией", ExpectedVersion: updated.Version,
+	}, hr, now.Add(2*time.Minute))
+	if err != nil {
+		t.Fatalf("archive skill: %v", err)
+	}
+	if !archived.Archived || scalarCount(t, store, "SELECT COUNT(*) FROM audit_events WHERE entity_type = 'skill'") != 3 {
+		t.Fatalf("unexpected archived result: %+v", archived)
+	}
+	_, err = store.ArchiveSkill("SKILL-SURFACE-PREP", fixture.SkillArchiveInput{
+		Reason: "Попытка архивировать связанный навык", ExpectedVersion: 1,
+	}, hr, now.Add(3*time.Minute))
+	var domainError *fixture.PracticeError
+	if !errors.As(err, &domainError) || domainError.Code != "skill_in_use" {
+		t.Fatalf("used skill error=%v", err)
+	}
+}
+
 func openSeededStore(t *testing.T, databasePath string) *Store {
 	t.Helper()
 	store, err := Open(context.Background(), Options{DatabasePath: databasePath, TenantID: "TENANT-TEST"})

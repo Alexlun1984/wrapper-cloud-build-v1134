@@ -69,6 +69,10 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	if err := store.ensureDefaultSkillsAndKits(ctx); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	return store, nil
 }
 
@@ -101,6 +105,69 @@ func (store *Store) ensureDefaultStages(ctx context.Context) error {
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit default stage seed: %w", err)
+	}
+	return nil
+}
+
+func (store *Store) ensureDefaultSkillsAndKits(ctx context.Context) error {
+	var skillCount, kitCount int
+	if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM skill_catalog WHERE tenant_id = ?", store.tenantID).Scan(&skillCount); err != nil {
+		return fmt.Errorf("count skills: %w", err)
+	}
+	if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM skill_kits WHERE tenant_id = ?", store.tenantID).Scan(&kitCount); err != nil {
+		return fmt.Errorf("count skill kits: %w", err)
+	}
+	if skillCount > 0 && kitCount > 0 {
+		return nil
+	}
+	seed := fixture.NewSkillStore(nil, nil)
+	skills, _ := seed.ListSkills(true)
+	kits, _ := seed.ListSkillKits()
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin skill catalog seed: %w", err)
+	}
+	defer tx.Rollback()
+	if skillCount == 0 {
+		for _, skill := range skills {
+			payload, err := json.Marshal(skill)
+			if err != nil {
+				return fmt.Errorf("encode default skill: %w", err)
+			}
+			createdAt, _ := time.Parse(time.RFC3339Nano, skill.CreatedAt)
+			if _, err := tx.ExecContext(ctx, `
+				INSERT INTO skill_catalog(tenant_id, id, code, position, status, version, payload, created_at, updated_at)
+				VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?)`,
+				store.tenantID, skill.ID, skill.Code, skill.Position, skill.Status, skill.Version, string(payload), createdAt, createdAt); err != nil {
+				return fmt.Errorf("seed default skill: %w", err)
+			}
+		}
+	}
+	if kitCount == 0 {
+		for _, kit := range kits {
+			payload, err := json.Marshal(kit)
+			if err != nil {
+				return fmt.Errorf("encode default skill kit: %w", err)
+			}
+			createdAt, _ := time.Parse(time.RFC3339Nano, kit.CreatedAt)
+			if _, err := tx.ExecContext(ctx, `
+				INSERT INTO skill_kits(tenant_id, id, code, position, status, version, payload, created_at, updated_at)
+				VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?)`,
+				store.tenantID, kit.ID, kit.Code, kit.Position, kit.Status, kit.Version, string(payload), createdAt, createdAt); err != nil {
+				return fmt.Errorf("seed default skill kit: %w", err)
+			}
+			for position, skillID := range kit.SkillIDs {
+				if _, err := tx.ExecContext(ctx, `
+					INSERT INTO skill_kit_items(tenant_id, kit_id, skill_id, position, required)
+					VALUES (?, ?, ?, ?, TRUE)`,
+					store.tenantID, kit.ID, skillID, position+1); err != nil {
+					return fmt.Errorf("seed skill kit item: %w", err)
+				}
+			}
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit skill catalog seed: %w", err)
 	}
 	return nil
 }

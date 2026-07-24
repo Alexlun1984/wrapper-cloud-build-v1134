@@ -21,7 +21,7 @@ func main() {
 	var tasks handler.PracticalTaskRepository
 	var workflow handler.PracticeWorkflow
 	var employeeWorkflow handler.EmployeeWorkflow
-	var stages handler.StageService
+	var catalog handler.CatalogService
 	var closeStorage func() error
 
 	switch cfg.StorageMode {
@@ -39,7 +39,7 @@ func main() {
 				log.Fatalf("seed duckdb storage: %v", err)
 			}
 		}
-		employees, tasks, workflow, employeeWorkflow, stages = store, store, store, store, store
+		employees, tasks, workflow, employeeWorkflow, catalog = store, store, store, store, store
 		closeStorage = store.Close
 	case "fixture":
 		employeeFixtures, err := fixture.LoadEmployees(cfg.EmployeesFixturePath)
@@ -54,7 +54,7 @@ func main() {
 		fixtureWorkflow := fixture.NewPracticeWorkflow(taskFixtures, employeeFixtures)
 		workflow = fixtureWorkflow
 		employeeWorkflow = fixtureWorkflow
-		stages = fixture.NewStageStore(employeeFixtures, taskFixtures)
+		catalog = fixture.NewCatalogStore(employeeFixtures, taskFixtures)
 		closeStorage = func() error { return nil }
 	default:
 		log.Fatalf("unsupported storage mode %q", cfg.StorageMode)
@@ -65,7 +65,7 @@ func main() {
 		}
 	}()
 
-	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, stages)
+	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog)
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)
 	}

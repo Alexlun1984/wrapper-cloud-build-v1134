@@ -14,7 +14,7 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, stageServices ...handler.StageService) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalogServices ...handler.CatalogService) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
@@ -32,12 +32,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		}),
 	}
 	authenticator := employeeStatusAuthenticator{next: baseAuthenticator, employees: employees}
-	var stages handler.StageService
-	if len(stageServices) > 0 {
-		stages = stageServices[0]
+	var catalog handler.CatalogService
+	if len(catalogServices) > 0 {
+		catalog = catalogServices[0]
 	} else if employeeFixtures, ok := employees.(*fixture.EmployeeStore); ok {
 		if taskFixtures, ok := tasks.(*fixture.PracticalTaskStore); ok {
-			stages = fixture.NewStageStore(employeeFixtures, taskFixtures)
+			catalog = fixture.NewCatalogStore(employeeFixtures, taskFixtures)
 		}
 	}
 	mux.Handle("/health", withCORS(cfg.AllowedOrigin, &handler.HealthHandler{
@@ -130,14 +130,28 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
-	if stages != nil {
+	if catalog != nil {
 		mux.Handle("/api/v1/stages", withCORS(cfg.AllowedOrigin, &handler.StagesHandler{
-			Store: stages, Workflow: stages, Authenticator: authenticator,
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 		mux.Handle("/api/v1/stages/{id}", withCORS(cfg.AllowedOrigin, &handler.StageHandler{
-			Store: stages, Workflow: stages, Authenticator: authenticator,
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/skills", withCORS(cfg.AllowedOrigin, &handler.SkillsHandler{
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/skills/{id}", withCORS(cfg.AllowedOrigin, &handler.SkillHandler{
+			Store: catalog, Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/skill-kits", withCORS(cfg.AllowedOrigin, &handler.SkillKitsHandler{
+			Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/skill-kits/{id}", withCORS(cfg.AllowedOrigin, &handler.SkillKitHandler{
+			Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}
 

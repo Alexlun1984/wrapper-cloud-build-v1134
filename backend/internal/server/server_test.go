@@ -198,3 +198,40 @@ func TestServerRegistersEmployeeOnboardingRoutes(t *testing.T) {
 		t.Fatalf("assignment status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
 }
+
+func TestServerRegistersSkillCatalogRoutes(t *testing.T) {
+	employees := fixture.NewEmptyEmployeeStore()
+	tasks, err := fixture.NewPracticalTaskStore([]byte(`[
+	  {"id":"PT-SEED","employee":{"id":"EMP-SEED"},"attemptNumber":1,"status":"closed","version":1}
+	]`))
+	if err != nil {
+		t.Fatalf("new task store: %v", err)
+	}
+	cfg := config.Config{
+		Port: 8080, ContractVersion: "contract-v11", AllowedOrigin: "http://localhost:3000",
+		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
+		UploadDirectory: t.TempDir(),
+	}
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees)
+	if err != nil {
+		t.Fatalf("new server: %v", err)
+	}
+
+	for _, path := range []string{"/api/v1/skills", "/api/v1/skill-kits"} {
+		recorder := httptest.NewRecorder()
+		srv.Handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
+		if recorder.Code != http.StatusOK {
+			t.Fatalf("status = %d for %s, body = %s", recorder.Code, path, recorder.Body.String())
+		}
+	}
+
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/skills", bytes.NewBufferString(
+		`{"id":"SKILL-SERVER-TEST","code":"SERVER_TEST","title":"Проверочный навык","description":"","category":"quality","level":"basic","criteria":["Критерий"],"evidenceTypes":["checklist"],"validityDays":0,"position":99,"reason":"Проверка маршрута каталога"}`,
+	))
+	request.Header.Set("Authorization", "Bearer test-hr-token")
+	recorder := httptest.NewRecorder()
+	srv.Handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("creation status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+}

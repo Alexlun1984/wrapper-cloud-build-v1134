@@ -31,8 +31,8 @@ func main() {
 	}
 
 	workflow := fixture.NewPracticeWorkflow(tasks, employees)
-	stages := fixture.NewStageStore(employees, tasks)
-	srv, err := server.New(cfg, employees, tasks, workflow, workflow, stages)
+	catalog := fixture.NewCatalogStore(employees, tasks)
+	srv, err := server.New(cfg, employees, tasks, workflow, workflow, catalog)
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)
 	}

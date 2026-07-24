@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Integration contract for the frontend screens and persistent employee onboarding,
-    manual practice assignment, local photo submission, attestation and coefficient writes. Each mutation and its immutable
+    versioned stage and skill catalogs, seeded qualification kits, manual practice assignment,
+    local photo submission, attestation and coefficient writes. Each mutation and its immutable
     audit event are committed in one DuckDB transaction. Mutations require a
     role-specific development Bearer token whose actor is resolved by the backend.
     The static token mode must be replaced by a trusted identity provider before
@@ -187,6 +188,123 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /skills:
+    get:
+      operationId: listSkills
+      summary: List the ordered skill catalog
+      parameters:
+        - name: includeArchived
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Skill catalog
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillListEnvelope" }
+    post:
+      operationId: createSkill
+      summary: Create a versioned skill as HR
+      security:
+        - devBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SkillCreateInput" }
+      responses:
+        "201":
+          description: Skill created with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /skills/{skillId}:
+    get:
+      operationId: getSkill
+      summary: Get one skill
+      parameters:
+        - $ref: "#/components/parameters/SkillId"
+      responses:
+        "200":
+          description: Skill
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateSkill
+      summary: Update a versioned skill as HR
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/SkillId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SkillUpdateInput" }
+      responses:
+        "200":
+          description: Skill updated with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+    delete:
+      operationId: archiveSkill
+      summary: Safely archive an unused skill as HR
+      description: A skill linked to an active kit or employee card cannot be archived.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/SkillId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SkillArchiveInput" }
+      responses:
+        "200":
+          description: Skill archived with audit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillOperationEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /skill-kits:
+    get:
+      operationId: listSkillKits
+      summary: List seeded qualification kits
+      responses:
+        "200":
+          description: Seeded qualification kits and their skill links
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillKitListEnvelope" }
+  /skill-kits/{kitId}:
+    get:
+      operationId: getSkillKit
+      summary: Get one seeded qualification kit
+      parameters:
+        - $ref: "#/components/parameters/SkillKitId"
+      responses:
+        "200":
+          description: Qualification kit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillKitEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /employees/{employeeId}/current-stage:
     get:
       operationId: getCurrentStage
@@ -498,6 +616,16 @@ components:
       in: path
       required: true
       schema: { type: string }
+    SkillId:
+      name: skillId
+      in: path
+      required: true
+      schema: { type: string }
+    SkillKitId:
+      name: kitId
+      in: path
+      required: true
+      schema: { type: string }
     TaskId:
       name: taskId
       in: path
@@ -791,6 +919,139 @@ components:
         entityId: { type: string }
         version: { type: integer, minimum: 1 }
         archived: { type: boolean }
+    Skill:
+      type: object
+      required: [id, code, title, description, category, level, criteria, evidenceTypes, validityDays, position, status, version, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        code: { type: string }
+        title: { type: string }
+        description: { type: string }
+        category:
+          type: string
+          enum: [safety, preparation, application, finishing, quality, soft, leadership]
+        level:
+          type: string
+          enum: [basic, intermediate, advanced, expert]
+        criteria:
+          type: array
+          minItems: 1
+          items: { type: string }
+        evidenceTypes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [photo, video, checklist, practical_review, attestation]
+        validityDays:
+          type: integer
+          minimum: 0
+          maximum: 3650
+          description: Zero means the skill has no expiry period.
+        position: { type: integer, minimum: 1, maximum: 1000 }
+        status: { type: string, enum: [active, inactive, archived] }
+        version: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    SkillKit:
+      type: object
+      required: [id, code, title, description, position, skillIds, confirmationStatus, sourceRef, status, version, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        code: { type: string, pattern: "^K[0-9]+(?:\\.[0-9]+)?$" }
+        title: { type: string }
+        description: { type: string }
+        position: { type: integer, minimum: 1 }
+        skillIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { type: string }
+        confirmationStatus:
+          type: string
+          enum: [confirmed_in_qualification_source, confirmed_in_learning_source, requires_catalog_owner_review]
+        sourceRef: { type: string }
+        status: { type: string, enum: [active, inactive, archived] }
+        version: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    SkillCreateInput:
+      type: object
+      required: [id, code, title, description, category, level, criteria, evidenceTypes, validityDays, position, reason]
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: "^[A-Z0-9][A-Z0-9_-]{2,63}$" }
+        code: { type: string, minLength: 1, maxLength: 64 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        category:
+          type: string
+          enum: [safety, preparation, application, finishing, quality, soft, leadership]
+        level:
+          type: string
+          enum: [basic, intermediate, advanced, expert]
+        criteria:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { type: string, minLength: 1, maxLength: 300 }
+        evidenceTypes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [photo, video, checklist, practical_review, attestation]
+        validityDays: { type: integer, minimum: 0, maximum: 3650 }
+        position: { type: integer, minimum: 1, maximum: 1000 }
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+    SkillUpdateInput:
+      type: object
+      required: [title, description, category, level, criteria, evidenceTypes, validityDays, position, status, reason, expectedVersion]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        category:
+          type: string
+          enum: [safety, preparation, application, finishing, quality, soft, leadership]
+        level:
+          type: string
+          enum: [basic, intermediate, advanced, expert]
+        criteria:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { type: string, minLength: 1, maxLength: 300 }
+        evidenceTypes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [photo, video, checklist, practical_review, attestation]
+        validityDays: { type: integer, minimum: 0, maximum: 3650 }
+        position: { type: integer, minimum: 1, maximum: 1000 }
+        status: { type: string, enum: [active, inactive] }
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+    SkillArchiveInput:
+      type: object
+      required: [reason, expectedVersion]
+      additionalProperties: false
+      properties:
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+    SkillOperation:
+      type: object
+      required: [operationId, status, entityId, version]
+      properties:
+        operationId: { type: string }
+        status: { type: string, enum: [completed] }
+        entityId: { type: string }
+        version: { type: integer, minimum: 1 }
+        archived: { type: boolean }
     AssignDevelopmentPlanInput:
       type: object
       required: [planId, planTitle, stageTitle, plannedEndDate, position, total, expectedVersion]
@@ -971,6 +1232,50 @@ components:
       required: [data, meta]
       properties:
         data: { $ref: "#/components/schemas/StageOperation" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    SkillListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, total]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Skill" }
+            total: { type: integer, minimum: 0 }
+        meta: { $ref: "#/components/schemas/Meta" }
+    SkillEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/Skill" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    SkillOperationEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/SkillOperation" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    SkillKitListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, total]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/SkillKit" }
+            total: { type: integer, minimum: 0 }
+        meta: { $ref: "#/components/schemas/Meta" }
+    SkillKitEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/SkillKit" }
         meta: { $ref: "#/components/schemas/Meta" }
     ErrorEnvelope:
       type: object

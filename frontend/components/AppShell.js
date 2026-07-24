@@ -28,6 +28,7 @@ const navigationByRole = Object.freeze({
   [DemoRole.HR]: [
     { href: "/hr", label: "Сотрудники", icon: "users", exact: true },
     { href: "/hr/stages", label: "Этапы", icon: "stage" },
+    { href: "/hr/skills", label: "Навыки и комплекты", icon: "spark" },
     { href: "/risk", label: "Зона риска", icon: "alert" },
     { href: "/audit", label: "Журнал действий", icon: "history" },
     { href: "/learning", label: "База обучения", icon: "book" },

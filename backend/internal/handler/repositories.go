@@ -54,3 +54,30 @@ type StageService interface {
 	StageRepository
 	StageWorkflow
 }
+
+type SkillRepository interface {
+	ListSkills(includeArchived bool) ([]fixture.Skill, error)
+	GetSkill(id string) (fixture.Skill, bool, error)
+}
+
+type SkillWorkflow interface {
+	CreateSkill(input fixture.SkillCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.SkillOperationResult, error)
+	UpdateSkill(id string, input fixture.SkillUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.SkillOperationResult, error)
+	ArchiveSkill(id string, input fixture.SkillArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.SkillOperationResult, error)
+}
+
+type SkillKitRepository interface {
+	ListSkillKits() ([]fixture.SkillKit, error)
+	GetSkillKit(id string) (fixture.SkillKit, bool, error)
+}
+
+type SkillService interface {
+	SkillRepository
+	SkillWorkflow
+	SkillKitRepository
+}
+
+type CatalogService interface {
+	StageService
+	SkillService
+}

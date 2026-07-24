@@ -128,6 +128,44 @@ function validateStageFields(input) {
   }
 }
 
+const allowedSkillCategories = new Set(["safety", "preparation", "application", "finishing", "quality", "soft", "leadership"]);
+const allowedSkillLevels = new Set(["basic", "intermediate", "advanced", "expert"]);
+const allowedSkillEvidence = new Set(["photo", "video", "checklist", "practical_review", "attestation"]);
+
+function normalizeSkillList(items) {
+  const unique = new Map();
+  for (const item of items) {
+    const normalized = item.trim();
+    if (normalized && !unique.has(normalized.toLowerCase())) unique.set(normalized.toLowerCase(), normalized);
+  }
+  return [...unique.values()];
+}
+
+function validateSkillFields(input) {
+  if (!input.title.trim() || input.title.trim().length > 200 || input.description.trim().length > 2000) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте название и описание навыка.", 422);
+  }
+  if (!allowedSkillCategories.has(input.category) || !allowedSkillLevels.has(input.level)) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте категорию и уровень навыка.", 422);
+  }
+  if (!Number.isInteger(input.position) || input.position < 1 || input.position > 1000
+    || !Number.isInteger(input.validityDays) || input.validityDays < 0 || input.validityDays > 3650) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте позицию и срок действия навыка.", 422);
+  }
+  const criteria = normalizeSkillList(input.criteria);
+  const evidenceTypes = normalizeSkillList(input.evidenceTypes);
+  if (criteria.length < 1 || criteria.length > 20 || criteria.some((item) => item.length > 300)) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Укажите от 1 до 20 корректных критериев навыка.", 422);
+  }
+  if (evidenceTypes.length < 1 || evidenceTypes.length > 5 || evidenceTypes.some((item) => !allowedSkillEvidence.has(item))) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте допустимые типы доказательств.", 422);
+  }
+  if (input.reason.trim().length < 10 || input.reason.trim().length > 1000) {
+    throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+  }
+  return { criteria, evidenceTypes };
+}
+
 export class MockDevelopmentRepository {
   /** @param {{ latencyMs?: number }=} options */
   constructor(options = {}) {
@@ -300,6 +338,138 @@ export class MockDevelopmentRepository {
       metadata: { reason: input.reason.trim(), before, after: clone(stage) },
     });
     return envelope({ operationId, status: "completed", entityId: id, version: stage.version, archived: true });
+  }
+
+  /** @param {{ includeArchived?: boolean }=} filters */
+  async getSkills(filters = {}) {
+    await this.pause();
+    const items = this.state.skills
+      .filter((skill) => filters.includeArchived || skill.status !== "archived")
+      .sort((left, right) => left.position - right.position || left.id.localeCompare(right.id));
+    return envelope({ items, total: items.length });
+  }
+
+  /** @param {string} id */
+  async getSkill(id) {
+    await this.pause();
+    const skill = this.state.skills.find((item) => item.id === id);
+    if (!skill) throw new RepositoryError(ErrorCode.NOT_FOUND, "Навык не найден.", 404, { id });
+    return envelope(skill);
+  }
+
+  /**
+   * @param {import("./contracts.js").SkillCreateInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async createSkill(input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Создавать навыки может только HR.");
+    const id = input.id.trim().toUpperCase();
+    const code = input.code.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,63}$/.test(id) || !code) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте ID и код навыка.", 422);
+    }
+    if (this.state.skills.some((skill) => skill.id === id || skill.code.toLowerCase() === code.toLowerCase())) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Навык с таким ID или кодом уже существует.", 409);
+    }
+    const { criteria, evidenceTypes } = validateSkillFields(input);
+    const timestamp = now();
+    const skill = {
+      id, code, title: input.title.trim(), description: input.description.trim(),
+      category: input.category, level: input.level, criteria, evidenceTypes,
+      validityDays: input.validityDays, position: input.position, status: "active",
+      version: 1, createdAt: timestamp, updatedAt: timestamp,
+    };
+    this.state.skills.push(skill);
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-skill`, operationId, entityType: "skill",
+      entityId: id, action: "skill_created", actor: clone(actor), occurredAt: timestamp,
+      metadata: { reason: input.reason.trim(), after: clone(skill) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: 1 });
+  }
+
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").SkillUpdateInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async updateSkill(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Редактировать навыки может только HR.");
+    const skill = this.state.skills.find((item) => item.id === id);
+    if (!skill) throw new RepositoryError(ErrorCode.NOT_FOUND, "Навык не найден.", 404, { id });
+    assertVersion(skill, input.expectedVersion);
+    if (skill.status === "archived") throw new RepositoryError(ErrorCode.CONFLICT, "Архивный навык нельзя редактировать.", 409);
+    if (!["active", "inactive"].includes(input.status)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Статус навыка должен быть active или inactive.", 422);
+    }
+    const { criteria, evidenceTypes } = validateSkillFields(input);
+    const before = clone(skill);
+    Object.assign(skill, {
+      title: input.title.trim(), description: input.description.trim(),
+      category: input.category, level: input.level, criteria, evidenceTypes,
+      validityDays: input.validityDays, position: input.position, status: input.status, updatedAt: now(),
+    });
+    if (["title", "description", "category", "level", "criteria", "evidenceTypes", "validityDays", "position", "status"]
+      .every((field) => JSON.stringify(before[field]) === JSON.stringify(skill[field]))) {
+      Object.assign(skill, before);
+      throw new RepositoryError(ErrorCode.VALIDATION, "В навыке нет изменений для сохранения.", 422);
+    }
+    skill.version += 1;
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-skill`, operationId, entityType: "skill",
+      entityId: id, action: "skill_updated", actor: clone(actor), occurredAt: skill.updatedAt,
+      metadata: { reason: input.reason.trim(), before, after: clone(skill) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: skill.version });
+  }
+
+  /**
+   * @param {string} id
+   * @param {{ reason: string, expectedVersion: number }} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async archiveSkill(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Архивировать навыки может только HR.");
+    const skill = this.state.skills.find((item) => item.id === id);
+    if (!skill) throw new RepositoryError(ErrorCode.NOT_FOUND, "Навык не найден.", 404, { id });
+    assertVersion(skill, input.expectedVersion);
+    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание архивирования не короче 10 символов.", 422);
+    const usedByKit = this.state.skillKits.some((kit) => kit.status !== "archived" && kit.skillIds.includes(id));
+    const usedByEmployee = this.state.employees.some((employee) => employee.skills?.some((item) => item.id === id));
+    if (usedByKit || usedByEmployee) {
+      throw new RepositoryError("skill_in_use", "Навык связан с комплектом или карточкой сотрудника и не может быть архивирован.", 409);
+    }
+    if (skill.status === "archived") throw new RepositoryError(ErrorCode.CONFLICT, "Навык уже находится в архиве.", 409);
+    const before = clone(skill);
+    skill.status = "archived";
+    skill.version += 1;
+    skill.updatedAt = now();
+    const operationId = nextOperationId();
+    this.state.employeeAuditEvents.push({
+      eventId: `${operationId}-skill`, operationId, entityType: "skill",
+      entityId: id, action: "skill_archived", actor: clone(actor), occurredAt: skill.updatedAt,
+      metadata: { reason: input.reason.trim(), before, after: clone(skill) },
+    });
+    return envelope({ operationId, status: "completed", entityId: id, version: skill.version, archived: true });
+  }
+
+  async getSkillKits() {
+    await this.pause();
+    const items = [...this.state.skillKits].sort((left, right) => left.position - right.position || left.id.localeCompare(right.id));
+    return envelope({ items, total: items.length });
+  }
+
+  /** @param {string} id */
+  async getSkillKit(id) {
+    await this.pause();
+    const kit = this.state.skillKits.find((item) => item.id === id);
+    if (!kit) throw new RepositoryError(ErrorCode.NOT_FOUND, "Комплект навыков не найден.", 404, { id });
+    return envelope(kit);
   }
 
   /**

@@ -1,6 +1,6 @@
 # Черновой API-контракт frontend ↔ backend
 
-Версия DTO: `development-draft-2026-07-24-v10`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
+Версия DTO: `development-draft-2026-07-24-v11`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
 
 ## Методы repository и реализованные endpoints
 
@@ -14,6 +14,11 @@
 | `createStage(input)` | `POST /api/v1/stages` | HR создаёт этап; реализовано |
 | `updateStage(id, input)` | `PATCH /api/v1/stages/{id}` | HR редактирует этап; реализовано |
 | `archiveStage(id, input)` | `DELETE /api/v1/stages/{id}` | HR архивирует неиспользуемый этап; реализовано |
+| `getSkills()` / `getSkill(id)` | `GET /api/v1/skills[/{id}]` | Версионируемый справочник навыков; реализовано |
+| `createSkill(input)` | `POST /api/v1/skills` | HR создаёт навык; реализовано |
+| `updateSkill(id, input)` | `PATCH /api/v1/skills/{id}` | HR редактирует навык; реализовано |
+| `archiveSkill(id, input)` | `DELETE /api/v1/skills/{id}` | HR архивирует навык, не связанный с комплектом или сотрудником; реализовано |
+| `getSkillKits()` / `getSkillKit(id)` | `GET /api/v1/skill-kits[/{id}]` | Seed-комплекты К2.1, К3.1, К4, К6 и К6.1; реализовано |
 | `createEmployee(input)` | `POST /api/v1/employees` | HR создаёт полную карточку сотрудника |
 | `assignDevelopmentPlan(id, input)` | `POST /api/v1/employees/{id}/development-plan-assignments` | HR назначает программу и текущий этап |
 | `getAssessmentHistory(id)` | `GET /api/v1/employees/{id}/assessment-history` | История оценок; реализовано |
@@ -30,7 +35,7 @@
 {
   "data": {},
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v10",
+    "contractVersion": "development-draft-2026-07-24-v11",
     "requestId": "mock-request-0001",
     "generatedAt": "2026-07-22T09:00:00.000Z",
     "source": "mock"
@@ -53,7 +58,7 @@
     }
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v10",
+    "contractVersion": "development-draft-2026-07-24-v11",
     "requestId": "local-0001",
     "generatedAt": "2026-07-22T09:00:00Z",
     "source": "fixture"
@@ -71,6 +76,8 @@
 - аттестация: `not_ready`, `ready`, `scheduled`, `passed`, `failed`;
 - риск: `no_risk`, `attention_required`, `at_risk`;
 - операция UI: `idle`, `loading`, `success`, `empty`, `pending`, `completed`, `failed`, `conflict`.
+- навык: `active`, `inactive`, `archived`;
+- подтверждение состава комплекта: `confirmed_in_qualification_source`, `confirmed_in_learning_source`, `requires_catalog_owner_review`.
 
 Коды передаются на английском, русские подписи строятся на frontend. Даты передаются в ISO 8601, коэффициенты — числами.
 
@@ -123,7 +130,7 @@
     "effectiveDecision": "accepted_with_comments"
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-24-v10",
+    "contractVersion": "development-draft-2026-07-24-v11",
     "requestId": "mock-request-0005",
     "generatedAt": "2026-07-22T09:05:00.000Z",
     "source": "mock"
@@ -140,6 +147,7 @@
 | `404` | `not_found` | Сотрудник или задание не найдено |
 | `409` | `version_conflict` | Устарела версия карточки |
 | `409` | `already_exists` | Сотрудник с таким ID уже существует |
+| `409` | `skill_in_use` | Навык связан с активным комплектом или карточкой сотрудника |
 | `422` | `validation_error` | Нарушены критерии, диапазон оценки или правило комментария |
 
 Устаревший endpoint отмены финального результата оставлен в backend только для явного ответа `403 forbidden` старому клиенту и не входит в актуальный OpenAPI-контракт. Аттестация и изменение коэффициента создают отдельные записи аудита, а не перезаписывают историю.

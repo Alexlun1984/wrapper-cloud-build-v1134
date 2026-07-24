@@ -18,6 +18,9 @@ const actionLabels = Object.freeze({
   stage_created: "Этап создан",
   stage_updated: "Этап изменён",
   stage_archived: "Этап архивирован",
+  skill_created: "Навык создан",
+  skill_updated: "Навык изменён",
+  skill_archived: "Навык архивирован",
 });
 
 function metadataLabel(metadata) {
@@ -29,6 +32,14 @@ function metadataLabel(metadata) {
   if (metadata.reassignedOpenTaskCount !== undefined) parts.push(`переназначено заданий: ${metadata.reassignedOpenTaskCount}`);
   if (metadata.reason) parts.push(`основание: ${metadata.reason}`);
   return parts.join(" · ") || "Дополнительные поля отсутствуют";
+}
+
+function entityHref(event) {
+  if (event.entityType === "practical_task") return `/practice/${event.entityId}`;
+  if (event.entityType === "employee") return `/hr/${event.entityId}`;
+  if (event.entityType === "development_stage") return "/hr/stages";
+  if (event.entityType === "skill") return "/hr/skills";
+  return "#";
 }
 
 export function AuditListClient({ initialEvents }) {
@@ -79,7 +90,7 @@ export function AuditListClient({ initialEvents }) {
               <tr key={event.eventId}>
                 <td><strong>{formatDateTime(event.occurredAt)}</strong><span>{event.eventId}</span></td>
                 <td><strong>{actionLabels[event.action] ?? event.action}</strong><span>{event.operationId}</span></td>
-                <td><Link href={event.entityType === "practical_task" ? `/practice/${event.entityId}` : "#"}>{event.entityId}</Link><span>{event.entityType}</span></td>
+                <td><Link href={entityHref(event)}>{event.entityId}</Link><span>{event.entityType}</span></td>
                 <td><strong>{event.actor.displayName || event.actor.id || "Система"}</strong><span>{event.actor.role || "system"}</span></td>
                 <td><span>{metadataLabel(event.metadata)}</span></td>
               </tr>

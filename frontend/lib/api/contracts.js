@@ -5,7 +5,7 @@
  * описывают форму данных, которую позднее должен вернуть backend.
  */
 
-export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v10";
+export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v11";
 
 /** @typedef {"employee" | "hr" | "master" | "mentor" | "manager" | "admin"} UserRole */
 /** @typedef {"not_started" | "in_progress" | "blocked" | "overdue" | "ready_for_review" | "completed"} StageStatus */
@@ -18,6 +18,9 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v10";
 /** @typedef {"self_study" | "master_class" | "continuous_pair" | "audit" | "peer_to_peer"} LearningFormat */
 /** @typedef {"new" | "probation" | "active" | "suspended" | "dismissed"} EmployeeStatus */
 /** @typedef {"active" | "inactive" | "archived"} DevelopmentStageCatalogStatus */
+/** @typedef {"safety" | "preparation" | "application" | "finishing" | "quality" | "soft" | "leadership"} SkillCategory */
+/** @typedef {"basic" | "intermediate" | "advanced" | "expert"} SkillLevel */
+/** @typedef {"photo" | "video" | "checklist" | "practical_review" | "attestation"} SkillEvidenceType */
 
 /**
  * @typedef ApiMeta
@@ -84,6 +87,70 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v10";
  * @property {number} version
  * @property {string} createdAt
  * @property {string} updatedAt
+ */
+
+/**
+ * @typedef Skill
+ * @property {string} id
+ * @property {string} code
+ * @property {string} title
+ * @property {string} description
+ * @property {SkillCategory} category
+ * @property {SkillLevel} level
+ * @property {string[]} criteria
+ * @property {SkillEvidenceType[]} evidenceTypes
+ * @property {number} validityDays
+ * @property {number} position
+ * @property {DevelopmentStageCatalogStatus} status
+ * @property {number} version
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+
+/**
+ * @typedef SkillKit
+ * @property {string} id
+ * @property {string} code
+ * @property {string} title
+ * @property {string} description
+ * @property {number} position
+ * @property {string[]} skillIds
+ * @property {"confirmed_in_qualification_source" | "confirmed_in_learning_source" | "requires_catalog_owner_review"} confirmationStatus
+ * @property {string} sourceRef
+ * @property {"active"} status
+ * @property {number} version
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+
+/**
+ * @typedef SkillCreateInput
+ * @property {string} id
+ * @property {string} code
+ * @property {string} title
+ * @property {string} description
+ * @property {SkillCategory} category
+ * @property {SkillLevel} level
+ * @property {string[]} criteria
+ * @property {SkillEvidenceType[]} evidenceTypes
+ * @property {number} validityDays
+ * @property {number} position
+ * @property {string} reason
+ */
+
+/**
+ * @typedef SkillUpdateInput
+ * @property {string} title
+ * @property {string} description
+ * @property {SkillCategory} category
+ * @property {SkillLevel} level
+ * @property {string[]} criteria
+ * @property {SkillEvidenceType[]} evidenceTypes
+ * @property {number} validityDays
+ * @property {number} position
+ * @property {"active" | "inactive"} status
+ * @property {string} reason
+ * @property {number} expectedVersion
  */
 
 /**
