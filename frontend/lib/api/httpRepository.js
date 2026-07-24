@@ -5,7 +5,7 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
-/** HTTP adapter for API v0.8. Writes use role-specific temporary development Bearer tokens. */
+/** HTTP adapter for API v0.9. Writes use role-specific temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
   /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string }=} options */
   constructor(options = {}) {
@@ -131,6 +131,34 @@ export class HttpDevelopmentRepository {
   /** @param {string} id */
   getPracticalTask(id) {
     return this.request(`/practical-tasks/${encodeURIComponent(id)}`);
+  }
+
+  /** @param {import("./contracts.js").PracticalTaskListFilters=} filters */
+  getPracticalTasks(filters = {}) {
+    const query = new URLSearchParams();
+    if (filters.query?.trim()) query.set("query", filters.query.trim());
+    if (filters.status && filters.status !== "all") query.set("status", filters.status);
+    if (filters.employeeId) query.set("employeeId", filters.employeeId);
+    if (filters.reviewerId) query.set("reviewerId", filters.reviewerId);
+    const suffix = query.size ? `?${query.toString()}` : "";
+    const apiToken = filters.reviewerId
+      ? this.apiToken
+      : filters.employeeId
+        ? this.employeeApiToken
+        : this.hrApiToken;
+    return this.request(`/practical-tasks${suffix}`, { apiToken });
+  }
+
+  /** @param {import("./contracts.js").AuditEventListFilters=} filters */
+  getAuditEvents(filters = {}) {
+    const query = new URLSearchParams();
+    if (filters.query?.trim()) query.set("query", filters.query.trim());
+    if (filters.action) query.set("action", filters.action);
+    if (filters.entityType) query.set("entityType", filters.entityType);
+    if (filters.actorId) query.set("actorId", filters.actorId);
+    if (filters.limit) query.set("limit", String(filters.limit));
+    const suffix = query.size ? `?${query.toString()}` : "";
+    return this.request(`/audit-events${suffix}`, { apiToken: this.hrApiToken });
   }
 
   /**

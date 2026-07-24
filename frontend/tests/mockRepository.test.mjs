@@ -32,6 +32,31 @@ test("практику оценивает только назначенный п
   assert.equal(accepted.effectiveDecision, "accepted");
 });
 
+test("журнал практики фильтруется отдельно по сотруднику и проверяющему", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const employeeJournal = (await repository.getPracticalTasks({ employeeId: "EMP-TEST-002" })).data;
+  assert.equal(employeeJournal.total, 2);
+  assert.equal(employeeJournal.items[0].employee.id, "EMP-TEST-002");
+  assert.equal(employeeJournal.summary.open, 1);
+  assert.equal(employeeJournal.summary.closed, 1);
+
+  const masterQueue = (await repository.getPracticalTasks({
+    reviewerId: "MASTER-02", status: "awaiting_review",
+  })).data;
+  assert.equal(masterQueue.total, 1);
+  assert.equal(masterQueue.items[0].id, "PT-2026-019");
+  assert.equal(masterQueue.summary.total, 2);
+});
+
+test("журнал действий доступен HR и сохраняет контекст события", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const response = await repository.getAuditEvents({ action: "review_created" }, hr);
+  assert.equal(response.data.total, 1);
+  assert.equal(response.data.items[0].entityId, "PT-2026-001");
+  assert.equal(response.data.items[0].metadata.score, 9);
+  await assert.rejects(repository.getAuditEvents({}, master2), (error) => error.code === "forbidden");
+});
+
 test("решения с замечаниями требуют непустой комментарий и не создают новую попытку", async () => {
   const repository = new MockDevelopmentRepository({ latencyMs: 0 });
   const task = (await repository.getPracticalTask("PT-2026-019")).data;

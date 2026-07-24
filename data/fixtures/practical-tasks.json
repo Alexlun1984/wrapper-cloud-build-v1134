@@ -1,5 +1,126 @@
 [
   {
+    "id": "PT-2026-001",
+    "rootTaskId": "PT-2026-001",
+    "employee": {
+      "id": "EMP-TEST-002",
+      "displayName": "Сотрудник-02"
+    },
+    "kitCode": "K2.1",
+    "title": "Базовая подготовка поверхности",
+    "attemptNumber": 1,
+    "status": "closed",
+    "statusLabel": "Закрыто",
+    "assignedAt": "2026-07-14",
+    "dueAt": "2026-07-16T18:00:00+03:00",
+    "criteriaVersion": "K2.1-v1",
+    "evidence": [
+      {
+        "id": "PT-2026-001-EVIDENCE-1",
+        "type": "image",
+        "label": "Подготовленная поверхность",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "id": "PT-2026-001-EVIDENCE-2",
+        "type": "image",
+        "label": "Контроль чистоты",
+        "mimeType": "image/jpeg"
+      }
+    ],
+    "criteria": [
+      {
+        "id": "safe",
+        "label": "Рабочее место подготовлено безопасно",
+        "required": true,
+        "passed": true
+      },
+      {
+        "id": "surface",
+        "label": "Поверхность очищена и обезжирена",
+        "required": true,
+        "passed": true
+      },
+      {
+        "id": "control",
+        "label": "Выполнен визуальный контроль",
+        "required": true,
+        "passed": true
+      }
+    ],
+    "draftComment": "Подготовка выполнена по карте операции.",
+    "assignedReviewer": {
+      "id": "MASTER-01",
+      "role": "master",
+      "displayName": "Мастер-01"
+    },
+    "assessments": [
+      {
+        "id": "PT-2026-001-ASSESSMENT-1",
+        "reviewerId": "MASTER-01",
+        "reviewerRole": "master",
+        "reviewerName": "Мастер-01",
+        "decision": "accepted",
+        "score": 9,
+        "comment": "",
+        "criteria": [
+          {
+            "id": "safe",
+            "passed": true
+          },
+          {
+            "id": "surface",
+            "passed": true
+          },
+          {
+            "id": "control",
+            "passed": true
+          }
+        ],
+        "updatedAt": "2026-07-16T17:30:00+03:00",
+        "version": 2
+      }
+    ],
+    "reviewHistory": [],
+    "auditTrail": [
+      {
+        "type": "review_created",
+        "actorId": "MASTER-01",
+        "actorRole": "master",
+        "decision": "accepted",
+        "score": 9,
+        "version": 2,
+        "at": "2026-07-16T17:30:00+03:00"
+      }
+    ],
+    "currentReview": {
+      "id": "PT-2026-001-ASSESSMENT-1",
+      "reviewerId": "MASTER-01",
+      "reviewerRole": "master",
+      "reviewerName": "Мастер-01",
+      "decision": "accepted",
+      "score": 9,
+      "comment": "",
+      "criteria": [
+        {
+          "id": "safe",
+          "passed": true
+        },
+        {
+          "id": "surface",
+          "passed": true
+        },
+        {
+          "id": "control",
+          "passed": true
+        }
+      ],
+      "updatedAt": "2026-07-16T17:30:00+03:00",
+      "version": 2
+    },
+    "version": 2
+  },
+  {
     "id": "PT-2026-019",
     "rootTaskId": "PT-2026-019",
     "employee": {

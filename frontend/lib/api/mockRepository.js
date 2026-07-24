@@ -357,6 +357,66 @@ export class MockDevelopmentRepository {
     return envelope(task);
   }
 
+  /** @param {import("./contracts.js").PracticalTaskListFilters=} filters */
+  async getPracticalTasks(filters = {}) {
+    await this.pause();
+    const query = filters.query?.trim().toLowerCase() ?? "";
+    const status = filters.status ?? "all";
+    const contextItems = this.state.practicalTasks.filter((task) => {
+      if (filters.employeeId && task.employee.id !== filters.employeeId) return false;
+      if (filters.reviewerId && task.assignedReviewer.id !== filters.reviewerId) return false;
+      const searchable = [task.id, task.kitCode, task.title, task.employee.id, task.employee.displayName].join(" ").toLowerCase();
+      return !query || searchable.includes(query);
+    });
+    const items = contextItems
+      .filter((task) => status === "all" || task.status === status)
+      .sort((left, right) => String(right.assignedAt).localeCompare(String(left.assignedAt)));
+    return envelope({
+      items,
+      total: items.length,
+      summary: {
+        total: contextItems.length,
+        open: contextItems.filter((task) => ![PracticeStatus.AWAITING_REVIEW, PracticeStatus.CLOSED].includes(task.status)).length,
+        awaitingReview: contextItems.filter((task) => task.status === PracticeStatus.AWAITING_REVIEW).length,
+        closed: contextItems.filter((task) => task.status === PracticeStatus.CLOSED).length,
+      },
+    });
+  }
+
+  /**
+   * @param {import("./contracts.js").AuditEventListFilters=} filters
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async getAuditEvents(filters = {}, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    if (actor.role !== UserRole.HR) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Журнал действий доступен только HR.", 403);
+    }
+    const events = this.state.practicalTasks.flatMap((task) => task.auditTrail.map((event, index) => ({
+      eventId: `${task.id}-event-${index + 1}`,
+      operationId: `${task.id}-operation-${index + 1}`,
+      entityType: "practical_task",
+      entityId: task.id,
+      action: event.type,
+      actor: {
+        id: event.actorId ?? "",
+        role: event.actorRole ?? "",
+        displayName: event.actorName ?? "",
+      },
+      occurredAt: event.at,
+      metadata: Object.fromEntries(Object.entries(event).filter(([key]) => !["type", "actorId", "actorRole", "actorName", "at"].includes(key))),
+    })));
+    const query = filters.query?.trim().toLowerCase() ?? "";
+    const items = events
+      .filter((event) => !filters.action || event.action === filters.action)
+      .filter((event) => !filters.entityType || event.entityType === filters.entityType)
+      .filter((event) => !filters.actorId || event.actor.id === filters.actorId)
+      .filter((event) => !query || JSON.stringify(event).toLowerCase().includes(query))
+      .sort((left, right) => String(right.occurredAt).localeCompare(String(left.occurredAt)))
+      .slice(0, Math.min(Math.max(filters.limit ?? 100, 1), 200));
+    return envelope({ items, total: items.length });
+  }
+
   /**
    * @param {string} id
    * @param {import("./contracts.js").PracticeSubmissionInput} input

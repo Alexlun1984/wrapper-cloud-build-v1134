@@ -6,6 +6,7 @@ import { toErrorMessage } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
 import { businessRules, OperationStatus } from "@/lib/api/statuses";
 import { Icon } from "./Icons";
+import { useAuth } from "./AuthProvider";
 
 function formatSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
@@ -13,11 +14,13 @@ function formatSize(bytes) {
 
 export function PracticeSubmissionClient({ task }) {
   const router = useRouter();
+  const { user } = useAuth();
   const [comment, setComment] = useState("");
   const [photos, setPhotos] = useState([]);
   const [operation, setOperation] = useState({ status: OperationStatus.IDLE, message: "" });
   const submitted = operation.status === OperationStatus.COMPLETED;
   const isPending = operation.status === OperationStatus.PENDING;
+  const canSubmit = user?.role === "employee" && user?.id === task.employee.id;
 
   function selectPhotos(event) {
     const selected = Array.from(event.target.files ?? []);
@@ -79,7 +82,7 @@ export function PracticeSubmissionClient({ task }) {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               multiple
-              disabled={isPending || submitted}
+              disabled={isPending || submitted || !canSubmit}
               onChange={selectPhotos}
             />
           </label>
@@ -88,13 +91,14 @@ export function PracticeSubmissionClient({ task }) {
           </div>}
           <label className="comment-field">
             <span>Комментарий сотрудника</span>
-            <textarea required rows="4" value={comment} disabled={isPending || submitted} onChange={(event) => setComment(event.target.value)} placeholder="Кратко опишите выполненную работу и результат" />
+            <textarea required rows="4" value={comment} disabled={isPending || submitted || !canSubmit} onChange={(event) => setComment(event.target.value)} placeholder="Кратко опишите выполненную работу и результат" />
             <small>После отправки изменить фотографии или комментарий нельзя.</small>
           </label>
           {operation.status === OperationStatus.FAILED && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.message}</span></div>}
+          {!canSubmit && <div className="form-notice notice-error" role="alert"><Icon name="shield" size={19} /><span>Отправить попытку может только сотрудник, которому назначено это задание.</span></div>}
           {submitted && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.message}</span></div>}
           <div className="review-actions">
-            <button className="button button-primary" type="submit" disabled={isPending || submitted}>
+            <button className="button button-primary" type="submit" disabled={isPending || submitted || !canSubmit}>
               {isPending ? "Отправка…" : submitted ? "Отправлено" : "Отправить мастеру"} <Icon name="check" size={17} />
             </button>
           </div>

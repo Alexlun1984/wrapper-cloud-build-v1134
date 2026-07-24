@@ -1,6 +1,6 @@
 # Черновой API-контракт frontend ↔ backend
 
-Версия DTO: `development-draft-2026-07-23-v8`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
+Версия DTO: `development-draft-2026-07-23-v9`. Актуальная read/write версия зафиксирована в `../../docs/openapi-v0.2.yaml`; `openapi-v0.1.yaml` остаётся исторической read-only версией.
 
 ## Методы repository и реализованные endpoints
 
@@ -13,6 +13,8 @@
 | `assignDevelopmentPlan(id, input)` | `POST /api/v1/employees/{id}/development-plan-assignments` | HR назначает программу и текущий этап |
 | `getAssessmentHistory(id)` | `GET /api/v1/employees/{id}/assessment-history` | История оценок; реализовано |
 | `getPracticalTask(id)` | `GET /api/v1/practical-tasks/{id}` | Данные проверки практики; реализовано |
+| `getPracticalTasks(filters)` | `GET /api/v1/practical-tasks?employeeId=&reviewerId=&status=&query=` | Журнал сотрудника и очередь назначенного проверяющего |
+| `getAuditEvents(filters)` | `GET /api/v1/audit-events` | Неизменяемый журнал операций; только HR |
 | `submitPracticeReview(id, input, actor)` | `POST /api/v1/practical-tasks/{id}/reviews` | Однократная финальная оценка назначенным проверяющим |
 | `recordAttestation(employeeId, input, actor)` | `POST /api/v1/employees/{id}/attestations` | Мастер фиксирует результат аттестации |
 | `changeCoefficient(employeeId, input, actor)` | `POST /api/v1/employees/{id}/coefficient-changes` | HR изменяет коэффициент |
@@ -23,7 +25,7 @@
 {
   "data": {},
   "meta": {
-    "contractVersion": "development-draft-2026-07-23-v8",
+    "contractVersion": "development-draft-2026-07-23-v9",
     "requestId": "mock-request-0001",
     "generatedAt": "2026-07-22T09:00:00.000Z",
     "source": "mock"
@@ -46,7 +48,7 @@
     }
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-23-v8",
+    "contractVersion": "development-draft-2026-07-23-v9",
     "requestId": "local-0001",
     "generatedAt": "2026-07-22T09:00:00Z",
     "source": "fixture"
@@ -116,7 +118,7 @@
     "effectiveDecision": "accepted_with_comments"
   },
   "meta": {
-    "contractVersion": "development-draft-2026-07-23-v8",
+    "contractVersion": "development-draft-2026-07-23-v9",
     "requestId": "mock-request-0005",
     "generatedAt": "2026-07-22T09:05:00.000Z",
     "source": "mock"

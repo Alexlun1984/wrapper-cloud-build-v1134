@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Wrapper Development API
-  version: 0.8.0
+  version: 0.9.0
   description: >-
     Integration contract for the frontend screens and persistent employee onboarding,
     manual practice assignment, local photo submission, attestation and coefficient writes. Each mutation and its immutable
@@ -192,6 +192,38 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/UnprocessableEntity" }
+  /practical-tasks:
+    get:
+      operationId: listPracticalTasks
+      summary: Practical-task journal for an employee or assigned reviewer
+      description: Employee and master scopes are forced from the Bearer actor; HR may inspect an explicit filter.
+      security:
+        - devBearerAuth: []
+      parameters:
+        - name: query
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, assigned, in_progress, awaiting_review, closed]
+            default: all
+        - name: employeeId
+          in: query
+          schema: { type: string }
+        - name: reviewerId
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Filtered practical-task journal and counters
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PracticalTaskListEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /practical-tasks/{taskId}:
     get:
       operationId: getPracticalTask
@@ -205,6 +237,36 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PracticalTaskEnvelope" }
         "404": { $ref: "#/components/responses/NotFound" }
+  /audit-events:
+    get:
+      operationId: listAuditEvents
+      summary: Immutable operational audit journal for HR
+      security:
+        - devBearerAuth: []
+      parameters:
+        - name: query
+          in: query
+          schema: { type: string }
+        - name: action
+          in: query
+          schema: { type: string }
+        - name: entityType
+          in: query
+          schema: { type: string }
+        - name: actorId
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+      responses:
+        "200":
+          description: Audit events ordered from newest to oldest
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditEventListEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /practical-tasks/{taskId}/reviews:
     post:
       operationId: submitPracticeReview
@@ -431,6 +493,33 @@ components:
             - { type: "null" }
         version: { type: integer, minimum: 1 }
       additionalProperties: true
+    PracticalTaskSummary:
+      type: object
+      required: [total, open, awaitingReview, closed]
+      properties:
+        total: { type: integer, minimum: 0 }
+        open: { type: integer, minimum: 0 }
+        awaitingReview: { type: integer, minimum: 0 }
+        closed: { type: integer, minimum: 0 }
+    AuditActor:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        role: { type: string }
+        displayName: { type: string }
+    AuditEvent:
+      type: object
+      required: [eventId, entityType, entityId, action, actor, occurredAt, metadata]
+      properties:
+        eventId: { type: string }
+        operationId: { type: string }
+        entityType: { type: string }
+        entityId: { type: string }
+        action: { type: string }
+        actor: { $ref: "#/components/schemas/AuditActor" }
+        occurredAt: { type: string, format: date-time }
+        metadata: { type: object, additionalProperties: true }
     PracticeCriterionInput:
       type: object
       required: [id, passed]
@@ -617,6 +706,33 @@ components:
       required: [data, meta]
       properties:
         data: { $ref: "#/components/schemas/PracticalTask" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    PracticalTaskListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, total, summary]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/PracticalTask" }
+            total: { type: integer, minimum: 0 }
+            summary: { $ref: "#/components/schemas/PracticalTaskSummary" }
+        meta: { $ref: "#/components/schemas/Meta" }
+    AuditEventListEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items, total]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/AuditEvent" }
+            total: { type: integer, minimum: 0 }
         meta: { $ref: "#/components/schemas/Meta" }
     PracticeOperationEnvelope:
       type: object

@@ -156,6 +156,20 @@ export function toEmployeeDto(employee) {
 /** @param {(typeof practicalTasks)[keyof typeof practicalTasks]} task */
 export function toPracticalTaskDto(task) {
   const status = practiceStatusByLabel[task.status] ?? PracticeStatus.ASSIGNED;
+  const reviewerId = task.reviewerId ?? "MASTER-02";
+  const reviewerName = task.reviewerName ?? "Мастер-02";
+  const assessment = task.review ? {
+    id: task.review.id,
+    reviewerId,
+    reviewerRole: UserRole.MASTER,
+    reviewerName,
+    decision: task.review.decision,
+    score: task.review.score,
+    comment: task.review.comment,
+    criteria: task.criteria.map((criterion) => ({ id: criterion.id, passed: criterion.checked })),
+    updatedAt: task.review.reviewedAt,
+    version: task.review.version,
+  } : null;
   return {
     id: task.id,
     rootTaskId: task.id,
@@ -182,15 +196,18 @@ export function toPracticalTaskDto(task) {
     })),
     draftComment: task.initialComment,
     assignedReviewer: {
-      id: "MASTER-02",
+      id: reviewerId,
       role: UserRole.MASTER,
-      displayName: "Мастер-02",
+      displayName: reviewerName,
     },
-    assessments: [],
+    assessments: assessment ? [assessment] : [],
     reviewHistory: [],
-    auditTrail: [],
-    currentReview: null,
-    version: 1,
+    auditTrail: assessment ? [{
+      type: "review_created", actorId: reviewerId, actorRole: UserRole.MASTER,
+      decision: assessment.decision, score: assessment.score, version: assessment.version, at: assessment.updatedAt,
+    }] : [],
+    currentReview: assessment,
+    version: assessment?.version ?? 1,
   };
 }
 

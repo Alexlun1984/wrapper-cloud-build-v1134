@@ -351,6 +351,55 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 .final-review-summary small { color: inherit; opacity: 0.78; }
 .immutable-review-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; text-align: right; }
 .review-aside { display: grid; gap: 20px; align-content: start; }
+
+/* Practice journal and master workspace */
+.practice-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.practice-summary > div { display: grid; min-height: 100px; align-content: center; padding: 18px 21px; }
+.practice-summary span { color: var(--muted); font-size: 10px; font-weight: 700; }
+.practice-summary strong { font-size: 29px; line-height: 1.1; }
+.practice-toolbar { flex-wrap: wrap; }
+.practice-journal-list { display: grid; gap: 14px; }
+.practice-journal-card { padding: 23px 25px; }
+.practice-journal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.practice-journal-header h2 { margin-bottom: 4px; }
+.practice-journal-header p { margin-bottom: 0; color: var(--muted); font-size: 11px; }
+.practice-journal-facts { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin: 20px 0; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.practice-journal-facts > div { display: grid; padding-left: 12px; border-left: 2px solid #dbe9ec; }
+.practice-journal-facts span { color: var(--muted); font-size: 9px; }
+.practice-journal-facts strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.journal-review-result { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 16px; padding: 13px 15px; color: #1f5f48; border: 1px solid #bfe1d2; background: var(--green-bg); }
+.journal-review-result > span { display: grid; }
+.journal-review-result small { color: #507567; font-size: 9px; }
+.journal-comment { margin-bottom: 16px; padding: 12px 14px; color: #4e6470; background: #f4f8f9; font-size: 11px; }
+.journal-evidence { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.journal-evidence span { display: flex; max-width: 210px; align-items: center; gap: 6px; padding: 6px 8px; overflow: hidden; color: #4e6672; background: #edf3f5; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.practice-journal-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.practice-journal-footer > span { color: var(--muted); font-size: 10px; }
+.team-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+.team-card { display: grid; gap: 20px; padding: 24px; }
+.team-card-header { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.team-card-header .profile-avatar { width: 48px; height: 48px; font-size: 13px; }
+.team-card-header > span:nth-child(2) { display: grid; }
+.team-card-header h2 { font-size: 17px; }
+.team-card-header small { color: var(--muted); font-size: 9px; }
+.team-card > div:nth-child(2) { display: grid; }
+.team-card > p { margin-bottom: 0; color: var(--muted); font-size: 11px; }
+.team-card > .button { justify-self: start; }
+
+/* HR risk and audit */
+.risk-metrics { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.risk-info, .audit-info { margin: 0 0 18px; }
+.audit-toolbar { margin-top: 18px; }
+.audit-select select { min-height: 43px; padding: 0 34px 0 12px; color: var(--ink); border: 1px solid var(--line); outline: 0; background: #fafcfc; }
+.audit-table-wrap { overflow-x: auto; }
+.audit-table { width: 100%; min-width: 1040px; border-collapse: collapse; }
+.audit-table th { padding: 12px 15px; color: var(--muted); border-bottom: 1px solid var(--line); background: #f8fafb; font-size: 9px; letter-spacing: .05em; text-align: left; text-transform: uppercase; }
+.audit-table td { padding: 14px 15px; border-bottom: 1px solid #edf1f2; vertical-align: top; }
+.audit-table tr:last-child td { border-bottom: 0; }
+.audit-table td > strong, .audit-table td > span, .audit-table td > a { display: block; max-width: 260px; }
+.audit-table td > strong, .audit-table td > a { font-size: 11px; }
+.audit-table td > a { color: var(--blue-700); font-weight: 800; }
+.audit-table td > span { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .detail-list { display: grid; gap: 11px; margin: 17px 0 0; }
 .reviewer { display: flex; align-items: center; gap: 11px; margin: 16px 0; }
 .reviewer-card > p { margin-bottom: 0; color: var(--muted); font-size: 11px; }
@@ -387,6 +436,8 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
 .learning-stats div:first-child { border-left: 0; }
 .learning-stats strong { color: var(--navy-900); font-size: 25px; line-height: 1.1; }
 .learning-stats span { color: var(--muted); font-size: 11px; }
+.learning-toolbar { margin-bottom: 18px; }
+.learning-empty { min-height: 210px; }
 .learning-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .learning-card { display: flex; min-height: 310px; flex-direction: column; padding: 24px; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
 .learning-card:hover { border-color: #a9ccd4; box-shadow: 0 14px 30px rgba(20,48,63,.1); transform: translateY(-2px); }
@@ -460,6 +511,7 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
   .stage-hero { grid-template-columns: 1fr 230px; }
   .metric-strip { grid-template-columns: repeat(2, 1fr); }
   .profile-grid, .review-layout { grid-template-columns: 1fr; }
+  .practice-summary { grid-template-columns: repeat(2, 1fr); }
   .learning-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .learning-detail-layout { grid-template-columns: 1fr; }
   .learning-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -492,6 +544,8 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
   .learning-stats div:nth-child(odd) { border-left: 0; }
   .learning-stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .learning-detail-header { grid-template-columns: 1fr; }
+  .practice-journal-facts { grid-template-columns: repeat(2, 1fr); }
+  .team-grid { grid-template-columns: 1fr; }
   .list-toolbar { align-items: stretch; flex-direction: column; }
   .form-grid { grid-template-columns: 1fr; }
   .progression-steps { grid-template-columns: 1fr; }
@@ -541,6 +595,13 @@ h2 { margin-bottom: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.02
   .review-main { padding: 20px; }
   .review-actions { align-items: stretch; flex-direction: column-reverse; }
   .review-actions .button { width: 100%; }
+  .practice-summary { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .practice-summary > div { min-height: 82px; padding: 14px; }
+  .practice-journal-card { padding: 19px 17px; }
+  .practice-journal-header { align-items: flex-start; flex-direction: column; }
+  .practice-journal-facts { grid-template-columns: 1fr 1fr; }
+  .journal-review-result { grid-template-columns: 1fr; }
+  .practice-journal-footer { align-items: stretch; flex-direction: column; }
   .onboarding-actions { align-items: stretch; flex-direction: column-reverse; }
   .onboarding-actions .button { width: 100%; }
 }

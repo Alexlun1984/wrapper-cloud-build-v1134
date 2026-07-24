@@ -22,6 +22,7 @@ test("маршруты ограничены ролью", () => {
   assert.equal(canAccessRoute("/reviews", "master"), true);
   assert.equal(canAccessRoute("/audit", "master"), false);
   assert.equal(canAccessRoute("/hr/EMP-1", "hr"), true);
+  assert.equal(canAccessRoute("/practice/PT-1", "hr"), true);
   assert.equal(canAccessRoute("/learning/course", "hr"), true);
   assert.equal(defaultRouteByRole.master, "/reviews");
 });

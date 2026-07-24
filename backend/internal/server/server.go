@@ -86,6 +86,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
+	mux.Handle("/api/v1/practical-tasks", withCORS(cfg.AllowedOrigin, &handler.PracticalTasksHandler{
+		Store:           tasks,
+		Authenticator:   authenticator,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
 	mux.Handle("/api/v1/practical-tasks/{id}/reviews", withCORS(cfg.AllowedOrigin, &handler.PracticeReviewHandler{
 		Workflow:        workflow,
 		Authenticator:   authenticator,
@@ -106,6 +112,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/evidence/{id}", withCORS(cfg.AllowedOrigin, &handler.EvidenceHandler{Media: mediaStore}))
+	mux.Handle("/api/v1/audit-events", withCORS(cfg.AllowedOrigin, &handler.AuditHandler{
+		Store:           tasks,
+		Authenticator:   authenticator,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
 
 	return &http.Server{
 		Addr:              ":" + strconv.Itoa(cfg.Port),

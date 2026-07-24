@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { demoAccounts, defaultRouteByRole, roleLabels } from "@/lib/auth/demoAuth";
+import { canAccessRoute, demoAccounts, defaultRouteByRole, roleLabels } from "@/lib/auth/demoAuth";
 import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
@@ -10,23 +10,31 @@ export function LoginClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isReady, login } = useAuth();
+  const submitInProgress = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (isReady && user) router.replace(defaultRouteByRole[user.role] ?? "/profile");
+    if (isReady && user && !submitInProgress.current) {
+      router.replace(defaultRouteByRole[user.role] ?? "/profile");
+    }
   }, [isReady, router, user]);
 
   function submit(event) {
     event.preventDefault();
     setError("");
-    if (!login(email, password)) {
+    submitInProgress.current = true;
+    const authenticatedUser = login(email, password);
+    if (!authenticatedUser) {
+      submitInProgress.current = false;
       setError("Проверьте логин и пароль демонстрационной учётной записи.");
       return;
     }
     const next = searchParams.get("next");
-    router.replace(next?.startsWith("/") ? next : "/");
+    router.replace(next?.startsWith("/") && canAccessRoute(next, authenticatedUser.role)
+      ? next
+      : defaultRouteByRole[authenticatedUser.role]);
   }
 
   function chooseAccount(account) {
@@ -97,4 +105,3 @@ export function LoginClient() {
     </main>
   );
 }
-

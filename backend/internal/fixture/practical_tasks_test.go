@@ -30,6 +30,32 @@ func TestPracticalTaskStoreGetAndNext(t *testing.T) {
 	}
 }
 
+func TestPracticalTaskStoreListsJournalByEmployeeReviewerAndStatus(t *testing.T) {
+	store, err := NewPracticalTaskStore([]byte(`[
+	  {"id":"PT-1","employee":{"id":"EMP-1","displayName":"Сотрудник-01"},"title":"Капот","attemptNumber":1,"status":"closed","assignedAt":"2026-07-20","assignedReviewer":{"id":"MASTER-1"}},
+	  {"id":"PT-2","employee":{"id":"EMP-1","displayName":"Сотрудник-01"},"title":"Крыло","attemptNumber":2,"status":"awaiting_review","assignedAt":"2026-07-22","assignedReviewer":{"id":"MASTER-1"}},
+	  {"id":"PT-3","employee":{"id":"EMP-2","displayName":"Сотрудник-02"},"title":"Дверь","attemptNumber":1,"status":"assigned","assignedAt":"2026-07-21","assignedReviewer":{"id":"MASTER-2"}}
+	]`))
+	if err != nil {
+		t.Fatalf("new store: %v", err)
+	}
+	items, summary, err := store.ListPracticalTasks(PracticalTaskFilter{
+		EmployeeID: "EMP-1", ReviewerID: "MASTER-1", Status: "awaiting_review",
+	})
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(items) != 1 || !containsJSONField(items[0], `"id":"PT-2"`) {
+		t.Fatalf("unexpected items: %s", items)
+	}
+	if summary.Total != 2 || summary.AwaitingReview != 1 || summary.Closed != 1 || summary.Open != 0 {
+		t.Fatalf("unexpected summary: %+v", summary)
+	}
+	if _, _, err := store.ListPracticalTasks(PracticalTaskFilter{Status: "unknown"}); !errors.Is(err, ErrInvalidPracticeStatus) {
+		t.Fatalf("invalid status error = %v", err)
+	}
+}
+
 func TestPracticalTaskStoreRejectsInvalidData(t *testing.T) {
 	for _, payload := range []string{
 		`[]`,

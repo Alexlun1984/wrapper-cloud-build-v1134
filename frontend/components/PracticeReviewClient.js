@@ -6,6 +6,7 @@ import { developmentRepository } from "@/lib/api/repository";
 import { requestState } from "@/lib/api/requestState";
 import { OperationStatus, PracticeDecision, businessRules, statusLabels } from "@/lib/api/statuses";
 import { formatDate, formatDateTime } from "@/lib/formatters";
+import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
 function evidenceUrl(path) {
@@ -15,6 +16,7 @@ function evidenceUrl(path) {
 }
 
 export function PracticeReviewClient({ task }) {
+  const { user } = useAuth();
   const [checked, setChecked] = useState(() => Object.fromEntries(task.criteria.map((criterion) => [criterion.id, criterion.passed])));
   const [score, setScore] = useState(() => task.currentReview?.score ?? Math.round((task.criteria.filter((criterion) => criterion.passed).length / task.criteria.length) * 10));
   const [comment, setComment] = useState(task.currentReview?.comment ?? "");
@@ -23,7 +25,8 @@ export function PracticeReviewClient({ task }) {
   const [operation, setOperation] = useState(() => requestState.idle());
   const checkedCount = useMemo(() => Object.values(checked).filter(Boolean).length, [checked]);
   const isPending = operation.status === OperationStatus.PENDING;
-  const isReadOnly = developmentRepository.isReadOnly;
+  const canReview = user?.role === task.assignedReviewer.role && user?.id === task.assignedReviewer.id;
+  const isReadOnly = developmentRepository.isReadOnly || !canReview;
   const usesDevelopmentBearerToken = developmentRepository.usesDevelopmentBearerToken;
   const isFinal = Boolean(finalReview);
 
@@ -42,7 +45,7 @@ export function PracticeReviewClient({ task }) {
         score: score === "" ? Number.NaN : Number(score),
         comment,
         expectedVersion: version,
-      }, task.assignedReviewer);
+      }, user);
       const recordedAt = new Date().toISOString();
       setVersion(response.data.version);
       setFinalReview({
@@ -114,7 +117,8 @@ export function PracticeReviewClient({ task }) {
             </span>
           </div>
         )}
-        {isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Текущий источник данных работает только для чтения.</span></div>}
+        {developmentRepository.isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Текущий источник данных работает только для чтения.</span></div>}
+        {!canReview && !isFinal && <div className="form-notice notice-error" role="alert"><Icon name="shield" size={19} /><span>Оценить работу может только назначенный проверяющий {task.assignedReviewer.displayName}.</span></div>}
         {usesDevelopmentBearerToken && operation.status === OperationStatus.IDLE && !isFinal && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Dev-режим API: финальный результат сохраняется в DuckDB вместе с автором, ролью, временем, версией и аудитом. Для production потребуется корпоративный SSO/IdP.</span></div>}
         {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем финальное решение…</span></div>}
         {(operation.status === OperationStatus.FAILED || operation.status === OperationStatus.CONFLICT) && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.error}</span></div>}

@@ -23,9 +23,9 @@ function riskLabel(employee) {
   return employee.risk.statusLabel;
 }
 
-export function HrListClient({ initialEmployees }) {
+export function HrListClient({ initialEmployees, initialFilter = "all", lockScope = false }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(initialFilter);
   const [reloadKey, setReloadKey] = useState(0);
   const [resource, setResource] = useState(() => requestState.success(initialEmployees));
 
@@ -58,11 +58,11 @@ export function HrListClient({ initialEmployees }) {
           <span className="sr-only">Найти сотрудника</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Имя, ID, этап или сценарий" />
         </label>
-        <div className="segment-control" aria-label="Фильтр сотрудников">
+        {!lockScope && <div className="segment-control" aria-label="Фильтр сотрудников">
           {filters.map((item) => (
             <button key={item.value} type="button" className={filter === item.value ? "segment-active" : ""} onClick={() => setFilter(item.value)}>{item.label}</button>
           ))}
-        </div>
+        </div>}
         <span className="result-count">{isLoading ? "Обновление…" : <>Показано: <strong>{visible.length}</strong></>}</span>
       </div>
 

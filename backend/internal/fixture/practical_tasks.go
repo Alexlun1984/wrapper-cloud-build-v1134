@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -15,6 +16,22 @@ const (
 	PracticeDecisionAcceptedWithComments = "accepted_with_comments"
 	PracticeDecisionNotAccepted          = "not_accepted"
 )
+
+var ErrInvalidPracticeStatus = errors.New("status must be one of: all, assigned, in_progress, awaiting_review, closed")
+
+type PracticalTaskFilter struct {
+	Query      string
+	Status     string
+	EmployeeID string
+	ReviewerID string
+}
+
+type PracticalTaskSummary struct {
+	Total          int `json:"total"`
+	Open           int `json:"open"`
+	AwaitingReview int `json:"awaitingReview"`
+	Closed         int `json:"closed"`
+}
 
 // PracticeError is a domain error that can be mapped to a stable API error.
 type PracticeError struct {
@@ -232,6 +249,73 @@ func (store *PracticalTaskStore) Get(id string) (json.RawMessage, bool) {
 func (store *PracticalTaskStore) GetPracticalTask(id string) (json.RawMessage, bool, error) {
 	payload, ok := store.Get(id)
 	return payload, ok, nil
+}
+
+// ListPracticalTasks returns task journal rows and counters within the selected
+// employee/reviewer context. The status filter changes rows, not header counters.
+func (store *PracticalTaskStore) ListPracticalTasks(filter PracticalTaskFilter) ([]json.RawMessage, PracticalTaskSummary, error) {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
+
+	status := strings.ToLower(strings.TrimSpace(filter.Status))
+	if status == "" {
+		status = "all"
+	}
+	if status != "all" && status != "assigned" && status != "in_progress" && status != "awaiting_review" && status != "closed" {
+		return nil, PracticalTaskSummary{}, ErrInvalidPracticeStatus
+	}
+	query := strings.ToLower(strings.TrimSpace(filter.Query))
+	employeeID := strings.TrimSpace(filter.EmployeeID)
+	reviewerID := strings.TrimSpace(filter.ReviewerID)
+
+	contextTasks := make([]*PracticalTask, 0, len(store.tasks))
+	for _, task := range store.tasks {
+		if employeeID != "" && task.Employee.ID != employeeID {
+			continue
+		}
+		if reviewerID != "" && task.AssignedReviewer.ID != reviewerID {
+			continue
+		}
+		searchable := strings.ToLower(strings.Join([]string{
+			task.ID, task.KitCode, task.Title, task.Employee.ID, task.Employee.DisplayName,
+		}, " "))
+		if query != "" && !strings.Contains(searchable, query) {
+			continue
+		}
+		contextTasks = append(contextTasks, task)
+	}
+
+	summary := PracticalTaskSummary{Total: len(contextTasks)}
+	for _, task := range contextTasks {
+		switch task.Status {
+		case "closed":
+			summary.Closed++
+		case "awaiting_review":
+			summary.AwaitingReview++
+		default:
+			summary.Open++
+		}
+	}
+
+	sort.SliceStable(contextTasks, func(left, right int) bool {
+		if contextTasks[left].AssignedAt == contextTasks[right].AssignedAt {
+			return contextTasks[left].ID > contextTasks[right].ID
+		}
+		return contextTasks[left].AssignedAt > contextTasks[right].AssignedAt
+	})
+
+	items := make([]json.RawMessage, 0, len(contextTasks))
+	for _, task := range contextTasks {
+		if status != "all" && task.Status != status {
+			continue
+		}
+		payload, err := json.Marshal(task)
+		if err != nil {
+			return nil, PracticalTaskSummary{}, fmt.Errorf("encode practical task %q: %w", task.ID, err)
+		}
+		items = append(items, payload)
+	}
+	return items, summary, nil
 }
 
 // NextForEmployee returns the latest open attempt, or the latest closed one when no open attempt exists.

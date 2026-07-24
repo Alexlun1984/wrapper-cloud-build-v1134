@@ -24,6 +24,58 @@ test("HTTP repository формирует фильтры списка", async () 
   assert.equal(response.meta.source, "fixture");
 });
 
+test("HTTP repository формирует фильтры журнала практики", async () => {
+  let requestedUrl = "";
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    apiToken: "test-master-token",
+    employeeApiToken: "test-employee-token",
+    fetchImpl: async (url) => {
+      requestedUrl = String(url);
+      return jsonResponse({ data: { items: [], total: 0, summary: {} }, meta: {} });
+    },
+  });
+  await repository.getPracticalTasks({
+    query: " капот ", status: "awaiting_review", employeeId: "EMP/1", reviewerId: "MASTER-1",
+  });
+  assert.equal(
+    requestedUrl,
+    "http://api.test/api/v1/practical-tasks?query=%D0%BA%D0%B0%D0%BF%D0%BE%D1%82&status=awaiting_review&employeeId=EMP%2F1&reviewerId=MASTER-1",
+  );
+});
+
+test("HTTP repository выбирает токен роли для журнала практики", async () => {
+  const authorizations = [];
+  const repository = new HttpDevelopmentRepository({
+    apiToken: "master-token",
+    hrApiToken: "hr-token",
+    employeeApiToken: "employee-token",
+    fetchImpl: async (_url, options) => {
+      authorizations.push(options.headers.Authorization);
+      return jsonResponse({ data: { items: [], total: 0, summary: {} }, meta: {} });
+    },
+  });
+  await repository.getPracticalTasks({ employeeId: "EMP-1" });
+  await repository.getPracticalTasks({ reviewerId: "MASTER-1" });
+  await repository.getPracticalTasks();
+  assert.deepEqual(authorizations, ["Bearer employee-token", "Bearer master-token", "Bearer hr-token"]);
+});
+
+test("HTTP repository читает аудит с HR-токеном", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    hrApiToken: "test-hr-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { items: [], total: 0 }, meta: {} });
+    },
+  });
+  await repository.getAuditEvents({ actorId: "MASTER-1", action: "review_created", limit: 50 });
+  assert.equal(requests[0].url, "http://api.test/api/v1/audit-events?action=review_created&actorId=MASTER-1&limit=50");
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-hr-token");
+});
+
 test("HTTP repository использует read-only detail endpoints", async () => {
   const requested = [];
   const repository = new HttpDevelopmentRepository({

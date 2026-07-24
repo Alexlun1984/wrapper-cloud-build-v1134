@@ -26,10 +26,10 @@ export function AuthProvider({ children }) {
 
   function login(email, password) {
     const nextUser = authenticateDemoAccount(email, password);
-    if (!nextUser) return false;
+    if (!nextUser) return null;
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(nextUser));
     setUser(nextUser);
-    return true;
+    return nextUser;
   }
 
   function logout() {
@@ -46,4 +46,3 @@ export function useAuth() {
   if (!context) throw new Error("useAuth должен использоваться внутри AuthProvider");
   return context;
 }
-

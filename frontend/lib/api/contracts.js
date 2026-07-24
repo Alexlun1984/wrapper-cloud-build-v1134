@@ -5,7 +5,7 @@
  * описывают форму данных, которую позднее должен вернуть backend.
  */
 
-export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v8";
+export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v9";
 
 /** @typedef {"employee" | "hr" | "master" | "mentor" | "manager" | "admin"} UserRole */
 /** @typedef {"not_started" | "in_progress" | "blocked" | "overdue" | "ready_for_review" | "completed"} StageStatus */
@@ -36,6 +36,23 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-23-v8";
  * @typedef EmployeeListFilters
  * @property {string=} query
  * @property {"all" | "risk" | "ready"=} scope
+ */
+
+/**
+ * @typedef PracticalTaskListFilters
+ * @property {string=} query
+ * @property {"all" | "assigned" | "in_progress" | "awaiting_review" | "closed"=} status
+ * @property {string=} employeeId
+ * @property {string=} reviewerId
+ */
+
+/**
+ * @typedef AuditEventListFilters
+ * @property {string=} query
+ * @property {string=} action
+ * @property {string=} entityType
+ * @property {string=} actorId
+ * @property {number=} limit
  */
 
 /**

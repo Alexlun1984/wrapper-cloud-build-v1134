@@ -16,6 +16,8 @@ type EmployeeRepository interface {
 
 // PracticalTaskRepository is the read model required by the stage and practice screens.
 type PracticalTaskRepository interface {
+	ListPracticalTasks(fixture.PracticalTaskFilter) ([]json.RawMessage, fixture.PracticalTaskSummary, error)
+	ListAuditEvents(fixture.AuditEventFilter) ([]fixture.AuditEvent, error)
 	GetPracticalTask(id string) (json.RawMessage, bool, error)
 	NextPracticalTaskForEmployee(employeeID string) (json.RawMessage, bool, error)
 }

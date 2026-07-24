@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { formatDateTime } from "@/lib/formatters";
+import { Icon } from "./Icons";
+
+const actionLabels = Object.freeze({
+  practice_task_assigned: "Практика назначена",
+  submission_created: "Попытка отправлена",
+  review_created: "Оценка зафиксирована",
+  employee_created: "Сотрудник создан",
+  development_plan_assigned: "План назначен",
+  attestation_recorded: "Аттестация зафиксирована",
+  coefficient_changed: "Коэффициент изменён",
+});
+
+function metadataLabel(metadata) {
+  const parts = [];
+  if (metadata.decision) parts.push(`решение: ${metadata.decision}`);
+  if (metadata.score !== undefined) parts.push(`оценка: ${metadata.score}`);
+  if (metadata.version !== undefined) parts.push(`версия: ${metadata.version}`);
+  if (metadata.evidenceCount !== undefined) parts.push(`файлов: ${metadata.evidenceCount}`);
+  return parts.join(" · ") || "Дополнительные поля отсутствуют";
+}
+
+export function AuditListClient({ initialEvents }) {
+  const [query, setQuery] = useState("");
+  const [action, setAction] = useState("all");
+  const actions = useMemo(() => [...new Set(initialEvents.map((event) => event.action))], [initialEvents]);
+  const visible = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    return initialEvents.filter((event) => {
+      if (action !== "all" && event.action !== action) return false;
+      return !normalized || JSON.stringify(event).toLowerCase().includes(normalized);
+    });
+  }, [action, initialEvents, query]);
+
+  function download() {
+    const blob = new Blob([`${JSON.stringify(visible, null, 2)}\n`], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `wrapper-audit-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <>
+      <section className="list-toolbar panel audit-toolbar">
+        <label className="search-field">
+          <Icon name="search" size={18} />
+          <span className="sr-only">Поиск по журналу</span>
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Операция, объект или пользователь" />
+        </label>
+        <label className="audit-select">
+          <span className="sr-only">Тип действия</span>
+          <select value={action} onChange={(event) => setAction(event.target.value)}>
+            <option value="all">Все действия</option>
+            {actions.map((item) => <option key={item} value={item}>{actionLabels[item] ?? item}</option>)}
+          </select>
+        </label>
+        <button className="button button-secondary" type="button" onClick={download} disabled={!visible.length}><Icon name="download" size={16} /> Скачать JSON</button>
+      </section>
+
+      <section className="panel audit-table-wrap">
+        <table className="audit-table">
+          <thead><tr><th>Время</th><th>Действие</th><th>Объект</th><th>Автор</th><th>Контекст</th></tr></thead>
+          <tbody>
+            {visible.map((event) => (
+              <tr key={event.eventId}>
+                <td><strong>{formatDateTime(event.occurredAt)}</strong><span>{event.eventId}</span></td>
+                <td><strong>{actionLabels[event.action] ?? event.action}</strong><span>{event.operationId}</span></td>
+                <td><Link href={event.entityType === "practical_task" ? `/practice/${event.entityId}` : "#"}>{event.entityId}</Link><span>{event.entityType}</span></td>
+                <td><strong>{event.actor.displayName || event.actor.id || "Система"}</strong><span>{event.actor.role || "system"}</span></td>
+                <td><span>{metadataLabel(event.metadata)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!visible.length && <div className="empty-inline"><strong>События не найдены</strong><span>Измените поисковый запрос или фильтр.</span></div>}
+      </section>
+    </>
+  );
+}

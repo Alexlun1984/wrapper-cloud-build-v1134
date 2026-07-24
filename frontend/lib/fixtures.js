@@ -78,6 +78,22 @@ export const employees = [
 ];
 
 export const practicalTasks = {
+  "PT-2026-001": {
+    id: "PT-2026-001", employeeId: "EMP-TEST-002", employeeName: "Сотрудник-02", kit: "K2.1", title: "Базовая подготовка поверхности",
+    attempt: 1, status: "Закрыто", assignedAt: "14.07.2026", dueAt: "16.07.2026, 18:00", criteriaVersion: "K2.1-v1",
+    reviewerId: "MASTER-01", reviewerName: "Мастер-01",
+    evidence: [{ type: "image", label: "Подготовленная поверхность" }, { type: "image", label: "Контроль чистоты" }],
+    criteria: [
+      { id: "safe", label: "Рабочее место подготовлено безопасно", checked: true },
+      { id: "surface", label: "Поверхность очищена и обезжирена", checked: true },
+      { id: "control", label: "Выполнен визуальный контроль", checked: true },
+    ],
+    initialComment: "Подготовка выполнена по карте операции.",
+    review: {
+      id: "PT-2026-001-ASSESSMENT-1", decision: "accepted", score: 9, comment: "",
+      reviewedAt: "2026-07-16T17:30:00+03:00", version: 2,
+    },
+  },
   "PT-2026-019": {
     id: "PT-2026-019", employeeId: "EMP-TEST-009", employeeName: "Сотрудник-09", kit: "K3.1", title: "Оклейка целого капота",
     attempt: 2, status: "На проверке", assignedAt: "18.07.2026", dueAt: "23.07.2026, 18:00", criteriaVersion: "K3.1-v1",

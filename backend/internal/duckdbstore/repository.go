@@ -80,6 +80,45 @@ func (store *Store) GetPracticalTask(id string) (json.RawMessage, bool, error) {
 		SELECT payload::VARCHAR FROM practical_tasks WHERE tenant_id = ? AND id = ?`, store.tenantID, id)
 }
 
+func (store *Store) ListPracticalTasks(filter fixture.PracticalTaskFilter) ([]json.RawMessage, fixture.PracticalTaskSummary, error) {
+	rows, err := store.db.QueryContext(context.Background(), `
+		SELECT payload::VARCHAR
+		FROM practical_tasks
+		WHERE tenant_id = ?
+		ORDER BY created_at DESC, id DESC`, store.tenantID)
+	if err != nil {
+		return nil, fixture.PracticalTaskSummary{}, fmt.Errorf("list practical tasks: %w", err)
+	}
+	defer rows.Close()
+	payloads := make([]json.RawMessage, 0)
+	for rows.Next() {
+		var payload string
+		if err := rows.Scan(&payload); err != nil {
+			return nil, fixture.PracticalTaskSummary{}, fmt.Errorf("scan practical task: %w", err)
+		}
+		payloads = append(payloads, json.RawMessage(payload))
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fixture.PracticalTaskSummary{}, fmt.Errorf("iterate practical tasks: %w", err)
+	}
+	if len(payloads) == 0 {
+		status := strings.ToLower(strings.TrimSpace(filter.Status))
+		if status != "" && status != "all" && status != "assigned" && status != "in_progress" && status != "awaiting_review" && status != "closed" {
+			return nil, fixture.PracticalTaskSummary{}, fixture.ErrInvalidPracticeStatus
+		}
+		return payloads, fixture.PracticalTaskSummary{}, nil
+	}
+	payload, err := json.Marshal(payloads)
+	if err != nil {
+		return nil, fixture.PracticalTaskSummary{}, fmt.Errorf("encode practical task view: %w", err)
+	}
+	view, err := fixture.NewPracticalTaskStore(payload)
+	if err != nil {
+		return nil, fixture.PracticalTaskSummary{}, fmt.Errorf("build practical task view: %w", err)
+	}
+	return view.ListPracticalTasks(filter)
+}
+
 func (store *Store) NextPracticalTaskForEmployee(employeeID string) (json.RawMessage, bool, error) {
 	return store.queryJSON(`
 		SELECT payload::VARCHAR

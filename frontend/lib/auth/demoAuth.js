@@ -47,7 +47,7 @@ const routeRules = Object.freeze([
   { prefix: "/hr", roles: [DemoRole.HR] },
   { prefix: "/risk", roles: [DemoRole.HR] },
   { prefix: "/audit", roles: [DemoRole.HR] },
-  { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER] },
+  { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },
   { prefix: "/learning", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },
   { prefix: "/profile", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },
 ]);
@@ -87,4 +87,3 @@ export function userInitials(displayName) {
   const suffix = displayName.match(/\d+$/)?.[0];
   return suffix ? suffix.slice(-2) : displayName.slice(0, 2).toUpperCase();
 }
-

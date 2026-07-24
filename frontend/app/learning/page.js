@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Icon } from "@/components/Icons";
+import { LearningCatalogClient } from "@/components/LearningCatalogClient";
 import {
   learningContentVersion,
   learningCourses,
@@ -46,23 +46,7 @@ export default function LearningPage() {
         <div><strong>{stats.safetySteps}</strong><span>шагов первой помощи</span></div>
       </section>
 
-      <section className="learning-grid" aria-label="Учебные разделы">
-        {learningCourses.map((course, index) => (
-          <Link className="learning-card panel" href={`/learning/${course.slug}`} key={course.id}>
-            <div className="learning-card-top">
-              <span className="learning-card-number">{String(index + 1).padStart(2, "0")}</span>
-              <span className="learning-ready">Материал готов</span>
-            </div>
-            <span className="eyebrow">{course.category}</span>
-            <h2>{course.title}</h2>
-            <p>{course.summary}</p>
-            <div className="learning-tags">
-              {course.tags.map((tag) => <span key={tag}>{tag}</span>)}
-            </div>
-            <span className="learning-card-link">Открыть раздел <Icon name="arrow" size={16} /></span>
-          </Link>
-        ))}
-      </section>
+      <LearningCatalogClient courses={learningCourses} />
 
       <section className="learning-notice">
         <Icon name="alert" />
@@ -74,4 +58,3 @@ export default function LearningPage() {
     </main>
   );
 }
-
