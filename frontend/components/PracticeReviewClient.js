@@ -15,6 +15,15 @@ function evidenceUrl(path) {
   return `${apiBase}${path.replace(/^\/api\/v1/, "")}`;
 }
 
+function formatFileCount(count) {
+  const ending = count % 10 === 1 && count % 100 !== 11
+    ? "файл"
+    : [2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)
+      ? "файла"
+      : "файлов";
+  return `${count} ${ending}`;
+}
+
 export function PracticeReviewClient({ task }) {
   const { user } = useAuth();
   const [checked, setChecked] = useState(() => Object.fromEntries(task.criteria.map((criterion) => [criterion.id, criterion.passed])));
@@ -67,7 +76,7 @@ export function PracticeReviewClient({ task }) {
   return (
     <div className="review-layout">
       <section className="review-main panel">
-        <div className="section-heading"><div><span className="eyebrow">Доказательства</span><h2>Материалы попытки</h2></div><span className="muted-count">{task.evidence.length} файла</span></div>
+        <div className="section-heading"><div><span className="eyebrow">Работа сотрудника</span><h2>Фотографии результата</h2></div><span className="muted-count">{formatFileCount(task.evidence.length)}</span></div>
         {task.evidence.length > 0 ? (
           <div className="evidence-grid">
             {task.evidence.map((item, index) => (
@@ -95,9 +104,9 @@ export function PracticeReviewClient({ task }) {
         </div>
 
         <label className="score-field">
-          <span>Оценка проверяющего</span>
+          <span>Оценка</span>
           <span className="score-input-wrap"><input type="number" min="0" max="10" step="1" disabled={isFinal || isReadOnly} value={score} onChange={(event) => setScore(event.target.value)} /><strong>/ 10</strong></span>
-          <small>Целое число от 0 до 10. Оценка и решение фиксируются отдельно.</small>
+          <small>Укажите целое число от 0 до 10.</small>
         </label>
 
         <label className="comment-field">
@@ -116,19 +125,19 @@ export function PracticeReviewClient({ task }) {
             </span>
           </div>
         )}
-        {developmentRepository.isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Текущий источник данных работает только для чтения.</span></div>}
+        {developmentRepository.isReadOnly && <div className="form-notice notice-pending" role="status"><Icon name="alert" size={19} /><span>Сейчас оценку нельзя сохранить. Попробуйте позже.</span></div>}
         {!canReview && !isFinal && <div className="form-notice notice-error" role="alert"><Icon name="shield" size={19} /><span>Оценить работу может только назначенный проверяющий {task.assignedReviewer.displayName}.</span></div>}
-        {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем финальное решение…</span></div>}
+        {operation.status === OperationStatus.PENDING && <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем результат…</span></div>}
         {(operation.status === OperationStatus.FAILED || operation.status === OperationStatus.CONFLICT) && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.error}</span></div>}
 
         {!isFinal && (
           <div className="review-actions review-decision-actions" aria-busy={isPending}>
             <button className="button button-ghost" type="button" disabled={isPending || isReadOnly} onClick={() => submit(PracticeDecision.NOT_ACCEPTED)}>Не принято</button>
             <button className="button button-secondary" type="button" disabled={isPending || isReadOnly} onClick={() => submit(PracticeDecision.ACCEPTED_WITH_COMMENTS)}>Принято с замечаниями</button>
-            <button className="button button-primary" type="button" disabled={isPending || isReadOnly} onClick={() => submit(PracticeDecision.ACCEPTED)}>{isPending ? "Сохранение…" : "Принято"} <Icon name="check" size={17} /></button>
+            <button className="button button-primary" type="button" disabled={isPending || isReadOnly} onClick={() => submit(PracticeDecision.ACCEPTED)}>{isPending ? "Сохраняем…" : "Принято"} <Icon name="check" size={17} /></button>
           </div>
         )}
-        {isFinal && <p className="immutable-review-note">Результат финальный и недоступен для редактирования или отмены.</p>}
+        {isFinal && <p className="immutable-review-note">Результат сохранён. Изменить его нельзя.</p>}
       </section>
 
       <aside className="review-aside">
@@ -142,9 +151,9 @@ export function PracticeReviewClient({ task }) {
           </dl>
         </section>
         <section className="panel compact-panel reviewer-card">
-          <span className="eyebrow">Назначенный проверяющий</span>
+          <span className="eyebrow">Мастер</span>
           <div className="reviewer"><span className="employee-avatar">М</span><div><strong>Назначенный мастер</strong><span>Комплект: {task.kitCode}</span></div></div>
-          <p>Оценить практику может только назначенный проверяющий. После сохранения задание закрывается, а финальное решение остаётся неизменяемым.</p>
+          <p>Практику оценивает назначенный мастер. Проверьте работу внимательно: после сохранения результат нельзя изменить.</p>
         </section>
       </aside>
     </div>

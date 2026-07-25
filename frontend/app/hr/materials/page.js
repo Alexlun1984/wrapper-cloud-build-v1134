@@ -11,7 +11,7 @@ export default async function LearningMaterialCatalogPage() {
         <div>
           <span className="eyebrow">База обучения</span>
           <h1>Учебные материалы</h1>
-          <p>Создание, редактирование и архивирование материалов. Каждое изменение требует основания, защищено версией и фиксируется в журнале аудита.</p>
+          <p>Добавляйте материалы, обновляйте содержание и убирайте устаревшее в архив.</p>
         </div>
       </header>
       <LearningMaterialCatalogClient initialMaterials={response.data.items} />

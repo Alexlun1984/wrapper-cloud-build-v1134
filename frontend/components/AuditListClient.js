@@ -8,10 +8,10 @@ import { Icon } from "./Icons";
 const actionLabels = Object.freeze({
   practice_task_assigned: "Практика назначена",
   submission_created: "Попытка отправлена",
-  review_created: "Оценка зафиксирована",
+  review_created: "Оценка сохранена",
   employee_created: "Сотрудник создан",
   development_plan_assigned: "План назначен",
-  attestation_recorded: "Аттестация зафиксирована",
+  attestation_recorded: "Аттестация сохранена",
   coefficient_changed: "Коэффициент изменён",
   employee_profile_updated: "Анкета сотрудника изменена",
   practice_reviewer_reassigned: "Проверяющий переназначен",
@@ -56,8 +56,8 @@ function metadataLabel(metadata) {
   if (metadata.score !== undefined) parts.push(`оценка: ${metadata.score}`);
   if (metadata.evidenceCount !== undefined) parts.push(`файлов: ${metadata.evidenceCount}`);
   if (metadata.reassignedOpenTaskCount !== undefined) parts.push(`переназначено заданий: ${metadata.reassignedOpenTaskCount}`);
-  if (metadata.reason) parts.push(`основание: ${metadata.reason}`);
-  return parts.join(" · ") || "Дополнительные поля отсутствуют";
+  if (metadata.reason) parts.push(`причина: ${metadata.reason}`);
+  return parts.join(" · ") || "Без дополнительных сведений";
 }
 
 function entityHref(event) {
@@ -106,12 +106,12 @@ export function AuditListClient({ initialEvents }) {
             {actions.map((item) => <option key={item} value={item}>{actionLabels[item] ?? item}</option>)}
           </select>
         </label>
-        <button className="button button-secondary" type="button" onClick={download} disabled={!visible.length}><Icon name="download" size={16} /> Скачать JSON</button>
+        <button className="button button-secondary" type="button" onClick={download} disabled={!visible.length}><Icon name="download" size={16} /> Скачать журнал</button>
       </section>
 
       <section className="panel audit-table-wrap">
         <table className="audit-table">
-          <thead><tr><th>Время</th><th>Действие</th><th>Объект</th><th>Автор</th><th>Контекст</th></tr></thead>
+          <thead><tr><th>Время</th><th>Действие</th><th>Объект</th><th>Автор</th><th>Подробности</th></tr></thead>
           <tbody>
             {visible.map((event) => (
               <tr key={event.eventId}>

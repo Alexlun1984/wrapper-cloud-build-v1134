@@ -1,5 +1,5 @@
 import { learningCourses } from "./learningContent.js";
-import { learningMaterials } from "./learningMaterials.js";
+import { unicraftMaterials } from "./unicraftCatalog.js";
 
 export function createDefaultLearningCatalog() {
   const timestamp = "2026-07-24T00:00:00Z";
@@ -8,12 +8,12 @@ export function createDefaultLearningCatalog() {
     position: index + 1, status: "active", version: 1, createdAt: timestamp, updatedAt: timestamp,
   }));
   const positions = new Map();
-  const lessons = learningMaterials.map((material) => {
+  const lessons = unicraftMaterials.map((material) => {
     const position = (positions.get(material.courseId) ?? 0) + 1;
     positions.set(material.courseId, position);
     return {
-      id: `LESSON-${material.id}`, courseId: material.courseId, title: material.title,
-      position, materialId: material.id, required: true, status: "active", version: 1,
+      id: `LESSON-${material.id.toUpperCase()}`, courseId: material.courseId, title: material.title,
+      position, materialId: `UNICRAFT-${material.id.toUpperCase()}`, required: true, status: "active", version: 1,
       createdAt: timestamp, updatedAt: timestamp,
     };
   });

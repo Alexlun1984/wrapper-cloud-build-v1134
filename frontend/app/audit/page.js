@@ -13,7 +13,7 @@ export default async function AuditPage() {
       </header>
       <section className="info-banner audit-info">
         <Icon name="shield" />
-        <div><strong>Журнал помогает проверять историю изменений</strong><span>События отображаются в порядке их сохранения. Экспорт не изменяет данные.</span></div>
+        <div><strong>Журнал помогает проверять историю изменений</strong><span>События идут от новых к старым. При необходимости журнал можно скачать.</span></div>
       </section>
       <AuditListClient initialEvents={response.data.items} />
     </main>

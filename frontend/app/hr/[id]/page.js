@@ -93,7 +93,7 @@ export default async function EmployeeCardPage({ params }) {
                 ))}
               </div>
             ) : (
-              <div className="empty-inline"><strong>Проверок пока нет</strong><span>После проверки мастером запись появится здесь автоматически.</span></div>
+              <div className="empty-inline"><strong>Проверок пока нет</strong><span>После проверки мастером запись появится здесь.</span></div>
             )}
           </section>
         </div>
@@ -101,7 +101,7 @@ export default async function EmployeeCardPage({ params }) {
         <aside className="profile-aside">
           {employee.risk.isInRiskZone ? <section className={`risk-card risk-${employee.risk.severity}`}><div className="risk-card-icon"><Icon name="alert" /></div><span className="eyebrow">Причина сигнала</span><h2>{employee.risk.reason}</h2><dl><div><dt>Владелец</dt><dd>{employee.risk.owner}</dd></div><div><dt>Срок реакции</dt><dd>22.07.2026</dd></div></dl></section> : <section className="panel compact-panel no-risk-card"><Icon name="check" /><h2>Открытых рисков нет</h2><p>Карточка развивается по согласованному плану.</p></section>}
           <section className="panel compact-panel action-card"><span className="eyebrow">Следующее действие</span><h2>{employee.nextStep.description}</h2><p>Контекст: {employee.nextStep.scenario}. Ответственный: {employee.nextStep.owner}.</p></section>
-          {employee.coefficient.eligibleAfterAttestation && <section className="ready-note"><Icon name="spark" /><div><strong>Аттестация пройдена</strong><span>Сотрудник готов к следующему коэффициенту; изменение фиксирует уполномоченный пользователь.</span></div></section>}
+          {employee.coefficient.eligibleAfterAttestation && <section className="ready-note"><Icon name="spark" /><div><strong>Аттестация пройдена</strong><span>Теперь HR может назначить следующий коэффициент.</span></div></section>}
         </aside>
       </div>
     </main>

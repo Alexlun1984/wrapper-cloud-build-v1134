@@ -11,7 +11,7 @@ import (
 	"unicode/utf8"
 )
 
-const LearningMaterialCatalogSource = "unicraft-2026-07-23"
+const LearningMaterialCatalogSource = "unicraft-2026-07-25"
 const (
 	LearningMaterialActive   = "active"
 	LearningMaterialArchived = "archived"
@@ -364,7 +364,8 @@ func (store *LearningMaterialStore) GetLearningMaterial(id string) (LearningMate
 }
 
 func DefaultLearningMaterials() []LearningMaterial {
-	return defaultWrappingLearningMaterials()
+	items := defaultUnicraftLearningMaterials()
+	return append(items, defaultWrappingLearningMaterials()...)
 	/*
 		type courseSeed struct {
 			id, slug, title, category, sourcePrefix string

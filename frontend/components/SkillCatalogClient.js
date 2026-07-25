@@ -31,9 +31,9 @@ const evidenceLabels = Object.freeze({
 });
 
 const confirmationLabels = Object.freeze({
-  confirmed_in_qualification_source: "Подтверждён квалификационным источником",
-  confirmed_in_learning_source: "Подтверждён учебным источником",
-  requires_catalog_owner_review: "Требует проверки владельцем каталога",
+  confirmed_in_qualification_source: "Подтверждён программой развития",
+  confirmed_in_learning_source: "Подтверждён учебными материалами",
+  requires_catalog_owner_review: "Нужно проверить",
 });
 
 const emptyCreate = {
@@ -58,7 +58,7 @@ function EvidenceSelector({ value, onChange }) {
   }
   return (
     <fieldset className="skill-evidence-selector">
-      <legend>Допустимые доказательства</legend>
+      <legend>Как подтвердить навык</legend>
       <div>
         {Object.entries(evidenceLabels).map(([code, label]) => (
           <label key={code}><input type="checkbox" checked={value.includes(code)} onChange={() => toggle(code)} /> {label}</label>
@@ -110,7 +110,7 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
       });
       setCreate(emptyCreate);
       await reload();
-      setState({ pending: "", message: "Навык создан и записан в аудит.", error: "" });
+      setState({ pending: "", message: "Навык добавлен.", error: "" });
     } catch (error) {
       setState({ pending: "", message: "", error: toErrorMessage(error) });
     }
@@ -155,7 +155,7 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
         expectedVersion: skill.version,
       });
       await reload();
-      setState({ pending: "", message: "Навык перемещён в архив; история сохранена.", error: "" });
+      setState({ pending: "", message: "Навык перемещён в архив.", error: "" });
     } catch (error) {
       setState({ pending: "", message: "", error: toErrorMessage(error) });
     }
@@ -186,25 +186,25 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
       </section>
 
       <form className="panel stage-create-form" onSubmit={createSkill}>
-        <div className="section-heading"><div><span className="eyebrow">Добавление</span><h2>Новый навык</h2></div></div>
+        <div className="section-heading"><div><h2>Добавить навык</h2></div></div>
         <div className="stage-form-grid">
           <label className="stage-form-wide"><span>Название</span><input required maxLength="200" value={create.title} onChange={(event) => setCreate({ ...create, title: event.target.value })} /></label>
           <label><span>Категория</span><select value={create.category} onChange={(event) => setCreate({ ...create, category: event.target.value })}>{Object.entries(categoryLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
           <label><span>Уровень</span><select value={create.level} onChange={(event) => setCreate({ ...create, level: event.target.value })}>{Object.entries(levelLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
-          <label><span>Позиция</span><input required type="number" min="1" max="1000" value={create.position} onChange={(event) => setCreate({ ...create, position: event.target.value })} /></label>
-          <label><span>Срок действия, дней</span><input required type="number" min="0" max="3650" value={create.validityDays} onChange={(event) => setCreate({ ...create, validityDays: event.target.value })} /><small>0 — бессрочно</small></label>
-          <label className="stage-form-wide"><span>Описание</span><textarea rows="2" maxLength="2000" value={create.description} onChange={(event) => setCreate({ ...create, description: event.target.value })} /></label>
-          <label className="stage-form-wide"><span>Критерии — по одному в строке</span><textarea required rows="4" value={create.criteriaText} onChange={(event) => setCreate({ ...create, criteriaText: event.target.value })} /></label>
+          <label><span>Порядок</span><input required type="number" min="1" max="1000" value={create.position} onChange={(event) => setCreate({ ...create, position: event.target.value })} /></label>
+          <label><span>Срок подтверждения, дней</span><input required type="number" min="0" max="3650" value={create.validityDays} onChange={(event) => setCreate({ ...create, validityDays: event.target.value })} /><small>0 — без срока</small></label>
+          <label className="stage-form-wide"><span>Краткое описание</span><textarea rows="2" maxLength="2000" value={create.description} onChange={(event) => setCreate({ ...create, description: event.target.value })} /></label>
+          <label className="stage-form-wide"><span>Критерии</span><textarea required rows="4" value={create.criteriaText} onChange={(event) => setCreate({ ...create, criteriaText: event.target.value })} placeholder="Каждый критерий с новой строки" /></label>
           <EvidenceSelector value={create.evidenceTypes} onChange={(evidenceTypes) => setCreate({ ...create, evidenceTypes })} />
-          <label className="stage-form-wide"><span>Основание</span><textarea required minLength="10" rows="2" value={create.reason} onChange={(event) => setCreate({ ...create, reason: event.target.value })} /></label>
+          <label className="stage-form-wide"><span>Причина создания</span><textarea required minLength="10" rows="2" value={create.reason} onChange={(event) => setCreate({ ...create, reason: event.target.value })} placeholder="Кратко объясните решение" /></label>
         </div>
-        <button className="button button-primary" type="submit" disabled={state.pending === "create"}>{state.pending === "create" ? "Создание…" : "Создать навык"}</button>
+        <button className="button button-primary" type="submit" disabled={state.pending === "create"}>{state.pending === "create" ? "Добавляем…" : "Добавить навык"}</button>
       </form>
 
       <section className="panel stage-catalog">
         <div className="section-heading">
-          <div><span className="eyebrow">Управление</span><h2>Справочник навыков</h2></div>
-          <label className="stage-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchived} /> Показывать архив</label>
+          <div><h2>Все навыки</h2></div>
+          <label className="stage-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchived} /> Показать архивные</label>
         </div>
         <div className="stage-catalog-list">
           {skills.map((skill) => (
@@ -215,15 +215,15 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
                     <label className="stage-form-wide"><span>Название</span><input required value={edit.title} onChange={(event) => setEdit({ ...edit, title: event.target.value })} /></label>
                     <label><span>Категория</span><select value={edit.category} onChange={(event) => setEdit({ ...edit, category: event.target.value })}>{Object.entries(categoryLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
                     <label><span>Уровень</span><select value={edit.level} onChange={(event) => setEdit({ ...edit, level: event.target.value })}>{Object.entries(levelLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
-                    <label><span>Позиция</span><input required type="number" min="1" value={edit.position} onChange={(event) => setEdit({ ...edit, position: event.target.value })} /></label>
-                    <label><span>Срок действия</span><input required type="number" min="0" value={edit.validityDays} onChange={(event) => setEdit({ ...edit, validityDays: event.target.value })} /></label>
+                    <label><span>Порядок</span><input required type="number" min="1" value={edit.position} onChange={(event) => setEdit({ ...edit, position: event.target.value })} /></label>
+                    <label><span>Срок подтверждения, дней</span><input required type="number" min="0" value={edit.validityDays} onChange={(event) => setEdit({ ...edit, validityDays: event.target.value })} /></label>
                     <label><span>Статус</span><select value={edit.status} onChange={(event) => setEdit({ ...edit, status: event.target.value })}><option value="active">Активен</option><option value="inactive">Неактивен</option></select></label>
-                    <label className="stage-form-wide"><span>Описание</span><textarea rows="2" value={edit.description} onChange={(event) => setEdit({ ...edit, description: event.target.value })} /></label>
-                    <label className="stage-form-wide"><span>Критерии — по одному в строке</span><textarea required rows="4" value={edit.criteriaText} onChange={(event) => setEdit({ ...edit, criteriaText: event.target.value })} /></label>
+                    <label className="stage-form-wide"><span>Краткое описание</span><textarea rows="2" value={edit.description} onChange={(event) => setEdit({ ...edit, description: event.target.value })} /></label>
+                    <label className="stage-form-wide"><span>Критерии</span><textarea required rows="4" value={edit.criteriaText} onChange={(event) => setEdit({ ...edit, criteriaText: event.target.value })} placeholder="Каждый критерий с новой строки" /></label>
                     <EvidenceSelector value={edit.evidenceTypes} onChange={(evidenceTypes) => setEdit({ ...edit, evidenceTypes })} />
-                    <label className="stage-form-wide"><span>Основание</span><textarea required minLength="10" rows="2" value={edit.reason} onChange={(event) => setEdit({ ...edit, reason: event.target.value })} /></label>
+                    <label className="stage-form-wide"><span>Причина изменения</span><textarea required minLength="10" rows="2" value={edit.reason} onChange={(event) => setEdit({ ...edit, reason: event.target.value })} placeholder="Кратко объясните решение" /></label>
                   </div>
-                  <div className="stage-item-actions"><button className="button button-primary" type="submit">Сохранить</button><button className="button button-secondary" type="button" onClick={() => setEditingId("")}>Отмена</button></div>
+                  <div className="stage-item-actions"><button className="button button-primary" type="submit">Сохранить изменения</button><button className="button button-secondary" type="button" onClick={() => setEditingId("")}>Отменить</button></div>
                 </form>
               ) : (
                 <>
@@ -232,7 +232,7 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
                     <div>
                       <span className="eyebrow">{categoryLabels[skill.category]} · {levelLabels[skill.level]}</span>
                       <h3>{skill.title}</h3>
-                      <p>{skill.description || "Описание не задано"}</p>
+                      <p>{skill.description || "Без описания"}</p>
                       <div className="skill-tags"><span>{categoryLabels[skill.category]}</span><span>{levelLabels[skill.level]}</span><span>{skill.validityDays ? `${skill.validityDays} дн.` : "Бессрочно"}</span></div>
                     </div>
                     <span className={`stage-catalog-status status-${skill.status}`}>{skill.status === "active" ? "Активен" : skill.status === "inactive" ? "Неактивен" : "Архив"}</span>
@@ -243,9 +243,9 @@ export function SkillCatalogClient({ initialSkills, initialKits }) {
                   </div>
                   <div className="stage-item-footer">
                     <span>{linkedSkillIds.has(skill.id) ? "Используется в комплектах" : "Не связан с комплектом"}</span>
-                    {skill.status !== "archived" && <div className="stage-item-actions"><button className="button button-secondary" type="button" onClick={() => beginEdit(skill)}>Редактировать</button></div>}
+                    {skill.status !== "archived" && <div className="stage-item-actions"><button className="button button-secondary" type="button" onClick={() => beginEdit(skill)}>Изменить</button></div>}
                   </div>
-                  {skill.status !== "archived" && !linkedSkillIds.has(skill.id) && <div className="stage-archive-row"><input minLength="10" value={archiveReason[skill.id] ?? ""} onChange={(event) => setArchiveReason({ ...archiveReason, [skill.id]: event.target.value })} placeholder="Основание архивирования (не менее 10 символов)" /><button className="button button-ghost" type="button" disabled={state.pending === `archive-${skill.id}`} onClick={() => archive(skill)}>В архив</button></div>}
+                  {skill.status !== "archived" && !linkedSkillIds.has(skill.id) && <div className="stage-archive-row"><input minLength="10" value={archiveReason[skill.id] ?? ""} onChange={(event) => setArchiveReason({ ...archiveReason, [skill.id]: event.target.value })} placeholder="Почему навык больше не нужен" /><button className="button button-ghost" type="button" disabled={state.pending === `archive-${skill.id}`} onClick={() => archive(skill)}>Архивировать</button></div>}
                 </>
               )}
             </article>

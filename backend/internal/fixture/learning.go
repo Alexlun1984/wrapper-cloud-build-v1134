@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-const LearningSourceVersion = "unicraft-2026-07-23"
+const LearningSourceVersion = "unicraft-2026-07-25"
 
 type LearningLessonProgress struct {
 	ID                string `json:"id"`

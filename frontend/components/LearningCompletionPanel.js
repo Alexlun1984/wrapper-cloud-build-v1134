@@ -41,7 +41,7 @@ export function LearningCompletionPanel({ courseSlug }) {
           </div>
         ))}
       </div>
-      <small>Отметка о прохождении не меняет коэффициент и не открывает допуск к работам автоматически.</small>
+      <small>Эта отметка показывает ваш прогресс в курсе.</small>
     </section>
   );
 }

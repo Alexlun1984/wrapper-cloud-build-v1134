@@ -52,8 +52,8 @@ export function PracticeAssignmentClient({ employee }) {
   return (
     <section className="panel practice-assignment">
       <div className="section-heading">
-        <div><span className="eyebrow">Ручное назначение мастером</span><h2>Практическое задание</h2></div>
-        <span className="muted-count">до 5 фото</span>
+        <div><span className="eyebrow">Новое задание</span><h2>Практическое задание</h2></div>
+        <span className="muted-count">{defaultCriteria.length} критерия</span>
       </div>
       {accessBlocked ? (
         <div className="empty-inline">
@@ -76,7 +76,7 @@ export function PracticeAssignmentClient({ employee }) {
             {defaultCriteria.map((criterion) => <span key={criterion.id}><Icon name="check" size={14} />{criterion.label}</span>)}
           </div>
           <button className="button button-secondary" type="submit" disabled={isPending}>
-            {isPending ? "Назначение…" : "Назначить практику"}
+            {isPending ? "Назначаем…" : "Назначить практику"}
           </button>
         </form>
       )}

@@ -107,7 +107,7 @@ export function EmployeeProfileEditor({ employee }) {
       setDeleteReason("");
       setOperation({
         status: OperationStatus.COMPLETED,
-        message: "Сотрудник удалён из активного списка. История и аудит сохранены.",
+        message: "Сотрудник удалён из активного списка.",
       });
       router.refresh();
     } catch (error) {
@@ -121,7 +121,7 @@ export function EmployeeProfileEditor({ employee }) {
         <div className="section-heading">
           <div><span className="eyebrow">Удалено</span><h2>Карточка в архиве</h2></div>
         </div>
-        <p>Сотрудник скрыт из основного списка HR. Новые назначения, правки анкеты и практика недоступны. История сохранена.</p>
+        <p>Сотрудник скрыт из основного списка. Новые назначения, изменения анкеты и практика недоступны.</p>
         {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.message}</span></div>}
       </section>
     );
@@ -130,7 +130,7 @@ export function EmployeeProfileEditor({ employee }) {
   return (
     <section className="panel employee-profile-editor">
       <div className="section-heading">
-        <div><span className="eyebrow">Доступно только HR</span><h2>Редактирование анкеты</h2></div>
+        <div><span className="eyebrow">Анкета</span><h2>Данные сотрудника</h2></div>
       </div>
       <form onSubmit={submit}>
         <div className="employee-profile-fields">
@@ -168,23 +168,23 @@ export function EmployeeProfileEditor({ employee }) {
           {blocked && <span className="profile-impact-warning"><Icon name="alert" size={16} /> Будут заблокированы вход, практика и обучение.</span>}
         </div>
         <label className="progression-comment">
-          <span>Основание изменения</span>
-          <textarea required minLength="10" maxLength="1000" rows="3" value={form.reason} onChange={(event) => update("reason", event.target.value)} placeholder="Не менее 10 символов; основание попадёт в аудит" />
+          <span>Причина изменения</span>
+          <textarea required minLength="10" maxLength="1000" rows="3" value={form.reason} onChange={(event) => update("reason", event.target.value)} placeholder="Коротко объясните, что изменилось" />
         </label>
         <div className="employee-profile-actions">
-          <button className="button button-primary" type="submit" disabled={pending || !selectedTeam}>{pending ? "Сохранение…" : "Сохранить анкету"}</button>
+          <button className="button button-primary" type="submit" disabled={pending || !selectedTeam}>{pending ? "Сохраняем…" : "Сохранить анкету"}</button>
           <small>Назначение в команду закрепляет сотрудника за её мастером.</small>
         </div>
       </form>
 
       <div className="employee-delete-panel">
         <div className="section-heading">
-          <div><span className="eyebrow">Архивирование</span><h2>Удаление сотрудника</h2></div>
+          <div><span className="eyebrow">Удаление из списка</span><h2>Удалить сотрудника</h2></div>
         </div>
-        <p className="employee-delete-hint">Карточка исчезнет из активного списка, но история и аудит останутся. Жёсткое удаление данных не выполняется.</p>
+        <p className="employee-delete-hint">Карточка исчезнет из активного списка. При необходимости её можно будет найти в архиве.</p>
         <label className="progression-comment">
-          <span>Основание удаления</span>
-          <textarea minLength="10" maxLength="1000" rows="2" value={deleteReason} onChange={(event) => setDeleteReason(event.target.value)} placeholder="Не менее 10 символов; основание попадёт в аудит" />
+          <span>Причина удаления</span>
+          <textarea minLength="10" maxLength="1000" rows="2" value={deleteReason} onChange={(event) => setDeleteReason(event.target.value)} placeholder="Почему сотрудника нужно убрать из списка" />
         </label>
         <button className="button button-ghost" type="button" disabled={pending || deleteReason.trim().length < 10} onClick={removeEmployee}>
           {pending ? "Удаление…" : "Удалить сотрудника"}

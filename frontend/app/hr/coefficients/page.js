@@ -9,9 +9,9 @@ export default async function CoefficientCatalogPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">Система мотивации</span>
-          <h1>Справочник коэффициентов</h1>
-          <p>Шкала от 0 до 1.2 зафиксирована квалификационной моделью. HR может уточнять названия уровней; каждое изменение требует причины и сохраняется в аудите.</p>
+          <span className="eyebrow">Развитие и оплата</span>
+          <h1>Коэффициенты</h1>
+          <p>Посмотрите уровни и при необходимости уточните их названия.</p>
         </div>
       </header>
       <CoefficientCatalogClient initialCoefficients={response.data.items} />

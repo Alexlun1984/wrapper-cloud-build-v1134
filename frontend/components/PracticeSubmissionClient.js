@@ -69,7 +69,7 @@ export function PracticeSubmissionClient({ task }) {
     <div className="review-layout">
       <section className="review-main panel">
         <div className="section-heading">
-          <div><span className="eyebrow">Отправка сотрудником</span><h2>Результат практики</h2></div>
+          <div><span className="eyebrow">Готово к отправке</span><h2>Результат практики</h2></div>
           <span className="muted-count">{photos.length}/5</span>
         </div>
         <form className="submission-form" onSubmit={submit}>
@@ -90,7 +90,7 @@ export function PracticeSubmissionClient({ task }) {
             {photos.map((photo) => <div key={`${photo.name}-${photo.lastModified}`}><Icon name="image" size={17} /><span><strong>{photo.name}</strong><small>{formatSize(photo.size)}</small></span></div>)}
           </div>}
           <label className="comment-field">
-            <span>Комментарий сотрудника</span>
+            <span>Комментарий</span>
             <textarea required rows="4" value={comment} disabled={isPending || submitted || !canSubmit} onChange={(event) => setComment(event.target.value)} placeholder="Кратко опишите выполненную работу и результат" />
             <small>После отправки изменить фотографии или комментарий нельзя.</small>
           </label>
@@ -106,12 +106,12 @@ export function PracticeSubmissionClient({ task }) {
       </section>
       <aside className="review-aside">
         <section className="panel compact-panel">
-          <span className="eyebrow">Условия отправки</span>
+          <span className="eyebrow">Перед отправкой</span>
           <dl className="detail-list">
             <div><dt>Фотографии</dt><dd>1–5</dd></div>
             <div><dt>Размер</dt><dd>до 10 МБ</dd></div>
             <div><dt>Комментарий</dt><dd>обязателен</dd></div>
-            <div><dt>Редактирование</dt><dd>недоступно</dd></div>
+            <div><dt>После отправки</dt><dd>изменить нельзя</dd></div>
           </dl>
         </section>
       </aside>

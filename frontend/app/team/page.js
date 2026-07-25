@@ -40,9 +40,9 @@ export default async function TeamPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">Рабочее пространство мастера</span>
+          <span className="eyebrow">Команда мастера</span>
           <h1>Моя команда</h1>
-          <p>Сотрудники, закреплённые за мастером, и те, чью практику он проверяет. Поиск и фильтры — по списку команды.</p>
+          <p>Смотрите сотрудников своей команды и быстро переходите к их практике.</p>
         </div>
       </header>
       <TeamListClient initialEmployees={employees} tasksByEmployeeId={tasksByEmployeeId} />

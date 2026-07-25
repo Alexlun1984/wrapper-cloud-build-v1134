@@ -20,7 +20,7 @@ export default function LearningMaterialsPage() {
         <div>
           <span className="eyebrow">База знаний</span>
           <h1>Учебные материалы</h1>
-          <p>Отдельные уроки из программы обучения с источником и версией контента.</p>
+          <p>Короткие уроки и памятки для подготовки к практике.</p>
         </div>
         <span className="learning-source-badge">{learningMaterials.length} материалов</span>
       </header>

@@ -86,13 +86,13 @@ export function PracticeJournalClient({ initialTasks, summary, mode = "employee"
               <div className="practice-journal-facts">
                 <div><span>Назначено</span><strong>{formatDate(task.assignedAt)}</strong></div>
                 <div><span>Срок</span><strong>{formatDateTime(task.dueAt)}</strong></div>
-                <div><span>Проверяющий</span><strong>Назначенный мастер</strong></div>
+                <div><span>Проверяет</span><strong>Мастер</strong></div>
                 <div><span>Материалы</span><strong>{task.evidence.length} из 5</strong></div>
               </div>
 
               {task.currentReview ? (
                 <div className="journal-review-result">
-                  <span><strong>{statusLabels.practiceDecision[task.currentReview.decision]}</strong><small>Финальное решение</small></span>
+                  <span><strong>{statusLabels.practiceDecision[task.currentReview.decision]}</strong><small>Результат</small></span>
                   <span><strong>{task.currentReview.score}/10</strong><small>Оценка</small></span>
                   <span><strong>Мастер</strong><small>{formatDateTime(task.currentReview.updatedAt)}</small></span>
                 </div>

@@ -423,8 +423,8 @@ test("HR creates, edits and archives a learning material with audit", async () =
     reason: "Материал заменён новой редакцией", expectedVersion: 2,
   }, hr)).data;
   assert.equal(archived.archived, true);
-  assert.equal((await repository.getLearningMaterials()).data.total, 14);
-  assert.equal((await repository.getLearningMaterials({ includeArchived: true })).data.total, 15);
+  assert.equal((await repository.getLearningMaterials()).data.total, 295);
+  assert.equal((await repository.getLearningMaterials({ includeArchived: true })).data.total, 296);
   assert.equal((await repository.getAuditEvents({ entityType: "learning_material" }, hr)).data.total, 3);
 });
 

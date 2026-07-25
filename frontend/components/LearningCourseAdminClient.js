@@ -26,7 +26,7 @@ export function LearningCourseAdminClient({ initialCourses, initialLessons, mate
         title: course.title, summary: course.summary, position: Number(course.position),
         reason, expectedVersion: course.version,
       });
-      await reload(); setState({ pending: "", message: "Курс сохранён, изменение записано в аудит.", error: "" });
+      await reload(); setState({ pending: "", message: "Курс сохранён.", error: "" });
     } catch (error) { setState({ pending: "", message: "", error: toErrorMessage(error) }); }
   }
   async function saveLesson(lesson) {
@@ -51,7 +51,7 @@ export function LearningCourseAdminClient({ initialCourses, initialLessons, mate
               <button type="button" className="learning-admin-select" onClick={()=>setSelected(course.id)}>{course.title}</button>
               <label>Название<input value={course.title} onChange={(e)=>updateCourse(course.id,{title:e.target.value})}/></label>
               <label>Описание<textarea rows="2" value={course.summary} onChange={(e)=>updateCourse(course.id,{summary:e.target.value})}/></label>
-              <label>Позиция<input type="number" min="1" value={course.position} onChange={(e)=>updateCourse(course.id,{position:e.target.value})}/></label>
+              <label>Порядок<input type="number" min="1" value={course.position} onChange={(e)=>updateCourse(course.id,{position:e.target.value})}/></label>
               <button type="button" className="button button-secondary" disabled={state.pending===course.id} onClick={()=>saveCourse(course)}>Сохранить курс</button>
             </article>
           ))}
@@ -59,7 +59,7 @@ export function LearningCourseAdminClient({ initialCourses, initialLessons, mate
       </section>
       <section className="panel">
         <div className="section-heading"><div><span className="eyebrow">Состав курса</span><h2>Уроки и материалы</h2></div></div>
-        <label className="stage-form-wide">Основание изменения<textarea rows="2" value={reason} onChange={(e)=>setReason(e.target.value)}/></label>
+        <label className="stage-form-wide">Причина изменения<textarea rows="2" value={reason} onChange={(e)=>setReason(e.target.value)} placeholder="Кратко объясните, что изменилось" /></label>
         {state.message && <div className="success-banner">{state.message}</div>}
         {state.error && <div className="error-banner">{state.error}</div>}
         <div className="learning-admin-list">
@@ -67,7 +67,7 @@ export function LearningCourseAdminClient({ initialCourses, initialLessons, mate
             <article className="learning-admin-card" key={lesson.id}>
               <label>Название<input value={lesson.title} onChange={(e)=>updateLesson(lesson.id,{title:e.target.value})}/></label>
               <div className="stage-form-grid">
-                <label>Позиция<input type="number" min="1" value={lesson.position} onChange={(e)=>updateLesson(lesson.id,{position:e.target.value})}/></label>
+                <label>Порядок<input type="number" min="1" value={lesson.position} onChange={(e)=>updateLesson(lesson.id,{position:e.target.value})}/></label>
                 <label>Материал<select value={lesson.materialId} onChange={(e)=>updateLesson(lesson.id,{materialId:e.target.value})}>{activeMaterials.map((material)=><option key={material.id} value={material.id}>{material.title}</option>)}</select></label>
               </div>
               <label className="checkbox-row"><input type="checkbox" checked={lesson.required} onChange={(e)=>updateLesson(lesson.id,{required:e.target.checked})}/> Обязательный урок</label>

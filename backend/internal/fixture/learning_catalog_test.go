@@ -9,11 +9,11 @@ func TestLearningCatalogSeedAndHRUpdates(t *testing.T) {
 	materials := NewLearningMaterialStore()
 	store := NewLearningCatalogStore(materials, nil)
 	courses, err := store.ListLearningCourses()
-	if err != nil || len(courses) != 6 {
+	if err != nil || len(courses) != 14 {
 		t.Fatalf("courses=%d err=%v", len(courses), err)
 	}
 	lessons, err := store.ListLearningLessons("")
-	if err != nil || len(lessons) != 14 {
+	if err != nil || len(lessons) != 281 {
 		t.Fatalf("lessons=%d err=%v", len(lessons), err)
 	}
 	now := time.Date(2026, 7, 24, 15, 0, 0, 0, time.UTC)

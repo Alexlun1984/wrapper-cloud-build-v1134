@@ -15,12 +15,12 @@ import { Icon } from "./Icons";
 
 const navigationByRole = Object.freeze({
   [DemoRole.EMPLOYEE]: [
-    { href: "/my-stage", label: "Мой этап", icon: "stage" },
+    { href: "/my-stage", label: "Мой прогресс", icon: "stage" },
     { href: "/my-practice", label: "Моя практика", icon: "history" },
     { href: "/learning", label: "Обучение", icon: "book" },
   ],
   [DemoRole.MASTER]: [
-    { href: "/reviews", label: "Проверка практики", icon: "check" },
+    { href: "/reviews", label: "Задания на проверку", icon: "check" },
     { href: "/team", label: "Моя команда", icon: "users" },
     { href: "/learning", label: "База обучения", icon: "book" },
   ],
@@ -36,27 +36,20 @@ const navigationByRole = Object.freeze({
     { href: "/audit", label: "Журнал действий", icon: "history" },
     { href: "/learning", label: "База обучения", icon: "book" },
   ],
-  [DemoRole.ADMIN]: [
-    { href: "/admin/tests", label: "Тесты", icon: "check" },
-    { href: "/learning", label: "База обучения", icon: "book" },
-  ],
 });
 
 const notificationsByRole = Object.freeze({
   [DemoRole.EMPLOYEE]: [
-    { href: "/my-practice", text: "Практическое задание ожидает выполнения" },
-    { href: "/learning", text: "Доступна база учебных материалов" },
+    { href: "/my-practice", text: "Выполните назначенное практическое задание" },
+    { href: "/learning", text: "Откройте материалы для подготовки к практике" },
   ],
   [DemoRole.MASTER]: [
-    { href: "/reviews", text: "Есть практика, ожидающая проверки" },
-    { href: "/team", text: "Открыть сотрудников моей команды" },
+    { href: "/reviews", text: "Проверьте новые практические задания" },
+    { href: "/team", text: "Посмотрите прогресс своей команды" },
   ],
   [DemoRole.HR]: [
-    { href: "/risk", text: "Есть сотрудники, требующие внимания" },
-    { href: "/audit", text: "Доступен журнал зафиксированных операций" },
-  ],
-  [DemoRole.ADMIN]: [
-    { href: "/admin/tests", text: "Доступно управление учебными тестами" },
+    { href: "/risk", text: "Посмотрите, кому нужна помощь прямо сейчас" },
+    { href: "/audit", text: "Проверьте последние изменения" },
   ],
 });
 
@@ -66,7 +59,7 @@ function isNavigationActive(pathname, item) {
 }
 
 function AuthLoading() {
-  return <div className="auth-loading"><span className="state-spinner" /><span>Подготавливаем рабочее пространство…</span></div>;
+  return <div className="auth-loading"><span className="state-spinner" /><span>Загружаем ваш раздел…</span></div>;
 }
 
 function AccessDenied({ user }) {
@@ -76,8 +69,8 @@ function AccessDenied({ user }) {
         <span className="risk-card-icon"><Icon name="shield" /></span>
         <span className="eyebrow">Доступ ограничен</span>
         <h1>Раздел недоступен для роли «{roleLabels[user.role]}»</h1>
-        <p>Меню показывает только разрешённые рабочие разделы. Вернитесь в своё рабочее пространство.</p>
-        <Link className="button button-primary" href={defaultRouteByRole[user.role]}>На главную роли</Link>
+        <p>У вашей роли нет доступа к этому разделу. Вернитесь в свой раздел.</p>
+        <Link className="button button-primary" href={defaultRouteByRole[user.role]}>Вернуться в мой раздел</Link>
       </div>
     </main>
   );
@@ -133,12 +126,12 @@ export function AppShell({ children }) {
           </span>
           <div className="brand-copy">
             <strong><span>VINYL</span>STUDIO<sup>BY</sup></strong>
-            <span>Платформа развития</span>
+            <span>Обучение и практика</span>
           </div>
         </div>
         <button className="icon-button sidebar-close" type="button" aria-label="Закрыть меню" onClick={() => setOpen(false)}><Icon name="close" /></button>
         <nav className="sidebar-nav" aria-label="Основная навигация">
-          <span className="nav-label">Рабочее пространство</span>
+          <span className="nav-label">Разделы</span>
           {navigation.map((item) => {
             const active = isNavigationActive(pathname, item);
             return (
@@ -161,7 +154,7 @@ export function AppShell({ children }) {
       <div className="app-main">
         <header className="topbar">
           <button className="icon-button mobile-menu" type="button" aria-label="Открыть меню" onClick={() => setOpen(true)}><Icon name="menu" /></button>
-          <div className="topbar-context"><span>Цифровая платформа развития</span><strong>{roleLabels[user.role]}</strong></div>
+          <div className="topbar-context"><span>Вы вошли как</span><strong>{roleLabels[user.role]}</strong></div>
           <div className="topbar-actions" ref={profileRef}>
             <div className="topbar-popover-anchor">
               <button
@@ -179,7 +172,7 @@ export function AppShell({ children }) {
               </button>
               {notificationsOpen && (
                 <div className="topbar-popover notification-popover">
-                  <div className="popover-heading"><strong>Уведомления</strong><span>Новых: {notifications.length}</span></div>
+                  <div className="popover-heading"><strong>Что требует внимания</strong><span>{notifications.length}</span></div>
                   {notifications.map((item) => (
                     <Link key={item.href} href={item.href} onClick={() => setNotificationsOpen(false)}>
                       <span className="notification-dot" />

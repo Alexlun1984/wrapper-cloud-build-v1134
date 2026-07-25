@@ -124,7 +124,7 @@ export function buildEmployeeLearningProgress(employeeId) {
       automaticWorkAdmission: false,
       automaticCoefficientChange: false,
       automaticRiskCreation: false,
-      notice: "Результаты тестов показаны без автоматического вывода о допуске: ключи ответов и проходные баллы требуют согласования владельца учебного контента.",
+      notice: "Результаты тестов показывают прогресс сотрудника. Допуск к работе определяет мастер.",
     },
     sourceVersion: employeeLearningSourceVersion,
     version: 1,

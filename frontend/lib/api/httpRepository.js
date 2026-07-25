@@ -51,7 +51,7 @@ export class HttpDevelopmentRepository {
         cache: "no-store",
       });
     } catch (error) {
-      throw new RepositoryError(ErrorCode.NETWORK, "Backend API недоступен.", 0, {
+      throw new RepositoryError(ErrorCode.NETWORK, "Сервис временно недоступен. Попробуйте позже.", 0, {
         cause: error instanceof Error ? error.message : String(error),
       });
     }
@@ -60,12 +60,12 @@ export class HttpDevelopmentRepository {
     try {
       body = await response.json();
     } catch {
-      throw new RepositoryError(ErrorCode.NETWORK, "Backend вернул некорректный JSON.", response.status);
+      throw new RepositoryError(ErrorCode.NETWORK, "Не удалось прочитать ответ сервера. Попробуйте ещё раз.", response.status);
     }
     if (!response.ok) {
       throw new RepositoryError(
         body?.error?.code ?? ErrorCode.NETWORK,
-        body?.error?.message ?? `Backend вернул HTTP ${response.status}.`,
+        body?.error?.message ?? "Не удалось выполнить действие. Попробуйте ещё раз.",
         response.status,
         body?.error?.details ?? {},
       );

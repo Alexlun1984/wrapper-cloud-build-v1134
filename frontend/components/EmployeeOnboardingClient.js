@@ -68,28 +68,27 @@ export function EmployeeOnboardingClient({ stages = [] }) {
       <section>
         <div className="section-heading">
           <div><span className="eyebrow">Шаг 1</span><h2>Карточка сотрудника</h2></div>
-          <span className="required-note">* обязательные поля</span>
         </div>
         <div className="form-grid">
-          <Field label="Имя сотрудника *">
+          <Field label="Имя сотрудника">
             <input required value={form.displayName} onChange={(event) => update("displayName", event.target.value)} />
           </Field>
-          <Field label="Филиал *">
+          <Field label="Филиал">
             <select value={form.branchId} onChange={(event) => update("branchId", event.target.value)}>
               {employeeProfileReferences.branches.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
             </select>
           </Field>
-          <Field label="Статус *">
+          <Field label="Статус">
             <select value={form.employmentStatus} onChange={(event) => update("employmentStatus", event.target.value)}>
               {employeeProfileReferences.statuses.map((item) => <option key={item.code} value={item.code}>{item.title}</option>)}
             </select>
           </Field>
-          <Field label="Должность *">
+          <Field label="Должность">
             <select value={form.jobTitle} onChange={(event) => update("jobTitle", event.target.value)}>
               {employeeProfileReferences.jobTitles.map((item) => <option key={item.code} value={item.code}>{item.title}</option>)}
             </select>
           </Field>
-          <Field label="Начальный коэффициент *" hint="От 0 до 1,2">
+          <Field label="Начальный коэффициент" hint="От 0 до 1,2">
             <input required type="number" min="0" max="1.2" step="0.01" value={form.initialCoefficient} onChange={(event) => update("initialCoefficient", event.target.value)} />
           </Field>
         </div>
@@ -100,10 +99,10 @@ export function EmployeeOnboardingClient({ stages = [] }) {
           <div><span className="eyebrow">Шаг 2</span><h2>Программа и первый этап</h2></div>
         </div>
         <div className="form-grid">
-          <Field label="Название программы *">
+          <Field label="Программа развития">
             <input required value={form.planTitle} onChange={(event) => update("planTitle", event.target.value)} />
           </Field>
-          <Field label="Название этапа *">
+          <Field label="Первый этап">
             <select
               required
               value={form.stageId}
@@ -121,7 +120,7 @@ export function EmployeeOnboardingClient({ stages = [] }) {
               {stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.position}. {stage.title}</option>)}
             </select>
           </Field>
-          <Field label="Плановая дата *" hint="Просроченная дата сразу создаст сигнал риска">
+          <Field label="Завершить до" hint="Если дата уже прошла, сотрудник попадёт в зону риска">
             <input required type="date" value={form.plannedEndDate} onChange={(event) => update("plannedEndDate", event.target.value)} />
           </Field>
         </div>
@@ -136,7 +135,7 @@ export function EmployeeOnboardingClient({ stages = [] }) {
       <div className="onboarding-actions">
         <Link className="button button-secondary" href="/hr">Отмена</Link>
         <button className="button button-primary" type="submit" disabled={state.status === "pending"}>
-          {state.status === "pending" ? "Сохранение…" : "Создать и назначить этап"}
+          {state.status === "pending" ? "Добавляем…" : "Добавить сотрудника"}
         </button>
       </div>
     </form>

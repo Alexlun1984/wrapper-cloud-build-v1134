@@ -130,7 +130,7 @@ function validateStageFields(input) {
     throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте позицию и длительность этапа.", 422);
   }
   if (input.reason.trim().length < 10 || input.reason.trim().length > 1000) {
-    throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+    throw new RepositoryError(ErrorCode.VALIDATION, "Причина изменения должна содержать 10–1000 символов.", 422);
   }
 }
 
@@ -167,7 +167,7 @@ function validateSkillFields(input) {
     throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте допустимые типы доказательств.", 422);
   }
   if (input.reason.trim().length < 10 || input.reason.trim().length > 1000) {
-    throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+    throw new RepositoryError(ErrorCode.VALIDATION, "Причина изменения должна содержать 10–1000 символов.", 422);
   }
   return { criteria, evidenceTypes };
 }
@@ -179,7 +179,7 @@ const allowedLearningMaterialTypes = new Set([
 function assertLearningMaterialReason(reason) {
   const length = String(reason ?? "").trim().length;
   if (length < 10 || length > 1000) {
-    throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+    throw new RepositoryError(ErrorCode.VALIDATION, "Причина изменения должна содержать 10–1000 символов.", 422);
   }
 }
 
@@ -198,7 +198,7 @@ function validateLearningMaterialInput(input) {
   }
   if (!Array.isArray(input.content) || input.content.length < 1 || input.content.length > 100
     || !input.sourceMaterialKey?.trim() || !input.sourceVersion?.trim()) {
-    throw new RepositoryError(ErrorCode.VALIDATION, "Нужны источник и содержимое материала.", 422);
+    throw new RepositoryError(ErrorCode.VALIDATION, "Добавьте содержание материала.", 422);
   }
 }
 
@@ -355,7 +355,7 @@ export class MockDevelopmentRepository {
     validateLearningMaterialInput(input);
     if (!/^[A-Z0-9][A-Z0-9_-]{2,79}$/.test(id)
       || this.state.learningMaterials.some((item) => item.id === id || item.slug === input.slug || item.sourceMaterialKey === input.sourceMaterialKey)) {
-      throw new RepositoryError(ErrorCode.VALIDATION, "ID, slug или ключ источника некорректен либо уже используется.", 422);
+      throw new RepositoryError(ErrorCode.VALIDATION, "Материал с такими данными уже существует.", 422);
     }
     const timestamp = now();
     const item = { ...clone(input), id, reason: undefined, status: "active", version: 1, createdAt: timestamp, updatedAt: timestamp };
@@ -377,7 +377,7 @@ export class MockDevelopmentRepository {
     validateLearningMaterialInput(input);
     if (this.state.learningMaterials.some((current) => current.id !== id
       && (current.slug === input.slug || current.sourceMaterialKey === input.sourceMaterialKey))) {
-      throw new RepositoryError(ErrorCode.VALIDATION, "Slug или ключ источника уже используется.", 422);
+      throw new RepositoryError(ErrorCode.VALIDATION, "Материал с такими данными уже существует.", 422);
     }
     const before = clone(item);
     const { reason, expectedVersion, ...fields } = clone(input);
@@ -423,7 +423,7 @@ export class MockDevelopmentRepository {
       throw new RepositoryError(ErrorCode.VALIDATION, "Название обязательно и не должно превышать 120 символов.", 422);
     }
     if (reason.length < 10 || reason.length > 1000) {
-      throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+      throw new RepositoryError(ErrorCode.VALIDATION, "Причина изменения должна содержать 10–1000 символов.", 422);
     }
     if (label === item.label) {
       throw new RepositoryError(ErrorCode.VALIDATION, "Новое название совпадает с текущим.", 422);
@@ -720,7 +720,7 @@ export class MockDevelopmentRepository {
     const branch = employeeProfileReferences.branches.find((item) => item.id === input.branchId);
     const master = employeeProfileReferences.masters.find((item) => item.id === input.masterId);
     if (!branch || !master) throw new RepositoryError(ErrorCode.VALIDATION, "Неизвестный филиал или мастер.", 422);
-    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Причина изменения должна содержать 10–1000 символов.", 422);
     if (!input.title.trim() || input.title.trim().length > 200) {
       throw new RepositoryError(ErrorCode.VALIDATION, "Название команды обязательно и не должно превышать 200 символов.", 422);
     }
@@ -758,7 +758,7 @@ export class MockDevelopmentRepository {
     const branch = employeeProfileReferences.branches.find((item) => item.id === input.branchId);
     const master = employeeProfileReferences.masters.find((item) => item.id === input.masterId);
     if (!branch || !master) throw new RepositoryError(ErrorCode.VALIDATION, "Неизвестный филиал или мастер.", 422);
-    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Основание изменения должно содержать 10–1000 символов.", 422);
+    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Причина изменения должна содержать 10–1000 символов.", 422);
     if (!input.title.trim() || input.title.trim().length > 200) {
       throw new RepositoryError(ErrorCode.VALIDATION, "Название команды обязательно и не должно превышать 200 символов.", 422);
     }
@@ -1297,7 +1297,7 @@ export class MockDevelopmentRepository {
     assertAssignedReviewer(task, actor);
     assertVersion(task, input.expectedVersion);
     if (task.status !== PracticeStatus.AWAITING_REVIEW || task.currentReview || task.assessments.length > 0) {
-      throw new RepositoryError(ErrorCode.CONFLICT, "Финальная оценка уже зафиксирована или задание не готово к проверке.", 409);
+      throw new RepositoryError(ErrorCode.CONFLICT, "Результат уже сохранён или задание ещё не готово к проверке.", 409);
     }
     if (task.evidence.length === 0) {
       throw new RepositoryError(ErrorCode.CONFLICT, "Сотрудник ещё не отправил материалы завершённой попытки.", 409);
@@ -1417,7 +1417,7 @@ export class MockDevelopmentRepository {
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
     assertEmployeeAccess(employee);
     if (actor.role !== businessRules.attestation.resultRecordedByRole) {
-      throw new RepositoryError(ErrorCode.FORBIDDEN, "Результат аттестации фиксирует мастер.", 403, { role: actor.role });
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Результат аттестации может сохранить только мастер.", 403, { role: actor.role });
     }
     assertVersion(employee.coefficient.attestation, input.expectedVersion);
     assertScore(input.score, businessRules.attestation.scoreRange);

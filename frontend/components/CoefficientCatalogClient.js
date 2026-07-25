@@ -35,7 +35,7 @@ export function CoefficientCatalogClient({ initialCoefficients }) {
       setEditingId("");
       setEdit(null);
       await reload();
-      setState({ pending: "", message: "Название коэффициента обновлено. Изменение записано в аудит.", error: "" });
+      setState({ pending: "", message: "Название коэффициента обновлено.", error: "" });
     } catch (error) {
       setState({ pending: "", message: "", error: toErrorMessage(error) });
     }
@@ -45,13 +45,12 @@ export function CoefficientCatalogClient({ initialCoefficients }) {
     <div className="coefficient-catalog-layout">
       <section className="panel coefficient-rules">
         <div className="section-heading">
-          <div><span className="eyebrow">Правила справочника</span><h2>Фиксированная шкала</h2></div>
-          <span className="coefficient-source">Источник: квалификационная модель</span>
+          <div><span className="eyebrow">Как устроена шкала</span><h2>Правила коэффициентов</h2></div>
         </div>
         <div className="coefficient-rule-grid">
-          <div><Icon name="shield" /><span><strong>Значение неизменяемо</strong><small>Коэффициенты 0…1.2 закреплены моделью.</small></span></div>
-          <div><Icon name="profile" /><span><strong>Редактирует HR</strong><small>Можно изменить только понятное пользователю название.</small></span></div>
-          <div><Icon name="history" /><span><strong>Обязательный аудит</strong><small>Причина и версии «до/после» сохраняются в журнале.</small></span></div>
+          <div><Icon name="shield" /><span><strong>Значения заданы заранее</strong><small>Шкала от 0 до 1,2 едина для всей команды.</small></span></div>
+          <div><Icon name="profile" /><span><strong>Названия можно уточнять</strong><small>Используйте понятные сотрудникам формулировки.</small></span></div>
+          <div><Icon name="history" /><span><strong>Изменения сохраняются</strong><small>При редактировании укажите короткую причину.</small></span></div>
         </div>
       </section>
 
@@ -60,7 +59,7 @@ export function CoefficientCatalogClient({ initialCoefficients }) {
 
       <section className="panel">
         <div className="section-heading">
-          <div><span className="eyebrow">Настройка справочника</span><h2>Уровни коэффициента</h2></div>
+          <div><span className="eyebrow">Уровни</span><h2>Названия коэффициентов</h2></div>
           <span className="coefficient-count">{coefficients.length} уровней</span>
         </div>
         <div className="coefficient-catalog-grid">
@@ -80,8 +79,8 @@ export function CoefficientCatalogClient({ initialCoefficients }) {
                     <textarea required minLength="10" maxLength="1000" rows="3" value={edit.reason} onChange={(event) => setEdit({ ...edit, reason: event.target.value })} placeholder="Не менее 10 символов" />
                   </label>
                   <div className="coefficient-actions">
-                    <button className="button button-primary" type="submit" disabled={state.pending === coefficient.id}>{state.pending === coefficient.id ? "Сохранение…" : "Сохранить"}</button>
-                    <button className="button button-secondary" type="button" onClick={() => { setEditingId(""); setEdit(null); }}>Отмена</button>
+                    <button className="button button-primary" type="submit" disabled={state.pending === coefficient.id}>{state.pending === coefficient.id ? "Сохраняем…" : "Сохранить изменения"}</button>
+                    <button className="button button-secondary" type="button" onClick={() => { setEditingId(""); setEdit(null); }}>Отменить</button>
                   </div>
                 </form>
               ) : (

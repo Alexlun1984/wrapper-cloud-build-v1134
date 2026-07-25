@@ -19,7 +19,7 @@ const lessonStatusLabels = {
 const testStatusLabels = {
   not_started: "Не начат",
   submitted: "Ожидает проверки",
-  reviewed: "Результат зафиксирован",
+  reviewed: "Проверено",
 };
 
 function statusTone(status) {
@@ -29,7 +29,7 @@ function statusTone(status) {
 }
 
 export function EmployeeLearningCard({ progress }) {
-  const { summary, courses, policy } = progress;
+  const { summary, courses } = progress;
 
   return (
     <section className="panel employee-learning-panel">
@@ -108,7 +108,7 @@ export function EmployeeLearningCard({ progress }) {
                       <div><dt>Результат</dt><dd>{test.scorePercent == null ? "—" : `${test.scorePercent}%`}</dd></div>
                     </dl>
                     {test.requiresSubjectMatterReview && (
-                      <small>Ключ ответа и проходной балл ожидают согласования методиста.</small>
+                      <small>Тест ещё проверяет методист.</small>
                     )}
                   </div>
                 ))}
@@ -125,8 +125,8 @@ export function EmployeeLearningCard({ progress }) {
       <div className="learning-notice employee-learning-policy" role="note">
         <Icon name="alert" size={20} />
         <div>
-          <strong>Учебный результат отделён от допуска</strong>
-          <span>{policy.notice}</span>
+          <strong>Что означает прогресс</strong>
+          <span>Результаты обучения показывают, как продвигается сотрудник. Допуск к работе определяет мастер.</span>
         </div>
       </div>
     </section>

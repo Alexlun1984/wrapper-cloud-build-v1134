@@ -20,13 +20,13 @@ export default function LearningPage() {
         <div>
           <span className="eyebrow">База знаний</span>
           <h1>Обучение</h1>
-          <p>Структурированные материалы, стандарты и правила развития специалиста.</p>
+          <p>Выберите тему, изучите материал и переходите к практике.</p>
         </div>
         <div className="learning-header-actions">
           <Link className="button button-secondary" href="/learning/materials">
-            Все материалы <Icon name="arrow" size={16} />
+            Открыть все материалы <Icon name="arrow" size={16} />
           </Link>
-          <span className="learning-source-badge">Учебные материалы</span>
+          <span className="learning-source-badge">Проверено командой обучения</span>
         </div>
       </header>
 
@@ -34,7 +34,7 @@ export default function LearningPage() {
         <div>
           <span className="eyebrow">Учебная программа</span>
           <h2>{learningSource.program}</h2>
-          <p>Конспекты подготовлены по утверждённым учебным материалам и регулярно актуализируются.</p>
+          <p>Короткие конспекты, рабочие стандарты и проверка знаний — всё необходимое для следующего практического шага.</p>
         </div>
         <div className="learning-hero-mark" aria-hidden="true">
           <Icon name="book" size={44} />
@@ -53,8 +53,8 @@ export default function LearningPage() {
       <section className="learning-notice">
         <Icon name="alert" />
         <div>
-          <strong>Материалы помогают в обучении и подготовке к практике</strong>
-          <span>Итоговые решения принимают ответственные специалисты.</span>
+          <strong>Используйте материалы как опору перед практикой</strong>
+          <span>Результат подтвердит мастер после выполнения задания.</span>
         </div>
       </section>
     </main>

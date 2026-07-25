@@ -84,7 +84,7 @@ export function EmployeeProgressionClient({ employee }) {
   return (
     <section className="panel progression-panel">
       <div className="section-heading">
-        <div><span className="eyebrow">Последовательное решение</span><h2>Аттестация и коэффициент</h2></div>
+        <div><span className="eyebrow">Решение по развитию</span><h2>Аттестация и коэффициент</h2></div>
         <span className="coefficient-summary">Сейчас {formatCoefficient(currentCoefficient)}</span>
       </div>
 
@@ -92,7 +92,7 @@ export function EmployeeProgressionClient({ employee }) {
         <form className="progression-step" onSubmit={saveAttestation}>
           <div className="progression-step-heading">
             <span className="progression-step-number">1</span>
-            <div><strong>Результат аттестации</strong><small>Фиксирует мастер</small></div>
+            <div><strong>Результат аттестации</strong><small>Заполняет мастер</small></div>
           </div>
           <div className="progression-fields">
             <label>
@@ -120,7 +120,7 @@ export function EmployeeProgressionClient({ employee }) {
             <textarea rows="2" value={attestationComment} onChange={(event) => setAttestationComment(event.target.value)} />
           </label>
           <button className="button button-secondary" type="submit" disabled={isPending || accessBlocked}>
-            {isPending && operation.type === "attestation" ? "Сохранение…" : "Зафиксировать аттестацию"}
+            {isPending && operation.type === "attestation" ? "Сохраняем…" : "Сохранить результат аттестации"}
           </button>
           {accessBlocked && <small className="progression-lock"><Icon name="alert" size={15} /> Аттестация заблокирована кадровым статусом.</small>}
         </form>
@@ -128,7 +128,7 @@ export function EmployeeProgressionClient({ employee }) {
         <form className={`progression-step ${eligible ? "progression-step-ready" : ""}`} onSubmit={saveCoefficient}>
           <div className="progression-step-heading">
             <span className="progression-step-number">2</span>
-            <div><strong>Новый коэффициент</strong><small>Изменяет HR после успешной аттестации</small></div>
+            <div><strong>Новый коэффициент</strong><small>Доступно после успешной аттестации</small></div>
           </div>
           <label className="progression-comment">
             <span>Значение</span>
@@ -143,7 +143,7 @@ export function EmployeeProgressionClient({ employee }) {
             />
           </label>
           <label className="progression-comment">
-            <span>Основание изменения</span>
+            <span>Причина изменения</span>
             <textarea
               required
               minLength="10"
@@ -153,14 +153,14 @@ export function EmployeeProgressionClient({ employee }) {
             />
           </label>
           <button className="button button-primary" type="submit" disabled={isPending || !eligible}>
-            {isPending && operation.type === "coefficient" ? "Сохранение…" : "Изменить коэффициент"}
+            {isPending && operation.type === "coefficient" ? "Сохраняем…" : "Изменить коэффициент"}
           </button>
           {!eligible && <small className="progression-lock"><Icon name="alert" size={15} /> Сначала нужна успешная аттестация.</small>}
         </form>
       </div>
 
       {operation.status === OperationStatus.PENDING && (
-        <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем операцию…</span></div>
+        <div className="form-notice notice-pending" role="status"><span className="state-spinner" /><span>Сохраняем изменения…</span></div>
       )}
       {operation.status === OperationStatus.FAILED && (
         <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.message}</span></div>

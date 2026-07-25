@@ -120,7 +120,7 @@ export function LearningTestAdminClient({ initialTests, courses }) {
       if (selected.isNew) await developmentRepository.createLearningTest(payload);
       else await developmentRepository.updateLearningTest(selected.id, payload);
       await reload(selected.id);
-      setState({ pending: false, message: "Тест сохранён, изменение добавлено в журнал действий.", error: "" });
+      setState({ pending: false, message: "Тест сохранён.", error: "" });
     } catch (error) {
       setState({ pending: false, message: "", error: toErrorMessage(error) });
     }
@@ -137,7 +137,7 @@ export function LearningTestAdminClient({ initialTests, courses }) {
     <div className="test-admin-layout">
       <aside className="panel test-admin-sidebar">
         <div className="section-heading">
-          <div><span className="eyebrow">Каталог</span><h2>Учебные тесты</h2></div>
+          <div><h2>Учебные тесты</h2></div>
           <button className="icon-button" type="button" aria-label="Создать тест" onClick={startCreate}><Icon name="plus" /></button>
         </div>
         <div className="test-admin-list">
@@ -148,13 +148,13 @@ export function LearningTestAdminClient({ initialTests, courses }) {
             </button>
           ))}
         </div>
-        <button className="button button-secondary" type="button" onClick={startCreate}>Создать тест</button>
+        <button className="button button-secondary" type="button" onClick={startCreate}>Добавить тест</button>
       </aside>
 
       {selected && (
         <section className="panel test-admin-editor">
           <div className="section-heading">
-            <div><span className="eyebrow">{selected.isNew ? "Новый тест" : "Редактирование"}</span><h2>{selected.title}</h2></div>
+            <div><span className="eyebrow">{selected.isNew ? "Новый тест" : "Учебный тест"}</span><h2>{selected.title}</h2></div>
             <span className={`test-status test-status-${selected.status}`}>{selected.status === "published" ? "Опубликован" : selected.status === "archived" ? "В архиве" : "Черновик"}</span>
           </div>
 
@@ -196,9 +196,9 @@ export function LearningTestAdminClient({ initialTests, courses }) {
             ))}
           </div>
           <button className="button button-secondary" type="button" disabled={selected.questions.length >= 50} onClick={addQuestion}>Добавить вопрос</button>
-          <label className="test-reason">Основание изменения<textarea rows="2" value={reason} onChange={(event) => setReason(event.target.value)} /></label>
+          <label className="test-reason">Причина изменения<textarea rows="2" minLength="10" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Кратко объясните, что изменилось" /></label>
           <div className="test-admin-actions">
-            <small>Правильные ответы доступны только администратору.</small>
+            <small>Отметьте правильный вариант переключателем слева.</small>
             <button className="button button-primary" type="button" disabled={state.pending} onClick={save}>{state.pending ? "Сохраняем…" : "Сохранить тест"}</button>
           </div>
         </section>

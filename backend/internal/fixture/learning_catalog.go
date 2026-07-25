@@ -238,7 +238,8 @@ func DefaultLearningCatalog() ([]LearningCourse, []LearningLesson) {
 		{ID: "COURSE-QUALIFICATION", Slug: "qualification-and-mentoring", Title: "Сложные детали", Summary: "Работа со сложной геометрией и сопряжениями.", Position: 5, Status: "active", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "COURSE-QUALITY", Slug: "quality-standards", Title: "Финиш и контроль качества", Summary: "Кромки, постнагрев, осмотр и выдача.", Position: 6, Status: "active", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 	}
-	materials := defaultWrappingLearningMaterials()
+	courses = defaultUnicraftCourses()
+	materials := defaultUnicraftLearningMaterials()
 	lessons := make([]LearningLesson, 0, len(materials))
 	positions := map[string]int{}
 	for _, material := range materials {

@@ -12,9 +12,9 @@ export default async function LearningTestsAdminPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">Контур администратора</span>
+          <span className="eyebrow">Проверка знаний</span>
           <h1>Учебные тесты</h1>
-          <p>Вопросы, варианты ответа, проходной балл и лимит попыток. Каждое изменение версионируется и попадает в аудит.</p>
+          <p>Настройте вопросы, варианты ответа, проходной балл и число попыток.</p>
         </div>
       </header>
       <LearningTestAdminClient initialTests={testsResponse.data.items} courses={coursesResponse.data.items} />

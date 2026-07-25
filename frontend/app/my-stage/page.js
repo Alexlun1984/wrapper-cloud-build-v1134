@@ -13,7 +13,7 @@ export default async function MyStagePage() {
   return (
     <main className="page">
       <header className="page-header">
-        <div><span className="eyebrow">Профессиональное развитие</span><h1>Мой этап</h1><p>Ваш прогресс и ближайший шаг.</p></div>
+        <div><span className="eyebrow">Профессиональное развитие</span><h1>Мой прогресс</h1><p>Следите за текущим этапом и сразу переходите к следующему действию.</p></div>
         <StatusPill tone={employee.risk.isInRiskZone ? employee.risk.severity : "onTrack"}>{employee.risk.isInRiskZone ? employee.risk.statusLabel : "По плану"}</StatusPill>
       </header>
 
@@ -34,21 +34,21 @@ export default async function MyStagePage() {
         <section className="next-action panel">
           {nextPracticeTask ? <>
             <div className="section-heading"><div><span className="eyebrow">Следующий шаг</span><h2>{nextPracticeTask.title}</h2></div><span className="date-chip">до {formatDateTime(nextPracticeTask.dueAt)}</span></div>
-            <p>{employee.nextStep.description}. Задание доступно для выполнения.</p>
+            <p>{employee.nextStep.description}</p>
             <div className="action-meta"><span><Icon name="clock" size={17} /> {nextPracticeTask.statusLabel}</span><span><Icon name="users" size={17} /> Назначенный мастер</span></div>
-            <Link className="button button-primary" href={`/practice/${nextPracticeTask.id}`}>Открыть задание <Icon name="arrow" size={17} /></Link>
+            <Link className="button button-primary" href={`/practice/${nextPracticeTask.id}`}>Перейти к заданию <Icon name="arrow" size={17} /></Link>
           </> : <div className="empty-inline"><strong>Следующая практика ещё не назначена</strong><span>После назначения она появится в этом блоке.</span></div>}
         </section>
 
         <section className="skills-panel panel">
-          <div className="section-heading"><div><span className="eyebrow">Навыки этапа</span><h2>Что уже подтверждено</h2></div><span className="muted-count">1 из 3</span></div>
+          <div className="section-heading"><div><span className="eyebrow">Навыки этапа</span><h2>Что уже освоено</h2></div><span className="muted-count">1 из 3</span></div>
           <div className="skill-list">
             {employee.skills.map((skill, index) => <div className="skill-row" key={skill.id}><span className={`skill-index ${index === 0 ? "skill-done" : ""}`}>{index === 0 ? <Icon name="check" size={15} /> : index + 1}</span><span><strong>{skill.name}</strong><small>{skill.statusLabel}</small></span></div>)}
           </div>
         </section>
       </div>
 
-      <section className="info-banner"><Icon name="spark" /><div><strong>Коэффициент меняется только после аттестации</strong></div></section>
+      <section className="info-banner"><Icon name="spark" /><div><strong>Коэффициент изменится после аттестации</strong><span>Сначала завершите практику и получите подтверждение мастера.</span></div></section>
     </main>
   );
 }

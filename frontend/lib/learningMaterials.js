@@ -1,4 +1,5 @@
 import { learningContentVersion, learningCourses } from "./learningContent.js";
+import { unicraftMaterials } from "./unicraftCatalog.js";
 import { wrappingLearningMaterials } from "./wrappingLearningMaterials.js";
 
 const sourcePrefixes = {
@@ -43,7 +44,48 @@ const legacyLearningMaterials = learningCourses.flatMap((course) =>
 );
 
 void legacyLearningMaterials;
-export const learningMaterials = wrappingLearningMaterials;
+
+const unicraftTypeMap = {
+  video: "video_summary",
+  pdf: "ocr_document",
+  practice: "checklist",
+  text: "text",
+  material: "text",
+};
+
+const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => ({
+  id: `UNICRAFT-${material.id.toUpperCase()}`,
+  slug: `${material.courseSlug}-${material.id}`,
+  courseId: material.courseId,
+  courseSlug: material.courseSlug,
+  courseTitle: material.courseTitle,
+  category: material.category,
+  title: material.title,
+  summary: `Материал №${material.position} из курса «${material.courseTitle}».`,
+  materialType: unicraftTypeMap[material.kind] ?? "text",
+  required: true,
+  position: material.position,
+  estimatedMinutes: 5,
+  tags: ["Unicraft", material.kind],
+  content: [
+    "Карточка и порядок материала синхронизированы с актуальным каталогом Unicraft.",
+    `Источник: ${material.sourceUrl}`,
+  ],
+  sourceMaterialKey: `unicraft:${material.sourceCourseId}:${material.id}`,
+  sourceVersion: learningContentVersion,
+  reviewStatus: "draft",
+  status: "active",
+  version: 1,
+  createdAt: "2026-07-25T00:00:00Z",
+  updatedAt: "2026-07-25T00:00:00Z",
+  sourceId: material.id,
+  sourceUrl: material.sourceUrl,
+}));
+
+export const learningMaterials = [
+  ...synchronizedUnicraftMaterials,
+  ...wrappingLearningMaterials,
+];
 
 export function getLearningMaterial(id) {
   return learningMaterials.find((material) => material.id === id) ?? null;

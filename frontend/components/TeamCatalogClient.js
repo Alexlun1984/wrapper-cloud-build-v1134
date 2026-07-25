@@ -145,7 +145,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
       });
       setCreate(emptyCreate);
       await reload();
-      setState({ pending: "", message: "Команда создана и записана в аудит.", error: "" });
+      setState({ pending: "", message: "Команда добавлена.", error: "" });
     } catch (error) {
       setState({ pending: "", message: "", error: toErrorMessage(error) });
     }
@@ -279,7 +279,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
         expectedVersion: team.version,
       });
       await reload();
-      setState({ pending: "", message: "Команда перемещена в архив; история сохранена.", error: "" });
+      setState({ pending: "", message: "Команда перемещена в архив.", error: "" });
     } catch (error) {
       setState({ pending: "", message: "", error: toErrorMessage(error) });
     }
@@ -306,7 +306,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
   return (
     <div className="stage-catalog-layout">
       <form className="panel stage-create-form" onSubmit={createTeam}>
-        <div className="section-heading"><div><span className="eyebrow">Добавление</span><h2>Новая команда</h2></div></div>
+        <div className="section-heading"><div><h2>Добавить команду</h2></div></div>
         <div className="stage-form-grid">
           <label className="stage-form-wide"><span>Название</span><input required maxLength="200" value={create.title} onChange={(event) => setCreate({ ...create, title: event.target.value })} /></label>
           <label>
@@ -321,15 +321,15 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
               {employeeProfileReferences.masters.map((item) => <option key={item.id} value={item.id}>{item.displayName}</option>)}
             </select>
           </label>
-          <label className="stage-form-wide"><span>Основание</span><textarea required minLength="10" rows="2" value={create.reason} onChange={(event) => setCreate({ ...create, reason: event.target.value })} /></label>
+          <label className="stage-form-wide"><span>Причина создания</span><textarea required minLength="10" rows="2" value={create.reason} onChange={(event) => setCreate({ ...create, reason: event.target.value })} placeholder="Кратко объясните решение" /></label>
         </div>
-        <button className="button button-primary" type="submit" disabled={state.pending === "create"}>{state.pending === "create" ? "Создание…" : "Создать команду"}</button>
+        <button className="button button-primary" type="submit" disabled={state.pending === "create"}>{state.pending === "create" ? "Добавляем…" : "Добавить команду"}</button>
       </form>
 
       <section className="panel stage-catalog">
         <div className="section-heading">
-          <div><span className="eyebrow">Управление</span><h2>Справочник команд</h2></div>
-          <label className="stage-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchived} /> Показывать архив</label>
+          <div><h2>Все команды</h2></div>
+          <label className="stage-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchived} /> Показать архивные</label>
         </div>
         <div className="stage-catalog-list">
           {teams.map((team) => {
@@ -355,7 +355,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
                         </select>
                       </label>
                       <label><span>Статус</span><select value={edit.status} onChange={(event) => setEdit({ ...edit, status: event.target.value })}><option value="active">Активна</option><option value="inactive">Неактивна</option></select></label>
-                      <label className="stage-form-wide"><span>Основание</span><textarea required minLength="10" rows="2" value={edit.reason} onChange={(event) => setEdit({ ...edit, reason: event.target.value })} /></label>
+                      <label className="stage-form-wide"><span>Причина изменения</span><textarea required minLength="10" rows="2" value={edit.reason} onChange={(event) => setEdit({ ...edit, reason: event.target.value })} placeholder="Кратко объясните решение" /></label>
                     </div>
 
                     <div className="team-roster">
@@ -386,9 +386,9 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
 
                     <div className="stage-item-actions">
                       <button className="button button-primary" type="submit" disabled={state.pending === editingId}>
-                        {state.pending === editingId ? "Сохранение…" : "Сохранить"}
+                        {state.pending === editingId ? "Сохраняем…" : "Сохранить изменения"}
                       </button>
-                      <button className="button button-secondary" type="button" onClick={() => { setEditingId(""); setEdit(null); closePicker(); }}>Отмена</button>
+                      <button className="button button-secondary" type="button" onClick={() => { setEditingId(""); setEdit(null); closePicker(); }}>Отменить</button>
                     </div>
                   </form>
                 ) : (
@@ -424,14 +424,14 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
                     <div className="stage-item-footer">
                       {team.status !== "archived" && (
                         <div className="stage-item-actions">
-                          <button className="button button-secondary" type="button" onClick={() => beginEdit(team)}>Редактировать</button>
+                          <button className="button button-secondary" type="button" onClick={() => beginEdit(team)}>Изменить</button>
                         </div>
                       )}
                     </div>
                     {team.status !== "archived" && (
                       <div className="stage-archive-row">
-                        <input minLength="10" value={archiveReason[team.id] ?? ""} onChange={(event) => setArchiveReason({ ...archiveReason, [team.id]: event.target.value })} placeholder="Основание архивирования (не менее 10 символов)" />
-                        <button className="button button-ghost" type="button" disabled={state.pending === `archive-${team.id}`} onClick={() => archive(team)}>В архив</button>
+                        <input minLength="10" value={archiveReason[team.id] ?? ""} onChange={(event) => setArchiveReason({ ...archiveReason, [team.id]: event.target.value })} placeholder="Почему команда больше не нужна" />
+                        <button className="button button-ghost" type="button" disabled={state.pending === `archive-${team.id}`} onClick={() => archive(team)}>Архивировать</button>
                       </div>
                     )}
                   </>

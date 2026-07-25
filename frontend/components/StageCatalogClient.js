@@ -7,6 +7,15 @@ import { Icon } from "./Icons";
 
 const emptyCreate = { id: "", code: "", title: "", description: "", position: 1, durationDays: 30, reason: "" };
 
+function formatDays(value) {
+  const days = Number(value);
+  const mod10 = days % 10;
+  const mod100 = days % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${days} день`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${days} дня`;
+  return `${days} дней`;
+}
+
 export function StageCatalogClient({ initialStages }) {
   const [stages, setStages] = useState(initialStages);
   const [includeArchived, setIncludeArchived] = useState(false);
@@ -46,7 +55,7 @@ export function StageCatalogClient({ initialStages }) {
       });
       setCreate(emptyCreate);
       await reload();
-      setState({ pending: "", message: "Этап создан и записан в аудит.", error: "" });
+      setState({ pending: "", message: "Этап добавлен.", error: "" });
     } catch (error) {
       setState({ pending: "", message: "", error: toErrorMessage(error) });
     }
@@ -86,7 +95,7 @@ export function StageCatalogClient({ initialStages }) {
         expectedVersion: stage.version,
       });
       await reload();
-      setState({ pending: "", message: "Этап перемещён в архив; история сохранена.", error: "" });
+      setState({ pending: "", message: "Этап перемещён в архив.", error: "" });
     } catch (error) {
       setState({ pending: "", message: "", error: toErrorMessage(error) });
     }
@@ -94,22 +103,22 @@ export function StageCatalogClient({ initialStages }) {
 
   return (
     <div className="stage-catalog-layout">
-      <form className="panel stage-create-form" onSubmit={createStage}>
-        <div className="section-heading"><div><span className="eyebrow">Добавление</span><h2>Новый этап</h2></div></div>
+      <form className="panel stage-create-form stage-create-form-compact" onSubmit={createStage}>
+        <div className="section-heading"><div><h2>Добавить этап</h2><p>Заполните только основные сведения. Порядок и срок можно изменить позже.</p></div></div>
         <div className="stage-form-grid">
-          <label className="stage-form-wide"><span>Название</span><input required maxLength="200" value={create.title} onChange={(event) => setCreate({ ...create, title: event.target.value })} /></label>
-          <label><span>Позиция</span><input required type="number" min="1" max="1000" value={create.position} onChange={(event) => setCreate({ ...create, position: event.target.value })} /></label>
-          <label><span>Длительность, дней</span><input required type="number" min="1" max="3650" value={create.durationDays} onChange={(event) => setCreate({ ...create, durationDays: event.target.value })} /></label>
-          <label className="stage-form-wide"><span>Описание</span><textarea rows="2" maxLength="2000" value={create.description} onChange={(event) => setCreate({ ...create, description: event.target.value })} /></label>
-          <label className="stage-form-wide"><span>Основание</span><textarea required minLength="10" rows="2" value={create.reason} onChange={(event) => setCreate({ ...create, reason: event.target.value })} /></label>
+          <label className="stage-field-title"><span>Название</span><input required maxLength="200" placeholder="Например, первый месяц адаптации" value={create.title} onChange={(event) => setCreate({ ...create, title: event.target.value })} /></label>
+          <label className="stage-field-position"><span>Порядок</span><input required type="number" min="1" max="1000" value={create.position} onChange={(event) => setCreate({ ...create, position: event.target.value })} /></label>
+          <label className="stage-field-duration"><span>Срок, дней</span><input required type="number" min="1" max="3650" value={create.durationDays} onChange={(event) => setCreate({ ...create, durationDays: event.target.value })} /></label>
+          <label className="stage-field-description"><span>Краткое описание</span><textarea rows="2" maxLength="2000" placeholder="Что сотрудник освоит на этом этапе" value={create.description} onChange={(event) => setCreate({ ...create, description: event.target.value })} /></label>
+          <label className="stage-field-reason"><span>Причина создания</span><textarea required minLength="10" rows="2" placeholder="Зачем этот этап нужен в программе" value={create.reason} onChange={(event) => setCreate({ ...create, reason: event.target.value })} /></label>
         </div>
-        <button className="button button-primary" type="submit" disabled={state.pending === "create"}>{state.pending === "create" ? "Создание…" : "Создать этап"}</button>
+        <button className="button button-primary" type="submit" disabled={state.pending === "create"}>{state.pending === "create" ? "Добавляем…" : "Добавить этап"}</button>
       </form>
 
       <section className="panel stage-catalog">
         <div className="section-heading">
-          <div><span className="eyebrow">Управление</span><h2>Справочник этапов</h2></div>
-          <label className="stage-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchived} /> Показывать архив</label>
+          <div><h2>Все этапы</h2></div>
+          <label className="stage-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchived} /> Показать архивные</label>
         </div>
         <div className="stage-catalog-list">
           {stages.map((stage) => (
@@ -118,26 +127,26 @@ export function StageCatalogClient({ initialStages }) {
                 <form className="stage-edit-form" onSubmit={saveEdit}>
                   <div className="stage-form-grid">
                     <label className="stage-form-wide"><span>Название</span><input required value={edit.title} onChange={(event) => setEdit({ ...edit, title: event.target.value })} /></label>
-                    <label><span>Позиция</span><input required type="number" min="1" value={edit.position} onChange={(event) => setEdit({ ...edit, position: event.target.value })} /></label>
-                    <label><span>Длительность</span><input required type="number" min="1" value={edit.durationDays} onChange={(event) => setEdit({ ...edit, durationDays: event.target.value })} /></label>
+                    <label><span>Порядок</span><input required type="number" min="1" value={edit.position} onChange={(event) => setEdit({ ...edit, position: event.target.value })} /></label>
+                    <label><span>Срок, дней</span><input required type="number" min="1" value={edit.durationDays} onChange={(event) => setEdit({ ...edit, durationDays: event.target.value })} /></label>
                     <label><span>Статус</span><select value={edit.status} onChange={(event) => setEdit({ ...edit, status: event.target.value })}><option value="active">Активен</option><option value="inactive">Неактивен</option></select></label>
-                    <label className="stage-form-wide"><span>Описание</span><textarea rows="2" value={edit.description} onChange={(event) => setEdit({ ...edit, description: event.target.value })} /></label>
-                    <label className="stage-form-wide"><span>Основание</span><textarea required minLength="10" rows="2" value={edit.reason} onChange={(event) => setEdit({ ...edit, reason: event.target.value })} /></label>
+                    <label className="stage-form-wide"><span>Краткое описание</span><textarea rows="2" value={edit.description} onChange={(event) => setEdit({ ...edit, description: event.target.value })} /></label>
+                    <label className="stage-form-wide"><span>Причина изменения</span><textarea required minLength="10" rows="2" placeholder="Что и почему меняется" value={edit.reason} onChange={(event) => setEdit({ ...edit, reason: event.target.value })} /></label>
                   </div>
-                  <div className="stage-item-actions"><button className="button button-primary" type="submit">Сохранить</button><button className="button button-secondary" type="button" onClick={() => setEditingId("")}>Отмена</button></div>
+                  <div className="stage-item-actions"><button className="button button-primary" type="submit">Сохранить изменения</button><button className="button button-secondary" type="button" onClick={() => setEditingId("")}>Отменить</button></div>
                 </form>
               ) : (
                 <>
                   <div className="stage-item-main">
                     <span className="stage-position">{stage.position}</span>
-                    <div><span className="eyebrow">Этап {stage.position}</span><h3>{stage.title}</h3><p>{stage.description || "Описание не задано"}</p></div>
+                    <div><span className="stage-step-label">Шаг {stage.position}</span><h3>{stage.title}</h3><p>{stage.description || "Без описания"}</p></div>
                     <span className={`stage-catalog-status status-${stage.status}`}>{stage.status === "active" ? "Активен" : stage.status === "inactive" ? "Неактивен" : "Архив"}</span>
                   </div>
                   <div className="stage-item-footer">
-                    <span>{stage.durationDays} дн.</span>
-                    {stage.status !== "archived" && <div className="stage-item-actions"><button className="button button-secondary" type="button" onClick={() => beginEdit(stage)}>Редактировать</button></div>}
+                    <span>{formatDays(stage.durationDays)}</span>
+                    {stage.status !== "archived" && <div className="stage-item-actions"><button className="button button-secondary" type="button" onClick={() => beginEdit(stage)}>Изменить</button></div>}
                   </div>
-                  {stage.status !== "archived" && <div className="stage-archive-row"><input minLength="10" value={archiveReason[stage.id] ?? ""} onChange={(event) => setArchiveReason({ ...archiveReason, [stage.id]: event.target.value })} placeholder="Основание архивирования (не менее 10 символов)" /><button className="button button-ghost" type="button" disabled={state.pending === `archive-${stage.id}`} onClick={() => archive(stage)}>В архив</button></div>}
+                  {stage.status !== "archived" && <div className="stage-archive-row"><input minLength="10" value={archiveReason[stage.id] ?? ""} onChange={(event) => setArchiveReason({ ...archiveReason, [stage.id]: event.target.value })} placeholder="Почему этап больше не нужен" /><button className="button button-ghost" type="button" disabled={state.pending === `archive-${stage.id}`} onClick={() => archive(stage)}>Архивировать</button></div>}
                 </>
               )}
             </article>

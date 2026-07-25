@@ -18,7 +18,7 @@ export default async function NewEmployeePage() {
         <div>
           <span className="eyebrow">Команда и развитие</span>
           <h1>Добавить сотрудника</h1>
-          <p>Карточка, программа и первый этап сохраняются последовательно; каждая операция попадёт в аудит.</p>
+          <p>Заполните данные сотрудника и выберите первый этап развития.</p>
         </div>
       </header>
       <EmployeeOnboardingClient stages={stages} />
