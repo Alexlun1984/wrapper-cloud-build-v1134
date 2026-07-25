@@ -92,13 +92,14 @@ p { max-width: 72ch; }
 .app-shell[data-role="master"] { --sidebar-art: url("/images/art/sidebar-master.svg"); --main-art: url("/images/art/main-master.svg"); }
 .app-shell[data-role="hr"] { --sidebar-art: url("/images/art/sidebar-hr.svg"); --main-art: url("/images/art/main-hr.svg"); }
 .sidebar { overflow: hidden; }
-.sidebar-nav { flex: 0 0 auto; }
+.sidebar-nav { position: relative; flex: 0 0 auto; }
 /* Roles with a long menu compact the rows so every item fits without scrolling */
 .app-shell[data-role="hr"] .nav-link { min-height: 42px; }
 .app-shell[data-role="hr"] .sidebar-nav { gap: 3px; }
 .app-shell[data-role="hr"] .nav-label-secondary { margin-top: 12px; padding-top: 12px; }
 .sidebar-art { display: none; }
-.app-shell[data-role] .sidebar-art { display: block; flex: 0 1 auto; min-height: 0; height: 250px; margin-top: auto; background: var(--sidebar-art) center bottom / 100% auto no-repeat; opacity: .5; pointer-events: none; }
+.app-shell[data-role] .sidebar-art { position: absolute; inset: 0; z-index: 0; display: block; background: var(--sidebar-art) center bottom / 100% auto no-repeat; opacity: .24; pointer-events: none; }
+.sidebar > .brand, .sidebar > .sidebar-nav { z-index: 1; }
 .app-shell[data-role] .app-main::before { position: fixed; right: 0; bottom: 0; z-index: 0; width: min(44vw, 560px); height: min(62vh, 470px); content: ""; background: var(--main-art) right bottom / contain no-repeat; opacity: .5; pointer-events: none; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; height: 70px; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid var(--line); background: rgba(248,244,239,.95); box-shadow: 0 5px 18px rgba(29,25,24,.045); backdrop-filter: blur(14px); }
 .topbar-context { display: grid; color: var(--muted); font-size: 12px; line-height: 1.4; }
