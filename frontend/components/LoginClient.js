@@ -75,11 +75,11 @@ export function LoginClient() {
         <div>
           <span className="eyebrow">Развитие команды в одном месте</span>
           <h1>Учитесь, практикуйтесь и двигайтесь к следующему этапу</h1>
-          <p>Сотрудник видит свой маршрут, мастер проверяет практику, а HR помогает команде развиваться без потери контекста.</p>
+          <p>Сотрудник учится по понятному маршруту, мастер помогает закрепить навыки на практике, а HR видит развитие всей команды.</p>
         </div>
         <div className="login-principles">
-          <span><Icon name="check" size={17} /> Понятный следующий шаг</span>
-          <span><Icon name="check" size={17} /> Вся история практики сохранена</span>
+          <span><Icon name="check" size={17} /> Индивидуальный маршрут обучения</span>
+          <span><Icon name="check" size={17} /> Обратная связь по практике</span>
         </div>
       </section>
 
@@ -88,7 +88,6 @@ export function LoginClient() {
           <div>
             <span className="eyebrow">Вход</span>
             <h2>Откройте свой раздел</h2>
-            <p>Выберите роль — поля для входа заполнятся сами.</p>
           </div>
 
           <div className="demo-account-picker">

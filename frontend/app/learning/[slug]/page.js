@@ -104,13 +104,6 @@ export default async function LearningCoursePage({ params }) {
               {course.productRules.map((rule) => <li key={rule}>{rule}</li>)}
             </ul>
           </section>
-          <section className="learning-human-note">
-            <Icon name="users" />
-            <div>
-              <strong>Решение остаётся у человека</strong>
-              <span>Обучение помогает освоить критерии работы. Коэффициент и рабочие решения остаются за ответственным руководителем.</span>
-            </div>
-          </section>
         </aside>
       </div>
     </main>
