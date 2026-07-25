@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 300" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g color="#ffffff" opacity=".5" stroke="currentColor">
+    <!-- segmented growth columns -->
+    <g stroke-width="1.7" opacity=".75">
+      <path d="M28 176 28 118 62 118 62 176"/>
+      <path d="M78 176 78 86 112 86 112 176"/>
+      <path d="M128 176 128 46 162 46 162 176"/>
+    </g>
+    <g stroke-width="1.2" opacity=".45">
+      <path d="M28 148h34M78 148h34M78 116h34M128 148h34M128 116h34M128 82h34"/>
+    </g>
+    <path stroke-width="1.4" stroke-dasharray="6 8" d="M45 104 95 72 145 34" opacity=".55"/>
+
+    <!-- node network -->
+    <g stroke-width="1.3" opacity=".5">
+      <path d="M178 108 208 82 236 116M178 108 214 134 208 82"/>
+    </g>
+    <g fill="currentColor" opacity=".7">
+      <circle cx="178" cy="108" r="3"/><circle cx="208" cy="82" r="3"/>
+      <circle cx="236" cy="116" r="3"/><circle cx="214" cy="134" r="3"/>
+    </g>
+
+    <!-- fleet -->
+    <g transform="translate(20 184) scale(.55)">
+      <path stroke-width="3.8" d="M26 120 26 94 70 84 170 54 222 56 262 86 300 92 378 108 374 120 322 120 316 100 280 100 274 120 122 120 116 100 80 100 74 120Z"/>
+      <path stroke-width="2.6" d="M82 82 172 59 218 61 254 84Z" opacity=".8"/>
+      <path stroke-width="2.6" d="M168 59 160 82M70 84 120 99M262 86 276 100" opacity=".6"/>
+      <path stroke-width="3" d="M352 99 372 105M30 91 60 87" opacity=".85"/>
+      <g stroke-width="3.2"><circle cx="98" cy="110" r="22"/><circle cx="298" cy="110" r="22"/></g>
+      <g stroke-width="2.4" opacity=".65">
+        <path d="M111 110 104.5 121.3 91.5 121.3 85 110 91.5 98.7 104.5 98.7Z"/>
+        <path d="M311 110 304.5 121.3 291.5 121.3 285 110 291.5 98.7 304.5 98.7Z"/>
+      </g>
+    </g>
+
+    <!-- deck grid -->
+    <g stroke-width="1.3" opacity=".45">
+      <path d="M124 258 44 292M124 258 88 292M124 258 124 292M124 258 160 292M124 258 204 292"/>
+      <path d="M56 292H192M92 276H156"/>
+    </g>
+  </g>
+
+  <g color="#e51b2b" opacity=".85" stroke="currentColor">
+    <g stroke-width="1.6">
+      <circle cx="206" cy="196" r="12"/>
+      <path d="M206 172v8M206 212v8M182 196h8M222 196h8"/>
+    </g>
+    <path stroke-width="1.8" d="M128 46 145 34" opacity=".85"/>
+  </g>
+</svg>

@@ -85,7 +85,21 @@ p { max-width: 72ch; }
 .sidebar-note span:last-child { font-size: 11px; }
 .demo-dot { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #65c399; box-shadow: 0 0 0 4px rgba(101,195,153,.13); }
 .sidebar-close { display: none !important; }
-.app-main { min-height: 100vh; margin-left: 248px; background: radial-gradient(circle at 88% 2%, rgba(229,27,43,.075), transparent 30rem), radial-gradient(circle at 18% 84%, rgba(48,49,56,.05), transparent 34rem), var(--canvas); }
+.app-main { position: relative; min-height: 100vh; margin-left: 248px; background: radial-gradient(circle at 88% 2%, rgba(229,27,43,.075), transparent 30rem), radial-gradient(circle at 18% 84%, rgba(48,49,56,.05), transparent 34rem), var(--canvas); }
+
+/* Detailing outline art: beige stays dominant, artwork is contour only */
+.app-shell[data-role="employee"] { --sidebar-art: url("/images/art/sidebar-employee.svg"); --main-art: url("/images/art/main-employee.svg"); }
+.app-shell[data-role="master"] { --sidebar-art: url("/images/art/sidebar-master.svg"); --main-art: url("/images/art/main-master.svg"); }
+.app-shell[data-role="hr"] { --sidebar-art: url("/images/art/sidebar-hr.svg"); --main-art: url("/images/art/main-hr.svg"); }
+.sidebar { overflow: hidden; }
+.sidebar-nav { flex: 0 0 auto; }
+/* Roles with a long menu compact the rows so every item fits without scrolling */
+.app-shell[data-role="hr"] .nav-link { min-height: 42px; }
+.app-shell[data-role="hr"] .sidebar-nav { gap: 3px; }
+.app-shell[data-role="hr"] .nav-label-secondary { margin-top: 12px; padding-top: 12px; }
+.sidebar-art { display: none; }
+.app-shell[data-role] .sidebar-art { display: block; flex: 0 1 auto; min-height: 0; height: 250px; margin-top: auto; background: var(--sidebar-art) center bottom / 100% auto no-repeat; opacity: .5; pointer-events: none; }
+.app-shell[data-role] .app-main::before { position: fixed; right: 0; bottom: 0; z-index: 0; width: min(44vw, 560px); height: min(62vh, 470px); content: ""; background: var(--main-art) right bottom / contain no-repeat; opacity: .5; pointer-events: none; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; height: 70px; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid var(--line); background: rgba(248,244,239,.95); box-shadow: 0 5px 18px rgba(29,25,24,.045); backdrop-filter: blur(14px); }
 .topbar-context { display: grid; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .topbar-context strong { color: var(--ink); font-size: 14px; }
@@ -129,8 +143,9 @@ p { max-width: 72ch; }
 .login-principles { display: flex; flex-wrap: wrap; gap: 12px 24px; color: #e0e5e7; font-size: 13px; font-weight: 650; text-shadow: 0 2px 12px rgba(0,0,0,.55); }
 .login-principles span { display: flex; align-items: center; gap: 7px; }
 .login-principles svg { color: #ff5966; }
-.login-form-panel { display: grid; min-height: 100vh; place-items: center; padding: 34px; background: var(--canvas); }
-.login-form { display: grid; width: min(520px, 100%); gap: 20px; padding: clamp(26px, 4vw, 40px); border-radius: var(--radius-lg); }
+.login-form-panel { position: relative; isolation: isolate; display: grid; min-height: 100vh; overflow: hidden; place-items: center; padding: 34px; background: var(--canvas); }
+.login-form-panel::after { position: absolute; right: -3%; bottom: -2%; z-index: -1; width: min(78%, 560px); height: min(62%, 460px); content: ""; background: url("/images/art/login-outline.svg") right bottom / contain no-repeat; opacity: .5; pointer-events: none; }
+.login-form { position: relative; z-index: 1; display: grid; width: min(520px, 100%); gap: 20px; padding: clamp(26px, 4vw, 40px); border-radius: var(--radius-lg); }
 .login-form h2 { margin-bottom: 8px; font-size: clamp(28px, 3vw, 34px); }
 .login-form > div:first-child { text-align: center; }
 .login-form > div:first-child p { margin: 0 auto; color: var(--muted); }
@@ -157,7 +172,7 @@ p { max-width: 72ch; }
 .profile-account-card > div p { margin-bottom: 0; color: var(--muted); }
 .profile-account-card .detail-list { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
 
-.page { width: min(1320px, 100%); margin: 0 auto; padding: 44px 40px 72px; }
+.page { position: relative; z-index: 1; width: min(1320px, 100%); margin: 0 auto; padding: 44px 40px 72px; }
 .narrow-page { max-width: 720px; }
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; margin-bottom: 32px; }
 .page-header p { margin-bottom: 0; color: var(--muted); font-size: 17px; line-height: 1.65; }

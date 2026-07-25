@@ -117,7 +117,7 @@ export function AppShell({ children }) {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-role={user.role}>
       <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">
@@ -147,6 +147,7 @@ export function AppShell({ children }) {
             <span>Профиль</span>
           </Link>
         </nav>
+        <span className="sidebar-art" aria-hidden="true" />
       </aside>
 
       {open && <button className="sidebar-overlay" type="button" aria-label="Закрыть меню" onClick={() => setOpen(false)} />}
