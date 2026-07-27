@@ -24,10 +24,6 @@ export function ProfileClient() {
         </dl>
         {user.role === DemoRole.EMPLOYEE && <span className="earnings-badge"><Icon name="card" size={15} /> Заработано на текущий момент: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></span>}
       </section>
-      <section className="info-banner">
-        <Icon name="shield" />
-        <div><strong>Доступ по роли</strong><span>Вам доступны только разделы и действия, предусмотренные вашей ролью.</span></div>
-      </section>
     </main>
   );
 }

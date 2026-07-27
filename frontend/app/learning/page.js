@@ -50,13 +50,6 @@ export default function LearningPage() {
 
       <LearningCatalogClient courses={learningCourses} />
 
-      <section className="learning-notice">
-        <Icon name="alert" />
-        <div>
-          <strong>Используйте материалы как опору перед практикой</strong>
-          <span>Результат подтвердит мастер после выполнения задания.</span>
-        </div>
-      </section>
     </main>
   );
 }

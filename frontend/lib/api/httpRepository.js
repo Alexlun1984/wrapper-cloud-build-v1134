@@ -7,7 +7,7 @@ const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
 /** HTTP adapter for the current API contract. Writes use role-specific temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
-  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string }=} options */
+  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string, adminApiToken?: string }=} options */
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API_URL).replace(/\/$/, "");
     // Bind fetch: bare `globalThis.fetch` throws "Illegal invocation" in the browser
@@ -16,6 +16,7 @@ export class HttpDevelopmentRepository {
     this.apiToken = options.apiToken ?? "";
     this.hrApiToken = options.hrApiToken ?? this.apiToken;
     this.employeeApiToken = options.employeeApiToken ?? "";
+    this.adminApiToken = options.adminApiToken ?? "";
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = true;
   }
@@ -194,14 +195,14 @@ export class HttpDevelopmentRepository {
   }
   getLearningTests(courseId = "", audience = "admin") {
     const suffix = courseId ? `?courseId=${encodeURIComponent(courseId)}` : "";
-    const apiToken = audience === "employee" ? this.employeeApiToken : this.hrApiToken;
+    const apiToken = audience === "employee" ? this.employeeApiToken : this.adminApiToken || this.hrApiToken;
     return this.request(`/learning-tests${suffix}`, { apiToken });
   }
   createLearningTest(input) {
-    return this.request("/learning-tests", { method: "POST", body: input, apiToken: this.hrApiToken });
+    return this.request("/learning-tests", { method: "POST", body: input, apiToken: this.adminApiToken || this.hrApiToken });
   }
   updateLearningTest(id, input) {
-    return this.request(`/learning-tests/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
+    return this.request(`/learning-tests/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.adminApiToken || this.hrApiToken });
   }
   getLearningTestAttempts(employeeId, testId = "") {
     const suffix = testId ? `?testId=${encodeURIComponent(testId)}` : "";
@@ -409,9 +410,72 @@ export class HttpDevelopmentRepository {
     if (filters.action) query.set("action", filters.action);
     if (filters.entityType) query.set("entityType", filters.entityType);
     if (filters.actorId) query.set("actorId", filters.actorId);
+    if (filters.actorRole) query.set("actorRole", filters.actorRole);
+    if (filters.from) query.set("from", filters.from);
+    if (filters.to) query.set("to", filters.to);
     if (filters.limit) query.set("limit", String(filters.limit));
     const suffix = query.size ? `?${query.toString()}` : "";
-    return this.request(`/audit-events${suffix}`, { apiToken: this.hrApiToken });
+    const apiToken = filters.actorRole === "admin" || filters.export ? (this.adminApiToken || this.hrApiToken) : this.hrApiToken;
+    return this.request(`/audit-events${suffix}`, { apiToken });
+  }
+
+  exportAuditEvents(filters = {}) {
+    const query = new URLSearchParams();
+    if (filters.query?.trim()) query.set("query", filters.query.trim());
+    if (filters.action) query.set("action", filters.action);
+    if (filters.entityType) query.set("entityType", filters.entityType);
+    if (filters.actorId) query.set("actorId", filters.actorId);
+    if (filters.actorRole) query.set("actorRole", filters.actorRole);
+    if (filters.from) query.set("from", filters.from);
+    if (filters.to) query.set("to", filters.to);
+    if (filters.limit) query.set("limit", String(filters.limit ?? 1000));
+    const suffix = query.size ? `?${query.toString()}` : "";
+    return this.request(`/audit-events/export${suffix}`, { apiToken: this.adminApiToken });
+  }
+
+  getUsers() {
+    return this.request("/users", { apiToken: this.adminApiToken });
+  }
+
+  createUser(input) {
+    return this.request("/users", { method: "POST", body: input, apiToken: this.adminApiToken });
+  }
+
+  updateUser(id, input) {
+    return this.request(`/users/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.adminApiToken });
+  }
+
+  getNews(filters = {}) {
+    const suffix = filters.includeArchived ? "?includeArchived=true" : "";
+    return this.request(`/news${suffix}`);
+  }
+
+  createNews(input) {
+    return this.request("/news", { method: "POST", body: input, apiToken: this.adminApiToken });
+  }
+
+  updateNews(id, input) {
+    return this.request(`/news/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.adminApiToken });
+  }
+
+  archiveNews(id, input) {
+    return this.request(`/news/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.adminApiToken });
+  }
+
+  getSettings() {
+    return this.request("/settings", { apiToken: this.adminApiToken });
+  }
+
+  updateSettings(input) {
+    return this.request("/settings", { method: "PATCH", body: input, apiToken: this.adminApiToken });
+  }
+
+  publishLearningMaterial(id, input) {
+    return this.request(`/learning-materials/${encodeURIComponent(id)}/publish`, { method: "POST", body: input, apiToken: this.adminApiToken });
+  }
+
+  publishLearningCourse(id, input) {
+    return this.request(`/learning-courses/${encodeURIComponent(id)}/publish`, { method: "POST", body: input, apiToken: this.adminApiToken });
   }
 
   /**

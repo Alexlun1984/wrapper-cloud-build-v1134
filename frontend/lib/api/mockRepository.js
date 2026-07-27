@@ -208,6 +208,7 @@ export class MockDevelopmentRepository {
   constructor(options = {}) {
     this.latencyMs = options.latencyMs ?? 120;
     this.state = createMockDataSet();
+    const stageCreatedAt = "2026-07-24T00:00:00Z";
     this.state.coefficients = createDefaultCoefficientLevels();
     this.state.learningMaterials = clone(learningMaterials);
     const learningCatalog = createDefaultLearningCatalog();
@@ -217,6 +218,25 @@ export class MockDevelopmentRepository {
     this.state.learningTestAttempts = {};
     this.state.learningProgress = {};
     this.state.practiceRequests = [];
+    this.state.users = [
+      { id: "EMP-TEST-002", email: "employee@wrapper.local", role: UserRole.EMPLOYEE, displayName: "Алексей Морозов", status: "active", linkedEmployeeId: "EMP-TEST-002", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "MASTER-02", email: "master@wrapper.local", role: UserRole.MASTER, displayName: "Михаил Смирнов", status: "active", linkedEmployeeId: "MASTER-02", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "HR-01", email: "hr@wrapper.local", role: UserRole.HR, displayName: "Елена Соколова", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "ADMIN-01", email: "admin@wrapper.local", role: UserRole.ADMIN, displayName: "Администратор", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+    ];
+    this.state.news = [
+      { id: "NEWS-SEED-1", date: "24.07.2026", text: "Обновлён стандарт качества оклейки — добавлены примеры дефектов 4 и 5 категории.", important: true, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "NEWS-SEED-2", date: "21.07.2026", text: "В каталог этапов добавлено «Развитие наставничества» для коэффициента 1,15+.", important: false, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+    ];
+    this.state.settings = {
+      tenantId: "TENANT-DEMO",
+      tenantName: "VINYLSTUDIO Team",
+      branches: clone(employeeProfileReferences.branches),
+      masters: clone(employeeProfileReferences.masters),
+      featureFlags: { practiceRequestsBoard: true, learningTests: true, unicraftCatalog: true },
+      version: 1,
+      updatedAt: stageCreatedAt,
+    };
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = false;
   }
@@ -1422,8 +1442,8 @@ export class MockDevelopmentRepository {
    */
   async getAuditEvents(filters = {}, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
     await this.pause();
-    if (actor.role !== UserRole.HR) {
-      throw new RepositoryError(ErrorCode.FORBIDDEN, "Журнал действий доступен только HR.", 403);
+    if (actor.role !== UserRole.HR && actor.role !== UserRole.ADMIN) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Журнал действий доступен только HR и администратору.", 403);
     }
     const events = this.state.practicalTasks.flatMap((task) => task.auditTrail.map((event, index) => ({
       eventId: `${task.id}-event-${index + 1}`,
@@ -1444,6 +1464,9 @@ export class MockDevelopmentRepository {
       .filter((event) => !filters.action || event.action === filters.action)
       .filter((event) => !filters.entityType || event.entityType === filters.entityType)
       .filter((event) => !filters.actorId || event.actor.id === filters.actorId)
+      .filter((event) => !filters.actorRole || event.actor.role === filters.actorRole)
+      .filter((event) => !filters.from || String(event.occurredAt) >= filters.from)
+      .filter((event) => !filters.to || String(event.occurredAt) <= filters.to)
       .filter((event) => !query || JSON.stringify(event).toLowerCase().includes(query))
       .sort((left, right) => String(right.occurredAt).localeCompare(String(left.occurredAt)))
       .slice(0, Math.min(Math.max(filters.limit ?? 100, 1), 200));
@@ -1694,6 +1717,110 @@ export class MockDevelopmentRepository {
     employee.coefficient.eligibleAfterAttestation = false;
 
     return envelope({ operationId: nextOperationId(), status: "completed", entityId: employeeId, version: employee.coefficient.version, coefficient: input.value });
+  }
+
+  async getUsers() {
+    await this.pause();
+    return envelope({ items: [...this.state.users].sort((a, b) => a.email.localeCompare(b.email)), total: this.state.users.length });
+  }
+
+  async createUser(input) {
+    await this.pause();
+    if (this.state.users.some((item) => item.id === input.id || item.email === input.email)) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Учётная запись с таким ID или email уже существует.", 409);
+    }
+    const timestamp = now();
+    const item = { ...clone(input), status: "active", version: 1, createdAt: timestamp, updatedAt: timestamp };
+    this.state.users.push(item);
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: item.id, version: 1 });
+  }
+
+  async updateUser(id, input) {
+    await this.pause();
+    const item = this.state.users.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Учётная запись не найдена.", 404);
+    assertVersion(item, input.expectedVersion);
+    Object.assign(item, { ...input, reason: undefined, expectedVersion: undefined, version: item.version + 1, updatedAt: now() });
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
+  }
+
+  async getNews(filters = {}) {
+    await this.pause();
+    const items = this.state.news.filter((item) => filters.includeArchived || item.status !== "archived");
+    return envelope({ items, total: items.length });
+  }
+
+  async createNews(input) {
+    await this.pause();
+    const timestamp = now();
+    const item = { id: `NEWS-${Date.now()}`, date: new Date().toLocaleDateString("ru-RU"), text: input.text.trim(), important: Boolean(input.important), status: "active", version: 1, createdAt: timestamp, updatedAt: timestamp };
+    this.state.news.unshift(item);
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: item.id, version: 1 });
+  }
+
+  async updateNews(id, input) {
+    await this.pause();
+    const item = this.state.news.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Новость не найдена.", 404);
+    assertVersion(item, input.expectedVersion);
+    if (input.text) item.text = input.text.trim();
+    if (input.important !== undefined) item.important = input.important;
+    if (input.status) item.status = input.status;
+    item.version += 1;
+    item.updatedAt = now();
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version, archived: item.status === "archived" });
+  }
+
+  async archiveNews(id, input) {
+    return this.updateNews(id, { ...input, status: "archived" });
+  }
+
+  async getSettings() {
+    await this.pause();
+    return envelope(clone(this.state.settings));
+  }
+
+  async updateSettings(input) {
+    await this.pause();
+    assertVersion(this.state.settings, input.expectedVersion);
+    Object.assign(this.state.settings, {
+      tenantName: input.tenantName ?? this.state.settings.tenantName,
+      branches: input.branches ?? this.state.settings.branches,
+      masters: input.masters ?? this.state.settings.masters,
+      featureFlags: input.featureFlags ?? this.state.settings.featureFlags,
+      version: this.state.settings.version + 1,
+      updatedAt: now(),
+    });
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: this.state.settings.tenantId, version: this.state.settings.version });
+  }
+
+  async publishLearningMaterial(id, input) {
+    await this.pause();
+    const item = this.state.learningMaterials.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Материал не найден.", 404);
+    assertVersion(item, input.expectedVersion);
+    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание не короче 10 символов.", 422);
+    item.reviewStatus = "reviewed";
+    item.version += 1;
+    item.updatedAt = now();
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
+  }
+
+  async publishLearningCourse(id, input) {
+    await this.pause();
+    const item = this.state.learningCourses.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Курс не найден.", 404);
+    assertVersion(item, input.expectedVersion);
+    if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание не короче 10 символов.", 422);
+    item.status = "active";
+    item.version += 1;
+    item.updatedAt = now();
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
+  }
+
+  async exportAuditEvents(filters = {}) {
+    const response = await this.getAuditEvents(filters, { id: "ADMIN-01", role: UserRole.ADMIN, displayName: "Администратор" });
+    return response.data.items;
   }
 }
 

@@ -22,6 +22,7 @@
    NEXT_PUBLIC_API_TOKEN=local-master-02-token
    NEXT_PUBLIC_HR_API_TOKEN=local-hr-01-token
    NEXT_PUBLIC_EMPLOYEE_API_TOKEN=local-employee-02-token
+   NEXT_PUBLIC_ADMIN_API_TOKEN=local-admin-01-token
    BACKEND_API_ORIGIN=http://localhost:8080
    ```
 
@@ -50,6 +51,11 @@
 10. Проверить, что `/risk` содержит только сотрудников с сигналами и поясняет, что сигнал не является санкцией.
 11. В `/audit` проверить событие оценки, фильтры и локальную выгрузку JSON. Попытка открыть страницу аудита под другой ролью должна быть отклонена.
 12. В карточке сотрудника проверить назначение практики, аттестацию и изменение коэффициента после пройденной аттестации.
+13. Выйти и войти как admin `admin@wrapper.local` / `Admin2026!`: доступны `/admin`, все `/hr/*`, `/audit` и `/practice-requests`.
+14. В `/admin/users` создать учётку мастера и заблокировать её — событие должно появиться в `/admin/audit`.
+15. В `/admin/news` опубликовать новость и убедиться, что она видна в боковой ленте у сотрудника.
+16. В `/admin/catalog` опубликовать черновик материала; сотрудник видит только `reviewStatus=reviewed`.
+17. В `/admin/audit` отфильтровать по `actorRole=admin` и экспортировать JSON.
 
 ## Правильный результат
 

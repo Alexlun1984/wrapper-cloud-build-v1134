@@ -4,12 +4,14 @@ export const DemoRole = Object.freeze({
   EMPLOYEE: "employee",
   MASTER: "master",
   HR: "hr",
+  ADMIN: "admin",
 });
 
 export const roleLabels = Object.freeze({
   [DemoRole.EMPLOYEE]: "Сотрудник",
   [DemoRole.MASTER]: "Мастер",
   [DemoRole.HR]: "HR",
+  [DemoRole.ADMIN]: "Администратор",
 });
 
 export const demoAccounts = Object.freeze([
@@ -37,6 +39,14 @@ export const demoAccounts = Object.freeze([
     displayName: "Елена Соколова",
     branchId: "MSQ-01",
   },
+  {
+    id: "ADMIN-01",
+    email: "admin@wrapper.local",
+    password: "Admin2026!",
+    role: DemoRole.ADMIN,
+    displayName: "Администратор",
+    branchId: "MSQ-01",
+  },
 ]);
 
 const routeRules = Object.freeze([
@@ -44,18 +54,20 @@ const routeRules = Object.freeze([
   { prefix: "/my-practice", roles: [DemoRole.EMPLOYEE] },
   { prefix: "/reviews", roles: [DemoRole.MASTER] },
   { prefix: "/team", roles: [DemoRole.MASTER] },
-  { prefix: "/practice-requests", roles: [DemoRole.MASTER, DemoRole.HR] },
-  { prefix: "/hr", roles: [DemoRole.HR] },
-  { prefix: "/audit", roles: [DemoRole.HR] },
-  { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },
-  { prefix: "/learning", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },
-  { prefix: "/profile", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },
+  { prefix: "/practice-requests", roles: [DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN] },
+  { prefix: "/admin", roles: [DemoRole.ADMIN] },
+  { prefix: "/hr", roles: [DemoRole.HR, DemoRole.ADMIN] },
+  { prefix: "/audit", roles: [DemoRole.HR, DemoRole.ADMIN] },
+  { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN] },
+  { prefix: "/learning", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN] },
+  { prefix: "/profile", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN] },
 ]);
 
 export const defaultRouteByRole = Object.freeze({
   [DemoRole.EMPLOYEE]: "/my-stage",
   [DemoRole.MASTER]: "/reviews",
   [DemoRole.HR]: "/hr",
+  [DemoRole.ADMIN]: "/admin",
 });
 
 /**

@@ -1,25 +1,90 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { developmentRepository } from "@/lib/api/repository";
 import { Icon } from "./Icons";
-import { useNews } from "@/lib/newsStore";
+
+const NEWS_RAIL_COLLAPSED_KEY = "wrapper-news-rail-collapsed";
+
+function loadCollapsed() {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(NEWS_RAIL_COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function saveCollapsed(collapsed) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(NEWS_RAIL_COLLAPSED_KEY, collapsed ? "1" : "0");
+  } catch {
+    /* ignore */
+  }
+}
 
 export function NewsFeed() {
-  const newsItems = useNews();
+  const [items, setItems] = useState([]);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    setCollapsed(loadCollapsed());
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    developmentRepository.getNews().then((response) => {
+      if (!cancelled) setItems(response.data.items);
+    }).catch(() => {
+      if (!cancelled) setItems([]);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((current) => {
+      const next = !current;
+      saveCollapsed(next);
+      return next;
+    });
+  }
+
+  if (items.length === 0) return null;
+
   return (
-    <aside className="news-rail" aria-label="Новости студии">
-      <div className="news-rail-heading">
-        <span className="eyebrow">Компания</span>
-        <h2><Icon name="bell" size={18} /> Новости</h2>
-      </div>
-      <ul className="news-list">
-        {newsItems.map((item) => (
-          <li key={item.id} className="news-item">
-            <div className="news-item-meta">
-              <span className="news-date">{item.date}</span>
-              {item.important && <span className="news-flag">Важно</span>}
-            </div>
-            <p>{item.text}</p>
-          </li>
-        ))}
-      </ul>
-    </aside>
+    <div className={`news-rail-shell ${collapsed ? "is-collapsed" : ""}`}>
+      <aside className="news-rail" aria-label="Новости">
+        <div className="news-rail-top">
+          <div className="news-rail-heading">
+            <h2>
+              <Icon name="bell" size={20} />
+              <span className="news-rail-title">Новости</span>
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="news-rail-toggle"
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Развернуть новости" : "Свернуть новости"}
+            title={collapsed ? "Развернуть новости" : "Свернуть новости"}
+            onClick={toggleCollapsed}
+          >
+            <Icon name="chevron" size={16} className={collapsed ? "news-rail-toggle-icon-flipped" : ""} />
+          </button>
+        </div>
+        <ul className="news-list" aria-hidden={collapsed}>
+          {items.map((item) => (
+            <li key={item.id} className="news-item">
+              <div className="news-item-meta">
+                <span className="news-date">{item.date}</span>
+                {item.important && <span className="news-flag">Важно</span>}
+              </div>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
   );
 }

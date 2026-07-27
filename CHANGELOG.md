@@ -2,6 +2,20 @@
 
 Все заметные изменения проекта фиксируются здесь по версиям в формате `MAJOR.MINOR.PATCH`.
 
+## [1.2.0] — 2026-07-27
+
+### Добавлено
+
+- Роль **admin** выше HR: наследует `/hr/*`, `/audit`, `/practice-requests` и получает контур `/admin/*`.
+- Админ-панель: пользователи, новости (API вместо клиентского `newsStore`), настройки tenant, публикация каталога, расширенный аудит с экспортом JSON, учебные тесты с `DEV_ADMIN_TOKEN`.
+- Backend API: `users`, `news`, `settings`, `learning-materials/{id}/publish`, `learning-courses/{id}/publish`, `audit-events/export`.
+- Демо-вход `admin@wrapper.local` / `Admin2026!`.
+
+### Изменено
+
+- HR не может публиковать материалы (`reviewStatus=reviewed`) и новости — только admin.
+- Новости в боковой ленте читаются из `GET /api/v1/news`.
+
 ## [1.1.14] — 2026-07-27
 
 ### Добавлено

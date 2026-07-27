@@ -24,6 +24,22 @@ const materialEntries = learningMaterials
     keywords: [material.courseTitle, material.category, ...(material.tags ?? [])].filter(Boolean),
   }));
 
+const hrCatalogEntries = [
+  { id: "hr-employees", label: "Сотрудники", description: "Список сотрудников, зона риска и карточки развития", href: "/hr", icon: "users", keywords: ["список", "риск", "карточка", "команда", "поиск сотрудника"] },
+  { id: "hr-new", label: "Добавить сотрудника", description: "Создать карточку нового сотрудника", href: "/hr/new", icon: "users", keywords: ["новый", "приём", "оформление", "анкета"] },
+  { id: "hr-stages", label: "Этапы", description: "Каталог этапов развития и их порядок", href: "/hr/stages", icon: "stage", keywords: ["этап", "маршрут", "развитие"] },
+  { id: "hr-skills", label: "Навыки", description: "Навыки и квалификационные комплекты", href: "/hr/skills", icon: "spark", keywords: ["навыки и комплекты", "навык", "комплект", "квалификация", "K3.1"] },
+  { id: "hr-materials", label: "Материалы", description: "Управление учебными материалами", href: "/hr/materials", icon: "book", keywords: ["учебные материалы", "материал", "текст", "конспект", "документ"] },
+  { id: "hr-learning", label: "Курсы", description: "Структура курсов, уроков и тестов", href: "/hr/learning", icon: "stage", keywords: ["курсы и уроки", "курс", "урок", "тест"] },
+  { id: "hr-coefficients", label: "Коэффициенты", description: "Справочник коэффициентов 0…1.2 и история изменений", href: "/hr/coefficients", icon: "history", keywords: ["коэффициент", "ставка", "оплата", "заработано"] },
+  { id: "practice-requests-hr", label: "Запросы на практику", description: "Запросы мастеров на задания", href: "/practice-requests", icon: "clock", keywords: ["запросы практики", "запрос", "практика", "капот", "автомобиль", "объект"] },
+  { id: "audit", label: "Аудит", description: "История действий и изменений", href: "/audit", icon: "history", keywords: ["журнал действий", "аудит", "история", "изменения"] },
+  { id: "hr-learning-catalog", label: "Каталог обучения", description: "Курсы глазами сотрудника", href: "/learning", icon: "book", keywords: ["база обучения", "курс", "материал"] },
+  ...courseEntries,
+  ...materialEntries,
+  profileEntry,
+];
+
 const catalogByRole = Object.freeze({
   [DemoRole.EMPLOYEE]: [
     { id: "my-stage", label: "Прогресс", description: "Текущий этап, коэффициент и следующий шаг", href: "/my-stage", icon: "stage", keywords: ["мой прогресс", "этап", "коэффициент", "риск", "заработано"] },
@@ -42,20 +58,16 @@ const catalogByRole = Object.freeze({
     ...materialEntries,
     profileEntry,
   ],
-  [DemoRole.HR]: [
-    { id: "hr-employees", label: "Сотрудники", description: "Список сотрудников, зона риска и карточки развития", href: "/hr", icon: "users", keywords: ["список", "риск", "карточка", "команда", "поиск сотрудника"] },
-    { id: "hr-new", label: "Добавить сотрудника", description: "Создать карточку нового сотрудника", href: "/hr/new", icon: "users", keywords: ["новый", "приём", "оформление", "анкета"] },
-    { id: "hr-stages", label: "Этапы", description: "Каталог этапов развития и их порядок", href: "/hr/stages", icon: "stage", keywords: ["этап", "маршрут", "развитие"] },
-    { id: "hr-skills", label: "Навыки", description: "Навыки и квалификационные комплекты", href: "/hr/skills", icon: "spark", keywords: ["навыки и комплекты", "навык", "комплект", "квалификация", "K3.1"] },
-    { id: "hr-materials", label: "Материалы", description: "Управление учебными материалами", href: "/hr/materials", icon: "book", keywords: ["учебные материалы", "материал", "текст", "конспект", "документ", "новость", "добавить"] },
-    { id: "hr-learning", label: "Курсы", description: "Структура курсов, уроков и тестов", href: "/hr/learning", icon: "stage", keywords: ["курсы и уроки", "курс", "урок", "тест"] },
-    { id: "hr-coefficients", label: "Коэффициенты", description: "Справочник коэффициентов 0…1.2 и история изменений", href: "/hr/coefficients", icon: "history", keywords: ["коэффициент", "ставка", "оплата", "заработано"] },
-    { id: "practice-requests-hr", label: "Запросы на практику", description: "Запросы мастеров на задания", href: "/practice-requests", icon: "clock", keywords: ["запросы практики", "запрос", "практика", "капот", "автомобиль", "объект"] },
-    { id: "audit", label: "Аудит", description: "История действий и изменений", href: "/audit", icon: "history", keywords: ["журнал действий", "аудит", "история", "изменения"] },
-    { id: "hr-learning-catalog", label: "Каталог обучения", description: "Курсы глазами сотрудника", href: "/learning", icon: "book", keywords: ["база обучения", "курс", "материал"] },
-    ...courseEntries,
-    ...materialEntries,
-    profileEntry,
+  [DemoRole.HR]: hrCatalogEntries,
+  [DemoRole.ADMIN]: [
+    { id: "admin-dashboard", label: "Администрирование", description: "Обзор платформы и счётчики", href: "/admin", icon: "shield", keywords: ["админ", "обзор", "дашборд"] },
+    { id: "admin-users", label: "Пользователи", description: "Учётные записи и роли", href: "/admin/users", icon: "users", keywords: ["пользователи", "учётки", "роли", "блокировка"] },
+    { id: "admin-tests", label: "Тесты", description: "Учебные тесты и ключи ответов", href: "/admin/tests", icon: "check", keywords: ["тесты", "вопросы", "проверка знаний"] },
+    { id: "admin-news", label: "Новости", description: "Лента объявлений", href: "/admin/news", icon: "spark", keywords: ["новости", "объявления", "лента"] },
+    { id: "admin-catalog", label: "Публикация", description: "Очередь публикации материалов и курсов", href: "/admin/catalog", icon: "book", keywords: ["публикация", "черновик", "каталог"] },
+    { id: "admin-settings", label: "Настройки", description: "Филиалы, мастера и feature flags", href: "/admin/settings", icon: "profile", keywords: ["настройки", "филиалы", "tenant"] },
+    { id: "admin-audit", label: "Аудит+", description: "Расширенный аудит и экспорт", href: "/admin/audit", icon: "history", keywords: ["аудит", "экспорт", "журнал"] },
+    ...hrCatalogEntries,
   ],
 });
 

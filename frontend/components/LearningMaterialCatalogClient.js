@@ -4,7 +4,6 @@ import { useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
 import { toErrorMessage } from "@/lib/api/errors";
 import { learningCourses, learningContentVersion } from "@/lib/learningContent";
-import { NewsAdminForm } from "./NewsAdminForm";
 
 const typeLabels = {
   text: "Текст", video_summary: "Конспект видео", ocr_document: "Документ",
@@ -96,7 +95,6 @@ export function LearningMaterialCatalogClient({ initialMaterials }) {
         <div className="section-heading"><div><h2>Добавить материал</h2></div></div>
         <form className="stage-form" onSubmit={submitCreate}><MaterialFields value={create} setValue={setCreate} /><button className="button button-primary" disabled={state.pending === "create"}>{state.pending === "create" ? "Добавляем…" : "Добавить материал"}</button></form>
       </section>
-      <NewsAdminForm />
       <section className="panel list-panel">
         <div className="section-heading"><div><h2>Все материалы</h2></div><label className="checkbox-row"><input type="checkbox" checked={includeArchived} onChange={toggleArchive} /> Показать архивные</label></div>
         {state.message && <div className="success-banner">{state.message}</div>}{state.error && <div className="error-banner">{state.error}</div>}

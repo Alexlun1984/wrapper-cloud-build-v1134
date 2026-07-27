@@ -39,6 +39,18 @@ const navigationByRole = Object.freeze({
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
     { href: "/learning", label: "Каталог обучения", description: "Курсы глазами сотрудника", icon: "book" },
   ],
+  [DemoRole.ADMIN]: [
+    { href: "/admin", label: "Администрирование", description: "Обзор и управление платформой", icon: "shield", exact: true },
+    { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users" },
+    { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },
+    { href: "/hr/skills", label: "Навыки", description: "Навыки и квалификационные комплекты", icon: "spark" },
+    { href: "/hr/materials", label: "Материалы", description: "Управление учебными материалами", icon: "book" },
+    { href: "/hr/learning", label: "Курсы", description: "Структура курсов, уроков и тестов", icon: "stage" },
+    { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
+    { href: "/practice-requests", label: "Запросы на практику", description: "Запросы мастеров на задания", icon: "clock" },
+    { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
+    { href: "/learning", label: "Каталог обучения", description: "Курсы глазами сотрудника", icon: "book" },
+  ],
 });
 
 const notificationsByRole = Object.freeze({
@@ -54,7 +66,28 @@ const notificationsByRole = Object.freeze({
     { href: "/hr", text: "Посмотрите, кому нужна помощь прямо сейчас" },
     { href: "/audit", text: "Проверьте последние изменения" },
   ],
+  [DemoRole.ADMIN]: [
+    { href: "/admin/catalog", text: "Проверьте черновики к публикации" },
+    { href: "/admin/users", text: "Управляйте учётными записями" },
+  ],
 });
+
+const READ_NOTIFICATIONS_KEY = "wrapper-read-notifications";
+
+function loadReadNotifications(role) {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(`${READ_NOTIFICATIONS_KEY}:${role}`);
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveReadNotifications(role, hrefs) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(`${READ_NOTIFICATIONS_KEY}:${role}`, JSON.stringify([...hrefs]));
+}
 
 function isNavigationActive(pathname, item) {
   if (item.exact) return pathname === item.href;
@@ -85,10 +118,30 @@ export function AppShell({ children }) {
   const { user, isReady, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [readNotificationHrefs, setReadNotificationHrefs] = useState(() => new Set());
   const profileRef = useRef(null);
   const isLogin = pathname.startsWith("/login");
   const navigation = useMemo(() => navigationByRole[user?.role] ?? [], [user?.role]);
   const notifications = notificationsByRole[user?.role] ?? [];
+  const unreadNotifications = useMemo(
+    () => notifications.filter((item) => !readNotificationHrefs.has(item.href)),
+    [notifications, readNotificationHrefs],
+  );
+
+  useEffect(() => {
+    if (!user?.role) return;
+    setReadNotificationHrefs(loadReadNotifications(user.role));
+  }, [user?.role]);
+
+  function markNotificationsRead(hrefs) {
+    if (!user?.role || hrefs.length === 0) return;
+    setReadNotificationHrefs((current) => {
+      const next = new Set(current);
+      for (const href of hrefs) next.add(href);
+      saveReadNotifications(user.role, next);
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (isReady && !user && !isLogin) {
@@ -141,19 +194,35 @@ export function AppShell({ children }) {
                 aria-label="Уведомления"
                 aria-expanded={notificationsOpen}
                 onClick={() => {
-                  setNotificationsOpen((value) => !value);
+                  setNotificationsOpen((value) => {
+                    const next = !value;
+                    if (next) markNotificationsRead(notifications.map((item) => item.href));
+                    return next;
+                  });
                   setProfileOpen(false);
                 }}
               >
                 <Icon name="bell" />
-                {notifications.length > 0 && <span className="notification-count">{notifications.length}</span>}
+                {unreadNotifications.length > 0 && (
+                  <span className="notification-count">{unreadNotifications.length}</span>
+                )}
               </button>
               {notificationsOpen && (
                 <div className="topbar-popover notification-popover">
-                  <div className="popover-heading"><strong>Что требует внимания</strong><span>{notifications.length}</span></div>
+                  <div className="popover-heading">
+                    <strong>Что требует внимания</strong>
+                    <span>{unreadNotifications.length}</span>
+                  </div>
                   {notifications.map((item) => (
-                    <Link key={item.href} href={item.href} onClick={() => setNotificationsOpen(false)}>
-                      <span className="notification-dot" />
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => {
+                        markNotificationsRead([item.href]);
+                        setNotificationsOpen(false);
+                      }}
+                    >
+                      <span className={`notification-dot${readNotificationHrefs.has(item.href) ? " is-read" : ""}`} />
                       <span>{item.text}</span>
                       <Icon name="chevron" size={14} />
                     </Link>
