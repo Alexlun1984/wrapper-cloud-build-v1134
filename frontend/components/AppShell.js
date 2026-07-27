@@ -14,6 +14,7 @@ import { useAuth } from "./AuthProvider";
 import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icons";
 import { NewsFeed } from "./NewsFeed";
+import { SiteSearch } from "./SiteSearch";
 
 const navigationByRole = Object.freeze({
   [DemoRole.EMPLOYEE]: [
@@ -24,6 +25,7 @@ const navigationByRole = Object.freeze({
   [DemoRole.MASTER]: [
     { href: "/reviews", label: "Задания на проверку", icon: "check" },
     { href: "/team", label: "Моя команда", icon: "users" },
+    { href: "/practice-requests", label: "Запросы практики", icon: "clock" },
     { href: "/learning", label: "База обучения", icon: "book" },
   ],
   [DemoRole.HR]: [
@@ -33,6 +35,7 @@ const navigationByRole = Object.freeze({
     { href: "/hr/materials", label: "Учебные материалы", icon: "book" },
     { href: "/hr/learning", label: "Курсы и уроки", icon: "stage" },
     { href: "/hr/coefficients", label: "Коэффициенты", icon: "history" },
+    { href: "/practice-requests", label: "Запросы практики", icon: "clock" },
     { href: "/audit", label: "Журнал действий", icon: "history" },
     { href: "/learning", label: "База обучения", icon: "book" },
   ],
@@ -128,6 +131,7 @@ export function AppShell({ children }) {
               <span>Team</span>
             </div>
           </Link>
+          <SiteSearch />
           <div className="topbar-actions" ref={profileRef}>
             <div className="topbar-context"><span>Вы вошли как</span><strong>{roleLabels[user.role]}</strong></div>
             <div className="topbar-popover-anchor">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
 import { toErrorMessage } from "@/lib/api/errors";
 import { learningCourses, learningContentVersion } from "@/lib/learningContent";
+import { NewsAdminForm } from "./NewsAdminForm";
 
 const typeLabels = {
   text: "Текст", video_summary: "Конспект видео", ocr_document: "Документ",
@@ -32,8 +33,8 @@ function MaterialFields({ value, setValue, editing = false }) {
       <label>Время, минут<input type="number" min="1" max="600" value={value.estimatedMinutes} onChange={(e) => update("estimatedMinutes", e.target.value)} required /></label>
       <label>Готовность<select value={value.reviewStatus} onChange={(e) => update("reviewStatus", e.target.value)}><option value="draft">Черновик</option><option value="reviewed">Готов</option></select></label>
       <label className="checkbox-row"><input type="checkbox" checked={value.required} onChange={(e) => update("required", e.target.checked)} /> Обязательный</label>
-      <label className="stage-form-wide">Темы<textarea value={value.tagsText} onChange={(e) => update("tagsText", e.target.value)} rows="3" placeholder="Каждая тема с новой строки" /></label>
-      <label className="stage-form-wide">Содержание<textarea value={value.contentText} onChange={(e) => update("contentText", e.target.value)} rows="5" required placeholder="Каждый пункт с новой строки" /></label>
+      <label className="stage-form-wide">Темы<textarea value={value.tagsText} onChange={(e) => update("tagsText", e.target.value)} rows="2" placeholder="Каждая тема с новой строки" /></label>
+      <label className="stage-form-wide">Содержание<textarea value={value.contentText} onChange={(e) => update("contentText", e.target.value)} rows="3" required placeholder="Каждый пункт с новой строки" /></label>
       <label className="stage-form-wide">{editing ? "Причина изменения" : "Причина создания"}<textarea value={value.reason} onChange={(e) => update("reason", e.target.value)} rows="2" required minLength="10" placeholder="Кратко объясните решение" /></label>
     </div>
   );
@@ -91,11 +92,12 @@ export function LearningMaterialCatalogClient({ initialMaterials }) {
   }
   return (
     <div className="material-admin-layout">
-      <section className="panel">
+      <section className="panel material-panel">
         <div className="section-heading"><div><h2>Добавить материал</h2></div></div>
         <form className="stage-form" onSubmit={submitCreate}><MaterialFields value={create} setValue={setCreate} /><button className="button button-primary" disabled={state.pending === "create"}>{state.pending === "create" ? "Добавляем…" : "Добавить материал"}</button></form>
       </section>
-      <section className="panel">
+      <NewsAdminForm />
+      <section className="panel list-panel">
         <div className="section-heading"><div><h2>Все материалы</h2></div><label className="checkbox-row"><input type="checkbox" checked={includeArchived} onChange={toggleArchive} /> Показать архивные</label></div>
         {state.message && <div className="success-banner">{state.message}</div>}{state.error && <div className="error-banner">{state.error}</div>}
         <div className="material-admin-list">

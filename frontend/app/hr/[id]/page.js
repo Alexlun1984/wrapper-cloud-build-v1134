@@ -55,9 +55,15 @@ export default async function EmployeeCardPage({ params }) {
       <div className="profile-grid">
         <div className="profile-main">
           <section className="panel profile-stage">
-            <div className="section-heading"><div><span className="eyebrow">Текущий этап</span><h2>{employee.stage.title}</h2></div><span className="stage-status">{employee.stage.statusLabel}</span></div>
+            <div className="section-heading">
+              <div><span className="eyebrow">Текущий этап</span><h2>{employee.stage.title}</h2></div>
+              <div className="profile-stage-status-group">
+                <span className="stage-status">{employee.stage.statusLabel}</span>
+                <span className="earnings-badge earnings-badge-sm"><Icon name="card" size={14} /> Заработано: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></span>
+              </div>
+            </div>
             <Progress value={employee.stage.progressPercent} label="Прогресс этапа" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} />
-            <div className="profile-facts"><div><span>Плановая дата</span><strong>{formatDate(employee.stage.plannedEndDate)}</strong></div><div><span>Текущий коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div><div><span>Целевой</span><strong>{formatCoefficient(employee.coefficient.target)}</strong></div><div><span>Практика</span><strong>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</strong></div><div><span>Заработано на текущий момент</span><strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></div></div>
+            <div className="profile-facts"><div><span>Плановая дата</span><strong>{formatDate(employee.stage.plannedEndDate)}</strong></div><div><span>Текущий коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div><div><span>Целевой</span><strong>{formatCoefficient(employee.coefficient.target)}</strong></div><div><span>Практика</span><strong>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</strong></div></div>
           </section>
 
           <PracticeAssignmentClient employee={employee} />

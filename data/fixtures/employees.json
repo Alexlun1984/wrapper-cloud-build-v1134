@@ -1,9 +1,9 @@
 [
   {
     "id": "EMP-TEST-001",
-    "displayName": "Сотрудник-01",
-    "lastName": "Сотрудник",
-    "firstName": "001",
+    "displayName": "Анна Соколова",
+    "lastName": "Соколова",
+    "firstName": "Анна",
     "patronymic": "",
     "branchId": "MSQ-01",
     "branchTitle": "Филиал №1",
@@ -11,7 +11,7 @@
     "assignedMaster": {
       "id": "MASTER-01",
       "role": "master",
-      "displayName": "Мастер-01"
+      "displayName": "Александр Петров"
     },
     "employmentStatus": "new",
     "employmentStatusLabel": "Новый",
@@ -91,9 +91,9 @@
   },
   {
     "id": "EMP-TEST-002",
-    "displayName": "Сотрудник-02",
-    "lastName": "Сотрудник",
-    "firstName": "002",
+    "displayName": "Алексей Морозов",
+    "lastName": "Морозов",
+    "firstName": "Алексей",
     "patronymic": "",
     "branchId": "MSQ-01",
     "branchTitle": "Филиал №1",
@@ -101,7 +101,7 @@
     "assignedMaster": {
       "id": "MASTER-01",
       "role": "master",
-      "displayName": "Мастер-01"
+      "displayName": "Александр Петров"
     },
     "employmentStatus": "probation",
     "employmentStatusLabel": "На испытательном сроке",
@@ -196,9 +196,9 @@
   },
   {
     "id": "EMP-TEST-003",
-    "displayName": "Сотрудник-03",
-    "lastName": "Сотрудник",
-    "firstName": "003",
+    "displayName": "Дмитрий Волков",
+    "lastName": "Волков",
+    "firstName": "Дмитрий",
     "patronymic": "",
     "branchId": "MSQ-01",
     "branchTitle": "Филиал №1",
@@ -206,7 +206,7 @@
     "assignedMaster": {
       "id": "MASTER-01",
       "role": "master",
-      "displayName": "Мастер-01"
+      "displayName": "Александр Петров"
     },
     "employmentStatus": "probation",
     "employmentStatusLabel": "На испытательном сроке",
@@ -286,9 +286,9 @@
   },
   {
     "id": "EMP-TEST-004",
-    "displayName": "Сотрудник-04",
-    "lastName": "Сотрудник",
-    "firstName": "004",
+    "displayName": "Илья Павлов",
+    "lastName": "Павлов",
+    "firstName": "Илья",
     "patronymic": "",
     "branchId": "MSQ-01",
     "branchTitle": "Филиал №1",
@@ -296,7 +296,7 @@
     "assignedMaster": {
       "id": "MASTER-01",
       "role": "master",
-      "displayName": "Мастер-01"
+      "displayName": "Александр Петров"
     },
     "employmentStatus": "probation",
     "employmentStatusLabel": "На испытательном сроке",
@@ -391,9 +391,9 @@
   },
   {
     "id": "EMP-TEST-005",
-    "displayName": "Сотрудник-05",
-    "lastName": "Сотрудник",
-    "firstName": "005",
+    "displayName": "Сергей Орлов",
+    "lastName": "Орлов",
+    "firstName": "Сергей",
     "patronymic": "",
     "branchId": "MSQ-01",
     "branchTitle": "Филиал №1",
@@ -401,7 +401,7 @@
     "assignedMaster": {
       "id": "MASTER-01",
       "role": "master",
-      "displayName": "Мастер-01"
+      "displayName": "Александр Петров"
     },
     "employmentStatus": "active",
     "employmentStatusLabel": "Активный",
@@ -500,9 +500,9 @@
   },
   {
     "id": "EMP-TEST-006",
-    "displayName": "Сотрудник-06",
-    "lastName": "Сотрудник",
-    "firstName": "006",
+    "displayName": "Максим Кузнецов",
+    "lastName": "Кузнецов",
+    "firstName": "Максим",
     "patronymic": "",
     "branchId": "MSQ-02",
     "branchTitle": "Филиал №2",
@@ -510,7 +510,7 @@
     "assignedMaster": {
       "id": "MASTER-02",
       "role": "master",
-      "displayName": "Мастер-02"
+      "displayName": "Михаил Смирнов"
     },
     "employmentStatus": "active",
     "employmentStatusLabel": "Активный",
@@ -609,9 +609,9 @@
   },
   {
     "id": "EMP-TEST-007",
-    "displayName": "Сотрудник-07",
-    "lastName": "Сотрудник",
-    "firstName": "007",
+    "displayName": "Андрей Крылов",
+    "lastName": "Крылов",
+    "firstName": "Андрей",
     "patronymic": "",
     "branchId": "MSQ-01",
     "branchTitle": "Филиал №1",
@@ -619,7 +619,7 @@
     "assignedMaster": {
       "id": "MASTER-01",
       "role": "master",
-      "displayName": "Мастер-01"
+      "displayName": "Александр Петров"
     },
     "employmentStatus": "active",
     "employmentStatusLabel": "Активный",
@@ -699,9 +699,9 @@
   },
   {
     "id": "EMP-TEST-008",
-    "displayName": "Сотрудник-08",
-    "lastName": "Сотрудник",
-    "firstName": "008",
+    "displayName": "Николай Фомин",
+    "lastName": "Фомин",
+    "firstName": "Николай",
     "patronymic": "",
     "branchId": "MSQ-02",
     "branchTitle": "Филиал №2",
@@ -709,7 +709,7 @@
     "assignedMaster": {
       "id": "MASTER-02",
       "role": "master",
-      "displayName": "Мастер-02"
+      "displayName": "Михаил Смирнов"
     },
     "employmentStatus": "active",
     "employmentStatusLabel": "Активный",
@@ -799,9 +799,9 @@
   },
   {
     "id": "EMP-TEST-009",
-    "displayName": "Сотрудник-09",
-    "lastName": "Сотрудник",
-    "firstName": "009",
+    "displayName": "Роман Беляев",
+    "lastName": "Беляев",
+    "firstName": "Роман",
     "patronymic": "",
     "branchId": "MSQ-01",
     "branchTitle": "Филиал №1",
@@ -809,7 +809,7 @@
     "assignedMaster": {
       "id": "MASTER-01",
       "role": "master",
-      "displayName": "Мастер-01"
+      "displayName": "Александр Петров"
     },
     "employmentStatus": "active",
     "employmentStatusLabel": "Активный",
@@ -899,9 +899,9 @@
   },
   {
     "id": "EMP-TEST-010",
-    "displayName": "Сотрудник-10",
-    "lastName": "Сотрудник",
-    "firstName": "010",
+    "displayName": "Виктор Лебедев",
+    "lastName": "Лебедев",
+    "firstName": "Виктор",
     "patronymic": "",
     "branchId": "MSQ-02",
     "branchTitle": "Филиал №2",
@@ -909,7 +909,7 @@
     "assignedMaster": {
       "id": "MASTER-02",
       "role": "master",
-      "displayName": "Мастер-02"
+      "displayName": "Михаил Смирнов"
     },
     "employmentStatus": "active",
     "employmentStatusLabel": "Активный",

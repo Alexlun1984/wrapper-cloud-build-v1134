@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
-import { learningSource } from "@/lib/learningContent";
 import { getLearningMaterial, learningMaterials } from "@/lib/learningMaterials";
 
 const materialTypeLabels = {
@@ -48,10 +47,6 @@ export default async function LearningMaterialPage({ params }) {
             <span>{material.reviewStatus === "reviewed" ? "Проверено" : "Черновик"}</span>
           </div>
         </div>
-        <div className="learning-source-card">
-          <span>Источник</span>
-          <strong>{learningSource.system}</strong>
-        </div>
       </header>
 
       <div className="learning-detail-layout">
@@ -80,13 +75,6 @@ export default async function LearningMaterialPage({ params }) {
             <Link className="employee-learning-link" href={`/learning/${material.courseSlug}`}>
               Открыть раздел <Icon name="arrow" size={15} />
             </Link>
-          </section>
-          <section className="learning-human-note">
-            <Icon name="users" />
-            <div>
-              <strong>Ознакомление не равно допуску</strong>
-              <span>Просмотр материала не меняет коэффициент и не заменяет решение мастера или HR.</span>
-            </div>
           </section>
         </aside>
       </div>

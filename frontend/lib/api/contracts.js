@@ -313,6 +313,24 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v15";
  */
 
 /**
+ * @typedef PracticeRequestInput
+ * @property {string} kitCode
+ * @property {string} title
+ * @property {string} reason
+ */
+
+/**
+ * @typedef PracticeRequestDeclineInput
+ * @property {string} reason
+ */
+
+/**
+ * @typedef PracticeRequestListFilters
+ * @property {string=} status
+ * @property {string=} employeeId
+ */
+
+/**
  * Версионируемый источник учебного материала.
  * @typedef LearningSourceRef
  * @property {string} system

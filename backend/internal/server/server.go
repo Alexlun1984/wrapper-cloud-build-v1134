@@ -14,7 +14,7 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
@@ -212,6 +212,28 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		}))
 		mux.Handle("/api/v1/teams/{id}", withCORS(cfg.AllowedOrigin, &handler.TeamHandler{
 			Store: teams, Workflow: teams, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
+	if practiceRequests != nil {
+		mux.Handle("/api/v1/practice-requests", withCORS(cfg.AllowedOrigin, &handler.PracticeRequestsHandler{
+			Store: practiceRequests, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/practice-requests/{id}", withCORS(cfg.AllowedOrigin, &handler.PracticeRequestHandler{
+			Store: practiceRequests, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/employees/{id}/practice-requests", withCORS(cfg.AllowedOrigin, &handler.PracticeRequestCreateHandler{
+			Workflow: practiceRequests, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/practice-requests/{id}/fulfillments", withCORS(cfg.AllowedOrigin, &handler.PracticeRequestFulfillHandler{
+			Workflow: practiceRequests, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/practice-requests/{id}/declines", withCORS(cfg.AllowedOrigin, &handler.PracticeRequestDeclineHandler{
+			Workflow: practiceRequests, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}

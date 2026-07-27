@@ -17,8 +17,8 @@ export default async function MyStagePage() {
       <header className="page-header">
         <div><span className="eyebrow">Профессиональное развитие</span><h1>Мой прогресс</h1><p>Следите за текущим этапом и сразу переходите к следующему действию.</p></div>
         <div className="page-header-status">
-          <StatusPill tone={employee.risk.isInRiskZone ? employee.risk.severity : "onTrack"}>{employee.risk.isInRiskZone ? employee.risk.statusLabel : "По плану"}</StatusPill>
-          <span className="earnings-badge"><Icon name="card" size={15} /> Заработано: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></span>
+          <span className="page-header-name">{employee.displayName}</span>
+          {employee.risk.isInRiskZone && <StatusPill tone={employee.risk.severity}>{employee.risk.statusLabel}</StatusPill>}
         </div>
       </header>
 
@@ -32,7 +32,11 @@ export default async function MyStagePage() {
             <div><Icon name="clock" /><span>Статус практики<strong>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</strong></span></div>
           </div>
         </div>
-        <div className={`stage-visual ${employee.risk.isInRiskZone ? "stage-visual-risk" : "stage-visual-ontrack"}`} aria-hidden="true"><span className="stage-ring"><strong>{employee.stage.progressPercent}</strong><small>%</small></span><div className="stage-grid-lines" /></div>
+        <div className={`stage-visual ${employee.risk.isInRiskZone ? "stage-visual-risk" : "stage-visual-ontrack"}`} aria-hidden="true">
+          <span className="stage-ring"><strong>{employee.stage.progressPercent}</strong><small>%</small></span>
+          <div className="stage-visual-earnings"><Icon name="card" size={14} /> Заработано: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></div>
+          <div className="stage-grid-lines" />
+        </div>
       </section>
 
       <div className="dashboard-grid">

@@ -6,6 +6,7 @@ import { developmentRepository } from "@/lib/api/repository";
 import { requestState } from "@/lib/api/requestState";
 import { OperationStatus, PracticeDecision, businessRules, statusLabels } from "@/lib/api/statuses";
 import { formatDate, formatDateTime } from "@/lib/formatters";
+import { userInitials } from "@/lib/auth/demoAuth";
 import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
@@ -121,7 +122,7 @@ export function PracticeReviewClient({ task }) {
             <span>
               <strong>{statusLabels.practiceDecision[finalReview.decision]}</strong> · {finalReview.score}/10.
               {finalReview.comment ? ` ${finalReview.comment}` : ""}
-              <small>Мастер · {formatDateTime(finalReview.updatedAt)}</small>
+              <small>{finalReview.reviewerName} · {formatDateTime(finalReview.updatedAt)}</small>
             </span>
           </div>
         )}
@@ -152,7 +153,7 @@ export function PracticeReviewClient({ task }) {
         </section>
         <section className="panel compact-panel reviewer-card">
           <span className="eyebrow">Мастер</span>
-          <div className="reviewer"><span className="employee-avatar">М</span><div><strong>Назначенный мастер</strong><span>Комплект: {task.kitCode}</span></div></div>
+          <div className="reviewer"><span className="employee-avatar">{userInitials(task.assignedReviewer.displayName)}</span><div><strong>{task.assignedReviewer.displayName}</strong><span>Комплект: {task.kitCode}</span></div></div>
           <p>Практику оценивает назначенный мастер. Проверьте работу внимательно: после сохранения результат нельзя изменить.</p>
         </section>
       </aside>

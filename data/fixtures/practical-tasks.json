@@ -4,7 +4,7 @@
     "rootTaskId": "PT-2026-001",
     "employee": {
       "id": "EMP-TEST-002",
-      "displayName": "Сотрудник-02"
+      "displayName": "Алексей Морозов"
     },
     "kitCode": "K2.1",
     "title": "Базовая подготовка поверхности",
@@ -52,14 +52,14 @@
     "assignedReviewer": {
       "id": "MASTER-01",
       "role": "master",
-      "displayName": "Мастер-01"
+      "displayName": "Александр Петров"
     },
     "assessments": [
       {
         "id": "PT-2026-001-ASSESSMENT-1",
         "reviewerId": "MASTER-01",
         "reviewerRole": "master",
-        "reviewerName": "Мастер-01",
+        "reviewerName": "Александр Петров",
         "decision": "accepted",
         "score": 9,
         "comment": "",
@@ -125,7 +125,7 @@
     "rootTaskId": "PT-2026-019",
     "employee": {
       "id": "EMP-TEST-009",
-      "displayName": "Сотрудник-09"
+      "displayName": "Роман Беляев"
     },
     "kitCode": "K3.1",
     "title": "Оклейка целого капота",
@@ -191,7 +191,7 @@
     "assignedReviewer": {
       "id": "MASTER-02",
       "role": "master",
-      "displayName": "Мастер-02"
+      "displayName": "Михаил Смирнов"
     },
     "assessments": [],
     "reviewHistory": [],
@@ -204,7 +204,7 @@
     "rootTaskId": "PT-2026-002",
     "employee": {
       "id": "EMP-TEST-002",
-      "displayName": "Сотрудник-02"
+      "displayName": "Алексей Морозов"
     },
     "kitCode": "K3.1",
     "title": "Учебная оклейка целого капота",
@@ -245,7 +245,7 @@
     "assignedReviewer": {
       "id": "MASTER-02",
       "role": "master",
-      "displayName": "Мастер-02"
+      "displayName": "Михаил Смирнов"
     },
     "assessments": [],
     "reviewHistory": [],

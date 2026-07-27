@@ -290,6 +290,52 @@ export class HttpDevelopmentRepository {
     });
   }
 
+  /**
+   * @param {string} employeeId
+   * @param {import("./contracts.js").PracticeRequestInput} input
+   */
+  createPracticeRequest(employeeId, input) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/practice-requests`, {
+      method: "POST",
+      body: input,
+      apiToken: this.apiToken,
+    });
+  }
+
+  /** @param {import("./contracts.js").PracticeRequestListFilters & { scope?: "master" | "hr" }=} filters */
+  getPracticeRequests(filters = {}) {
+    const query = new URLSearchParams();
+    if (filters.status && filters.status !== "all") query.set("status", filters.status);
+    if (filters.employeeId) query.set("employeeId", filters.employeeId);
+    const suffix = query.size ? `?${query.toString()}` : "";
+    const apiToken = filters.scope === "master" ? this.apiToken : this.hrApiToken;
+    return this.request(`/practice-requests${suffix}`, { apiToken });
+  }
+
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
+   */
+  fulfillPracticeRequest(id, input) {
+    return this.request(`/practice-requests/${encodeURIComponent(id)}/fulfillments`, {
+      method: "POST",
+      body: input,
+      apiToken: this.apiToken,
+    });
+  }
+
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").PracticeRequestDeclineInput} input
+   */
+  declinePracticeRequest(id, input) {
+    return this.request(`/practice-requests/${encodeURIComponent(id)}/declines`, {
+      method: "POST",
+      body: input,
+      apiToken: this.hrApiToken,
+    });
+  }
+
   /** @param {string=} employeeId */
   getMyDevelopment(employeeId = "EMP-TEST-002") {
     return this.request(`/employees/${encodeURIComponent(employeeId)}/current-stage`);

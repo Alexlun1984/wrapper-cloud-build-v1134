@@ -21,8 +21,8 @@ export function ProfileClient() {
         <div><h2>{roleLabels[user.role]}</h2></div>
         <dl className="detail-list">
           <div><dt>Email</dt><dd>{user.email}</dd></div>
-          {user.role === DemoRole.EMPLOYEE && <div><dt>Заработано на текущий момент</dt><dd>{formatCurrency(DEMO_EARNED_TO_DATE)}</dd></div>}
         </dl>
+        {user.role === DemoRole.EMPLOYEE && <span className="earnings-badge"><Icon name="card" size={15} /> Заработано на текущий момент: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></span>}
       </section>
       <section className="info-banner">
         <Icon name="shield" />

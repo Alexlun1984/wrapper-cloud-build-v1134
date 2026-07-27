@@ -73,7 +73,7 @@ export function LoginClient() {
           </div>
         </div>
         <div>
-          <span className="eyebrow">Развитие команды в одном месте</span>
+          <span className="eyebrow">Одна платформа для обучения и развития команды</span>
           <h1>Обучение, практика и рост команды в одном месте</h1>
           <p>Сотрудник учится по понятному маршруту, мастер помогает закрепить навыки на практике, а HR видит развитие всей команды.</p>
         </div>
@@ -91,7 +91,6 @@ export function LoginClient() {
           </div>
 
           <div className="demo-account-picker">
-            <span className="field-label">Роль</span>
             <div className="demo-account-list" aria-label="Роли для входа">
               {demoAccounts.map((account) => (
                 <button

@@ -22,6 +22,7 @@ func main() {
 	var employeeWorkflow handler.EmployeeWorkflow
 	var catalog handler.CatalogService
 	var teams handler.TeamService
+	var practiceRequests handler.PracticeRequestService
 	var closeStorage func() error
 
 	switch cfg.StorageMode {
@@ -45,6 +46,7 @@ func main() {
 		employeeWorkflow = fixtureWorkflow
 		catalog = fixture.NewCatalogStore(employeeFixtures, taskFixtures)
 		teams = fixture.NewTeamStore(employeeFixtures, taskFixtures)
+		practiceRequests = fixture.NewPracticeRequestWorkflow(fixture.NewEmptyPracticeRequestStore(), fixtureWorkflow)
 		closeStorage = func() error { return nil }
 	default:
 		log.Fatalf("unsupported storage mode %q", cfg.StorageMode)
@@ -55,7 +57,7 @@ func main() {
 		}
 	}()
 
-	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams)
+	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams, practiceRequests)
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)
 	}

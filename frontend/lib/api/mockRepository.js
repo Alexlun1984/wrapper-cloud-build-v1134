@@ -213,6 +213,7 @@ export class MockDevelopmentRepository {
     this.state.learningCourses = clone(learningCatalog.courses);
     this.state.learningLessons = clone(learningCatalog.lessons);
     this.state.learningProgress = {};
+    this.state.practiceRequests = [];
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = false;
   }
@@ -1155,6 +1156,98 @@ export class MockDevelopmentRepository {
     return envelope({
       operationId: nextOperationId(), status: "completed", entityId: taskId, version: 1,
     });
+  }
+
+  /**
+   * @param {string} employeeId
+   * @param {{ kitCode: string, title: string, reason: string }} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async createPracticeRequest(employeeId, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Мастер-02" }) {
+    await this.pause();
+    if (actor.role !== UserRole.MASTER) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Запрос практики может создать только мастер.", 403);
+    }
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    if (![input.kitCode, input.title, input.reason].every((value) => value?.trim())) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Название, комплект и причина запроса обязательны.", 422);
+    }
+    const id = `PR-MOCK-${String(this.state.practiceRequests.length + 1).padStart(3, "0")}`;
+    const timestamp = now();
+    this.state.practiceRequests.push({
+      id, employee: { id: employee.id, displayName: employee.displayName },
+      kitCode: input.kitCode.trim(), title: input.title.trim(), reason: input.reason.trim(),
+      status: "open", statusLabel: "Открыт", requestedBy: clone(actor),
+      createdAt: timestamp, updatedAt: timestamp, version: 1,
+    });
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: 1 });
+  }
+
+  /** @param {{ status?: string, employeeId?: string, requestedById?: string }=} filters */
+  async getPracticeRequests(filters = {}) {
+    await this.pause();
+    const items = this.state.practiceRequests
+      .filter((item) => !filters.employeeId || item.employee.id === filters.employeeId)
+      .filter((item) => !filters.requestedById || item.requestedBy.id === filters.requestedById)
+      .filter((item) => !filters.status || filters.status === "all" || item.status === filters.status)
+      .sort((left, right) => String(right.createdAt).localeCompare(String(left.createdAt)));
+    const summary = this.state.practiceRequests.reduce((acc, item) => {
+      acc.total += 1;
+      acc[item.status] = (acc[item.status] ?? 0) + 1;
+      return acc;
+    }, { total: 0, open: 0, fulfilled: 0, declined: 0 });
+    return envelope({ items, total: items.length, summary });
+  }
+
+  /**
+   * @param {string} id
+   * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async fulfillPracticeRequest(id, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Мастер-02" }) {
+    const request = this.state.practiceRequests.find((item) => item.id === id);
+    if (!request) throw new RepositoryError(ErrorCode.NOT_FOUND, "Запрос практики не найден.", 404, { id });
+    if (request.status !== "open") {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Запрос уже обработан.", 409);
+    }
+    const result = await this.assignPracticalTask(request.employee.id, input, actor);
+    request.status = "fulfilled";
+    request.statusLabel = "Выполнен";
+    request.resolvedAt = now();
+    request.resolvedBy = clone(actor);
+    request.fulfilledTaskId = result.data.entityId;
+    request.updatedAt = request.resolvedAt;
+    request.version += 1;
+    return result;
+  }
+
+  /**
+   * @param {string} id
+   * @param {{ reason: string }} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async declinePracticeRequest(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    if (actor.role !== UserRole.HR && actor.role !== UserRole.MASTER) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Отклонить запрос может HR или мастер.", 403);
+    }
+    const request = this.state.practiceRequests.find((item) => item.id === id);
+    if (!request) throw new RepositoryError(ErrorCode.NOT_FOUND, "Запрос практики не найден.", 404, { id });
+    if (request.status !== "open") {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Запрос уже обработан.", 409);
+    }
+    if (!input.reason?.trim()) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Укажите причину отклонения.", 422);
+    }
+    request.status = "declined";
+    request.statusLabel = "Отклонён";
+    request.resolutionNote = input.reason.trim();
+    request.resolvedAt = now();
+    request.resolvedBy = clone(actor);
+    request.updatedAt = request.resolvedAt;
+    request.version += 1;
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: request.version });
   }
 
   /** @param {string=} employeeId */

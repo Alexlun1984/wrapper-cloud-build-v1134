@@ -180,3 +180,21 @@ type TeamService interface {
 	TeamRepository
 	TeamWorkflow
 }
+
+// PracticeRequestRepository is the read model for the practice-request board.
+type PracticeRequestRepository interface {
+	ListPracticeRequests(fixture.PracticeRequestFilter) ([]json.RawMessage, fixture.PracticeRequestSummary, error)
+	GetPracticeRequest(id string) (json.RawMessage, bool, error)
+}
+
+// PracticeRequestWorkflow owns the create/fulfill/decline lifecycle of a practice request.
+type PracticeRequestWorkflow interface {
+	CreatePracticeRequest(employeeID string, input fixture.PracticeRequestInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeRequestOperationResult, error)
+	FulfillPracticeRequest(id string, input fixture.PracticalTaskAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeOperationResult, error)
+	DeclinePracticeRequest(id string, input fixture.PracticeRequestDeclineInput, actor fixture.ReviewActor, now time.Time) (fixture.PracticeRequestOperationResult, error)
+}
+
+type PracticeRequestService interface {
+	PracticeRequestRepository
+	PracticeRequestWorkflow
+}
