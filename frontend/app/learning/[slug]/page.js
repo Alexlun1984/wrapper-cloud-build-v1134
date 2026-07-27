@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { LearningCompletionPanel } from "@/components/LearningCompletionPanel";
+import { LearningTestAttemptPanel } from "@/components/LearningTestAttemptPanel";
 import {
   getLearningCourse,
   formatLearningCoefficient,
@@ -42,6 +43,9 @@ export default async function LearningCoursePage({ params }) {
         </div>
       </header>
       <LearningCompletionPanel courseSlug={course.slug} />
+      <div id="course-test">
+        <LearningTestAttemptPanel courseId={course.id} />
+      </div>
 
       <div className="learning-detail-layout">
         <article className="learning-content">

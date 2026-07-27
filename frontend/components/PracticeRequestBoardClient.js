@@ -150,7 +150,13 @@ export function PracticeRequestBoardClient() {
     <div className="practice-request-board">
       {isMaster && (
         <section className="panel practice-request-form">
-          <div className="section-heading"><div><h2>Запросить практику</h2></div></div>
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">Новый запрос</span>
+              <h2>Запросить практику</h2>
+              <p>Укажите сотрудника, комплект и задачу, для которой требуется объект практики.</p>
+            </div>
+          </div>
           {employees.length === 0 ? (
             <div className="empty-inline"><strong>В команде нет сотрудников</strong><span>Запрос практики доступен, когда за вами закреплён хотя бы один сотрудник.</span></div>
           ) : (
@@ -164,10 +170,10 @@ export function PracticeRequestBoardClient() {
                 <label>Комплект
                   <input value={createForm.kitCode} onChange={(event) => setCreateForm((current) => ({ ...current, kitCode: event.target.value }))} placeholder="K3.1" required />
                 </label>
-                <label className="stage-form-wide">Название практики
+                <label className="stage-form-wide practice-request-title">Название практики
                   <input value={createForm.title} onChange={(event) => setCreateForm((current) => ({ ...current, title: event.target.value }))} placeholder="Оклейка целого капота" required />
                 </label>
-                <label className="stage-form-wide">Почему нужен запрос
+                <label className="stage-form-wide practice-request-reason">Почему нужен запрос
                   <textarea rows="2" value={createForm.reason} onChange={(event) => setCreateForm((current) => ({ ...current, reason: event.target.value }))} placeholder="Например: нет подходящего автомобиля для практики" required />
                 </label>
               </div>

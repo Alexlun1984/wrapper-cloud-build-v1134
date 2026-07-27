@@ -18,26 +18,26 @@ import { SiteSearch } from "./SiteSearch";
 
 const navigationByRole = Object.freeze({
   [DemoRole.EMPLOYEE]: [
-    { href: "/my-stage", label: "Мой прогресс", icon: "stage" },
-    { href: "/my-practice", label: "Моя практика", icon: "history" },
-    { href: "/learning", label: "Обучение", icon: "book" },
+    { href: "/my-stage", label: "Прогресс", description: "Текущий этап и следующий шаг", icon: "stage" },
+    { href: "/my-practice", label: "Практика", description: "Мои задания и результаты", icon: "history" },
+    { href: "/learning", label: "Обучение", description: "Курсы, уроки и тесты", icon: "book" },
   ],
   [DemoRole.MASTER]: [
-    { href: "/reviews", label: "Задания на проверку", icon: "check" },
-    { href: "/team", label: "Моя команда", icon: "users" },
-    { href: "/practice-requests", label: "Запросы практики", icon: "clock" },
-    { href: "/learning", label: "База обучения", icon: "book" },
+    { href: "/reviews", label: "Проверка работ", description: "Практические работы сотрудников", icon: "check" },
+    { href: "/team", label: "Команда", description: "Сотрудники и их прогресс", icon: "users" },
+    { href: "/practice-requests", label: "Запросы на практику", description: "Создание и обработка запросов", icon: "clock" },
+    { href: "/learning", label: "Обучение", description: "Курсы и материалы команды", icon: "book" },
   ],
   [DemoRole.HR]: [
-    { href: "/hr", label: "Сотрудники", icon: "users", exact: true },
-    { href: "/hr/stages", label: "Этапы", icon: "stage" },
-    { href: "/hr/skills", label: "Навыки и комплекты", icon: "spark" },
-    { href: "/hr/materials", label: "Учебные материалы", icon: "book" },
-    { href: "/hr/learning", label: "Курсы и уроки", icon: "stage" },
-    { href: "/hr/coefficients", label: "Коэффициенты", icon: "history" },
-    { href: "/practice-requests", label: "Запросы практики", icon: "clock" },
-    { href: "/audit", label: "Журнал действий", icon: "history" },
-    { href: "/learning", label: "База обучения", icon: "book" },
+    { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users", exact: true },
+    { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },
+    { href: "/hr/skills", label: "Навыки", description: "Навыки и квалификационные комплекты", icon: "spark" },
+    { href: "/hr/materials", label: "Материалы", description: "Управление учебными материалами", icon: "book" },
+    { href: "/hr/learning", label: "Курсы", description: "Структура курсов, уроков и тестов", icon: "stage" },
+    { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
+    { href: "/practice-requests", label: "Запросы на практику", description: "Запросы мастеров на задания", icon: "clock" },
+    { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
+    { href: "/learning", label: "Каталог обучения", description: "Курсы глазами сотрудника", icon: "book" },
   ],
 });
 
@@ -191,7 +191,14 @@ export function AppShell({ children }) {
           {navigation.map((item) => {
             const active = isNavigationActive(pathname, item);
             return (
-              <Link key={item.href} href={item.href} className={`tab-link ${active ? "tab-link-active" : ""}`}>
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`tab-link ${active ? "tab-link-active" : ""}`}
+                aria-current={active ? "page" : undefined}
+                aria-label={`${item.label}. ${item.description}`}
+                title={item.description}
+              >
                 <Icon name={item.icon} size={17} />
                 <span>{item.label}</span>
               </Link>

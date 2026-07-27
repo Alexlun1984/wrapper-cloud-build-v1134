@@ -192,6 +192,26 @@ export class HttpDevelopmentRepository {
   updateLearningLesson(id, input) {
     return this.request(`/learning-lessons/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
   }
+  getLearningTests(courseId = "", audience = "admin") {
+    const suffix = courseId ? `?courseId=${encodeURIComponent(courseId)}` : "";
+    const apiToken = audience === "employee" ? this.employeeApiToken : this.hrApiToken;
+    return this.request(`/learning-tests${suffix}`, { apiToken });
+  }
+  createLearningTest(input) {
+    return this.request("/learning-tests", { method: "POST", body: input, apiToken: this.hrApiToken });
+  }
+  updateLearningTest(id, input) {
+    return this.request(`/learning-tests/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
+  }
+  getLearningTestAttempts(employeeId, testId = "") {
+    const suffix = testId ? `?testId=${encodeURIComponent(testId)}` : "";
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/learning-test-attempts${suffix}`, { apiToken: this.employeeApiToken });
+  }
+  submitLearningTestAttempt(employeeId, input) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/learning-test-attempts`, {
+      method: "POST", body: input, apiToken: this.employeeApiToken,
+    });
+  }
 
   /** @param {string} id @param {import("./contracts.js").CoefficientLabelUpdateInput} input */
   updateCoefficientLabel(id, input) {

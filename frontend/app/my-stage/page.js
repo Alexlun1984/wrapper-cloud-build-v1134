@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Icon } from "@/components/Icons";
+import { LmsNextStepPanel } from "@/components/LmsNextStepPanel";
 import { Progress } from "@/components/Progress";
 import { StatusPill } from "@/components/StatusPill";
 import { developmentRepository } from "@/lib/api/repository";
-import { formatCoefficient, formatCurrency, formatDate, formatDateTime } from "@/lib/formatters";
+import { formatCoefficient, formatCurrency, formatDate } from "@/lib/formatters";
 
 export const dynamic = "force-dynamic";
 
@@ -40,14 +40,7 @@ export default async function MyStagePage() {
       </section>
 
       <div className="dashboard-grid">
-        <section className="next-action panel">
-          {nextPracticeTask ? <>
-            <div className="section-heading"><div><span className="eyebrow">Следующий шаг</span><h2>{nextPracticeTask.title}</h2></div><span className="date-chip">до {formatDateTime(nextPracticeTask.dueAt)}</span></div>
-            <p>{employee.nextStep.description}</p>
-            <div className="action-meta"><span><Icon name="clock" size={17} /> {nextPracticeTask.statusLabel}</span><span><Icon name="users" size={17} /> Назначенный мастер</span></div>
-            <Link className="button button-primary" href={`/practice/${nextPracticeTask.id}`}>Перейти к заданию <Icon name="arrow" size={17} /></Link>
-          </> : <div className="empty-inline"><strong>Следующая практика ещё не назначена</strong><span>После назначения она появится в этом блоке.</span></div>}
-        </section>
+        <LmsNextStepPanel nextPracticeTask={nextPracticeTask} />
 
         <section className="skills-panel panel">
           <div className="section-heading"><div><span className="eyebrow">Навыки этапа</span><h2>Что уже освоено</h2></div><span className="muted-count">1 из 3</span></div>

@@ -7,6 +7,7 @@ import { buildEmployeeLearningProgress } from "../employeeLearningProgress.js";
 import { createDefaultCoefficientLevels } from "../coefficientCatalog.js";
 import { learningMaterials } from "../learningMaterials.js";
 import { createDefaultLearningCatalog } from "../learningCatalogAdmin.js";
+import { createDefaultLearningTests, redactLearningTest } from "../learningTests.js";
 import {
   AttestationStatus,
   PracticeDecision,
@@ -212,6 +213,8 @@ export class MockDevelopmentRepository {
     const learningCatalog = createDefaultLearningCatalog();
     this.state.learningCourses = clone(learningCatalog.courses);
     this.state.learningLessons = clone(learningCatalog.lessons);
+    this.state.learningTests = clone(createDefaultLearningTests());
+    this.state.learningTestAttempts = {};
     this.state.learningProgress = {};
     this.state.practiceRequests = [];
     this.isReadOnly = false;
@@ -313,6 +316,122 @@ export class MockDevelopmentRepository {
   async getLearningLessons(courseId = "") { await this.pause(); const items=this.state.learningLessons.filter((item)=>!courseId||item.courseId===courseId).sort((a,b)=>a.position-b.position); return envelope({items,total:items.length}); }
   async updateLearningCourse(id,input) { await this.pause(); const item=this.state.learningCourses.find((entry)=>entry.id===id); if(!item)throw new RepositoryError(ErrorCode.NOT_FOUND,"Курс не найден.",404); assertVersion(item,input.expectedVersion); if(input.reason.trim().length<10)throw new RepositoryError(ErrorCode.VALIDATION,"Укажите основание не короче 10 символов.",422); Object.assign(item,{title:input.title.trim(),summary:input.summary.trim(),position:Number(input.position),version:item.version+1,updatedAt:now()}); return envelope({operationId:`mock-course-${Date.now()}`,status:"completed",entityId:id,version:item.version}); }
   async updateLearningLesson(id,input) { await this.pause(); const item=this.state.learningLessons.find((entry)=>entry.id===id); if(!item)throw new RepositoryError(ErrorCode.NOT_FOUND,"Урок не найден.",404); assertVersion(item,input.expectedVersion); if(!this.state.learningMaterials.some((material)=>material.id===input.materialId&&material.status==="active"))throw new RepositoryError(ErrorCode.VALIDATION,"Выберите активный материал.",422); if(input.reason.trim().length<10)throw new RepositoryError(ErrorCode.VALIDATION,"Укажите основание не короче 10 символов.",422); Object.assign(item,{title:input.title.trim(),position:Number(input.position),materialId:input.materialId,required:Boolean(input.required),version:item.version+1,updatedAt:now()}); return envelope({operationId:`mock-lesson-${Date.now()}`,status:"completed",entityId:id,version:item.version}); }
+
+  async getLearningTests(courseId = "", audience = "admin") {
+    await this.pause();
+    const items = this.state.learningTests
+      .filter((item) => (!courseId || item.courseId === courseId)
+        && (audience !== "employee" || item.status === "published"))
+      .map((item) => audience === "employee" ? redactLearningTest(item) : item);
+    return envelope({ items, total: items.length });
+  }
+
+  async createLearningTest(input) {
+    await this.pause();
+    if (this.state.learningTests.some((item) => item.id === input.id)) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Тест с таким ID уже существует.", 409);
+    }
+    const timestamp = now();
+    const item = { ...clone(input), reason: undefined, version: 1, createdAt: timestamp, updatedAt: timestamp };
+    this.state.learningTests.push(item);
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: item.id, version: 1 });
+  }
+
+  async updateLearningTest(id, input) {
+    await this.pause();
+    const item = this.state.learningTests.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Тест не найден.", 404);
+    assertVersion(item, input.expectedVersion);
+    const { reason: _reason, expectedVersion: _expectedVersion, ...fields } = clone(input);
+    Object.assign(item, fields, { version: item.version + 1, updatedAt: now() });
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
+  }
+
+  async getLearningTestAttempts(employeeId, testId = "") {
+    await this.pause();
+    const items = (this.state.learningTestAttempts[employeeId] ?? [])
+      .filter((item) => !testId || item.testId === testId)
+      .sort((left, right) => right.attemptNumber - left.attemptNumber);
+    return envelope({ items, total: items.length });
+  }
+
+  async submitLearningTestAttempt(employeeId, input) {
+    await this.pause();
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404);
+    const test = this.state.learningTests.find((item) => item.id === input.testId && item.status === "published");
+    if (!test) throw new RepositoryError(ErrorCode.NOT_FOUND, "Тест не найден.", 404);
+    assertVersion(test, input.testVersion);
+    this.state.learningProgress[employeeId] ??= buildEmployeeLearningProgress(employeeId);
+    const progress = this.state.learningProgress[employeeId];
+    const course = progress.courses.find((item) => item.courseId === test.courseId);
+    if (!course) throw new RepositoryError(ErrorCode.FORBIDDEN, "Тест не входит в назначенное обучение.", 403);
+    if (course.lessons.some((lesson) => lesson.required && lesson.status !== "completed")) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Сначала завершите все обязательные уроки курса.", 409);
+    }
+    const testProgress = course.tests.find((item) => item.id === test.id);
+    const attemptCount = testProgress?.attemptCount ?? 0;
+    if (attemptCount >= test.maximumAttempts) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Доступные попытки теста исчерпаны.", 409);
+    }
+    const answers = new Map(input.answers.map((item) => [item.questionId, item.optionId]));
+    if (test.questions.some((question) => !answers.has(question.id))) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Ответьте на все вопросы теста.", 422);
+    }
+    const correctAnswers = test.questions.filter(
+      (question) => answers.get(question.id) === question.correctOptionId,
+    ).length;
+    const scorePercent = Math.floor(correctAnswers * 100 / test.questions.length);
+    const submittedAt = now();
+    const attempt = {
+      id: `LTA-${employeeId}-${test.id}-${attemptCount + 1}`,
+      employeeId,
+      testId: test.id,
+      courseId: test.courseId,
+      attemptNumber: attemptCount + 1,
+      status: scorePercent >= test.passPercent ? "passed" : "failed",
+      scorePercent,
+      correctAnswers,
+      totalQuestions: test.questions.length,
+      submittedAt,
+    };
+    this.state.learningTestAttempts[employeeId] ??= [];
+    this.state.learningTestAttempts[employeeId].push(attempt);
+    if (testProgress) {
+      Object.assign(testProgress, {
+        status: attempt.status,
+        scorePercent,
+        attemptCount: attempt.attemptNumber,
+        submittedAt,
+        requiresSubjectMatterReview: false,
+      });
+    } else {
+      course.tests.push({
+        id: test.id,
+        title: test.title,
+        questionType: "single_choice",
+        status: attempt.status,
+        scorePercent,
+        attemptCount: attempt.attemptNumber,
+        submittedAt,
+        requiresSubjectMatterReview: false,
+      });
+    }
+    progress.summary.testsRecorded = progress.courses
+      .flatMap((item) => item.tests)
+      .filter((item) => ["passed", "failed", "reviewed"].includes(item.status)).length;
+    progress.summary.testsAwaitingReview = progress.courses
+      .flatMap((item) => item.tests)
+      .filter((item) => item.status === "submitted").length;
+    progress.policy.passThresholdsConfigured = true;
+    progress.version += 1;
+    progress.updatedAt = submittedAt;
+    return envelope({
+      attempt,
+      attemptsRemaining: Math.max(test.maximumAttempts - attempt.attemptNumber, 0),
+      progress,
+    });
+  }
 
   async getCoefficients() {
     await this.pause();

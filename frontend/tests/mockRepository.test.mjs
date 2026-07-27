@@ -446,3 +446,28 @@ test("HR orders lessons and employee completes an assigned lesson", async () => 
   assert.equal(completed.data.progress.version, before.version + 1);
   assert.equal(completed.data.progress.courses.flatMap((course) => course.lessons).find((item) => item.id === target.id).status, "completed");
 });
+
+test("employee passes a published LMS test after required lessons", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  let progress = (await repository.getMyLearningProgress("EMP-TEST-001")).data;
+  const course = progress.courses.find((item) => item.courseId === "COURSE-ORG");
+  for (const lesson of course.lessons) {
+    const response = await repository.completeLearningLesson("EMP-TEST-001", {
+      lessonId: lesson.id,
+      expectedVersion: progress.version,
+    });
+    progress = response.data.progress;
+  }
+  const testItem = (await repository.getLearningTests("COURSE-ORG", "employee")).data.items[0];
+  assert.equal("correctOptionId" in testItem.questions[0], false);
+  const result = (await repository.submitLearningTestAttempt("EMP-TEST-001", {
+    testId: testItem.id,
+    testVersion: testItem.version,
+    answers: [
+      { questionId: "UQ-001-Q1", optionId: "UQ-001-Q1-A" },
+      { questionId: "UQ-001-Q2", optionId: "UQ-001-Q2-B" },
+    ],
+  })).data;
+  assert.equal(result.attempt.status, "passed");
+  assert.equal(result.progress.courses[0].tests[0].status, "passed");
+});

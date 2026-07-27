@@ -35,7 +35,7 @@ export function LearningCompletionPanel({ courseSlug }) {
       {state.message&&<div className="success-banner">{state.message}</div>}{state.error&&<div className="error-banner">{state.error}</div>}
       <div className="completion-list">
         {course.lessons.map((lesson)=>(
-          <div className="completion-row" key={lesson.id}>
+          <div className="completion-row" id={`lesson-${lesson.id}`} key={lesson.id}>
             <div><strong>{lesson.title}</strong><span>{lesson.status==="completed"?"Пройден":"Не пройден"}</span></div>
             {lesson.status==="completed"?<span className="status-badge"><Icon name="check" size={14}/> Готово</span>:<button className="button button-primary" type="button" disabled={state.pending===lesson.id} onClick={()=>complete(lesson.id)}>Отметить пройденным</button>}
           </div>

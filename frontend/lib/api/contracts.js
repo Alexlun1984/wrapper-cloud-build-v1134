@@ -16,7 +16,7 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v15";
 /** @typedef {"idle" | "loading" | "success" | "empty" | "pending" | "completed" | "failed" | "conflict"} OperationStatus */
 /** @typedef {"not_started" | "viewed" | "completed" | "passed" | "approved"} LearningProgressStatus */
 /** @typedef {"not_started" | "in_progress" | "completed"} LearningCourseProgressStatus */
-/** @typedef {"not_started" | "submitted" | "reviewed"} LearningTestStatus */
+/** @typedef {"not_started" | "submitted" | "reviewed" | "passed" | "failed"} LearningTestStatus */
 /** @typedef {"self_study" | "master_class" | "continuous_pair" | "audit" | "peer_to_peer"} LearningFormat */
 /** @typedef {"new" | "probation" | "active" | "suspended" | "dismissed"} EmployeeStatus */
 /** @typedef {"active" | "inactive" | "archived"} DevelopmentStageCatalogStatus */
