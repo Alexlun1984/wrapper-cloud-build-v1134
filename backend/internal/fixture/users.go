@@ -52,6 +52,12 @@ type UserUpdateInput struct {
 	ExpectedVersion  int    `json:"expectedVersion"`
 }
 
+type UserListFilter struct {
+	Query  string
+	Status string
+	Role   string
+}
+
 type UserOperationResult struct {
 	OperationID string `json:"operationId"`
 	Status      string `json:"status"`
@@ -73,7 +79,7 @@ func defaultUserAccounts() map[string]UserAccount {
 	timestamp := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
 	seed := []UserAccount{
 		{ID: "EMP-TEST-002", Email: "employee@wrapper.local", Role: RoleEmployee, DisplayName: "Алексей Морозов", Status: UserStatusActive, LinkedEmployeeID: "EMP-TEST-002", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
-		{ID: "MASTER-02", Email: "master@wrapper.local", Role: RoleMaster, DisplayName: "Михаил Смирнов", Status: UserStatusActive, LinkedEmployeeID: "MASTER-02", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+		{ID: "MASTER-02", Email: "master@wrapper.local", Role: RoleMaster, DisplayName: "Михаил Смирнов", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "HR-01", Email: "hr@wrapper.local", Role: RoleHR, DisplayName: "Елена Соколова", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "ADMIN-01", Email: "admin@wrapper.local", Role: RoleAdmin, DisplayName: "Администратор", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 	}
@@ -84,11 +90,28 @@ func defaultUserAccounts() map[string]UserAccount {
 	return items
 }
 
-func (store *UserStore) ListUsers() ([]UserAccount, error) {
+func (store *UserStore) ListUsers(filter UserListFilter) ([]UserAccount, error) {
 	store.mu.RLock()
 	defer store.mu.RUnlock()
+	query := strings.ToLower(strings.TrimSpace(filter.Query))
+	status := strings.TrimSpace(filter.Status)
+	role := strings.TrimSpace(filter.Role)
 	items := make([]UserAccount, 0, len(store.items))
 	for _, item := range store.items {
+		if status != "" && item.Status != status {
+			continue
+		}
+		if role != "" && item.Role != role {
+			continue
+		}
+		if query != "" {
+			haystack := strings.ToLower(strings.Join([]string{
+				item.ID, item.Email, item.DisplayName, item.Role, item.LinkedEmployeeID, item.Status,
+			}, " "))
+			if !strings.Contains(haystack, query) {
+				continue
+			}
+		}
 		items = append(items, item)
 	}
 	sortUsers(items)
@@ -146,12 +169,14 @@ func (store *UserStore) CreateUser(input UserCreateInput, actor ReviewActor, now
 			return UserOperationResult{}, practiceError("already_exists", "Email уже используется другой учётной записью.")
 		}
 	}
-	if role == RoleEmployee || role == RoleMaster {
+	if role == RoleEmployee {
 		if linkedEmployeeID == "" {
-			return UserOperationResult{}, practiceError("validation_error", "Для сотрудника и мастера нужна связь с карточкой сотрудника.")
+			return UserOperationResult{}, practiceError("validation_error", "Для сотрудника нужна связь с карточкой сотрудника.")
 		}
-	} else if linkedEmployeeID != "" {
+	} else if linkedEmployeeID != "" && role != RoleMaster {
 		return UserOperationResult{}, practiceError("validation_error", "Системные учётки HR и admin не связываются с сотрудником.")
+	} else if role == RoleHR || role == RoleAdmin {
+		linkedEmployeeID = ""
 	}
 	timestamp := now.UTC().Format(time.RFC3339Nano)
 	item := UserAccount{
@@ -201,17 +226,21 @@ func (store *UserStore) UpdateUser(id string, input UserUpdateInput, actor Revie
 		item.Status = status
 	}
 	linkedEmployeeID := strings.TrimSpace(input.LinkedEmployeeID)
-	if linkedEmployeeID != "" || (item.Role == RoleEmployee || item.Role == RoleMaster) {
-		if item.Role == RoleEmployee || item.Role == RoleMaster {
-			if linkedEmployeeID == "" && strings.TrimSpace(item.LinkedEmployeeID) == "" {
-				return UserOperationResult{}, practiceError("validation_error", "Для сотрудника и мастера нужна связь с карточкой сотрудника.")
-			}
-			if linkedEmployeeID != "" {
-				item.LinkedEmployeeID = linkedEmployeeID
-			}
-		} else if linkedEmployeeID != "" {
+	if item.Role == RoleEmployee {
+		if linkedEmployeeID == "" && strings.TrimSpace(item.LinkedEmployeeID) == "" {
+			return UserOperationResult{}, practiceError("validation_error", "Для сотрудника нужна связь с карточкой сотрудника.")
+		}
+		if linkedEmployeeID != "" {
+			item.LinkedEmployeeID = linkedEmployeeID
+		}
+	} else if item.Role == RoleMaster {
+		// Master may optionally link to an employee card; empty clears the link.
+		item.LinkedEmployeeID = linkedEmployeeID
+	} else {
+		if linkedEmployeeID != "" {
 			return UserOperationResult{}, practiceError("validation_error", "Системные учётки HR и admin не связываются с сотрудником.")
 		}
+		item.LinkedEmployeeID = ""
 	}
 	if reflect.DeepEqual(before, item) {
 		return UserOperationResult{}, practiceError("validation_error", "В учётной записи нет изменений для сохранения.")
@@ -222,6 +251,8 @@ func (store *UserStore) UpdateUser(id string, input UserUpdateInput, actor Revie
 	action := "user_updated"
 	if before.Status != item.Status && item.Status == UserStatusBlocked {
 		action = "user_blocked"
+	} else if before.Status != item.Status && item.Status == UserStatusActive {
+		action = "user_unblocked"
 	}
 	result := UserOperationResult{OperationID: fmt.Sprintf("user-update-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: item.Version}
 	store.appendUserAudit(result, action, actor, before, item, input.Reason, now)

@@ -13,8 +13,8 @@ func TestUserStoreCreateAndBlock(t *testing.T) {
 
 	_, err := store.CreateUser(UserCreateInput{
 		ID: "USER-NEW-01", Email: "new@wrapper.local", Role: RoleMaster,
-		DisplayName: "Новый мастер", LinkedEmployeeID: "MASTER-03",
-		Reason: "Создание учётной записи мастера для филиала №2",
+		DisplayName: "Новый мастер",
+		Reason:      "Создание учётной записи мастера для филиала №2",
 	}, actor, now)
 	if err != nil {
 		t.Fatalf("create user: %v", err)
@@ -30,6 +30,30 @@ func TestUserStoreCreateAndBlock(t *testing.T) {
 	events, err := audit.ListAuditEvents(AuditEventFilter{EntityType: "user_account"})
 	if err != nil || len(events) < 2 {
 		t.Fatalf("expected user audit events, got %d err=%v", len(events), err)
+	}
+}
+
+func TestUserStoreListFilters(t *testing.T) {
+	store := NewUserStore(nil)
+
+	byEmail, err := store.ListUsers(UserListFilter{Query: "employee@"})
+	if err != nil || len(byEmail) != 1 || byEmail[0].ID != "EMP-TEST-002" {
+		t.Fatalf("query by email: %+v err=%v", byEmail, err)
+	}
+
+	blocked, err := store.ListUsers(UserListFilter{Status: UserStatusBlocked})
+	if err != nil || len(blocked) != 0 {
+		t.Fatalf("blocked filter should be empty, got %d err=%v", len(blocked), err)
+	}
+
+	hrOnly, err := store.ListUsers(UserListFilter{Role: RoleHR})
+	if err != nil || len(hrOnly) != 1 || hrOnly[0].ID != "HR-01" {
+		t.Fatalf("role filter: %+v err=%v", hrOnly, err)
+	}
+
+	all, err := store.ListUsers(UserListFilter{})
+	if err != nil || len(all) != 4 {
+		t.Fatalf("unfiltered list: %d err=%v", len(all), err)
 	}
 }
 

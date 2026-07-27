@@ -802,6 +802,17 @@ paths:
       operationId: listUsers
       summary: List user accounts (admin only)
       security: [{ devBearerAuth: [] }]
+      parameters:
+        - name: query
+          in: query
+          schema: { type: string }
+          description: Search by id, email, displayName, role, or linkedEmployeeId
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, blocked] }
+        - name: role
+          in: query
+          schema: { type: string, enum: [employee, master, hr, admin] }
       responses:
         "200": { description: Users }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -823,7 +834,7 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
     patch:
       operationId: updateUser
-      summary: Update or block user account (admin only)
+      summary: Update, block, or unblock user account (admin only)
       security: [{ devBearerAuth: [] }]
       parameters: [{ name: userId, in: path, required: true, schema: { type: string } }]
       responses:

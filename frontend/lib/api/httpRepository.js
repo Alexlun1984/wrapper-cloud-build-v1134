@@ -435,8 +435,17 @@ export class HttpDevelopmentRepository {
     return this.request(`/audit-events/export${suffix}`, { apiToken: this.adminApiToken });
   }
 
-  getUsers() {
-    return this.request("/users", { apiToken: this.adminApiToken });
+  getUsers(filters = {}) {
+    const query = new URLSearchParams();
+    if (filters.query?.trim()) query.set("query", filters.query.trim());
+    if (filters.status) query.set("status", filters.status);
+    if (filters.role) query.set("role", filters.role);
+    const suffix = query.size ? `?${query.toString()}` : "";
+    return this.request(`/users${suffix}`, { apiToken: this.adminApiToken });
+  }
+
+  getUser(id) {
+    return this.request(`/users/${encodeURIComponent(id)}`, { apiToken: this.adminApiToken });
   }
 
   createUser(input) {

@@ -49,8 +49,8 @@ func (store *Store) AppendAuditEvent(event fixture.AuditEvent) {
 	_ = tx.Commit()
 }
 
-func (store *Store) ListUsers() ([]fixture.UserAccount, error) {
-	return store.users.ListUsers()
+func (store *Store) ListUsers(filter fixture.UserListFilter) ([]fixture.UserAccount, error) {
+	return store.users.ListUsers(filter)
 }
 
 func (store *Store) GetUser(id string) (fixture.UserAccount, bool, error) {

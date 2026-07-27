@@ -49,7 +49,11 @@ func (h *UsersHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{Code: "forbidden", Message: "Список учётных записей доступен только администратору."})
 			return
 		}
-		items, err := h.Store.ListUsers()
+		items, err := h.Store.ListUsers(fixture.UserListFilter{
+			Query:  r.URL.Query().Get("query"),
+			Status: r.URL.Query().Get("status"),
+			Role:   r.URL.Query().Get("role"),
+		})
 		if err != nil {
 			writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 			return

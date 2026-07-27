@@ -202,7 +202,7 @@ type PracticeRequestService interface {
 }
 
 type UserRepository interface {
-	ListUsers() ([]fixture.UserAccount, error)
+	ListUsers(filter fixture.UserListFilter) ([]fixture.UserAccount, error)
 	GetUser(id string) (fixture.UserAccount, bool, error)
 }
 

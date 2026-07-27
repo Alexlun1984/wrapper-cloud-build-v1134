@@ -42,6 +42,7 @@ const actionLabels = Object.freeze({
   user_created: "Учётка создана",
   user_updated: "Учётка изменена",
   user_blocked: "Учётка заблокирована",
+  user_unblocked: "Учётка разблокирована",
   news_created: "Новость создана",
   news_updated: "Новость изменена",
   news_archived: "Новость архивирована",

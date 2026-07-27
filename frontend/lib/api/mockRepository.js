@@ -220,7 +220,7 @@ export class MockDevelopmentRepository {
     this.state.practiceRequests = [];
     this.state.users = [
       { id: "EMP-TEST-002", email: "employee@wrapper.local", role: UserRole.EMPLOYEE, displayName: "Алексей Морозов", status: "active", linkedEmployeeId: "EMP-TEST-002", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
-      { id: "MASTER-02", email: "master@wrapper.local", role: UserRole.MASTER, displayName: "Михаил Смирнов", status: "active", linkedEmployeeId: "MASTER-02", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "MASTER-02", email: "master@wrapper.local", role: UserRole.MASTER, displayName: "Михаил Смирнов", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "HR-01", email: "hr@wrapper.local", role: UserRole.HR, displayName: "Елена Соколова", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "ADMIN-01", email: "admin@wrapper.local", role: UserRole.ADMIN, displayName: "Администратор", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ];
@@ -1726,9 +1726,22 @@ export class MockDevelopmentRepository {
     return envelope({ operationId: nextOperationId(), status: "completed", entityId: employeeId, version: employee.coefficient.version, coefficient: input.value });
   }
 
-  async getUsers() {
+  async getUsers(filters = {}) {
     await this.pause();
-    return envelope({ items: [...this.state.users].sort((a, b) => a.email.localeCompare(b.email)), total: this.state.users.length });
+    const query = filters.query?.trim().toLowerCase() ?? "";
+    const items = this.state.users
+      .filter((item) => !filters.status || item.status === filters.status)
+      .filter((item) => !filters.role || item.role === filters.role)
+      .filter((item) => !query || JSON.stringify(item).toLowerCase().includes(query))
+      .sort((a, b) => a.email.localeCompare(b.email));
+    return envelope({ items: clone(items), total: items.length });
+  }
+
+  async getUser(id) {
+    await this.pause();
+    const item = this.state.users.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Учётная запись не найдена.", 404);
+    return envelope(clone(item));
   }
 
   async createUser(input) {
@@ -1747,7 +1760,20 @@ export class MockDevelopmentRepository {
     const item = this.state.users.find((entry) => entry.id === id);
     if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Учётная запись не найдена.", 404);
     assertVersion(item, input.expectedVersion);
-    Object.assign(item, { ...input, reason: undefined, expectedVersion: undefined, version: item.version + 1, updatedAt: now() });
+    const nextRole = input.role ?? item.role;
+    Object.assign(item, {
+      role: nextRole,
+      displayName: input.displayName ?? item.displayName,
+      status: input.status ?? item.status,
+      linkedEmployeeId: (nextRole === "employee" || nextRole === "master")
+        ? (input.linkedEmployeeId ?? item.linkedEmployeeId)
+        : undefined,
+      version: item.version + 1,
+      updatedAt: now(),
+    });
+    if (nextRole !== "employee" && nextRole !== "master") {
+      delete item.linkedEmployeeId;
+    }
     return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
   }
 

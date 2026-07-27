@@ -36,7 +36,7 @@ Go API использует DuckDB как постоянное операцио�
 | `POST` | `/api/v1/practical-tasks/{id}/reviews` | Один раз создать финальную оценку назначенным проверяющим |
 | `GET` | `/api/v1/audit-events` | Неизменяемый журнал операций; HR видит операционный контур, admin — полный |
 | `GET` | `/api/v1/audit-events/export` | Экспорт журнала в JSON; только admin |
-| `GET/POST` | `/api/v1/users` | Список и создание учётных записей; только admin |
+| `GET/POST` | `/api/v1/users` | Список (query/status/role) и создание учётных записей; только admin |
 | `GET/PATCH` | `/api/v1/users/{id}` | Просмотр и изменение учётной записи; только admin |
 | `GET/POST` | `/api/v1/news` | Лента новостей (чтение для всех) и публикация от admin |
 | `GET/PATCH/DELETE` | `/api/v1/news/{id}` | Карточка новости и архивация от admin |
@@ -58,6 +58,12 @@ Go API использует DuckDB как постоянное операцио�
 - `reviewerId` — задания назначенного проверяющего;
 - `status` — фильтр жизненного цикла задания;
 - `query` — поиск по ID задания, сотруднику, этапу и названию.
+
+Параметры списка учётных записей (`GET /users`):
+
+- `query` — поиск по ID, email, имени, роли и linkedEmployeeId;
+- `status=active|blocked` — фильтр по статусу;
+- `role=employee|master|hr|admin` — фильтр по роли.
 
 Backend не доверяет ролевым параметрам frontend: для сотрудника и мастера
 область журнала принудительно ограничивается ID из Bearer-токена. HR может
