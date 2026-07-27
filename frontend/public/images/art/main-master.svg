@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g color="#24252a" opacity=".52" stroke="currentColor">
+    <!-- faceted surface under inspection -->
+    <g stroke-width="2.4">
+      <path d="M20 362 124 312 396 312 500 362"/>
+      <path d="M20 362 500 362" opacity=".5"/>
+    </g>
+    <g stroke-width="1.5" opacity=".55">
+      <path d="M124 312 150 362M396 312 370 362M232 312 228 362M300 312 304 362"/>
+    </g>
+
+    <!-- inspection scanner -->
+    <g transform="translate(236 208)">
+      <circle stroke-width="2.4" r="86"/>
+      <circle stroke-width="1.6" r="62" opacity=".7"/>
+      <circle stroke-width="1.6" r="34" opacity=".5"/>
+      <g stroke-width="1.5" opacity=".55">
+        <path d="M-86 0h-22M86 0h22M0 -86v-22M0 86v22"/>
+        <path d="M-61 -61 -76 -76M61 -61 76 -76M61 61 76 76M-61 61 -76 76"/>
+      </g>
+      <path stroke-width="1.8" d="M0 0 74 -44 86 0Z" opacity=".45"/>
+      <g stroke-width="1.6" stroke-dasharray="3 8" opacity=".5">
+        <path d="M-86 -30h172M-86 30h172"/>
+      </g>
+    </g>
+
+    <!-- measurement waveform -->
+    <g stroke-width="1.8" opacity=".55">
+      <path d="M356 148h18l8-22 10 44 9-30 8 14 10-6h24"/>
+    </g>
+
+    <!-- HUD frame -->
+    <g stroke-width="1.7" opacity=".65">
+      <path d="M24 102 24 62 64 62M456 62 496 62 496 102M496 378 496 398M24 378 24 398"/>
+    </g>
+
+    <g stroke-width="2" opacity=".5">
+      <path d="M54 256v14M66 248v22M78 260v10M90 242v28"/>
+    </g>
+  </g>
+
+  <g color="#e51b2b" opacity=".62" stroke="currentColor">
+    <g stroke-width="2">
+      <circle cx="424" cy="248" r="26"/>
+      <path d="M412 248l8 9 17-19"/>
+    </g>
+    <path stroke-width="1.8" d="M118 226 96 226 96 202M402 322 424 322 424 346" opacity=".8"/>
+    <path stroke-width="2" d="M236 122v-26M236 320v26" opacity=".7"/>
+  </g>
+</svg>

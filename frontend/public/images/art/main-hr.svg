@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="car" fill="none" stroke="currentColor">
+      <path stroke-width="2.6" d="M26 120 26 94 70 84 170 54 222 56 262 86 300 92 378 108 374 120 322 120 316 100 280 100 274 120 122 120 116 100 80 100 74 120Z"/>
+      <path stroke-width="1.5" d="M82 82 172 59 218 61 254 84Z" opacity=".8"/>
+      <path stroke-width="1.5" d="M168 59 160 82M70 84 120 99M262 86 276 100" opacity=".6"/>
+      <path stroke-width="2" d="M352 99 372 105M30 91 60 87" opacity=".85"/>
+      <g stroke-width="2.2"><circle cx="98" cy="110" r="22"/><circle cx="298" cy="110" r="22"/></g>
+      <g stroke-width="1.4" opacity=".65">
+        <path d="M111 110 104.5 121.3 91.5 121.3 85 110 91.5 98.7 104.5 98.7Z"/>
+        <path d="M311 110 304.5 121.3 291.5 121.3 285 110 291.5 98.7 304.5 98.7Z"/>
+      </g>
+    </g>
+  </defs>
+
+  <g color="#24252a" opacity=".52" stroke="currentColor">
+    <!-- segmented growth columns -->
+    <g stroke-width="1.9" opacity=".7">
+      <path d="M56 248 56 168 100 168 100 248"/>
+      <path d="M120 248 120 124 164 124 164 248"/>
+      <path d="M184 248 184 68 228 68 228 248"/>
+    </g>
+    <g stroke-width="1.3" opacity=".45">
+      <path d="M56 208h44M120 208h44M120 166h44M184 208h44M184 166h44M184 118h44"/>
+    </g>
+    <path stroke-width="1.6" stroke-dasharray="7 9" d="M78 152 142 108 206 52" opacity=".55"/>
+
+    <!-- team node network -->
+    <g stroke-width="1.4" opacity=".5">
+      <path d="M300 92 356 62 428 88 470 52M356 62 392 118 300 92M428 88 392 118"/>
+    </g>
+    <g fill="currentColor" opacity=".7">
+      <circle cx="300" cy="92" r="3.4"/><circle cx="356" cy="62" r="3.4"/>
+      <circle cx="428" cy="88" r="3.4"/><circle cx="470" cy="52" r="3.4"/>
+      <circle cx="392" cy="118" r="3.4"/>
+    </g>
+
+    <!-- fleet -->
+    <g transform="translate(152 254) scale(.8)"><use href="#car"/></g>
+
+    <!-- deck grid -->
+    <g stroke-width="1.4" opacity=".4">
+      <path d="M268 366 92 414M268 366 200 414M268 366 268 414M268 366 336 414M268 366 444 414"/>
+      <path d="M120 414H416M180 392H356M212 378H324"/>
+    </g>
+  </g>
+
+  <g color="#e51b2b" opacity=".62" stroke="currentColor">
+    <g stroke-width="1.8">
+      <circle cx="452" cy="184" r="26"/>
+      <path d="M452 150v12M452 206v12M418 184h12M474 184h12"/>
+      <circle cx="452" cy="184" r="6"/>
+    </g>
+    <path stroke-width="1.8" d="M262 46 286 46 286 24M84 296 60 296 60 320" opacity=".8"/>
+    <path stroke-width="2" d="M184 68 206 52" opacity=".85"/>
+  </g>
+</svg>

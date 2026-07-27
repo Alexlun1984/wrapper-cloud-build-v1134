@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs><path id="hx" d="M26 0 13 22.5 -13 22.5 -26 0 -13 -22.5 13 -22.5Z"/></defs>
+
+  <g color="#24252a" opacity=".52" stroke="currentColor">
+    <!-- faceted body panel receiving the wrap -->
+    <g stroke-width="2.4">
+      <path d="M24 356 128 306 392 306 496 356"/>
+      <path d="M24 356 496 356" opacity=".5"/>
+    </g>
+    <g stroke-width="1.5" opacity=".6">
+      <path d="M128 306 156 356M392 306 364 356M212 306 208 356M308 306 312 356"/>
+    </g>
+
+    <!-- wrap mesh being laid down -->
+    <g stroke-width="1.6" opacity=".65">
+      <use href="#hx" x="132" y="264"/><use href="#hx" x="171" y="286"/>
+      <use href="#hx" x="171" y="241"/><use href="#hx" x="210" y="264"/>
+      <use href="#hx" x="210" y="309"/><use href="#hx" x="249" y="286"/>
+      <use href="#hx" x="249" y="241"/><use href="#hx" x="288" y="264"/>
+    </g>
+    <g stroke-width="1.5" stroke-dasharray="4 8" opacity=".45">
+      <path d="M60 232H460M60 200H460"/>
+    </g>
+
+    <!-- applicator wedge -->
+    <g stroke-width="2.2">
+      <path d="M330 186 424 160 442 194 348 220Z"/>
+      <path d="M378 160 386 128 412 120 420 152" opacity=".8"/>
+      <path d="M348 220 442 194" opacity=".5"/>
+    </g>
+
+    <!-- HUD frame -->
+    <g stroke-width="1.7" opacity=".65">
+      <path d="M26 96 26 60 62 60M458 60 494 60 494 96M494 372 494 394M26 372 26 394"/>
+    </g>
+
+    <!-- progress readout -->
+    <g stroke-width="2" opacity=".5">
+      <path d="M56 148v12M68 142v18M80 152v8M92 136v24M104 146v14"/>
+    </g>
+  </g>
+
+  <g color="#e51b2b" opacity=".6" stroke="currentColor">
+    <g stroke-width="1.8">
+      <path d="M92 300 116 300 116 276"/>
+      <path d="M446 268 446 292 422 292"/>
+    </g>
+    <path stroke-width="2" d="M138 104 148 84 158 104" opacity=".8"/>
+    <circle stroke-width="1.8" cx="440" cy="112" r="9"/>
+    <path stroke-width="1.8" d="M440 88v10M440 126v10M416 112h10M454 112h10" opacity=".8"/>
+  </g>
+</svg>
