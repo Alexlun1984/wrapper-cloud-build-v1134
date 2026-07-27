@@ -55,23 +55,11 @@ export function NewsFeed() {
   return (
     <div className={`news-rail-shell ${collapsed ? "is-collapsed" : ""}`}>
       <aside className="news-rail" aria-label="Новости">
-        <div className="news-rail-top">
-          <div className="news-rail-heading">
-            <h2>
-              <Icon name="bell" size={20} />
-              <span className="news-rail-title">Новости</span>
-            </h2>
-          </div>
-          <button
-            type="button"
-            className="news-rail-toggle"
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? "Развернуть новости" : "Свернуть новости"}
-            title={collapsed ? "Развернуть новости" : "Свернуть новости"}
-            onClick={toggleCollapsed}
-          >
-            <Icon name="chevron" size={16} className={collapsed ? "news-rail-toggle-icon-flipped" : ""} />
-          </button>
+        <div className="news-rail-heading">
+          <h2>
+            <Icon name="bell" size={20} />
+            <span className="news-rail-title">Новости</span>
+          </h2>
         </div>
         <ul className="news-list" aria-hidden={collapsed}>
           {items.map((item) => (
@@ -85,6 +73,16 @@ export function NewsFeed() {
           ))}
         </ul>
       </aside>
+      <button
+        type="button"
+        className="news-rail-toggle"
+        aria-expanded={!collapsed}
+        aria-label={collapsed ? "Развернуть новости" : "Свернуть новости"}
+        title={collapsed ? "Развернуть новости" : "Свернуть новости"}
+        onClick={toggleCollapsed}
+      >
+        <Icon name="chevron" size={16} className="news-rail-toggle-icon-flipped" />
+      </button>
     </div>
   );
 }
