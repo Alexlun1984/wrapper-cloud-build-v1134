@@ -1,18 +1,26 @@
 import Link from "next/link";
 import { HrListClient } from "@/components/HrListClient";
+import { HrTeamsPanel } from "@/components/HrTeamsPanel";
 import { developmentRepository } from "@/lib/api/repository";
 
 export const dynamic = "force-dynamic";
 
 export default async function HrListPage() {
-  const response = await developmentRepository.getEmployees();
+  const [response, teamsResponse, allEmployeesResponse] = await Promise.all([
+    developmentRepository.getEmployees(),
+    developmentRepository.getTeams(),
+    developmentRepository.getEmployees({ scope: "all" }),
+  ]);
   const { items, summary } = response.data;
 
   return (
     <main className="page">
       <header className="page-header">
         <div><span className="eyebrow">Команда и развитие</span><h1>Сотрудники</h1><p>Смотрите прогресс команды и быстро находите тех, кому нужна помощь или аттестация.</p></div>
-        <Link className="button button-primary" href="/hr/new">Добавить сотрудника</Link>
+        <div className="page-header-actions">
+          <HrTeamsPanel initialTeams={teamsResponse.data.items} initialEmployees={allEmployeesResponse.data.items} />
+          <Link className="button button-primary" href="/hr/new">Добавить сотрудника</Link>
+        </div>
       </header>
       <section className="metric-strip">
         <div className="metric-card panel"><span>Сотрудники</span><strong>{summary.total}</strong><small>в команде</small></div>

@@ -3,9 +3,11 @@ import { Icon } from "@/components/Icons";
 import { Progress } from "@/components/Progress";
 import { StatusPill } from "@/components/StatusPill";
 import { developmentRepository } from "@/lib/api/repository";
-import { formatCoefficient, formatDate, formatDateTime } from "@/lib/formatters";
+import { formatCoefficient, formatCurrency, formatDate, formatDateTime } from "@/lib/formatters";
 
 export const dynamic = "force-dynamic";
+
+const DEMO_EARNED_TO_DATE = 2380;
 
 export default async function MyStagePage() {
   const response = await developmentRepository.getMyDevelopment();
@@ -14,20 +16,23 @@ export default async function MyStagePage() {
     <main className="page">
       <header className="page-header">
         <div><span className="eyebrow">Профессиональное развитие</span><h1>Мой прогресс</h1><p>Следите за текущим этапом и сразу переходите к следующему действию.</p></div>
-        <StatusPill tone={employee.risk.isInRiskZone ? employee.risk.severity : "onTrack"}>{employee.risk.isInRiskZone ? employee.risk.statusLabel : "По плану"}</StatusPill>
+        <div className="page-header-status">
+          <StatusPill tone={employee.risk.isInRiskZone ? employee.risk.severity : "onTrack"}>{employee.risk.isInRiskZone ? employee.risk.statusLabel : "По плану"}</StatusPill>
+          <span className="earnings-badge"><Icon name="card" size={15} /> Заработано: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></span>
+        </div>
       </header>
 
       <section className="stage-hero panel">
         <div className="stage-hero-main">
           <div className="stage-title-row"><div><span className="stage-kicker">Этап {employee.stage.position} из {employee.stage.total}</span><h2>{employee.stage.title}</h2></div><div className="coefficient-chip"><span>Коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div></div>
-          <Progress value={employee.stage.progressPercent} label="Прогресс этапа" />
+          <Progress value={employee.stage.progressPercent} label="Прогресс этапа" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} />
           <div className="stage-facts">
             <div><Icon name="calendar" /><span>Контрольная дата<strong>{formatDate(employee.stage.plannedEndDate)}</strong></span></div>
             <div><Icon name="stage" /><span>Следующий коэффициент<strong>{formatCoefficient(employee.coefficient.target)}</strong></span></div>
             <div><Icon name="clock" /><span>Статус практики<strong>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</strong></span></div>
           </div>
         </div>
-        <div className="stage-visual" aria-hidden="true"><span className="stage-ring"><strong>{employee.stage.progressPercent}</strong><small>%</small></span><div className="stage-grid-lines" /></div>
+        <div className={`stage-visual ${employee.risk.isInRiskZone ? "stage-visual-risk" : "stage-visual-ontrack"}`} aria-hidden="true"><span className="stage-ring"><strong>{employee.stage.progressPercent}</strong><small>%</small></span><div className="stage-grid-lines" /></div>
       </section>
 
       <div className="dashboard-grid">

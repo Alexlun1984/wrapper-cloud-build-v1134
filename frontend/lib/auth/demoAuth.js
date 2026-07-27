@@ -45,7 +45,6 @@ const routeRules = Object.freeze([
   { prefix: "/reviews", roles: [DemoRole.MASTER] },
   { prefix: "/team", roles: [DemoRole.MASTER] },
   { prefix: "/hr", roles: [DemoRole.HR] },
-  { prefix: "/risk", roles: [DemoRole.HR] },
   { prefix: "/audit", roles: [DemoRole.HR] },
   { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },
   { prefix: "/learning", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR] },

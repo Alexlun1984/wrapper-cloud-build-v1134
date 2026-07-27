@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { canAccessRoute, demoAccounts, defaultRouteByRole, roleLabels, userInitials } from "@/lib/auth/demoAuth";
 import { useAuth } from "./AuthProvider";
+import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icons";
 
 export function LoginClient() {
@@ -63,13 +64,12 @@ export function LoginClient() {
     <main className="login-page">
       <section className="login-brand-panel">
         <div className="login-brand">
-          <span className="brand-mark" aria-hidden="true">
-            <span className="brand-mark-stroke brand-mark-stroke-left" />
-            <span className="brand-mark-stroke brand-mark-stroke-right" />
+          <span className="brand-mark">
+            <BrandMark size={48} />
           </span>
           <div className="brand-copy">
             <strong><span>VINYL</span>STUDIO<sup>BY</sup></strong>
-            <span>Обучение и практика</span>
+            <span>Team</span>
           </div>
         </div>
         <div>

@@ -20,3 +20,7 @@ export function formatDateTime(value) {
 export function formatCoefficient(value) {
   return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value);
 }
+
+export function formatCurrency(value) {
+  return new Intl.NumberFormat("ru-BY", { style: "currency", currency: "BYN", maximumFractionDigits: 0 }).format(value);
+}

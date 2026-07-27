@@ -100,7 +100,7 @@ export function LearningMaterialCatalogClient({ initialMaterials }) {
         {state.message && <div className="success-banner">{state.message}</div>}{state.error && <div className="error-banner">{state.error}</div>}
         <div className="material-admin-list">
           {materials.map((item) => (
-            <article className={`material-admin-card ${item.status === "archived" ? "is-archived" : ""}`} key={item.id}>
+            <article className={`material-admin-card ${item.status === "archived" ? "is-archived" : ""} ${edit?.id === item.id ? "is-editing" : ""}`} key={item.id}>
               <div className="material-admin-heading"><div><span className="eyebrow">{item.courseTitle}</span><h3>{item.title}</h3></div>{item.status === "archived" && <span className="status-badge">В архиве</span>}</div>
               <p>{item.summary}</p><small>{typeLabels[item.materialType] ?? item.materialType} · {item.estimatedMinutes} мин.</small>
               {edit?.id === item.id ? <form className="stage-form material-edit-form" onSubmit={submitEdit}><MaterialFields value={edit} setValue={setEdit} editing /><div className="form-actions"><button className="button button-primary">Сохранить изменения</button><button type="button" className="button button-secondary" onClick={() => setEdit(null)}>Отменить</button></div></form>

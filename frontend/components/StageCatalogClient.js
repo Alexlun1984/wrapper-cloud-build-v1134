@@ -122,7 +122,7 @@ export function StageCatalogClient({ initialStages }) {
         </div>
         <div className="stage-catalog-list">
           {stages.map((stage) => (
-            <article className={`stage-catalog-item ${stage.status === "archived" ? "stage-catalog-archived" : ""}`} key={stage.id}>
+            <article className={`stage-catalog-item ${stage.status === "archived" ? "stage-catalog-archived" : ""} ${editingId === stage.id ? "stage-catalog-item-editing" : ""}`} key={stage.id}>
               {editingId === stage.id ? (
                 <form className="stage-edit-form" onSubmit={saveEdit}>
                   <div className="stage-form-grid">

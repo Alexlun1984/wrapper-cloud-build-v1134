@@ -7,6 +7,7 @@ import { requestState } from "@/lib/api/requestState";
 import { OperationStatus } from "@/lib/api/statuses";
 import { toErrorMessage } from "@/lib/api/errors";
 import { userInitials } from "@/lib/auth/demoAuth";
+import { formatCurrency } from "@/lib/formatters";
 import { Icon } from "./Icons";
 import { Progress } from "./Progress";
 import { StatusPill } from "./StatusPill";
@@ -22,6 +23,21 @@ function riskLabel(employee) {
   if (employee.risk.severity === "medium") return "Средний риск";
   if (employee.risk.severity === "watch") return "Наблюдение";
   return employee.risk.statusLabel;
+}
+
+function demoEarnedAmount(employeeId) {
+  let hash = 2166136261;
+  for (let index = 0; index < employeeId.length; index += 1) {
+    hash ^= employeeId.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  hash ^= hash >>> 15;
+  hash = Math.imul(hash, 2246822519);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 3266489917);
+  hash ^= hash >>> 16;
+  hash = hash >>> 0;
+  return 1400 + (hash % 1800);
 }
 
 export function HrListClient({ initialEmployees, initialFilter = "all", lockScope = false }) {
@@ -80,7 +96,7 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
       <div className="employee-table-wrap panel">
         <table className="employee-table">
           <thead>
-            <tr><th>Сотрудник</th><th>Текущий этап</th><th>Прогресс</th><th>Состояние</th><th>Следующий шаг</th><th><span className="sr-only">Открыть</span></th></tr>
+            <tr><th>Сотрудник</th><th>Текущий этап</th><th>Прогресс</th><th>Состояние</th><th>ЗП</th><th>Следующий шаг</th><th><span className="sr-only">Открыть</span></th></tr>
           </thead>
           <tbody>
             {visible.map((employee) => (
@@ -100,8 +116,9 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
               >
                 <td><div className="employee-identity"><span className="employee-avatar">{userInitials(employee.displayName)}</span><div><strong>{employee.displayName}</strong><span>{employee.branchTitle ?? "Филиал не указан"}{employee.archived ? " · в архиве" : ""}</span></div></div></td>
                 <td><strong className="cell-title">{employee.stage.title}</strong><span className="cell-subtitle">{employee.nextStep.scenario}</span></td>
-                <td className="progress-cell"><Progress value={employee.stage.progressPercent} label="" /></td>
+                <td className="progress-cell"><Progress value={employee.stage.progressPercent} label="" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} /></td>
                 <td>{employee.archived ? <StatusPill tone="watch">Удалён</StatusPill> : <StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill>}</td>
+                <td><span className="employee-salary-cell">{formatCurrency(demoEarnedAmount(employee.id))}</span></td>
                 <td><span className="next-step-cell">{employee.nextStep.description}</span></td>
                 <td><span className="row-link" aria-hidden="true"><Icon name="chevron" size={18} /></span></td>
               </tr>

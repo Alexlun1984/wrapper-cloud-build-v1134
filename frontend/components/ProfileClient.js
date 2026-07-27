@@ -1,8 +1,11 @@
 "use client";
 
-import { roleLabels, userInitials } from "@/lib/auth/demoAuth";
+import { DemoRole, roleLabels, userInitials } from "@/lib/auth/demoAuth";
+import { formatCurrency } from "@/lib/formatters";
 import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
+
+const DEMO_EARNED_TO_DATE = 2380;
 
 export function ProfileClient() {
   const { user } = useAuth();
@@ -18,6 +21,7 @@ export function ProfileClient() {
         <div><h2>{roleLabels[user.role]}</h2></div>
         <dl className="detail-list">
           <div><dt>Email</dt><dd>{user.email}</dd></div>
+          {user.role === DemoRole.EMPLOYEE && <div><dt>Заработано на текущий момент</dt><dd>{formatCurrency(DEMO_EARNED_TO_DATE)}</dd></div>}
         </dl>
       </section>
       <section className="info-banner">

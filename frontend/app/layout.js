@@ -21,8 +21,8 @@ const firaSans = localFont({
 });
 
 export const metadata = {
-  title: "VinylStudio — обучение и практика",
-  description: "Рабочее пространство для развития специалистов по оклейке автомобилей",
+  title: "VinylStudio Team",
+  description: "Внутренний портал команды VinylStudio для развития специалистов по оклейке автомобилей",
 };
 
 export default function RootLayout({ children }) {

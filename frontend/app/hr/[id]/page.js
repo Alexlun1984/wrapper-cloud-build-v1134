@@ -9,10 +9,12 @@ import { Progress } from "@/components/Progress";
 import { StatusPill } from "@/components/StatusPill";
 import { ErrorCode, RepositoryError } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
-import { formatCoefficient, formatDate, formatDateTime } from "@/lib/formatters";
+import { formatCoefficient, formatCurrency, formatDate, formatDateTime } from "@/lib/formatters";
 import { userInitials } from "@/lib/auth/demoAuth";
 
 export const dynamic = "force-dynamic";
+
+const DEMO_EARNED_TO_DATE = 2380;
 
 export function generateStaticParams() {
   return developmentRepository.listEmployeeIds().map((id) => ({ id }));
@@ -54,8 +56,8 @@ export default async function EmployeeCardPage({ params }) {
         <div className="profile-main">
           <section className="panel profile-stage">
             <div className="section-heading"><div><span className="eyebrow">Текущий этап</span><h2>{employee.stage.title}</h2></div><span className="stage-status">{employee.stage.statusLabel}</span></div>
-            <Progress value={employee.stage.progressPercent} label="Прогресс этапа" />
-            <div className="profile-facts"><div><span>Плановая дата</span><strong>{formatDate(employee.stage.plannedEndDate)}</strong></div><div><span>Текущий коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div><div><span>Целевой</span><strong>{formatCoefficient(employee.coefficient.target)}</strong></div><div><span>Практика</span><strong>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</strong></div></div>
+            <Progress value={employee.stage.progressPercent} label="Прогресс этапа" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} />
+            <div className="profile-facts"><div><span>Плановая дата</span><strong>{formatDate(employee.stage.plannedEndDate)}</strong></div><div><span>Текущий коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div><div><span>Целевой</span><strong>{formatCoefficient(employee.coefficient.target)}</strong></div><div><span>Практика</span><strong>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</strong></div><div><span>Заработано на текущий момент</span><strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></div></div>
           </section>
 
           <PracticeAssignmentClient employee={employee} />

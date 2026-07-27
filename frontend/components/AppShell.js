@@ -11,7 +11,9 @@ import {
   userInitials,
 } from "@/lib/auth/demoAuth";
 import { useAuth } from "./AuthProvider";
+import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icons";
+import { NewsFeed } from "./NewsFeed";
 
 const navigationByRole = Object.freeze({
   [DemoRole.EMPLOYEE]: [
@@ -31,8 +33,6 @@ const navigationByRole = Object.freeze({
     { href: "/hr/materials", label: "Учебные материалы", icon: "book" },
     { href: "/hr/learning", label: "Курсы и уроки", icon: "stage" },
     { href: "/hr/coefficients", label: "Коэффициенты", icon: "history" },
-    { href: "/hr/teams", label: "Команды", icon: "users" },
-    { href: "/risk", label: "Зона риска", icon: "alert" },
     { href: "/audit", label: "Журнал действий", icon: "history" },
     { href: "/learning", label: "База обучения", icon: "book" },
   ],
@@ -48,7 +48,7 @@ const notificationsByRole = Object.freeze({
     { href: "/team", text: "Посмотрите прогресс своей команды" },
   ],
   [DemoRole.HR]: [
-    { href: "/risk", text: "Посмотрите, кому нужна помощь прямо сейчас" },
+    { href: "/hr", text: "Посмотрите, кому нужна помощь прямо сейчас" },
     { href: "/audit", text: "Проверьте последние изменения" },
   ],
 });
@@ -80,7 +80,6 @@ export function AppShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isReady, logout } = useAuth();
-  const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const profileRef = useRef(null);
@@ -118,44 +117,19 @@ export function AppShell({ children }) {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            <span className="brand-mark-stroke brand-mark-stroke-left" />
-            <span className="brand-mark-stroke brand-mark-stroke-right" />
-          </span>
-          <div className="brand-copy">
-            <strong><span>VINYL</span>STUDIO<sup>BY</sup></strong>
-            <span>Обучение и практика</span>
-          </div>
-        </div>
-        <button className="icon-button sidebar-close" type="button" aria-label="Закрыть меню" onClick={() => setOpen(false)}><Icon name="close" /></button>
-        <nav className="sidebar-nav" aria-label="Основная навигация">
-          <span className="nav-label">Разделы</span>
-          {navigation.map((item) => {
-            const active = isNavigationActive(pathname, item);
-            return (
-              <Link key={item.href} href={item.href} className={`nav-link ${active ? "nav-link-active" : ""}`} onClick={() => setOpen(false)}>
-                <Icon name={item.icon} size={19} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-          <span className="nav-label nav-label-secondary">Аккаунт</span>
-          <Link href="/profile" className={`nav-link ${pathname.startsWith("/profile") ? "nav-link-active" : ""}`} onClick={() => setOpen(false)}>
-            <Icon name="profile" size={19} />
-            <span>Профиль</span>
+      <header className="topbar">
+        <div className="topbar-top">
+          <Link href={defaultRouteByRole[user.role]} className="brand">
+            <span className="brand-mark">
+              <BrandMark size={34} />
+            </span>
+            <div className="brand-copy">
+              <strong><span>VINYL</span>STUDIO<sup>BY</sup></strong>
+              <span>Team</span>
+            </div>
           </Link>
-        </nav>
-      </aside>
-
-      {open && <button className="sidebar-overlay" type="button" aria-label="Закрыть меню" onClick={() => setOpen(false)} />}
-
-      <div className="app-main">
-        <header className="topbar">
-          <button className="icon-button mobile-menu" type="button" aria-label="Открыть меню" onClick={() => setOpen(true)}><Icon name="menu" /></button>
-          <div className="topbar-context"><span>Вы вошли как</span><strong>{roleLabels[user.role]}</strong></div>
           <div className="topbar-actions" ref={profileRef}>
+            <div className="topbar-context"><span>Вы вошли как</span><strong>{roleLabels[user.role]}</strong></div>
             <div className="topbar-popover-anchor">
               <button
                 className="icon-button notification-button"
@@ -208,8 +182,23 @@ export function AppShell({ children }) {
               )}
             </div>
           </div>
-        </header>
-        {children}
+        </div>
+        <nav className="tab-strip" aria-label="Основная навигация">
+          {navigation.map((item) => {
+            const active = isNavigationActive(pathname, item);
+            return (
+              <Link key={item.href} href={item.href} className={`tab-link ${active ? "tab-link-active" : ""}`}>
+                <Icon name={item.icon} size={17} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </header>
+
+      <div className="app-body">
+        <NewsFeed />
+        <div className="app-main">{children}</div>
       </div>
     </div>
   );
