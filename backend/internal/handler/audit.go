@@ -38,7 +38,7 @@ func (h *AuditHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if !fixture.CanActAsHR(actor.Role) {
 		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
-			Code: "forbidden", Message: "Журнал действий доступен только HR.",
+			Code: "forbidden", Message: "Журнал действий доступен только HR и администратору.",
 		})
 		return
 	}
@@ -52,6 +52,7 @@ func (h *AuditHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		From:       r.URL.Query().Get("from"),
 		To:         r.URL.Query().Get("to"),
 		Limit:      limit,
+		ViewerRole: actor.Role,
 	})
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, errorResponse{

@@ -46,6 +46,7 @@ func (h *AuditExportHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		From:       r.URL.Query().Get("from"),
 		To:         r.URL.Query().Get("to"),
 		Limit:      limit,
+		ViewerRole: actor.Role,
 	})
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, errorResponse{

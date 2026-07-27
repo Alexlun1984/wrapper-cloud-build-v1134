@@ -34,7 +34,7 @@ Go API использует DuckDB как постоянное операцио�
 | `GET` | `/api/v1/practical-tasks/{id}` | Данные оценки практики |
 | `POST` | `/api/v1/practical-tasks/{id}/submissions` | Один раз отправить комментарий и 1–5 фотографий от сотрудника |
 | `POST` | `/api/v1/practical-tasks/{id}/reviews` | Один раз создать финальную оценку назначенным проверяющим |
-| `GET` | `/api/v1/audit-events` | Неизменяемый журнал операций; доступен HR и admin |
+| `GET` | `/api/v1/audit-events` | Неизменяемый журнал операций; HR видит операционный контур, admin — полный |
 | `GET` | `/api/v1/audit-events/export` | Экспорт журнала в JSON; только admin |
 | `GET/POST` | `/api/v1/users` | Список и создание учётных записей; только admin |
 | `GET/PATCH` | `/api/v1/users/{id}` | Просмотр и изменение учётной записи; только admin |

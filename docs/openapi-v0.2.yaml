@@ -746,7 +746,7 @@ paths:
   /audit-events:
     get:
       operationId: listAuditEvents
-      summary: Immutable operational audit journal for HR and admin
+      summary: Immutable audit journal (HR operational scope; admin full journal)
       security:
         - devBearerAuth: []
       parameters:
@@ -773,7 +773,7 @@ paths:
           schema: { type: string, format: date-time }
         - name: limit
           in: query
-          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 100 }
       responses:
         "200":
           description: Audit events ordered from newest to oldest

@@ -1445,6 +1445,9 @@ export class MockDevelopmentRepository {
     if (actor.role !== UserRole.HR && actor.role !== UserRole.ADMIN) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Журнал действий доступен только HR и администратору.", 403);
     }
+    const viewer = filters.asAdmin
+      ? { id: "ADMIN-01", role: UserRole.ADMIN, displayName: "Администратор" }
+      : actor;
     const events = this.state.practicalTasks.flatMap((task) => task.auditTrail.map((event, index) => ({
       eventId: `${task.id}-event-${index + 1}`,
       operationId: `${task.id}-operation-${index + 1}`,
@@ -1458,9 +1461,13 @@ export class MockDevelopmentRepository {
       },
       occurredAt: event.at,
       metadata: Object.fromEntries(Object.entries(event).filter(([key]) => !["type", "actorId", "actorRole", "actorName", "at"].includes(key))),
-    }))).concat(this.state.employeeAuditEvents);
+    }))).concat(this.state.employeeAuditEvents ?? []).concat(this.state.adminAuditEvents ?? []);
+    const adminScopedEntity = new Set(["user_account", "news_item", "tenant_settings"]);
+    const adminScopedAction = new Set(["learning_material_published", "learning_course_published"]);
     const query = filters.query?.trim().toLowerCase() ?? "";
     const items = events
+      .filter((event) => viewer.role === UserRole.ADMIN
+        || (!adminScopedEntity.has(event.entityType) && !adminScopedAction.has(event.action)))
       .filter((event) => !filters.action || event.action === filters.action)
       .filter((event) => !filters.entityType || event.entityType === filters.entityType)
       .filter((event) => !filters.actorId || event.actor.id === filters.actorId)
@@ -1469,7 +1476,7 @@ export class MockDevelopmentRepository {
       .filter((event) => !filters.to || String(event.occurredAt) <= filters.to)
       .filter((event) => !query || JSON.stringify(event).toLowerCase().includes(query))
       .sort((left, right) => String(right.occurredAt).localeCompare(String(left.occurredAt)))
-      .slice(0, Math.min(Math.max(filters.limit ?? 100, 1), 200));
+      .slice(0, Math.min(Math.max(filters.limit ?? 100, 1), 1000));
     return envelope({ items, total: items.length });
   }
 

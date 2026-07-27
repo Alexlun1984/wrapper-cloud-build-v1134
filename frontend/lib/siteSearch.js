@@ -33,7 +33,7 @@ const hrCatalogEntries = [
   { id: "hr-learning", label: "Курсы", description: "Структура курсов, уроков и тестов", href: "/hr/learning", icon: "stage", keywords: ["курсы и уроки", "курс", "урок", "тест"] },
   { id: "hr-coefficients", label: "Коэффициенты", description: "Справочник коэффициентов 0…1.2 и история изменений", href: "/hr/coefficients", icon: "history", keywords: ["коэффициент", "ставка", "оплата", "заработано"] },
   { id: "practice-requests-hr", label: "Запросы на практику", description: "Запросы мастеров на задания", href: "/practice-requests", icon: "clock", keywords: ["запросы практики", "запрос", "практика", "капот", "автомобиль", "объект"] },
-  { id: "audit", label: "Аудит", description: "История действий и изменений", href: "/audit", icon: "history", keywords: ["журнал действий", "аудит", "история", "изменения"] },
+  { id: "audit", label: "Аудит", description: "Операционный журнал действий в рамках компетенций HR", href: "/audit", icon: "history", keywords: ["журнал действий", "аудит", "история", "изменения"] },
   { id: "hr-learning-catalog", label: "Каталог обучения", description: "Курсы глазами сотрудника", href: "/learning", icon: "book", keywords: ["база обучения", "курс", "материал"] },
   ...courseEntries,
   ...materialEntries,
@@ -66,7 +66,6 @@ const catalogByRole = Object.freeze({
     { id: "admin-news", label: "Новости", description: "Лента объявлений", href: "/admin/news", icon: "spark", keywords: ["новости", "объявления", "лента"] },
     { id: "admin-catalog", label: "Публикация", description: "Очередь публикации материалов и курсов", href: "/admin/catalog", icon: "book", keywords: ["публикация", "черновик", "каталог"] },
     { id: "admin-settings", label: "Настройки", description: "Филиалы, мастера и feature flags", href: "/admin/settings", icon: "profile", keywords: ["настройки", "филиалы", "tenant"] },
-    { id: "admin-audit", label: "Аудит+", description: "Расширенный аудит и экспорт", href: "/admin/audit", icon: "history", keywords: ["аудит", "экспорт", "журнал"] },
     ...hrCatalogEntries,
   ],
 });

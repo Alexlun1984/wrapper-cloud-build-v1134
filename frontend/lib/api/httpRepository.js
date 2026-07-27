@@ -415,7 +415,9 @@ export class HttpDevelopmentRepository {
     if (filters.to) query.set("to", filters.to);
     if (filters.limit) query.set("limit", String(filters.limit));
     const suffix = query.size ? `?${query.toString()}` : "";
-    const apiToken = filters.actorRole === "admin" || filters.export ? (this.adminApiToken || this.hrApiToken) : this.hrApiToken;
+    const apiToken = filters.asAdmin
+      ? (this.adminApiToken || this.hrApiToken)
+      : this.hrApiToken;
     return this.request(`/audit-events${suffix}`, { apiToken });
   }
 

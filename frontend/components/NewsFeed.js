@@ -81,7 +81,11 @@ export function NewsFeed() {
         title={collapsed ? "Развернуть новости" : "Свернуть новости"}
         onClick={toggleCollapsed}
       >
-        <Icon name="chevron" size={16} className="news-rail-toggle-icon-flipped" />
+        <Icon
+          name="chevron"
+          size={16}
+          className={collapsed ? "" : "news-rail-toggle-icon-flipped"}
+        />
       </button>
     </div>
   );

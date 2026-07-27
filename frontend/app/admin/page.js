@@ -8,7 +8,7 @@ export default async function AdminDashboardPage() {
     developmentRepository.getUsers(),
     developmentRepository.getLearningMaterials({ includeArchived: false }),
     developmentRepository.getNews(),
-    developmentRepository.getAuditEvents({ limit: 5 }),
+    developmentRepository.getAuditEvents({ limit: 5, asAdmin: true }),
   ]);
   const draftMaterials = materials.data.items.filter((item) => item.reviewStatus === "draft").length;
   return (

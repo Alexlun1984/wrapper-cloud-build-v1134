@@ -11,7 +11,7 @@ const adminSections = [
   { href: "/admin/news", label: "Новости", icon: "spark" },
   { href: "/admin/catalog", label: "Публикация", icon: "book" },
   { href: "/admin/settings", label: "Настройки", icon: "profile" },
-  { href: "/admin/audit", label: "Аудит+", icon: "history" },
+  { href: "/audit", label: "Аудит", icon: "history" },
 ];
 
 function isActive(pathname, item) {

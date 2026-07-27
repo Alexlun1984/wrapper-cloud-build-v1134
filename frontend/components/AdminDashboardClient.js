@@ -18,7 +18,7 @@ export function AdminDashboardClient({ stats, recentAudit }) {
         <div className="admin-stat-card"><span>Новости</span><strong>{stats.news}</strong></div>
       </div>
       <section className="panel">
-        <div className="panel-heading"><strong>Последние события</strong><Link href="/admin/audit">Все события</Link></div>
+        <div className="panel-heading"><strong>Последние события</strong><Link href="/audit">Все события</Link></div>
         <ul className="simple-list">
           {recentAudit.map((event) => (
             <li key={event.eventId}>

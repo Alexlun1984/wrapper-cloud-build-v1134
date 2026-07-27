@@ -82,6 +82,9 @@ func filterAuditEventsForStore(events []fixture.AuditEvent, filter fixture.Audit
 		if actorRole := strings.TrimSpace(filter.ActorRole); actorRole != "" && event.Actor.Role != actorRole {
 			continue
 		}
+		if viewerRole := strings.TrimSpace(filter.ViewerRole); viewerRole != "" && !fixture.VisibleAuditEventForRole(event, viewerRole) {
+			continue
+		}
 		if from := strings.TrimSpace(filter.From); from != "" && event.OccurredAt < from {
 			continue
 		}
@@ -97,8 +100,11 @@ func filterAuditEventsForStore(events []fixture.AuditEvent, filter fixture.Audit
 		filtered = append(filtered, event)
 	}
 	limit := filter.Limit
-	if limit <= 0 || limit > 200 {
+	if limit <= 0 {
 		limit = 100
+	}
+	if limit > 1000 {
+		limit = 1000
 	}
 	if len(filtered) > limit {
 		filtered = filtered[:limit]

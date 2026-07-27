@@ -17,6 +17,31 @@ type AuditEventFilter struct {
 	From       string
 	To         string
 	Limit      int
+	// ViewerRole scopes the result: HR sees only operational events,
+	// admin sees the full platform journal.
+	ViewerRole string
+}
+
+// IsAdminScopedAuditEvent reports events that belong to the admin contour
+// and must stay hidden from the HR operational journal.
+func IsAdminScopedAuditEvent(event AuditEvent) bool {
+	switch event.EntityType {
+	case "user_account", "news_item", "tenant_settings":
+		return true
+	}
+	switch event.Action {
+	case "learning_material_published", "learning_course_published":
+		return true
+	}
+	return false
+}
+
+// VisibleAuditEventForRole returns true when the viewer may see the event.
+func VisibleAuditEventForRole(event AuditEvent, role string) bool {
+	if CanActAsAdmin(role) {
+		return true
+	}
+	return !IsAdminScopedAuditEvent(event)
 }
 
 type AuditRecorder interface {
@@ -109,6 +134,9 @@ func filterAuditEvents(events []AuditEvent, filter AuditEventFilter) []AuditEven
 		if actorRole := strings.TrimSpace(filter.ActorRole); actorRole != "" && event.Actor.Role != actorRole {
 			continue
 		}
+		if viewerRole := strings.TrimSpace(filter.ViewerRole); viewerRole != "" && !VisibleAuditEventForRole(event, viewerRole) {
+			continue
+		}
 		if from := strings.TrimSpace(filter.From); from != "" && event.OccurredAt < from {
 			continue
 		}
@@ -128,8 +156,11 @@ func filterAuditEvents(events []AuditEvent, filter AuditEventFilter) []AuditEven
 		result = append(result, event)
 	}
 	limit := filter.Limit
-	if limit <= 0 || limit > 200 {
+	if limit <= 0 {
 		limit = 100
+	}
+	if limit > 1000 {
+		limit = 1000
 	}
 	if len(result) > limit {
 		result = result[:limit]
