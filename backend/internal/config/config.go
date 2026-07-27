@@ -29,6 +29,9 @@ const (
 	defaultDevEmployeeToken      = "local-employee-02-token"
 	defaultDevEmployeeID         = "EMP-TEST-002"
 	defaultDevEmployeeName       = "Сотрудник-02"
+	defaultDevAdminToken         = "local-admin-01-token"
+	defaultDevAdminID            = "ADMIN-01"
+	defaultDevAdminName          = "Администратор"
 	defaultUploadDirectory       = "../data/uploads"
 )
 
@@ -51,6 +54,9 @@ type Config struct {
 	DevEmployeeToken          string
 	DevEmployeeID             string
 	DevEmployeeName           string
+	DevAdminToken             string
+	DevAdminID                string
+	DevAdminName              string
 	StorageMode               string
 	DatabasePath              string
 	UploadDirectory           string
@@ -94,6 +100,9 @@ func load(getenv func(string) string) (Config, error) {
 		DevEmployeeToken:          valueOrDefault(getenv("DEV_EMPLOYEE_TOKEN"), defaultDevEmployeeToken),
 		DevEmployeeID:             valueOrDefault(getenv("DEV_EMPLOYEE_ID"), defaultDevEmployeeID),
 		DevEmployeeName:           valueOrDefault(getenv("DEV_EMPLOYEE_NAME"), defaultDevEmployeeName),
+		DevAdminToken:             valueOrDefault(getenv("DEV_ADMIN_TOKEN"), defaultDevAdminToken),
+		DevAdminID:                valueOrDefault(getenv("DEV_ADMIN_ID"), defaultDevAdminID),
+		DevAdminName:              valueOrDefault(getenv("DEV_ADMIN_NAME"), defaultDevAdminName),
 		StorageMode:               valueOrDefault(getenv("STORAGE_MODE"), defaultStorageMode),
 		DatabasePath:              valueOrDefault(getenv("DATABASE_PATH"), defaultDatabasePath),
 		UploadDirectory:           valueOrDefault(getenv("UPLOAD_DIRECTORY"), defaultUploadDirectory),
@@ -161,6 +170,18 @@ func validate(cfg Config) error {
 	}
 	if strings.TrimSpace(cfg.DevEmployeeID) == "" || strings.TrimSpace(cfg.DevEmployeeName) == "" {
 		return fmt.Errorf("DEV_EMPLOYEE_ID and DEV_EMPLOYEE_NAME must not be empty")
+	}
+	if len(cfg.DevAdminToken) < 16 {
+		return fmt.Errorf("DEV_ADMIN_TOKEN must contain at least 16 characters")
+	}
+	if fields := strings.Fields(cfg.DevAdminToken); len(fields) != 1 || fields[0] != cfg.DevAdminToken {
+		return fmt.Errorf("DEV_ADMIN_TOKEN must not contain whitespace")
+	}
+	if cfg.DevAdminToken == cfg.DevMasterToken || cfg.DevAdminToken == cfg.DevHRToken || cfg.DevAdminToken == cfg.DevEmployeeToken {
+		return fmt.Errorf("DEV_ADMIN_TOKEN must be different from other dev tokens")
+	}
+	if strings.TrimSpace(cfg.DevAdminID) == "" || strings.TrimSpace(cfg.DevAdminName) == "" {
+		return fmt.Errorf("DEV_ADMIN_ID and DEV_ADMIN_NAME must not be empty")
 	}
 	if strings.TrimSpace(cfg.UploadDirectory) == "" {
 		return fmt.Errorf("UPLOAD_DIRECTORY must not be empty")

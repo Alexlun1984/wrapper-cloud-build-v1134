@@ -62,6 +62,13 @@ func (store *Store) ArchiveLearningMaterial(id string, input fixture.LearningMat
 		})
 }
 
+func (store *Store) PublishLearningMaterial(id string, input fixture.LearningMaterialPublishInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error) {
+	return store.runLearningMaterialOperation(id, "learning_material_publish", "learning_material_published", actor, now, input.Reason,
+		func(view *fixture.LearningMaterialStore) (fixture.LearningMaterialOperationResult, error) {
+			return view.PublishLearningMaterial(id, input, actor, now)
+		})
+}
+
 type learningMaterialMutation func(*fixture.LearningMaterialStore) (fixture.LearningMaterialOperationResult, error)
 
 func (store *Store) runLearningMaterialOperation(id, operationType, action string, actor fixture.ReviewActor, now time.Time, reason string, mutate learningMaterialMutation) (fixture.LearningMaterialOperationResult, error) {

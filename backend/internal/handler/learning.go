@@ -33,7 +33,7 @@ func (h *EmployeeLearningProgressHandler) ServeHTTP(w http.ResponseWriter, r *ht
 		return
 	}
 	employeeID := r.PathValue("id")
-	if actor.Role != "hr" && !(actor.Role == "employee" && actor.ID == employeeID) {
+	if !fixture.CanActAsHR(actor.Role) && !(actor.Role == "employee" && actor.ID == employeeID) {
 		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
 			Code: "forbidden", Message: "Учебный прогресс доступен сотруднику и HR.",
 		})

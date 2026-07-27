@@ -1,0 +1,260 @@
+package fixture
+
+import (
+	"fmt"
+	"reflect"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+	"unicode/utf8"
+)
+
+const (
+	UserStatusActive  = "active"
+	UserStatusBlocked = "blocked"
+)
+
+var userIDPattern = regexp.MustCompile(`^[A-Z0-9][A-Z0-9_-]{2,63}$`)
+var userEmailPattern = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
+
+var allowedUserRoles = map[string]bool{
+	RoleEmployee: true, RoleMaster: true, RoleHR: true, RoleAdmin: true,
+}
+
+type UserAccount struct {
+	ID               string `json:"id"`
+	Email            string `json:"email"`
+	Role             string `json:"role"`
+	DisplayName      string `json:"displayName"`
+	Status           string `json:"status"`
+	LinkedEmployeeID string `json:"linkedEmployeeId,omitempty"`
+	Version          int    `json:"version"`
+	CreatedAt        string `json:"createdAt"`
+	UpdatedAt        string `json:"updatedAt"`
+}
+
+type UserCreateInput struct {
+	ID               string `json:"id"`
+	Email            string `json:"email"`
+	Role             string `json:"role"`
+	DisplayName      string `json:"displayName"`
+	LinkedEmployeeID string `json:"linkedEmployeeId"`
+	Reason           string `json:"reason"`
+}
+
+type UserUpdateInput struct {
+	Role             string `json:"role"`
+	DisplayName      string `json:"displayName"`
+	Status           string `json:"status"`
+	LinkedEmployeeID string `json:"linkedEmployeeId"`
+	Reason           string `json:"reason"`
+	ExpectedVersion  int    `json:"expectedVersion"`
+}
+
+type UserOperationResult struct {
+	OperationID string `json:"operationId"`
+	Status      string `json:"status"`
+	EntityID    string `json:"entityId"`
+	Version     int    `json:"version"`
+}
+
+type UserStore struct {
+	mu    sync.RWMutex
+	items map[string]UserAccount
+	audit AuditRecorder
+}
+
+func NewUserStore(audit AuditRecorder) *UserStore {
+	return &UserStore{items: defaultUserAccounts(), audit: audit}
+}
+
+func defaultUserAccounts() map[string]UserAccount {
+	timestamp := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
+	seed := []UserAccount{
+		{ID: "EMP-TEST-002", Email: "employee@wrapper.local", Role: RoleEmployee, DisplayName: "Алексей Морозов", Status: UserStatusActive, LinkedEmployeeID: "EMP-TEST-002", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+		{ID: "MASTER-02", Email: "master@wrapper.local", Role: RoleMaster, DisplayName: "Михаил Смирнов", Status: UserStatusActive, LinkedEmployeeID: "MASTER-02", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+		{ID: "HR-01", Email: "hr@wrapper.local", Role: RoleHR, DisplayName: "Елена Соколова", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+		{ID: "ADMIN-01", Email: "admin@wrapper.local", Role: RoleAdmin, DisplayName: "Администратор", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+	}
+	items := make(map[string]UserAccount, len(seed))
+	for _, item := range seed {
+		items[item.ID] = item
+	}
+	return items
+}
+
+func (store *UserStore) ListUsers() ([]UserAccount, error) {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
+	items := make([]UserAccount, 0, len(store.items))
+	for _, item := range store.items {
+		items = append(items, item)
+	}
+	sortUsers(items)
+	return items, nil
+}
+
+func sortUsers(items []UserAccount) {
+	for i := 0; i < len(items); i++ {
+		for j := i + 1; j < len(items); j++ {
+			if strings.ToLower(items[i].Email) > strings.ToLower(items[j].Email) {
+				items[i], items[j] = items[j], items[i]
+			}
+		}
+	}
+}
+
+func (store *UserStore) GetUser(id string) (UserAccount, bool, error) {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
+	item, ok := store.items[id]
+	return item, ok, nil
+}
+
+func (store *UserStore) CreateUser(input UserCreateInput, actor ReviewActor, now time.Time) (UserOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if err := validateAdminActor(actor); err != nil {
+		return UserOperationResult{}, err
+	}
+	id := strings.TrimSpace(input.ID)
+	email := strings.ToLower(strings.TrimSpace(input.Email))
+	role := strings.TrimSpace(input.Role)
+	displayName := strings.TrimSpace(input.DisplayName)
+	linkedEmployeeID := strings.TrimSpace(input.LinkedEmployeeID)
+	if err := validateUserReason(input.Reason); err != nil {
+		return UserOperationResult{}, err
+	}
+	if !userIDPattern.MatchString(id) {
+		return UserOperationResult{}, practiceError("validation_error", "ID учётной записи должен содержать 3–64 заглавных латинских символов, цифр, дефисов или подчёркиваний.")
+	}
+	if !userEmailPattern.MatchString(email) {
+		return UserOperationResult{}, practiceError("validation_error", "Укажите корректный email.")
+	}
+	if !allowedUserRoles[role] {
+		return UserOperationResult{}, practiceError("validation_error", "Роль учётной записи не поддерживается.")
+	}
+	if displayName == "" || utf8.RuneCountInString(displayName) > 120 {
+		return UserOperationResult{}, practiceError("validation_error", "Отображаемое имя обязательно и не должно превышать 120 символов.")
+	}
+	if _, exists := store.items[id]; exists {
+		return UserOperationResult{}, practiceError("already_exists", "Учётная запись с таким ID уже существует.")
+	}
+	for _, current := range store.items {
+		if strings.EqualFold(current.Email, email) {
+			return UserOperationResult{}, practiceError("already_exists", "Email уже используется другой учётной записью.")
+		}
+	}
+	if role == RoleEmployee || role == RoleMaster {
+		if linkedEmployeeID == "" {
+			return UserOperationResult{}, practiceError("validation_error", "Для сотрудника и мастера нужна связь с карточкой сотрудника.")
+		}
+	} else if linkedEmployeeID != "" {
+		return UserOperationResult{}, practiceError("validation_error", "Системные учётки HR и admin не связываются с сотрудником.")
+	}
+	timestamp := now.UTC().Format(time.RFC3339Nano)
+	item := UserAccount{
+		ID: id, Email: email, Role: role, DisplayName: displayName, Status: UserStatusActive,
+		LinkedEmployeeID: linkedEmployeeID, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp,
+	}
+	store.items[id] = item
+	result := UserOperationResult{OperationID: fmt.Sprintf("user-create-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: 1}
+	store.appendUserAudit(result, "user_created", actor, nil, item, input.Reason, now)
+	return result, nil
+}
+
+func (store *UserStore) UpdateUser(id string, input UserUpdateInput, actor ReviewActor, now time.Time) (UserOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if err := validateAdminActor(actor); err != nil {
+		return UserOperationResult{}, err
+	}
+	item, exists := store.items[id]
+	if !exists {
+		return UserOperationResult{}, practiceError("not_found", "Учётная запись не найдена.")
+	}
+	if input.ExpectedVersion != item.Version {
+		return UserOperationResult{}, practiceError("version_conflict", "Учётная запись уже изменена. Обновите данные и повторите действие.")
+	}
+	if err := validateUserReason(input.Reason); err != nil {
+		return UserOperationResult{}, err
+	}
+	before := item
+	role := strings.TrimSpace(input.Role)
+	if role != "" {
+		if !allowedUserRoles[role] {
+			return UserOperationResult{}, practiceError("validation_error", "Роль учётной записи не поддерживается.")
+		}
+		item.Role = role
+	}
+	if displayName := strings.TrimSpace(input.DisplayName); displayName != "" {
+		if utf8.RuneCountInString(displayName) > 120 {
+			return UserOperationResult{}, practiceError("validation_error", "Отображаемое имя не должно превышать 120 символов.")
+		}
+		item.DisplayName = displayName
+	}
+	if status := strings.TrimSpace(input.Status); status != "" {
+		if status != UserStatusActive && status != UserStatusBlocked {
+			return UserOperationResult{}, practiceError("validation_error", "Статус учётной записи должен быть active или blocked.")
+		}
+		item.Status = status
+	}
+	linkedEmployeeID := strings.TrimSpace(input.LinkedEmployeeID)
+	if linkedEmployeeID != "" || (item.Role == RoleEmployee || item.Role == RoleMaster) {
+		if item.Role == RoleEmployee || item.Role == RoleMaster {
+			if linkedEmployeeID == "" && strings.TrimSpace(item.LinkedEmployeeID) == "" {
+				return UserOperationResult{}, practiceError("validation_error", "Для сотрудника и мастера нужна связь с карточкой сотрудника.")
+			}
+			if linkedEmployeeID != "" {
+				item.LinkedEmployeeID = linkedEmployeeID
+			}
+		} else if linkedEmployeeID != "" {
+			return UserOperationResult{}, practiceError("validation_error", "Системные учётки HR и admin не связываются с сотрудником.")
+		}
+	}
+	if reflect.DeepEqual(before, item) {
+		return UserOperationResult{}, practiceError("validation_error", "В учётной записи нет изменений для сохранения.")
+	}
+	item.Version++
+	item.UpdatedAt = now.UTC().Format(time.RFC3339Nano)
+	store.items[id] = item
+	action := "user_updated"
+	if before.Status != item.Status && item.Status == UserStatusBlocked {
+		action = "user_blocked"
+	}
+	result := UserOperationResult{OperationID: fmt.Sprintf("user-update-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: item.Version}
+	store.appendUserAudit(result, action, actor, before, item, input.Reason, now)
+	return result, nil
+}
+
+func validateAdminActor(actor ReviewActor) error {
+	if actor.ID == "" || actor.Role == "" {
+		return practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if !CanActAsAdmin(actor.Role) {
+		return practiceError("forbidden", "Управлять учётными записями может только администратор.")
+	}
+	return nil
+}
+
+func validateUserReason(reason string) error {
+	length := utf8.RuneCountInString(strings.TrimSpace(reason))
+	if length < 10 || length > 1000 {
+		return practiceError("validation_error", "Основание изменения должно содержать 10–1000 символов.")
+	}
+	return nil
+}
+
+func (store *UserStore) appendUserAudit(result UserOperationResult, action string, actor ReviewActor, before, after any, reason string, now time.Time) {
+	if store.audit == nil {
+		return
+	}
+	store.audit.AppendAuditEvent(AuditEvent{
+		EventID: result.OperationID + "-user", OperationID: result.OperationID,
+		EntityType: "user_account", EntityID: result.EntityID, Action: action,
+		Actor:      AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
+		Metadata:   map[string]any{"reason": strings.TrimSpace(reason), "before": before, "after": after},
+		OccurredAt: now.UTC().Format(time.RFC3339Nano),
+	})
+}

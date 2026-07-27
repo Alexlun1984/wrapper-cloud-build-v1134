@@ -55,8 +55,8 @@ func (h *PracticeRequestsHandler) ServeHTTP(w http.ResponseWriter, r *http.Reque
 	switch actor.Role {
 	case "master":
 		filter.RequestedByID = actor.ID
-	case "hr":
-		// HR reviews requests from every master on one shared board.
+	case "hr", "admin":
+		// HR and admin review requests from every master on one shared board.
 	default:
 		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
 			Code: "forbidden", Message: "Роль пользователя не имеет доступа к доске запросов практики.",

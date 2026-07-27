@@ -328,7 +328,7 @@ func (store *EmployeeStore) CreateEmployee(input CreateEmployeeInput, actor Revi
 	if actor.ID == "" || actor.Role == "" {
 		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "hr" {
+	if !CanActAsHR(actor.Role) {
 		return EmployeeOperationResult{}, practiceError("forbidden", "Создавать карточки сотрудников может только HR.")
 	}
 	id := strings.TrimSpace(input.ID)
@@ -433,7 +433,7 @@ func (store *EmployeeStore) AssignDevelopmentPlan(id string, input AssignDevelop
 	if actor.ID == "" || actor.Role == "" {
 		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "hr" {
+	if !CanActAsHR(actor.Role) {
 		return EmployeeOperationResult{}, practiceError("forbidden", "Назначать программу развития может только HR.")
 	}
 	planID := strings.TrimSpace(input.PlanID)
@@ -674,7 +674,7 @@ func (store *EmployeeStore) ChangeCoefficient(id string, input CoefficientChange
 	if actor.ID == "" || actor.Role == "" {
 		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "hr" {
+	if !CanActAsHR(actor.Role) {
 		return EmployeeOperationResult{}, practiceError("forbidden", "Коэффициент может изменять только HR.")
 	}
 	if input.Value <= 0 {

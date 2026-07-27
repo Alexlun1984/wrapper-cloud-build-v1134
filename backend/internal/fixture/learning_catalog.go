@@ -203,10 +203,44 @@ func validateLearningCatalogActor(actor ReviewActor) error {
 	if actor.ID == "" {
 		return practiceError("unauthorized", "Требуется авторизация.")
 	}
-	if actor.Role != "hr" {
+	if !CanActAsHR(actor.Role) {
 		return practiceError("forbidden", "Управлять курсами и уроками может только HR.")
 	}
 	return nil
+}
+
+type LearningCoursePublishInput struct {
+	Reason          string `json:"reason"`
+	ExpectedVersion int    `json:"expectedVersion"`
+}
+
+func (store *LearningCatalogStore) PublishLearningCourse(id string, input LearningCoursePublishInput, actor ReviewActor, now time.Time) (LearningCatalogOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if err := validateAdminActor(actor); err != nil {
+		return LearningCatalogOperationResult{}, err
+	}
+	item, ok := store.courses[id]
+	if !ok {
+		return LearningCatalogOperationResult{}, practiceError("not_found", "Курс не найден.")
+	}
+	if input.ExpectedVersion != item.Version {
+		return LearningCatalogOperationResult{}, practiceError("version_conflict", "Курс уже изменён. Обновите данные.")
+	}
+	if err := validateLearningCatalogReason(input.Reason); err != nil {
+		return LearningCatalogOperationResult{}, err
+	}
+	if item.Status == "active" {
+		return LearningCatalogOperationResult{}, practiceError("validation_error", "Курс уже опубликован.")
+	}
+	before := item
+	item.Status = "active"
+	item.Version++
+	item.UpdatedAt = now.UTC().Format(time.RFC3339Nano)
+	store.courses[id] = item
+	result := LearningCatalogOperationResult{OperationID: fmt.Sprintf("learning-course-publish-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: item.Version}
+	store.appendAudit(result, "learning_course_published", "learning_course", actor, before, item, input.Reason, now)
+	return result, nil
 }
 func validateLearningCatalogReason(reason string) error {
 	n := utf8.RuneCountInString(strings.TrimSpace(reason))

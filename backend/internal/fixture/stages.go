@@ -236,7 +236,7 @@ func validateStageActor(actor ReviewActor) error {
 	if actor.ID == "" || actor.Role == "" {
 		return practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "hr" {
+	if !CanActAsHR(actor.Role) {
 		return practiceError("forbidden", "Управлять справочником этапов может только HR.")
 	}
 	return nil

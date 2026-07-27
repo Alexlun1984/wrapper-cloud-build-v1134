@@ -161,7 +161,7 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 	if actor.ID == "" || actor.Role == "" {
 		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "hr" {
+	if !CanActAsHR(actor.Role) {
 		return EmployeeOperationResult{}, practiceError("forbidden", "Редактировать анкету сотрудника может только HR.")
 	}
 
@@ -344,7 +344,7 @@ func (store *EmployeeStore) ArchiveEmployee(id string, input EmployeeArchiveInpu
 	if actor.ID == "" || actor.Role == "" {
 		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "hr" {
+	if !CanActAsHR(actor.Role) {
 		return EmployeeOperationResult{}, practiceError("forbidden", "Удалять карточки сотрудников может только HR.")
 	}
 	reason := strings.TrimSpace(input.Reason)

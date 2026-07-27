@@ -102,7 +102,7 @@ func (store *CoefficientStore) UpdateCoefficientLabel(id string, input Coefficie
 	if actor.ID == "" || actor.Role == "" {
 		return CoefficientOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "hr" {
+	if !CanActAsHR(actor.Role) {
 		return CoefficientOperationResult{}, practiceError("forbidden", "Редактировать названия коэффициентов может только HR.")
 	}
 	item, ok := store.items[id]

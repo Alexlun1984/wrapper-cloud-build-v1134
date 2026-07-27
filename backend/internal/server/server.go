@@ -14,7 +14,7 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
@@ -29,6 +29,9 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		}),
 		auth.NewStaticTokenAuthenticator(cfg.DevEmployeeToken, auth.Actor{
 			ID: cfg.DevEmployeeID, Role: "employee", DisplayName: cfg.DevEmployeeName,
+		}),
+		auth.NewStaticTokenAuthenticator(cfg.DevAdminToken, auth.Actor{
+			ID: cfg.DevAdminID, Role: "admin", DisplayName: cfg.DevAdminName,
 		}),
 	}
 	authenticator := employeeStatusAuthenticator{next: baseAuthenticator, employees: employees}
@@ -150,6 +153,38 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
+	mux.Handle("/api/v1/audit-events/export", withCORS(cfg.AllowedOrigin, &handler.AuditExportHandler{
+		Store:           tasks,
+		Authenticator:   authenticator,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
+	if users != nil {
+		mux.Handle("/api/v1/users", withCORS(cfg.AllowedOrigin, &handler.UsersHandler{
+			Store: users, Workflow: users, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/users/{id}", withCORS(cfg.AllowedOrigin, &handler.UserHandler{
+			Store: users, Workflow: users, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
+	if news != nil {
+		mux.Handle("/api/v1/news", withCORS(cfg.AllowedOrigin, &handler.NewsHandler{
+			Store: news, Workflow: news, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/news/{id}", withCORS(cfg.AllowedOrigin, &handler.NewsItemHandler{
+			Store: news, Workflow: news, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
+	if settings != nil {
+		mux.Handle("/api/v1/settings", withCORS(cfg.AllowedOrigin, &handler.SettingsHandler{
+			Store: settings, Workflow: settings, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
 	if catalog != nil {
 		mux.Handle("/api/v1/stages", withCORS(cfg.AllowedOrigin, &handler.StagesHandler{
 			Store: catalog, Workflow: catalog, Authenticator: authenticator,
@@ -188,8 +223,16 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			Store: catalog, Workflow: catalog, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
+		mux.Handle("/api/v1/learning-materials/{id}/publish", withCORS(cfg.AllowedOrigin, &handler.LearningMaterialPublishHandler{
+			Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
 		mux.Handle("/api/v1/learning-courses", withCORS(cfg.AllowedOrigin, &handler.LearningCoursesHandler{Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
 		mux.Handle("/api/v1/learning-courses/{id}", withCORS(cfg.AllowedOrigin, &handler.LearningCourseHandler{Store: catalog, Workflow: catalog, Authenticator: authenticator, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
+		mux.Handle("/api/v1/learning-courses/{id}/publish", withCORS(cfg.AllowedOrigin, &handler.LearningCoursePublishHandler{
+			Workflow: catalog, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
 		mux.Handle("/api/v1/learning-lessons", withCORS(cfg.AllowedOrigin, &handler.LearningLessonsHandler{Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
 		mux.Handle("/api/v1/learning-lessons/{id}", withCORS(cfg.AllowedOrigin, &handler.LearningLessonHandler{Store: catalog, Workflow: catalog, Authenticator: authenticator, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
 		mux.Handle("/api/v1/learning-tests", withCORS(cfg.AllowedOrigin, &handler.LearningTestsHandler{

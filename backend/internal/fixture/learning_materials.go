@@ -183,6 +183,9 @@ func (store *LearningMaterialStore) CreateLearningMaterial(input LearningMateria
 	if _, exists := store.items[id]; exists {
 		return LearningMaterialOperationResult{}, practiceError("already_exists", "Материал с таким ID уже существует.")
 	}
+	if !CanActAsAdmin(actor.Role) {
+		input.ReviewStatus = "draft"
+	}
 	item, err := learningMaterialFromInput(input, now)
 	if err != nil {
 		return LearningMaterialOperationResult{}, err
@@ -212,6 +215,9 @@ func (store *LearningMaterialStore) UpdateLearningMaterial(id string, input Lear
 	}
 	if input.ExpectedVersion != item.Version {
 		return LearningMaterialOperationResult{}, practiceError("version_conflict", "Материал уже изменён. Обновите данные и повторите действие.")
+	}
+	if !CanActAsAdmin(actor.Role) {
+		input.ReviewStatus = item.ReviewStatus
 	}
 	create := LearningMaterialCreateInput{
 		ID: id, Slug: input.Slug, CourseID: input.CourseID, CourseSlug: input.CourseSlug, CourseTitle: input.CourseTitle,
@@ -317,10 +323,47 @@ func validateLearningMaterialActor(actor ReviewActor) error {
 	if actor.ID == "" || actor.Role == "" {
 		return practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "hr" {
+	if !CanActAsHR(actor.Role) {
 		return practiceError("forbidden", "Управлять учебными материалами может только HR.")
 	}
 	return nil
+}
+
+type LearningMaterialPublishInput struct {
+	Reason          string `json:"reason"`
+	ExpectedVersion int    `json:"expectedVersion"`
+}
+
+func (store *LearningMaterialStore) PublishLearningMaterial(id string, input LearningMaterialPublishInput, actor ReviewActor, now time.Time) (LearningMaterialOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if err := validateAdminActor(actor); err != nil {
+		return LearningMaterialOperationResult{}, err
+	}
+	item, exists := store.items[id]
+	if !exists {
+		return LearningMaterialOperationResult{}, practiceError("not_found", "Учебный материал не найден.")
+	}
+	if item.Status == LearningMaterialArchived {
+		return LearningMaterialOperationResult{}, practiceError("version_conflict", "Архивный материал нельзя публиковать.")
+	}
+	if input.ExpectedVersion != item.Version {
+		return LearningMaterialOperationResult{}, practiceError("version_conflict", "Материал уже изменён. Обновите данные и повторите действие.")
+	}
+	if err := validateLearningMaterialReason(input.Reason); err != nil {
+		return LearningMaterialOperationResult{}, err
+	}
+	if item.ReviewStatus == "reviewed" {
+		return LearningMaterialOperationResult{}, practiceError("validation_error", "Материал уже опубликован.")
+	}
+	before := item
+	item.ReviewStatus = "reviewed"
+	item.Version++
+	item.UpdatedAt = now.UTC().Format(time.RFC3339Nano)
+	store.items[id] = item
+	result := LearningMaterialOperationResult{OperationID: fmt.Sprintf("learning-material-publish-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: item.Version}
+	store.appendLearningMaterialAudit(result, "learning_material_published", actor, before, item, input.Reason, now)
+	return result, nil
 }
 
 func validateLearningMaterialReason(reason string) error {

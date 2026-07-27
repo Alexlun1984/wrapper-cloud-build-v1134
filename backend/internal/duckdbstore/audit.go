@@ -79,6 +79,15 @@ func filterAuditEventsForStore(events []fixture.AuditEvent, filter fixture.Audit
 		if actorID != "" && event.Actor.ID != actorID {
 			continue
 		}
+		if actorRole := strings.TrimSpace(filter.ActorRole); actorRole != "" && event.Actor.Role != actorRole {
+			continue
+		}
+		if from := strings.TrimSpace(filter.From); from != "" && event.OccurredAt < from {
+			continue
+		}
+		if to := strings.TrimSpace(filter.To); to != "" && event.OccurredAt > to {
+			continue
+		}
 		if query != "" {
 			payload, _ := json.Marshal(event)
 			if !strings.Contains(strings.ToLower(string(payload)), query) {

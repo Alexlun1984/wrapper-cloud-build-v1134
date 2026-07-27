@@ -32,6 +32,9 @@ type Store struct {
 	db       *sql.DB
 	tenantID string
 	writeMu  sync.Mutex
+	users    *fixture.UserStore
+	news     *fixture.NewsStore
+	settings *fixture.SettingsStore
 }
 
 func Open(ctx context.Context, options Options) (*Store, error) {
@@ -93,6 +96,9 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	store.users = fixture.NewUserStore(store)
+	store.news = fixture.NewNewsStore(store)
+	store.settings = fixture.NewSettingsStore(options.TenantID, store)
 	return store, nil
 }
 

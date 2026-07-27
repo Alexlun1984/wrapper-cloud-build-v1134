@@ -48,8 +48,8 @@ func (h *PracticalTasksHandler) ServeHTTP(w http.ResponseWriter, r *http.Request
 	case "master":
 		employeeID = ""
 		reviewerID = actor.ID
-	case "hr":
-		// HR may inspect either context but the UI keeps its primary work in /hr.
+	case "hr", "admin":
+		// HR and admin may inspect either context but the UI keeps its primary work in /hr.
 	default:
 		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
 			Code: "forbidden", Message: "Роль пользователя не имеет доступа к журналу практики.",

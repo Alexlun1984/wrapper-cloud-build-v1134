@@ -185,6 +185,54 @@ func (store *Store) UpdateLearningLesson(id string, input fixture.LearningLesson
 	return result, nil
 }
 
+func (store *Store) PublishLearningCourse(id string, input fixture.LearningCoursePublishInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningCatalogOperationResult, error) {
+	store.writeMu.Lock()
+	defer store.writeMu.Unlock()
+	ctx := context.Background()
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fixture.LearningCatalogOperationResult{}, err
+	}
+	defer tx.Rollback()
+	courses, lessons, err := loadLearningCatalog(ctx, tx, store.tenantID)
+	if err != nil {
+		return fixture.LearningCatalogOperationResult{}, err
+	}
+	view := fixture.NewLearningCatalogStoreWithItems(courses, lessons, nil, nil)
+	before, ok, _ := view.GetLearningCourse(id)
+	if !ok {
+		return fixture.LearningCatalogOperationResult{}, &fixture.PracticeError{Code: "not_found", Message: "Курс не найден."}
+	}
+	result, err := view.PublishLearningCourse(id, input, actor, now)
+	if err != nil {
+		return result, err
+	}
+	after, _, _ := view.GetLearningCourse(id)
+	payload, _ := json.Marshal(after)
+	beforePayload, _ := json.Marshal(before)
+	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, "learning_course_publish", "learning_course", id, actor, now); err != nil {
+		return result, err
+	}
+	update, err := tx.ExecContext(ctx, `UPDATE learning_course_catalog SET position=?, version=?, payload=CAST(? AS JSON), updated_at=? WHERE tenant_id=? AND id=? AND version=?`, after.Position, after.Version, string(payload), now.UTC(), store.tenantID, id, before.Version)
+	if err != nil {
+		return result, err
+	}
+	affected, _ := update.RowsAffected()
+	if affected != 1 {
+		return result, &fixture.PracticeError{Code: "version_conflict", Message: "Курс уже изменён. Обновите данные."}
+	}
+	if err := insertAuditEvent(ctx, tx, auditEvent{EventID: result.OperationID + "-course", OperationID: result.OperationID, TenantID: store.tenantID, EntityType: "learning_course", EntityID: id, Action: "learning_course_published", Actor: actor, Before: beforePayload, After: payload, Metadata: map[string]any{"reason": strings.TrimSpace(input.Reason)}, OccurredAt: now}); err != nil {
+		return result, err
+	}
+	if err := completeEmployeeOperation(ctx, tx, store.tenantID, result.OperationID, now); err != nil {
+		return result, err
+	}
+	if err := tx.Commit(); err != nil {
+		return result, err
+	}
+	return result, nil
+}
+
 func loadLearningCatalog(ctx context.Context, tx *sql.Tx, tenantID string) ([]fixture.LearningCourse, []fixture.LearningLesson, error) {
 	rows, err := tx.QueryContext(ctx, `SELECT payload::VARCHAR FROM learning_course_catalog WHERE tenant_id=? ORDER BY position,id`, tenantID)
 	if err != nil {

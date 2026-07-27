@@ -34,7 +34,15 @@ Go API использует DuckDB как постоянное операцио�
 | `GET` | `/api/v1/practical-tasks/{id}` | Данные оценки практики |
 | `POST` | `/api/v1/practical-tasks/{id}/submissions` | Один раз отправить комментарий и 1–5 фотографий от сотрудника |
 | `POST` | `/api/v1/practical-tasks/{id}/reviews` | Один раз создать финальную оценку назначенным проверяющим |
-| `GET` | `/api/v1/audit-events` | Неизменяемый журнал операций; доступен только HR |
+| `GET` | `/api/v1/audit-events` | Неизменяемый журнал операций; доступен HR и admin |
+| `GET` | `/api/v1/audit-events/export` | Экспорт журнала в JSON; только admin |
+| `GET/POST` | `/api/v1/users` | Список и создание учётных записей; только admin |
+| `GET/PATCH` | `/api/v1/users/{id}` | Просмотр и изменение учётной записи; только admin |
+| `GET/POST` | `/api/v1/news` | Лента новостей (чтение для всех) и публикация от admin |
+| `GET/PATCH/DELETE` | `/api/v1/news/{id}` | Карточка новости и архивация от admin |
+| `GET/PATCH` | `/api/v1/settings` | Настройки tenant, филиалов и мастеров; только admin |
+| `POST` | `/api/v1/learning-materials/{id}/publish` | Публикация учебного материала; только admin |
+| `POST` | `/api/v1/learning-courses/{id}/publish` | Публикация курса; только admin |
 | `GET` | `/api/v1/evidence/{id}` | Получить локально сохранённую фотографию |
 
 Параметры списка:
@@ -54,7 +62,11 @@ Go API использует DuckDB как постоянное операцио�
 Backend не доверяет ролевым параметрам frontend: для сотрудника и мастера
 область журнала принудительно ограничивается ID из Bearer-токена. HR может
 просматривать журнал целиком и применять явные фильтры. Журнал аудита
-возвращается только пользователю с ролью HR.
+возвращается пользователям с ролью HR или admin. Роль `admin` наследует все
+HR-операции и дополнительно получает write-доступ к `/api/v1/users`,
+`/api/v1/news`, `/api/v1/settings`, публикации каталога и экспорту аудита.
+
+Dev-токены: `DEV_ADMIN_TOKEN`, `DEV_ADMIN_ID`, `DEV_ADMIN_NAME` (см. `.env.example`).
 
 ## Проверка
 

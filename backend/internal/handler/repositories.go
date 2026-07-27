@@ -115,6 +115,7 @@ type LearningMaterialWorkflow interface {
 	CreateLearningMaterial(input fixture.LearningMaterialCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
 	UpdateLearningMaterial(id string, input fixture.LearningMaterialUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
 	ArchiveLearningMaterial(id string, input fixture.LearningMaterialArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
+	PublishLearningMaterial(id string, input fixture.LearningMaterialPublishInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
 }
 
 type LearningMaterialService interface {
@@ -132,6 +133,7 @@ type LearningCatalogRepository interface {
 type LearningCatalogWorkflow interface {
 	UpdateLearningCourse(id string, input fixture.LearningCourseUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningCatalogOperationResult, error)
 	UpdateLearningLesson(id string, input fixture.LearningLessonUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningCatalogOperationResult, error)
+	PublishLearningCourse(id string, input fixture.LearningCoursePublishInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningCatalogOperationResult, error)
 }
 
 type LearningCatalogService interface {
@@ -197,4 +199,47 @@ type PracticeRequestWorkflow interface {
 type PracticeRequestService interface {
 	PracticeRequestRepository
 	PracticeRequestWorkflow
+}
+
+type UserRepository interface {
+	ListUsers() ([]fixture.UserAccount, error)
+	GetUser(id string) (fixture.UserAccount, bool, error)
+}
+
+type UserWorkflow interface {
+	CreateUser(input fixture.UserCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.UserOperationResult, error)
+	UpdateUser(id string, input fixture.UserUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.UserOperationResult, error)
+}
+
+type UserService interface {
+	UserRepository
+	UserWorkflow
+}
+
+type NewsRepository interface {
+	ListNews(includeArchived bool) ([]fixture.NewsItem, error)
+	GetNews(id string) (fixture.NewsItem, bool, error)
+}
+
+type NewsWorkflow interface {
+	CreateNews(input fixture.NewsCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.NewsOperationResult, error)
+	UpdateNews(id string, input fixture.NewsUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.NewsOperationResult, error)
+}
+
+type NewsService interface {
+	NewsRepository
+	NewsWorkflow
+}
+
+type SettingsRepository interface {
+	GetSettings() (fixture.TenantSettings, error)
+}
+
+type SettingsWorkflow interface {
+	UpdateSettings(input fixture.SettingsUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.SettingsOperationResult, error)
+}
+
+type SettingsService interface {
+	SettingsRepository
+	SettingsWorkflow
 }

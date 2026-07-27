@@ -13,7 +13,14 @@ type AuditEventFilter struct {
 	Action     string
 	EntityType string
 	ActorID    string
+	ActorRole  string
+	From       string
+	To         string
 	Limit      int
+}
+
+type AuditRecorder interface {
+	AppendAuditEvent(event AuditEvent)
 }
 
 type AuditActor struct {
@@ -97,6 +104,15 @@ func filterAuditEvents(events []AuditEvent, filter AuditEventFilter) []AuditEven
 			continue
 		}
 		if actorID != "" && event.Actor.ID != actorID {
+			continue
+		}
+		if actorRole := strings.TrimSpace(filter.ActorRole); actorRole != "" && event.Actor.Role != actorRole {
+			continue
+		}
+		if from := strings.TrimSpace(filter.From); from != "" && event.OccurredAt < from {
+			continue
+		}
+		if to := strings.TrimSpace(filter.To); to != "" && event.OccurredAt > to {
 			continue
 		}
 		if query != "" {

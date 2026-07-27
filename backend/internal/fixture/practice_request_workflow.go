@@ -120,7 +120,7 @@ func (workflow *PracticeRequestWorkflow) DeclinePracticeRequest(id string, input
 	if actor.ID == "" || actor.Role == "" {
 		return PracticeRequestOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "hr" && actor.Role != "master" {
+	if !CanActAsHR(actor.Role) && actor.Role != "master" {
 		return PracticeRequestOperationResult{}, practiceError("forbidden", "Отклонить запрос может HR или мастер.")
 	}
 	reason := strings.TrimSpace(input.Reason)
