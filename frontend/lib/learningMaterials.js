@@ -1,5 +1,6 @@
 import { learningContentVersion, learningCourses } from "./learningContent.js";
 import { unicraftMaterials } from "./unicraftCatalog.js";
+import { unicraftMediaByMaterialId } from "./unicraftMediaCatalog.js";
 import { wrappingLearningMaterials } from "./wrappingLearningMaterials.js";
 
 const sourcePrefixes = {
@@ -169,6 +170,7 @@ const fallbackUnicraftContentByKind = {
 
 const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
   const realContent = realUnicraftContent[material.id];
+  const media = unicraftMediaByMaterialId.get(material.id);
   return {
     id: `UNICRAFT-${material.id.toUpperCase()}`,
     slug: `${material.courseSlug}-${material.id}`,
@@ -193,6 +195,13 @@ const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
     updatedAt: "2026-07-25T00:00:00Z",
     sourceId: material.id,
     sourceUrl: material.sourceUrl,
+    media: media
+      ? {
+          href: `/api/learning/media/${encodeURIComponent(material.id)}`,
+          fileName: media.fileName,
+          sizeBytes: media.sizeBytes,
+        }
+      : null,
   };
 });
 

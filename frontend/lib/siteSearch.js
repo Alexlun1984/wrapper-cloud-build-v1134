@@ -57,6 +57,10 @@ const catalogByRole = Object.freeze({
     ...materialEntries,
     profileEntry,
   ],
+  [DemoRole.ADMIN]: [
+    { id: "admin-tests", label: "Тесты", description: "Создание, публикация и настройка учебных тестов", href: "/admin/tests", icon: "check", keywords: ["вопросы", "ответы", "проходной балл", "попытки", "pass", "fail"] },
+    profileEntry,
+  ],
 });
 
 function normalize(value) {

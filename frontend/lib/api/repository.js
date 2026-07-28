@@ -15,5 +15,6 @@ export const developmentRepository = configuredSource === "api"
     apiToken: process.env.NEXT_PUBLIC_API_TOKEN,
     hrApiToken: process.env.NEXT_PUBLIC_HR_API_TOKEN,
     employeeApiToken: process.env.NEXT_PUBLIC_EMPLOYEE_API_TOKEN,
+    adminApiToken: process.env.NEXT_PUBLIC_ADMIN_API_TOKEN,
   })
   : mockDevelopmentRepository;
