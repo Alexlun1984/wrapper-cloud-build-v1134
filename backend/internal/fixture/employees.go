@@ -70,6 +70,15 @@ type CoefficientChangeInput struct {
 	ExpectedVersion int     `json:"expectedVersion"`
 }
 
+// MentorAssignmentInput toggles the "Наставник" attribute on an employee's own
+// card. A mentor is still the same employee; this only marks that they also
+// curate other already-hired staff.
+type MentorAssignmentInput struct {
+	IsMentor        bool   `json:"isMentor"`
+	Reason          string `json:"reason"`
+	ExpectedVersion int    `json:"expectedVersion"`
+}
+
 // ApplyPracticeAssignment updates the employee card after a master creates a task.
 func (store *EmployeeStore) ApplyPracticeAssignment(id string, input PracticalTaskAssignmentInput, actor ReviewActor, now time.Time) error {
 	store.mu.Lock()
@@ -79,7 +88,7 @@ func (store *EmployeeStore) ApplyPracticeAssignment(id string, input PracticalTa
 		return practiceError("not_found", fmt.Sprintf("employee %q not found", id))
 	}
 	if actor.Role != "master" {
-		return practiceError("forbidden", "Назначать практическое задание может только мастер.")
+		return practiceError("forbidden", "Назначать практическое задание может только наставник.")
 	}
 	document, err := decodeEmployeeDocument(store.employees[index].raw)
 	if err != nil {
@@ -121,8 +130,8 @@ func (store *EmployeeStore) ApplyPracticeSubmission(id string) error {
 	practice["status"] = "awaiting_review"
 	practice["statusLabel"] = "На проверке"
 	document["nextStep"] = map[string]any{
-		"description": "Дождаться проверки практики мастером",
-		"owner":       "Мастер", "scenario": "Практика отправлена",
+		"description": "Дождаться проверки практики наставником",
+		"owner":       "Наставник", "scenario": "Практика отправлена",
 	}
 	return store.replaceEmployeeLocked(index, document)
 }
@@ -605,7 +614,7 @@ func (store *EmployeeStore) RecordAttestation(id string, input AttestationInput,
 		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
 	if actor.Role != "master" {
-		return EmployeeOperationResult{}, practiceError("forbidden", "Результат аттестации может фиксировать только мастер.")
+		return EmployeeOperationResult{}, practiceError("forbidden", "Результат аттестации может фиксировать только наставник.")
 	}
 	if input.Status != AttestationStatusPassed && input.Status != AttestationStatusFailed {
 		return EmployeeOperationResult{}, practiceError("validation_error", "Допустимые результаты аттестации: passed и failed.")
@@ -724,6 +733,58 @@ func (store *EmployeeStore) ChangeCoefficient(id string, input CoefficientChange
 	return EmployeeOperationResult{
 		OperationID: fmt.Sprintf("coefficient-change-%d", now.UnixNano()),
 		Status:      "completed", EntityID: id, Version: version + 1, Coefficient: input.Value,
+	}, nil
+}
+
+// SetMentorStatus turns the "Наставник" attribute on or off for an already-hired
+// employee. Only HR/admin may assign it, directly on the employee's own card.
+func (store *EmployeeStore) SetMentorStatus(id string, input MentorAssignmentInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	index, exists := store.byID[id]
+	if !exists {
+		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+	if actor.ID == "" || actor.Role == "" {
+		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if !CanActAsHR(actor.Role) {
+		return EmployeeOperationResult{}, practiceError("forbidden", "Назначать наставника может только HR или администратор.")
+	}
+	reason := strings.TrimSpace(input.Reason)
+	if utf8.RuneCountInString(reason) < minimumReasonLength {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Укажите основание изменения не короче 10 символов.")
+	}
+
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	if employeeDocumentArchived(document) {
+		return EmployeeOperationResult{}, practiceError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.")
+	}
+	version := jsonInteger(document["version"])
+	if version < 1 {
+		version = 1
+	}
+	if input.ExpectedVersion != version {
+		return EmployeeOperationResult{}, practiceError("version_conflict", "Карточка сотрудника была изменена. Обновите данные и повторите действие.")
+	}
+	current, _ := document["isMentor"].(bool)
+	if current == input.IsMentor {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Статус наставника не изменился.")
+	}
+	document["isMentor"] = input.IsMentor
+	document["mentorAssignedBy"] = actor.ID
+	document["mentorAssignedAt"] = now.UTC().Format(time.RFC3339Nano)
+	document["version"] = version + 1
+	document["updatedAt"] = now.UTC().Format(time.RFC3339Nano)
+	if err := store.replaceEmployeeLocked(index, document); err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	return EmployeeOperationResult{
+		OperationID: fmt.Sprintf("mentor-assignment-%d", now.UnixNano()),
+		Status:      "completed", EntityID: id, Version: version + 1,
 	}, nil
 }
 

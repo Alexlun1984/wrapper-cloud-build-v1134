@@ -20,6 +20,7 @@ func openDuckDBStorage(ctx context.Context, cfg config.Config) (
 	handler.UserService,
 	handler.NewsService,
 	handler.SettingsService,
+	handler.StudentService,
 	func() error,
 	error,
 ) {
@@ -28,13 +29,13 @@ func openDuckDBStorage(ctx context.Context, cfg config.Config) (
 		TenantID:     cfg.TenantID,
 	})
 	if err != nil {
-		return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, err
 	}
 	if cfg.SeedFixtures {
 		if err := store.SeedFixtures(ctx, cfg.EmployeesFixturePath, cfg.PracticalTasksFixturePath); err != nil {
 			_ = store.Close()
-			return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, err
+			return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, err
 		}
 	}
-	return store, store, store, store, store, store, store, store, store, store.Close, nil
+	return store, store, store, store, store, store, store, store, store, store, store.Close, nil
 }

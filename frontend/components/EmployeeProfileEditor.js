@@ -86,7 +86,7 @@ export function EmployeeProfileEditor({ employee }) {
         status: OperationStatus.COMPLETED,
         message: response.data.accessBlocked
           ? "Анкета сохранена. Вход, практика и обучение сотрудника заблокированы."
-          : "Анкета сохранена, сотрудник закреплён за мастером команды.",
+          : "Анкета сохранена, сотрудник закреплён за наставником команды.",
       });
       router.refresh();
     } catch (error) {
@@ -164,7 +164,7 @@ export function EmployeeProfileEditor({ employee }) {
         </div>
         <div className="employee-profile-impact">
           <span><Icon name="check" size={16} /> Команда: <strong>{selectedTeam?.title ?? "не назначена"}</strong></span>
-          <span><Icon name="check" size={16} /> Мастер: <strong>{selectedTeam?.master?.displayName ?? "не назначен"}</strong></span>
+          <span><Icon name="check" size={16} /> Наставник: <strong>{selectedTeam?.master?.displayName ?? "не назначен"}</strong></span>
           {blocked && <span className="profile-impact-warning"><Icon name="alert" size={16} /> Будут заблокированы вход, практика и обучение.</span>}
         </div>
         <label className="progression-comment">
@@ -173,7 +173,7 @@ export function EmployeeProfileEditor({ employee }) {
         </label>
         <div className="employee-profile-actions">
           <button className="button button-primary" type="submit" disabled={pending || !selectedTeam}>{pending ? "Сохраняем…" : "Сохранить анкету"}</button>
-          <small>Назначение в команду закрепляет сотрудника за её мастером.</small>
+          <small>Назначение в команду закрепляет сотрудника за её наставником.</small>
         </div>
       </form>
 

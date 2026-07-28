@@ -265,7 +265,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
       setEdit(null);
       closePicker();
       await reload();
-      setState({ pending: "", message: "Команда, мастер и состав сохранены.", error: "" });
+      setState({ pending: "", message: "Команда, наставник и состав сохранены.", error: "" });
     } catch (error) {
       setState({ pending: "", message: "", error: toErrorMessage(error) });
     }
@@ -316,7 +316,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
             </select>
           </label>
           <label>
-            <span>Мастер</span>
+            <span>Наставник</span>
             <select value={create.masterId} onChange={(event) => setCreate({ ...create, masterId: event.target.value })}>
               {employeeProfileReferences.masters.map((item) => <option key={item.id} value={item.id}>{item.displayName}</option>)}
             </select>
@@ -379,7 +379,7 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
                           <div className="team-roster-add">
                             <button className="button button-secondary" type="button" onClick={openPicker}>Добавить сотрудника…</button>
                           </div>
-                          <p className="team-roster-hint">Убранные сотрудники переводятся в другую активную команду того же филиала. Смена мастера обновляет закрепление у всего состава.</p>
+                          <p className="team-roster-hint">Убранные сотрудники переводятся в другую активную команду того же филиала. Смена наставника обновляет закрепление у всего состава.</p>
                         </>
                       )}
                     </div>

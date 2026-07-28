@@ -37,7 +37,7 @@ export function SettingsAdminClient({ initialSettings }) {
         <div>
           <span className="eyebrow">Администрирование</span>
           <h1>Настройки</h1>
-          <p>Организация, филиалы, мастера и feature flags.</p>
+          <p>Организация, филиалы, наставники и feature flags.</p>
         </div>
       </header>
       {message && <div className="form-notice">{message}</div>}
@@ -48,7 +48,7 @@ export function SettingsAdminClient({ initialSettings }) {
           <ul className="simple-list">{settings.branches.map((branch) => <li key={branch.id}>{branch.title} · {branch.masterName}</li>)}</ul>
         </div>
         <div>
-          <strong>Мастера</strong>
+          <strong>Наставники</strong>
           <ul className="simple-list">{settings.masters.map((master) => <li key={master.id}>{master.displayName}</li>)}</ul>
         </div>
         <label>Основание<textarea value={reason} onChange={(e) => setReason(e.target.value)} required /></label>

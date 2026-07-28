@@ -223,7 +223,50 @@ export class MockDevelopmentRepository {
       { id: "MASTER-02", email: "master@wrapper.local", role: UserRole.MASTER, displayName: "Михаил Смирнов", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "HR-01", email: "hr@wrapper.local", role: UserRole.HR, displayName: "Елена Соколова", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "ADMIN-01", email: "admin@wrapper.local", role: UserRole.ADMIN, displayName: "Администратор", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "STUDENT-01", email: "student@wrapper.local", role: UserRole.STUDENT, displayName: "Дмитрий Волков", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "CURATOR-01", email: "curator@wrapper.local", role: UserRole.CURATOR, displayName: "Ольга Петрова", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ];
+    this.state.students = [
+      {
+        id: "STUDENT-01", fullName: "Дмитрий Волков", email: "student@wrapper.local", phone: "",
+        curatorId: "CURATOR-01", curatorName: "Ольга Петрова", stage: "theory", status: "in_progress",
+        notes: "", enrolledAt: stageCreatedAt, version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
+      },
+      {
+        id: "STUDENT-02", fullName: "Анна Кузнецова", email: "student2@wrapper.local", phone: "",
+        curatorId: "CURATOR-01", curatorName: "Ольга Петрова", stage: "theory", status: "in_progress",
+        notes: "", enrolledAt: stageCreatedAt, version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
+      },
+      {
+        id: "STUDENT-03", fullName: "Игорь Соловьёв", email: "student3@wrapper.local", phone: "",
+        curatorId: "CURATOR-01", curatorName: "Ольга Петрова", stage: "practicum", status: "in_progress",
+        notes: "", enrolledAt: stageCreatedAt, version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
+      },
+    ];
+    this.state.studentTasks = [
+      {
+        id: "STUDENT-TASK-1", studentId: "STUDENT-01", curatorId: "CURATOR-01",
+        title: "Повторить технику безопасности перед практикумом", skillTag: "safety", dueAt: "",
+        status: "assigned", attempt: 1, evidenceComment: "", evidenceSubmittedAt: "",
+        reviewResult: "", reviewComment: "", reviewedBy: "", reviewedAt: "",
+        version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
+      },
+      {
+        id: "STUDENT-TASK-2", studentId: "STUDENT-02", curatorId: "CURATOR-01",
+        title: "Изучить материалы по теории плёнок", skillTag: "theory", dueAt: "",
+        status: "assigned", attempt: 1, evidenceComment: "", evidenceSubmittedAt: "",
+        reviewResult: "", reviewComment: "", reviewedBy: "", reviewedAt: "",
+        version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
+      },
+      {
+        id: "STUDENT-TASK-3", studentId: "STUDENT-03", curatorId: "CURATOR-01",
+        title: "Отработать прямой рез на учебном стенде", skillTag: "cutting", dueAt: "",
+        status: "submitted", attempt: 1, evidenceComment: "Отработал 20 резов, границу с ЛКП не задевал.", evidenceSubmittedAt: stageCreatedAt,
+        reviewResult: "", reviewComment: "", reviewedBy: "", reviewedAt: "",
+        version: 2, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
+      },
+    ];
+    this.state.studentTaskSeq = 3;
     this.state.news = [
       { id: "NEWS-SEED-1", date: "24.07.2026", text: "Обновлён стандарт качества оклейки — добавлены примеры дефектов 4 и 5 категории.", important: true, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "NEWS-SEED-2", date: "21.07.2026", text: "В каталог этапов добавлено «Развитие наставничества» для коэффициента 1,15+.", important: false, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
@@ -859,7 +902,7 @@ export class MockDevelopmentRepository {
     }
     const branch = employeeProfileReferences.branches.find((item) => item.id === input.branchId);
     const master = employeeProfileReferences.masters.find((item) => item.id === input.masterId);
-    if (!branch || !master) throw new RepositoryError(ErrorCode.VALIDATION, "Неизвестный филиал или мастер.", 422);
+    if (!branch || !master) throw new RepositoryError(ErrorCode.VALIDATION, "Неизвестный филиал или наставник.", 422);
     if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Причина изменения должна содержать 10–1000 символов.", 422);
     if (!input.title.trim() || input.title.trim().length > 200) {
       throw new RepositoryError(ErrorCode.VALIDATION, "Название команды обязательно и не должно превышать 200 символов.", 422);
@@ -897,7 +940,7 @@ export class MockDevelopmentRepository {
     }
     const branch = employeeProfileReferences.branches.find((item) => item.id === input.branchId);
     const master = employeeProfileReferences.masters.find((item) => item.id === input.masterId);
-    if (!branch || !master) throw new RepositoryError(ErrorCode.VALIDATION, "Неизвестный филиал или мастер.", 422);
+    if (!branch || !master) throw new RepositoryError(ErrorCode.VALIDATION, "Неизвестный филиал или наставник.", 422);
     if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Причина изменения должна содержать 10–1000 символов.", 422);
     if (!input.title.trim() || input.title.trim().length > 200) {
       throw new RepositoryError(ErrorCode.VALIDATION, "Название команды обязательно и не должно превышать 200 символов.", 422);
@@ -1128,6 +1171,41 @@ export class MockDevelopmentRepository {
   }
 
   /**
+   * Toggles the "Наставник" attribute on an already-hired employee's own card.
+   * A mentor is still the same employee — this only marks that they also curate
+   * other hired staff. HR/admin assign it directly on the employee.
+   * @param {string} employeeId
+   * @param {{ isMentor: boolean, reason: string, expectedVersion: number }} input
+   * @param {import("./contracts.js").ReviewActor=} actor
+   */
+  async setMentorStatus(employeeId, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Назначать наставника может только HR или администратор.");
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    if (employee.archived) {
+      throw new RepositoryError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.", 409);
+    }
+    assertVersion(employee, input.expectedVersion);
+    const reason = String(input.reason ?? "").trim();
+    if (reason.length < businessRules.employeeProfile.minimumReasonLength) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание изменения не короче 10 символов.", 422);
+    }
+    if (Boolean(employee.isMentor) === Boolean(input.isMentor)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Статус наставника не изменился.", 422);
+    }
+    employee.isMentor = Boolean(input.isMentor);
+    employee.mentorAssignedBy = actor.id;
+    employee.mentorAssignedAt = now();
+    employee.version += 1;
+    employee.updatedAt = now();
+    return envelope({
+      operationId: `mentor-assignment-${employee.version}`, status: "completed",
+      entityId: employee.id, version: employee.version,
+    });
+  }
+
+  /**
    * Soft-delete employee card (archive). History remains available via includeArchived.
    * @param {string} employeeId
    * @param {{ reason: string, expectedVersion: number }} input
@@ -1238,13 +1316,13 @@ export class MockDevelopmentRepository {
    * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
-  async assignPracticalTask(employeeId, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Мастер-02" }) {
+  async assignPracticalTask(employeeId, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Михаил Смирнов" }) {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
     assertEmployeeAccess(employee);
     if (actor.role !== UserRole.MASTER) {
-      throw new RepositoryError(ErrorCode.FORBIDDEN, "Назначать практику может только мастер.", 403);
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Назначать практику может только наставник.", 403);
     }
     employee.version ??= 1;
     assertVersion(employee, input.expectedVersion);
@@ -1302,10 +1380,10 @@ export class MockDevelopmentRepository {
    * @param {{ kitCode: string, title: string, reason: string }} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
-  async createPracticeRequest(employeeId, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Мастер-02" }) {
+  async createPracticeRequest(employeeId, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Михаил Смирнов" }) {
     await this.pause();
     if (actor.role !== UserRole.MASTER) {
-      throw new RepositoryError(ErrorCode.FORBIDDEN, "Запрос практики может создать только мастер.", 403);
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Запрос практики может создать только наставник.", 403);
     }
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
@@ -1344,7 +1422,7 @@ export class MockDevelopmentRepository {
    * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
-  async fulfillPracticeRequest(id, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Мастер-02" }) {
+  async fulfillPracticeRequest(id, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Михаил Смирнов" }) {
     const request = this.state.practiceRequests.find((item) => item.id === id);
     if (!request) throw new RepositoryError(ErrorCode.NOT_FOUND, "Запрос практики не найден.", 404, { id });
     if (request.status !== "open") {
@@ -1369,7 +1447,7 @@ export class MockDevelopmentRepository {
   async declinePracticeRequest(id, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
     await this.pause();
     if (actor.role !== UserRole.HR && actor.role !== UserRole.MASTER) {
-      throw new RepositoryError(ErrorCode.FORBIDDEN, "Отклонить запрос может HR или мастер.", 403);
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Отклонить запрос может HR или наставник.", 403);
     }
     const request = this.state.practiceRequests.find((item) => item.id === id);
     if (!request) throw new RepositoryError(ErrorCode.NOT_FOUND, "Запрос практики не найден.", 404, { id });
@@ -1518,7 +1596,7 @@ export class MockDevelopmentRepository {
     if (employee) {
       employee.practice.status = PracticeStatus.AWAITING_REVIEW;
       employee.practice.statusLabel = statusLabels.practice[PracticeStatus.AWAITING_REVIEW];
-      employee.nextStep = { description: "Дождаться проверки практики мастером", owner: "Мастер", scenario: "Практика отправлена" };
+      employee.nextStep = { description: "Дождаться проверки практики наставником", owner: "Наставник", scenario: "Практика отправлена" };
     }
     return envelope({
       operationId: nextOperationId(), status: "completed", entityId: task.id, version: task.version,
@@ -1659,7 +1737,7 @@ export class MockDevelopmentRepository {
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
     assertEmployeeAccess(employee);
     if (actor.role !== businessRules.attestation.resultRecordedByRole) {
-      throw new RepositoryError(ErrorCode.FORBIDDEN, "Результат аттестации может сохранить только мастер.", 403, { role: actor.role });
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Результат аттестации может сохранить только наставник.", 403, { role: actor.role });
     }
     assertVersion(employee.coefficient.attestation, input.expectedVersion);
     assertScore(input.score, businessRules.attestation.scoreRange);
@@ -1774,6 +1852,124 @@ export class MockDevelopmentRepository {
     if (nextRole !== "employee" && nextRole !== "master") {
       delete item.linkedEmployeeId;
     }
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
+  }
+
+  async getStudents(filters = {}) {
+    await this.pause();
+    const query = filters.query?.trim().toLowerCase() ?? "";
+    const items = this.state.students
+      .filter((item) => !filters.status || item.status === filters.status)
+      .filter((item) => !filters.stage || item.stage === filters.stage)
+      .filter((item) => !filters.curatorId || item.curatorId === filters.curatorId)
+      .filter((item) => !query || JSON.stringify(item).toLowerCase().includes(query))
+      .sort((a, b) => a.enrolledAt.localeCompare(b.enrolledAt));
+    return envelope({ items: clone(items), total: items.length });
+  }
+
+  async getStudent(id) {
+    await this.pause();
+    const item = this.state.students.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Студент не найден.", 404);
+    return envelope(clone(item));
+  }
+
+  async createStudent(input) {
+    await this.pause();
+    if (this.state.students.some((item) => item.id === input.id || item.email === input.email)) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Студент с таким ID или email уже зачислен.", 409);
+    }
+    const timestamp = now();
+    const item = {
+      ...clone(input), stage: "theory", status: "in_progress", notes: "",
+      enrolledAt: timestamp, version: 1, createdAt: timestamp, updatedAt: timestamp,
+    };
+    this.state.students.push(item);
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: item.id, version: 1 });
+  }
+
+  async updateStudent(id, input) {
+    await this.pause();
+    const item = this.state.students.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Студент не найден.", 404);
+    assertVersion(item, input.expectedVersion);
+    Object.assign(item, {
+      stage: input.stage ?? item.stage,
+      status: input.status ?? item.status,
+      curatorId: input.curatorId ?? item.curatorId,
+      curatorName: input.curatorName ?? item.curatorName,
+      notes: input.notes ?? item.notes,
+      version: item.version + 1,
+      updatedAt: now(),
+    });
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
+  }
+
+  async getStudentTasks(studentId) {
+    await this.pause();
+    const items = this.state.studentTasks
+      .filter((item) => item.studentId === studentId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return envelope({ items: clone(items), total: items.length });
+  }
+
+  async createStudentTask(studentId, input) {
+    await this.pause();
+    const student = this.state.students.find((item) => item.id === studentId);
+    if (!student) throw new RepositoryError(ErrorCode.NOT_FOUND, "Студент не найден.", 404);
+    const timestamp = now();
+    this.state.studentTaskSeq += 1;
+    const item = {
+      id: `STUDENT-TASK-${this.state.studentTaskSeq}`, studentId, curatorId: student.curatorId,
+      title: input.title.trim(), skillTag: input.skillTag ?? "", dueAt: input.dueAt ?? "",
+      status: "assigned", attempt: 1, evidenceComment: "", evidenceSubmittedAt: "",
+      reviewResult: "", reviewComment: "", reviewedBy: "", reviewedAt: "",
+      version: 1, createdAt: timestamp, updatedAt: timestamp,
+    };
+    this.state.studentTasks.push(item);
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: item.id, version: 1 });
+  }
+
+  async submitStudentTask(id, input) {
+    await this.pause();
+    const item = this.state.studentTasks.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Задание не найдено.", 404);
+    assertVersion(item, input.expectedVersion);
+    if (!input.comment?.trim()) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Опишите, что было сделано, перед отправкой на проверку.", 422);
+    }
+    Object.assign(item, {
+      evidenceComment: input.comment.trim(),
+      evidenceSubmittedAt: now(),
+      status: "submitted",
+      version: item.version + 1,
+      updatedAt: now(),
+    });
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
+  }
+
+  async reviewStudentTask(id, input) {
+    await this.pause();
+    const item = this.state.studentTasks.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Задание не найдено.", 404);
+    assertVersion(item, input.expectedVersion);
+    if (!["passed", "needs_rework", "failed"].includes(input.result)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Результат проверки должен быть passed, needs_rework или failed.", 422);
+    }
+    item.reviewResult = input.result;
+    item.reviewComment = input.comment?.trim() ?? "";
+    item.reviewedBy = "CURATOR-01";
+    item.reviewedAt = now();
+    if (input.result === "needs_rework" && item.attempt < 3) {
+      item.status = "assigned";
+      item.attempt += 1;
+      item.evidenceComment = "";
+      item.evidenceSubmittedAt = "";
+    } else {
+      item.status = "reviewed";
+    }
+    item.version += 1;
+    item.updatedAt = now();
     return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
   }
 

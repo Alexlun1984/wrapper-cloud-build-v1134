@@ -14,7 +14,7 @@ func TestOpenAPIContractHasCurrentCatalogsLearningAndResolvedLocalRefs(t *testin
 		t.Fatalf("read OpenAPI contract: %v", err)
 	}
 
-	contract := string(payload)
+	contract := strings.ReplaceAll(string(payload), "\r\n", "\n")
 	if !strings.Contains(contract, "\n  version: 1.5.0\n") {
 		t.Fatal("OpenAPI contract must declare version 1.5.0")
 	}

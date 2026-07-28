@@ -76,7 +76,7 @@ func NewStageStore(employees *EmployeeStore, audit *PracticalTaskStore) *StageSt
 	now := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
 	items := []DevelopmentStage{
 		{ID: "STAGE-ONBOARDING", Code: "ONBOARDING", Title: "Организационный онбординг", Description: "Введение в правила, безопасность и процессы студии.", Position: 1, DurationDays: 7, Status: StageCatalogActive, Version: 1, CreatedAt: now, UpdatedAt: now},
-		{ID: "STAGE-ADAPTATION", Code: "ADAPTATION", Title: "Первый месяц адаптации", Description: "Базовое обучение и практика под контролем мастера.", Position: 2, DurationDays: 30, Status: StageCatalogActive, Version: 1, CreatedAt: now, UpdatedAt: now},
+		{ID: "STAGE-ADAPTATION", Code: "ADAPTATION", Title: "Первый месяц адаптации", Description: "Базовое обучение и практика под контролем наставника.", Position: 2, DurationDays: 30, Status: StageCatalogActive, Version: 1, CreatedAt: now, UpdatedAt: now},
 		{ID: "STAGE-K21", Code: "K2.1", Title: "Подтверждение K2.1", Description: "Подтверждение базовых операций и качества.", Position: 3, DurationDays: 30, Status: StageCatalogActive, Version: 1, CreatedAt: now, UpdatedAt: now},
 		{ID: "STAGE-K31", Code: "K3.1", Title: "Подтверждение K3.1", Description: "Подтверждение сложных операций на целом элементе.", Position: 4, DurationDays: 45, Status: StageCatalogActive, Version: 1, CreatedAt: now, UpdatedAt: now},
 		{ID: "STAGE-MENTORING", Code: "MENTORING", Title: "Развитие наставничества", Description: "Развитие навыков обратной связи и наставничества.", Position: 5, DurationDays: 60, Status: StageCatalogActive, Version: 1, CreatedAt: now, UpdatedAt: now},

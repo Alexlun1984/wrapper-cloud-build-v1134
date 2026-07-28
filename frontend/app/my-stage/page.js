@@ -50,7 +50,7 @@ export default async function MyStagePage() {
         </section>
       </div>
 
-      <section className="info-banner"><Icon name="spark" /><div><strong>Коэффициент изменится после аттестации</strong><span>Сначала завершите практику и получите подтверждение мастера.</span></div></section>
+      <section className="info-banner"><Icon name="spark" /><div><strong>Коэффициент изменится после аттестации</strong><span>Сначала завершите практику и получите подтверждение наставника.</span></div></section>
     </main>
   );
 }

@@ -14,7 +14,7 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService, students handler.StudentService) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
@@ -32,6 +32,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		}),
 		auth.NewStaticTokenAuthenticator(cfg.DevAdminToken, auth.Actor{
 			ID: cfg.DevAdminID, Role: "admin", DisplayName: cfg.DevAdminName,
+		}),
+		auth.NewStaticTokenAuthenticator(cfg.DevStudentToken, auth.Actor{
+			ID: cfg.DevStudentID, Role: "student", DisplayName: cfg.DevStudentName,
+		}),
+		auth.NewStaticTokenAuthenticator(cfg.DevCuratorToken, auth.Actor{
+			ID: cfg.DevCuratorID, Role: "curator", DisplayName: cfg.DevCuratorName,
 		}),
 	}
 	authenticator := employeeStatusAuthenticator{next: baseAuthenticator, employees: employees}
@@ -99,6 +105,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/employees/{id}/development-plan-assignments", withCORS(cfg.AllowedOrigin, &handler.DevelopmentPlanAssignmentHandler{
+		Workflow:        employeeWorkflow,
+		Authenticator:   authenticator,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
+	mux.Handle("/api/v1/employees/{id}/mentor-assignment", withCORS(cfg.AllowedOrigin, &handler.MentorAssignmentHandler{
 		Workflow:        employeeWorkflow,
 		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
@@ -255,6 +267,28 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		}))
 		mux.Handle("/api/v1/teams/{id}", withCORS(cfg.AllowedOrigin, &handler.TeamHandler{
 			Store: teams, Workflow: teams, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
+	if students != nil {
+		mux.Handle("/api/v1/students", withCORS(cfg.AllowedOrigin, &handler.StudentsHandler{
+			Store: students, Workflow: students, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/students/{id}", withCORS(cfg.AllowedOrigin, &handler.StudentHandler{
+			Store: students, Workflow: students, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/students/{id}/practicum-tasks", withCORS(cfg.AllowedOrigin, &handler.StudentTasksHandler{
+			Store: students, Workflow: students, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/practicum-tasks/{id}/submissions", withCORS(cfg.AllowedOrigin, &handler.StudentTaskSubmissionHandler{
+			Workflow: students, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/practicum-tasks/{id}/reviews", withCORS(cfg.AllowedOrigin, &handler.StudentTaskReviewHandler{
+			Workflow: students, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}

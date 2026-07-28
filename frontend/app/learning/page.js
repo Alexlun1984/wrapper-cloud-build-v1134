@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icons";
 import { LearningCatalogClient } from "@/components/LearningCatalogClient";
+import { LearningHubTabs } from "@/components/LearningHubTabs";
 import {
   learningCourses,
   learningSource,
@@ -16,6 +17,7 @@ export default function LearningPage() {
 
   return (
     <main className="page learning-page">
+      <LearningHubTabs />
       <header className="page-header">
         <div>
           <span className="eyebrow">База знаний</span>
@@ -25,6 +27,9 @@ export default function LearningPage() {
         <div className="learning-header-actions">
           <Link className="button button-secondary" href="/learning/materials">
             Открыть все материалы <Icon name="arrow" size={16} />
+          </Link>
+          <Link className="button button-secondary" href="/learning/videos">
+            <Icon name="video" size={16} /> Видеоуроки
           </Link>
           <span className="learning-source-badge">Проверено командой обучения</span>
         </div>

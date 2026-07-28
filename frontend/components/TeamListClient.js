@@ -142,7 +142,7 @@ export function TeamListClient({ initialEmployees, tasksByEmployeeId }) {
           <span>
             {initialEmployees.length
               ? "Измените поиск или фильтры."
-              : "HR назначает сотрудников в команду мастера на карточке сотрудника."}
+              : "HR назначает сотрудников в команду наставника на карточке сотрудника."}
           </span>
         </div>
       )}

@@ -63,7 +63,7 @@ func defaultNewsItems() map[string]NewsItem {
 	seed := []NewsItem{
 		{ID: "NEWS-SEED-1", Date: "24.07.2026", Text: "Обновлён стандарт качества оклейки — добавлены примеры дефектов 4 и 5 категории.", Important: true, Status: NewsStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "NEWS-SEED-2", Date: "21.07.2026", Text: "В каталог этапов добавлено «Развитие наставничества» для коэффициента 1,15+.", Important: false, Status: NewsStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
-		{ID: "NEWS-SEED-3", Date: "16.07.2026", Text: "Напоминание: аптечка и средства первой помощи проверяются мастером еженедельно.", Important: true, Status: NewsStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+		{ID: "NEWS-SEED-3", Date: "16.07.2026", Text: "Напоминание: аптечка и средства первой помощи проверяются наставником еженедельно.", Important: true, Status: NewsStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "NEWS-SEED-4", Date: "09.07.2026", Text: "Опубликован курс по базе знаний оклейки тонировочной плёнкой.", Important: false, Status: NewsStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "NEWS-SEED-5", Date: "02.07.2026", Text: "Обновлена памятка по приёмке автомобиля клиента перед началом работ.", Important: false, Status: NewsStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "NEWS-SEED-6", Date: "25.06.2026", Text: "Филиал №2 перешёл на новый график проверки практических заданий.", Important: false, Status: NewsStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},

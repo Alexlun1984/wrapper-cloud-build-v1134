@@ -1,4 +1,5 @@
 import { LearningTestAdminClient } from "@/components/LearningTestAdminClient";
+import { LearningHubTabs } from "@/components/LearningHubTabs";
 import { developmentRepository } from "@/lib/api/repository";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export default async function LearningTestsAdminPage() {
   ]);
   return (
     <main className="page">
+      <LearningHubTabs />
       <header className="page-header">
         <div>
           <span className="eyebrow">Проверка знаний</span>

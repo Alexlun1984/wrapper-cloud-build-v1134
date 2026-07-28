@@ -7,7 +7,7 @@ const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
 /** HTTP adapter for the current API contract. Writes use role-specific temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
-  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string, adminApiToken?: string }=} options */
+  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string, adminApiToken?: string, studentApiToken?: string, curatorApiToken?: string }=} options */
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API_URL).replace(/\/$/, "");
     // Bind fetch: bare `globalThis.fetch` throws "Illegal invocation" in the browser
@@ -17,6 +17,8 @@ export class HttpDevelopmentRepository {
     this.hrApiToken = options.hrApiToken ?? this.apiToken;
     this.employeeApiToken = options.employeeApiToken ?? "";
     this.adminApiToken = options.adminApiToken ?? this.hrApiToken;
+    this.studentApiToken = options.studentApiToken ?? "";
+    this.curatorApiToken = options.curatorApiToken ?? this.hrApiToken;
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = true;
   }
@@ -282,6 +284,19 @@ export class HttpDevelopmentRepository {
   deleteEmployee(employeeId, input) {
     return this.request(`/employees/${encodeURIComponent(employeeId)}`, {
       method: "DELETE",
+      body: input,
+      apiToken: this.hrApiToken,
+    });
+  }
+
+  /**
+   * Toggles the "Наставник" attribute on an already-hired employee's own card.
+   * @param {string} employeeId
+   * @param {{ isMentor: boolean, reason: string, expectedVersion: number }} input
+   */
+  setMentorStatus(employeeId, input) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/mentor-assignment`, {
+      method: "POST",
       body: input,
       apiToken: this.hrApiToken,
     });
@@ -554,6 +569,58 @@ export class HttpDevelopmentRepository {
       method: "POST",
       body: input,
       apiToken: this.hrApiToken,
+    });
+  }
+
+  /** @param {{ query?: string, status?: string, stage?: string, curatorId?: string }=} filters */
+  getStudents(filters = {}) {
+    const query = new URLSearchParams();
+    if (filters.query?.trim()) query.set("query", filters.query.trim());
+    if (filters.status) query.set("status", filters.status);
+    if (filters.stage) query.set("stage", filters.stage);
+    if (filters.curatorId) query.set("curatorId", filters.curatorId);
+    const suffix = query.size ? `?${query.toString()}` : "";
+    const apiToken = filters.curatorId ? this.curatorApiToken : this.hrApiToken;
+    return this.request(`/students${suffix}`, { apiToken });
+  }
+
+  /** @param {string} id @param {"student" | "curator"=} audience */
+  getStudent(id, audience = "curator") {
+    const apiToken = audience === "student" ? this.studentApiToken : this.curatorApiToken;
+    return this.request(`/students/${encodeURIComponent(id)}`, { apiToken });
+  }
+
+  createStudent(input) {
+    return this.request("/students", { method: "POST", body: input, apiToken: this.hrApiToken });
+  }
+
+  /** @param {string} id @param {object} input @param {"curator" | "hr"=} audience */
+  updateStudent(id, input, audience = "curator") {
+    const apiToken = audience === "hr" ? this.hrApiToken : this.curatorApiToken;
+    return this.request(`/students/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken });
+  }
+
+  /** @param {string} studentId @param {"student" | "curator"=} audience */
+  getStudentTasks(studentId, audience = "curator") {
+    const apiToken = audience === "student" ? this.studentApiToken : this.curatorApiToken;
+    return this.request(`/students/${encodeURIComponent(studentId)}/practicum-tasks`, { apiToken });
+  }
+
+  createStudentTask(studentId, input) {
+    return this.request(`/students/${encodeURIComponent(studentId)}/practicum-tasks`, {
+      method: "POST", body: input, apiToken: this.curatorApiToken,
+    });
+  }
+
+  submitStudentTask(id, input) {
+    return this.request(`/practicum-tasks/${encodeURIComponent(id)}/submissions`, {
+      method: "POST", body: input, apiToken: this.studentApiToken,
+    });
+  }
+
+  reviewStudentTask(id, input) {
+    return this.request(`/practicum-tasks/${encodeURIComponent(id)}/reviews`, {
+      method: "POST", body: input, apiToken: this.curatorApiToken,
     });
   }
 }

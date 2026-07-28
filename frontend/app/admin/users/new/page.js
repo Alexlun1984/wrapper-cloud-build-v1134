@@ -16,7 +16,7 @@ export default function AdminUserCreatePage() {
         <div>
           <span className="eyebrow">Администрирование</span>
           <h1>Создать учётную запись</h1>
-          <p>Укажите ID, email, роль и основание. Для сотрудника и мастера нужна связь с карточкой.</p>
+          <p>Укажите ID, email, роль и основание. Для сотрудника и наставника нужна связь с карточкой.</p>
         </div>
       </header>
       <UserCreateClient />

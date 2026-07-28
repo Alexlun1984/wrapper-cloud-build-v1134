@@ -52,6 +52,10 @@ type EmployeeWorkflow interface {
 	AssignDevelopmentPlan(id string, input fixture.AssignDevelopmentPlanInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	RecordAttestation(id string, input fixture.AttestationInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 	ChangeCoefficient(id string, input fixture.CoefficientChangeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
+	// SetMentorStatus toggles the "Наставник" (mentor) attribute on an already-hired
+	// employee's own card. HR/admin assign it directly on the employee — a mentor is
+	// the same employee, not a separate account.
+	SetMentorStatus(id string, input fixture.MentorAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 }
 
 type StageRepository interface {
@@ -242,4 +246,27 @@ type SettingsWorkflow interface {
 type SettingsService interface {
 	SettingsRepository
 	SettingsWorkflow
+}
+
+// StudentRepository is the read model for the pre-hire student program.
+type StudentRepository interface {
+	ListStudents(filter fixture.StudentFilter) ([]fixture.StudentAccount, error)
+	GetStudent(id string) (fixture.StudentAccount, bool, error)
+	ListStudentTasks(studentID string) ([]fixture.StudentTask, error)
+	GetStudentTask(id string) (fixture.StudentTask, bool, error)
+}
+
+// StudentWorkflow owns writes for enrollment, stage/status changes, and the
+// curator-assigned practicum task cycle (assign, submit, review).
+type StudentWorkflow interface {
+	CreateStudent(input fixture.StudentCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentOperationResult, error)
+	UpdateStudent(id string, input fixture.StudentUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentOperationResult, error)
+	CreateStudentTask(studentID string, input fixture.StudentTaskCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentTaskOperationResult, error)
+	SubmitStudentTask(id string, input fixture.StudentTaskSubmissionInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentTaskOperationResult, error)
+	ReviewStudentTask(id string, input fixture.StudentTaskReviewInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentTaskOperationResult, error)
+}
+
+type StudentService interface {
+	StudentRepository
+	StudentWorkflow
 }

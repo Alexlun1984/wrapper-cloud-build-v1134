@@ -35,6 +35,7 @@ type Store struct {
 	users    *fixture.UserStore
 	news     *fixture.NewsStore
 	settings *fixture.SettingsStore
+	students *fixture.StudentStore
 }
 
 func Open(ctx context.Context, options Options) (*Store, error) {
@@ -99,6 +100,7 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 	store.users = fixture.NewUserStore(store)
 	store.news = fixture.NewNewsStore(store)
 	store.settings = fixture.NewSettingsStore(options.TenantID, store)
+	store.students = fixture.NewStudentStore(store)
 	return store, nil
 }
 

@@ -38,6 +38,10 @@ func (workflow *PracticeWorkflow) ChangeCoefficient(id string, input Coefficient
 	return workflow.Employees.ChangeCoefficient(id, input, actor, now)
 }
 
+func (workflow *PracticeWorkflow) SetMentorStatus(id string, input MentorAssignmentInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	return workflow.Employees.SetMentorStatus(id, input, actor, now)
+}
+
 // UpdateEmployeeProfile coordinates the employee projection, open task ownership
 // and fixture audit under the same in-process mutex.
 func (workflow *PracticeWorkflow) UpdateEmployeeProfile(id string, input EmployeeProfileUpdateInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
@@ -148,7 +152,7 @@ func (workflow *PracticeWorkflow) AssignTask(employeeID string, input PracticalT
 		return PracticeOperationResult{}, fmt.Errorf("decode employee version for task assignment: %w", err)
 	}
 	if actor.Role != "master" {
-		return PracticeOperationResult{}, practiceError("forbidden", "Назначать практическое задание может только мастер.")
+		return PracticeOperationResult{}, practiceError("forbidden", "Назначать практическое задание может только наставник.")
 	}
 	version := jsonInteger(employeeDocument["version"])
 	if version < 1 {

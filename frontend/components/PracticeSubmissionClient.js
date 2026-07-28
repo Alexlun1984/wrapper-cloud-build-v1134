@@ -57,7 +57,7 @@ export function PracticeSubmissionClient({ task }) {
       });
       setOperation({
         status: OperationStatus.COMPLETED,
-        message: "Попытка отправлена мастеру.",
+        message: "Попытка отправлена наставнику.",
       });
       router.refresh();
     } catch (error) {
@@ -99,7 +99,7 @@ export function PracticeSubmissionClient({ task }) {
           {submitted && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.message}</span></div>}
           <div className="review-actions">
             <button className="button button-primary" type="submit" disabled={isPending || submitted || !canSubmit}>
-              {isPending ? "Отправка…" : submitted ? "Отправлено" : "Отправить мастеру"} <Icon name="check" size={17} />
+              {isPending ? "Отправка…" : submitted ? "Отправлено" : "Отправить наставнику"} <Icon name="check" size={17} />
             </button>
           </div>
         </form>

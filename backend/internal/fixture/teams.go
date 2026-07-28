@@ -70,9 +70,9 @@ type TeamStore struct {
 }
 
 var knownMasters = map[string]ReviewActor{
-	"MASTER-01": {ID: "MASTER-01", Role: "master", DisplayName: "Мастер-01"},
-	"MASTER-02": {ID: "MASTER-02", Role: "master", DisplayName: "Мастер-02"},
-	"MASTER-03": {ID: "MASTER-03", Role: "master", DisplayName: "Мастер-03"},
+	"MASTER-01": {ID: "MASTER-01", Role: "master", DisplayName: "Александр Петров"},
+	"MASTER-02": {ID: "MASTER-02", Role: "master", DisplayName: "Михаил Смирнов"},
+	"MASTER-03": {ID: "MASTER-03", Role: "master", DisplayName: "Евгений Ковалёв"},
 }
 
 func KnownMasters() []ReviewActor {
@@ -304,7 +304,7 @@ func validateTeamFields(title, branchID, masterID, reason string) (EmployeeBranc
 	}
 	master, ok := MasterByID(masterID)
 	if !ok {
-		return EmployeeBranch{}, ReviewActor{}, practiceError("validation_error", "Неизвестный мастер.")
+		return EmployeeBranch{}, ReviewActor{}, practiceError("validation_error", "Неизвестный наставник.")
 	}
 	if utf8.RuneCountInString(reason) < minimumReasonLength || utf8.RuneCountInString(reason) > 1000 {
 		return EmployeeBranch{}, ReviewActor{}, practiceError("validation_error", "Основание изменения должно содержать 10–1000 символов.")

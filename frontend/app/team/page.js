@@ -40,7 +40,7 @@ export default async function TeamPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">Команда мастера</span>
+          <span className="eyebrow">Команда наставника</span>
           <h1>Моя команда</h1>
           <p>Смотрите сотрудников своей команды и быстро переходите к их практике.</p>
         </div>

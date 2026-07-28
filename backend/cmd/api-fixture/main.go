@@ -37,7 +37,8 @@ func main() {
 	users := fixture.NewUserStore(tasks)
 	news := fixture.NewNewsStore(tasks)
 	settings := fixture.NewSettingsStore(cfg.TenantID, tasks)
-	srv, err := server.New(cfg, employees, tasks, workflow, workflow, catalog, teams, practiceRequests, users, news, settings)
+	students := fixture.NewStudentStore(tasks)
+	srv, err := server.New(cfg, employees, tasks, workflow, workflow, catalog, teams, practiceRequests, users, news, settings, students)
 
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)

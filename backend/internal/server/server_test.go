@@ -30,7 +30,7 @@ func TestServerRegistersEmployeesAndCORS(t *testing.T) {
 		ContractVersion: "contract-test",
 		AllowedOrigin:   "http://localhost:3000",
 		UploadDirectory: t.TempDir(),
-	}, store, tasks, fixture.NewPracticeWorkflow(tasks, store), store, nil, nil, nil, nil, nil, nil)
+	}, store, tasks, fixture.NewPracticeWorkflow(tasks, store), store, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
@@ -71,7 +71,7 @@ func TestServerRegistersPracticeWriteRoutes(t *testing.T) {
 		Port: 8080, ContractVersion: "contract-v0.2", AllowedOrigin: "http://localhost:3000",
 		DevMasterToken: "test-master-token", DevMasterID: "MASTER-1", DevMasterName: "Мастер-01",
 		UploadDirectory: t.TempDir(),
-	}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil)
+	}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
@@ -99,7 +99,7 @@ func TestServerRegistersReadOnlyDetailRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new task store: %v", err)
 	}
-	srv, err := New(config.Config{Port: 8080, ContractVersion: "contract-test", AllowedOrigin: "http://localhost:3000", UploadDirectory: t.TempDir()}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil)
+	srv, err := New(config.Config{Port: 8080, ContractVersion: "contract-test", AllowedOrigin: "http://localhost:3000", UploadDirectory: t.TempDir()}, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
@@ -138,7 +138,7 @@ func TestServerRegistersHRLearningProgressRoute(t *testing.T) {
 		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
 		UploadDirectory: t.TempDir(),
 	}
-	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil)
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
@@ -170,7 +170,7 @@ func TestServerRegistersAttestationAndCoefficientRoutes(t *testing.T) {
 		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
 		UploadDirectory: t.TempDir(),
 	}
-	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil)
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
@@ -205,7 +205,7 @@ func TestServerRegistersEmployeeOnboardingRoutes(t *testing.T) {
 		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
 		UploadDirectory: t.TempDir(),
 	}
-	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil)
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
@@ -243,7 +243,7 @@ func TestServerRegistersSkillCatalogRoutes(t *testing.T) {
 		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
 		UploadDirectory: t.TempDir(),
 	}
-	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil)
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
@@ -280,7 +280,7 @@ func TestServerRegistersCoefficientCatalogRoutes(t *testing.T) {
 		DevHRToken: "test-hr-token", DevHRID: "HR-1", DevHRName: "HR-01",
 		UploadDirectory: t.TempDir(),
 	}
-	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil)
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
@@ -314,7 +314,7 @@ func TestServerRegistersLearningMaterialCatalogRoutes(t *testing.T) {
 		Port: 8080, ContractVersion: "contract-v14", AllowedOrigin: "http://localhost:3000",
 		UploadDirectory: t.TempDir(),
 	}
-	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil)
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}

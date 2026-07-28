@@ -94,7 +94,7 @@ export function toEmployeeDto(employee) {
   const branch = employeeProfileReferences.branches.find((item) => item.id === employee.studio)
     ?? employeeProfileReferences.branches[0];
   const employmentStatus = employee.personStatus === "стажёр" ? "probation" : (employee.id === "EMP-TEST-001" ? "new" : "active");
-  const jobTitle = employee.role.includes("мастер") ? "master" : "wrapper";
+  const jobTitle = employee.role.includes("наставник") ? "master" : "wrapper";
   const statusLabel = employeeProfileReferences.statuses.find((item) => item.code === employmentStatus)?.title ?? employmentStatus;
   const jobTitleLabel = employeeProfileReferences.jobTitles.find((item) => item.code === jobTitle)?.title ?? jobTitle;
 
@@ -247,7 +247,7 @@ export function createMockDataSet() {
     employeeAuditEvents: [],
     stages: [
       { id: "STAGE-ONBOARDING", code: "ONBOARDING", title: "Организационный онбординг", description: "Введение в правила, безопасность и процессы студии.", position: 1, durationDays: 7, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
-      { id: "STAGE-ADAPTATION", code: "ADAPTATION", title: "Первый месяц адаптации", description: "Базовое обучение и практика под контролем мастера.", position: 2, durationDays: 30, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "STAGE-ADAPTATION", code: "ADAPTATION", title: "Первый месяц адаптации", description: "Базовое обучение и практика под контролем наставника.", position: 2, durationDays: 30, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "STAGE-K21", code: "K2.1", title: "Подтверждение K2.1", description: "Подтверждение базовых операций и качества.", position: 3, durationDays: 30, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "STAGE-K31", code: "K3.1", title: "Подтверждение K3.1", description: "Подтверждение сложных операций на целом элементе.", position: 4, durationDays: 45, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "STAGE-MENTORING", code: "MENTORING", title: "Развитие наставничества", description: "Развитие навыков обратной связи и наставничества.", position: 5, durationDays: 60, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },

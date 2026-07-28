@@ -31,26 +31,25 @@ const navigationByRole = Object.freeze({
   [DemoRole.HR]: [
     { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users", exact: true },
     { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },
-    { href: "/hr/skills", label: "Навыки", description: "Навыки и квалификационные комплекты", icon: "spark" },
-    { href: "/hr/materials", label: "Материалы", description: "Управление учебными материалами", icon: "book" },
-    { href: "/hr/learning", label: "Курсы", description: "Структура курсов, уроков и тестов", icon: "stage" },
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
-    { href: "/practice-requests", label: "Запросы на практику", description: "Запросы мастеров на задания", icon: "clock" },
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
-    { href: "/learning", label: "Каталог обучения", description: "Курсы глазами сотрудника", icon: "book" },
+    { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки, тесты и запросы на практику", icon: "book" },
   ],
   [DemoRole.ADMIN]: [
     { href: "/admin", label: "Администрирование", description: "Обзор и управление платформой", icon: "shield", exact: true },
-    { href: "/admin/tests", label: "Тесты", description: "Вопросы, ответы и параметры прохождения", icon: "check" },
     { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users" },
     { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },
-    { href: "/hr/skills", label: "Навыки", description: "Навыки и квалификационные комплекты", icon: "spark" },
-    { href: "/hr/materials", label: "Материалы", description: "Управление учебными материалами", icon: "book" },
-    { href: "/hr/learning", label: "Курсы", description: "Структура курсов, уроков и тестов", icon: "stage" },
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
-    { href: "/practice-requests", label: "Запросы на практику", description: "Запросы мастеров на задания", icon: "clock" },
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
-    { href: "/learning", label: "Каталог обучения", description: "Курсы глазами сотрудника", icon: "book" },
+    { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки, тесты и запросы на практику", icon: "book" },
+  ],
+  [DemoRole.STUDENT]: [
+    { href: "/my-program", label: "Моя программа", description: "Этап, куратор и задания практикума", icon: "stage", exact: true },
+    { href: "/learning", label: "Обучение", description: "Теоретическая часть программы", icon: "book" },
+  ],
+  [DemoRole.CURATOR]: [
+    { href: "/curator", label: "Мои студенты", description: "Поток, этапы и задания практикума", icon: "users", exact: true },
+    { href: "/learning", label: "Обучение", description: "Материалы теоретического курса", icon: "book" },
   ],
 });
 
@@ -71,6 +70,12 @@ const notificationsByRole = Object.freeze({
     { href: "/admin/catalog", text: "Проверьте черновики к публикации" },
     { href: "/admin/users", text: "Управляйте учётными записями" },
     { href: "/admin/tests", text: "Проверьте настройки опубликованных тестов" },
+  ],
+  [DemoRole.STUDENT]: [
+    { href: "/my-program", text: "Проверьте задания практикума от куратора" },
+  ],
+  [DemoRole.CURATOR]: [
+    { href: "/curator", text: "Проверьте отправленные задания студентов" },
   ],
 });
 
@@ -186,9 +191,26 @@ export function AppShell({ children }) {
               <span>Team</span>
             </div>
           </Link>
+          <nav className="tab-strip" aria-label="Основная навигация">
+            {navigation.map((item) => {
+              const active = isNavigationActive(pathname, item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`tab-link ${active ? "tab-link-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                  aria-label={`${item.label}. ${item.description}`}
+                  title={item.description}
+                >
+                  <Icon name={item.icon} size={17} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
           <SiteSearch />
           <div className="topbar-actions" ref={profileRef}>
-            <div className="topbar-context"><span>Вы вошли как</span><strong>{roleLabels[user.role]}</strong></div>
             <div className="topbar-popover-anchor">
               <button
                 className="icon-button notification-button"
@@ -258,24 +280,6 @@ export function AppShell({ children }) {
             </div>
           </div>
         </div>
-        <nav className="tab-strip" aria-label="Основная навигация">
-          {navigation.map((item) => {
-            const active = isNavigationActive(pathname, item);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`tab-link ${active ? "tab-link-active" : ""}`}
-                aria-current={active ? "page" : undefined}
-                aria-label={`${item.label}. ${item.description}`}
-                title={item.description}
-              >
-                <Icon name={item.icon} size={17} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
       </header>
 
       <div className="app-body">

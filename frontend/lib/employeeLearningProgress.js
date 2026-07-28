@@ -124,7 +124,7 @@ export function buildEmployeeLearningProgress(employeeId) {
       automaticWorkAdmission: false,
       automaticCoefficientChange: false,
       automaticRiskCreation: false,
-      notice: "Результаты тестов показывают прогресс сотрудника. Допуск к работе определяет мастер.",
+      notice: "Результаты тестов показывают прогресс сотрудника. Допуск к работе определяет наставник.",
     },
     sourceVersion: employeeLearningSourceVersion,
     version: 1,

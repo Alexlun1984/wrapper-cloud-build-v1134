@@ -392,7 +392,7 @@ func (store *PracticalTaskStore) AssignTask(employee TaskEmployee, input Practic
 		return PracticeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
 	if actor.Role != "master" {
-		return PracticeOperationResult{}, practiceError("forbidden", "Назначать практическое задание может только мастер.")
+		return PracticeOperationResult{}, practiceError("forbidden", "Назначать практическое задание может только наставник.")
 	}
 	if strings.TrimSpace(employee.ID) == "" {
 		return PracticeOperationResult{}, practiceError("not_found", "Сотрудник не найден.")

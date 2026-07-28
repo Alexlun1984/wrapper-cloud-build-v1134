@@ -81,6 +81,40 @@ func (h *AttestationHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// MentorAssignmentHandler toggles the "Наставник" attribute on an employee's own card.
+type MentorAssignmentHandler struct {
+	Workflow        EmployeeWorkflow
+	Authenticator   auth.Authenticator
+	ContractVersion string
+	Source          string
+	Now             func() time.Time
+}
+
+func (h *MentorAssignmentHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if !allowPost(w, r) {
+		return
+	}
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	var input fixture.MentorAssignmentInput
+	if err := decodeWriteBody(w, r, &input); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
+		return
+	}
+	result, err := h.Workflow.SetMentorStatus(r.PathValue("id"), input, actor, currentTime(h.Now))
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, employeeOperationResponse{
+		Data: result,
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+	})
+}
+
 // CoefficientChangeHandler applies an HR-approved coefficient after attestation.
 type CoefficientChangeHandler struct {
 	Workflow        EmployeeWorkflow

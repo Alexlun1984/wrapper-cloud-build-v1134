@@ -26,11 +26,12 @@ func main() {
 	var users handler.UserService
 	var news handler.NewsService
 	var settings handler.SettingsService
+	var students handler.StudentService
 	var closeStorage func() error
 
 	switch cfg.StorageMode {
 	case "duckdb":
-		employees, tasks, workflow, employeeWorkflow, catalog, teams, users, news, settings, closeStorage, err = openDuckDBStorage(context.Background(), cfg)
+		employees, tasks, workflow, employeeWorkflow, catalog, teams, users, news, settings, students, closeStorage, err = openDuckDBStorage(context.Background(), cfg)
 		if err != nil {
 			log.Fatalf("duckdb storage: %v", err)
 		}
@@ -53,6 +54,7 @@ func main() {
 		users = fixture.NewUserStore(taskFixtures)
 		news = fixture.NewNewsStore(taskFixtures)
 		settings = fixture.NewSettingsStore(cfg.TenantID, taskFixtures)
+		students = fixture.NewStudentStore(taskFixtures)
 		closeStorage = func() error { return nil }
 	default:
 		log.Fatalf("unsupported storage mode %q", cfg.StorageMode)
@@ -63,7 +65,7 @@ func main() {
 		}
 	}()
 
-	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams, practiceRequests, users, news, settings)
+	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams, practiceRequests, users, news, settings, students)
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)
 	}

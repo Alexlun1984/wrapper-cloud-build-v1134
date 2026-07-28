@@ -114,7 +114,7 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
                   }
                 }}
               >
-                <td><div className="employee-identity"><span className="employee-avatar">{userInitials(employee.displayName)}</span><div><strong>{employee.displayName}</strong><span>{employee.branchTitle ?? "Филиал не указан"}{employee.archived ? " · в архиве" : ""}</span></div></div></td>
+                <td><div className="employee-identity"><span className="employee-avatar">{userInitials(employee.displayName)}</span><div><strong>{employee.displayName}{employee.isMentor && <span className="mentor-badge-inline" title="Наставник">Наставник</span>}</strong><span>{employee.branchTitle ?? "Филиал не указан"}{employee.archived ? " · в архиве" : ""}</span></div></div></td>
                 <td><strong className="cell-title">{employee.stage.title}</strong><span className="cell-subtitle">{employee.nextStep.scenario}</span></td>
                 <td className="progress-cell"><Progress value={employee.stage.progressPercent} label="" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} /></td>
                 <td>{employee.archived ? <StatusPill tone="watch">Удалён</StatusPill> : <StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill>}</td>

@@ -76,7 +76,7 @@ export function LearningTestAttemptPanel({ courseId }) {
       <p>{test.description}</p>
       <div className="test-policy-note">
         <Icon name="shield" size={18} />
-        <span>Чтобы пройти тест, наберите не менее {test.passPercent}%. Допуск к работе определяет мастер.</span>
+        <span>Чтобы пройти тест, наберите не менее {test.passPercent}%. Допуск к работе определяет наставник.</span>
       </div>
       {!lessonsCompleted && <div className="form-notice notice-warning"><Icon name="alert" size={18} /><span>Перед попыткой завершите все обязательные уроки курса и обновите страницу.</span></div>}
       {state.error && <div className="error-banner">{state.error}</div>}

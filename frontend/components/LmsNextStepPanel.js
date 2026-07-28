@@ -40,8 +40,8 @@ export function LmsNextStepPanel({ nextPracticeTask }) {
       <div className="action-meta">
         {nextStep.type === "lesson" && <span><Icon name="book" size={17} /> Обязательный урок</span>}
         {(nextStep.type === "test" || nextStep.type === "test_review") && <span><Icon name="check" size={17} /> Проверка знаний</span>}
-        {nextStep.type === "practice" && <><span><Icon name="clock" size={17} /> {nextStep.statusLabel}</span><span><Icon name="users" size={17} /> Назначенный мастер</span></>}
-        {nextStep.type === "practice_pending" && <span><Icon name="clock" size={17} /> Назначает мастер</span>}
+        {nextStep.type === "practice" && <><span><Icon name="clock" size={17} /> {nextStep.statusLabel}</span><span><Icon name="users" size={17} /> Назначенный наставник</span></>}
+        {nextStep.type === "practice_pending" && <span><Icon name="clock" size={17} /> Назначает наставник</span>}
       </div>
       {nextStep.href
         ? <Link className="button button-primary" href={nextStep.href}>{nextStep.actionLabel} <Icon name="arrow" size={17} /></Link>

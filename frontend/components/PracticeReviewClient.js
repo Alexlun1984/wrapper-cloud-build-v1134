@@ -152,9 +152,9 @@ export function PracticeReviewClient({ task }) {
           </dl>
         </section>
         <section className="panel compact-panel reviewer-card">
-          <span className="eyebrow">Мастер</span>
+          <span className="eyebrow">Наставник</span>
           <div className="reviewer"><span className="employee-avatar">{userInitials(task.assignedReviewer.displayName)}</span><div><strong>{task.assignedReviewer.displayName}</strong><span>Комплект: {task.kitCode}</span></div></div>
-          <p>Практику оценивает назначенный мастер. Проверьте работу внимательно: после сохранения результат нельзя изменить.</p>
+          <p>Практику оценивает назначенный наставник. Проверьте работу внимательно: после сохранения результат нельзя изменить.</p>
         </section>
       </aside>
     </div>

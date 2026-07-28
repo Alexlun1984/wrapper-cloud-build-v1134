@@ -321,6 +321,13 @@ func (store *Store) RecordAttestation(id string, input fixture.AttestationInput,
 	}, map[string]any{"status": input.Status, "score": input.Score})
 }
 
+// SetMentorStatus persists the "Наставник" attribute toggle on an employee's own card.
+func (store *Store) SetMentorStatus(id string, input fixture.MentorAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
+	return store.runEmployeeOperation(id, "mentor_assignment", "mentor_status_changed", actor, now, func(view *fixture.EmployeeStore) (fixture.EmployeeOperationResult, error) {
+		return view.SetMentorStatus(id, input, actor, now)
+	}, map[string]any{"isMentor": input.IsMentor, "reason": input.Reason})
+}
+
 // ChangeCoefficient persists an HR coefficient change with the same transaction boundary as its audit event.
 func (store *Store) ChangeCoefficient(id string, input fixture.CoefficientChangeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
 	return store.runEmployeeOperation(id, "coefficient_change", "coefficient_changed", actor, now, func(view *fixture.EmployeeStore) (fixture.EmployeeOperationResult, error) {

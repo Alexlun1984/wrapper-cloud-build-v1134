@@ -43,7 +43,7 @@ func (workflow *PracticeRequestWorkflow) CreatePracticeRequest(employeeID string
 		return PracticeRequestOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
 	if actor.Role != "master" {
-		return PracticeRequestOperationResult{}, practiceError("forbidden", "Запрос практики может создать только мастер.")
+		return PracticeRequestOperationResult{}, practiceError("forbidden", "Запрос практики может создать только наставник.")
 	}
 	raw, ok := workflow.Practice.Employees.Get(employeeID)
 	if !ok || EmployeeArchived(raw) {
@@ -121,7 +121,7 @@ func (workflow *PracticeRequestWorkflow) DeclinePracticeRequest(id string, input
 		return PracticeRequestOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
 	if !CanActAsHR(actor.Role) && actor.Role != "master" {
-		return PracticeRequestOperationResult{}, practiceError("forbidden", "Отклонить запрос может HR или мастер.")
+		return PracticeRequestOperationResult{}, practiceError("forbidden", "Отклонить запрос может HR или наставник.")
 	}
 	reason := strings.TrimSpace(input.Reason)
 	if reason == "" {

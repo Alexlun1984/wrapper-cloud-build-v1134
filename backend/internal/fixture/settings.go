@@ -119,11 +119,11 @@ func (store *SettingsStore) UpdateSettings(input SettingsUpdateInput, actor Revi
 	}
 	if input.Masters != nil {
 		if len(input.Masters) < 1 || len(input.Masters) > 100 {
-			return SettingsOperationResult{}, practiceError("validation_error", "Нужен хотя бы один мастер, не более 100.")
+			return SettingsOperationResult{}, practiceError("validation_error", "Нужен хотя бы один наставник, не более 100.")
 		}
 		for _, master := range input.Masters {
 			if strings.TrimSpace(master.ID) == "" || strings.TrimSpace(master.DisplayName) == "" {
-				return SettingsOperationResult{}, practiceError("validation_error", "У каждого мастера должны быть ID и имя.")
+				return SettingsOperationResult{}, practiceError("validation_error", "У каждого наставника должны быть ID и имя.")
 			}
 		}
 		updated.Masters = append([]SettingsMaster(nil), input.Masters...)

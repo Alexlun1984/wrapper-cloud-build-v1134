@@ -32,7 +32,7 @@ const hrCatalogEntries = [
   { id: "hr-materials", label: "Материалы", description: "Управление учебными материалами", href: "/hr/materials", icon: "book", keywords: ["учебные материалы", "материал", "текст", "конспект", "документ"] },
   { id: "hr-learning", label: "Курсы", description: "Структура курсов, уроков и тестов", href: "/hr/learning", icon: "stage", keywords: ["курсы и уроки", "курс", "урок", "тест"] },
   { id: "hr-coefficients", label: "Коэффициенты", description: "Справочник коэффициентов 0…1.2 и история изменений", href: "/hr/coefficients", icon: "history", keywords: ["коэффициент", "ставка", "оплата", "заработано"] },
-  { id: "practice-requests-hr", label: "Запросы на практику", description: "Запросы мастеров на задания", href: "/practice-requests", icon: "clock", keywords: ["запросы практики", "запрос", "практика", "капот", "автомобиль", "объект"] },
+  { id: "practice-requests-hr", label: "Запросы на практику", description: "Запросы наставников на задания", href: "/practice-requests", icon: "clock", keywords: ["запросы практики", "запрос", "практика", "капот", "автомобиль", "объект"] },
   { id: "audit", label: "Аудит", description: "Операционный журнал действий в рамках компетенций HR", href: "/audit", icon: "history", keywords: ["журнал действий", "аудит", "история", "изменения"] },
   { id: "hr-learning-catalog", label: "Каталог обучения", description: "Курсы глазами сотрудника", href: "/learning", icon: "book", keywords: ["база обучения", "курс", "материал"] },
   ...courseEntries,
@@ -43,7 +43,7 @@ const hrCatalogEntries = [
 const catalogByRole = Object.freeze({
   [DemoRole.EMPLOYEE]: [
     { id: "my-stage", label: "Прогресс", description: "Текущий этап, коэффициент и следующий шаг", href: "/my-stage", icon: "stage", keywords: ["мой прогресс", "этап", "коэффициент", "риск", "заработано"] },
-    { id: "my-practice", label: "Практика", description: "Мои задания и результаты проверок мастера", href: "/my-practice", icon: "history", keywords: ["моя практика", "задание", "проверка", "оценка", "мастер", "критерии"] },
+    { id: "my-practice", label: "Практика", description: "Мои задания и результаты проверок наставника", href: "/my-practice", icon: "history", keywords: ["моя практика", "задание", "проверка", "оценка", "наставник", "критерии"] },
     { id: "learning", label: "Обучение", description: "Курсы, уроки и тесты по этапам развития", href: "/learning", icon: "book", keywords: ["курс", "урок", "тест", "материал", "конспект"] },
     ...courseEntries,
     ...materialEntries,
@@ -65,7 +65,7 @@ const catalogByRole = Object.freeze({
     { id: "admin-tests", label: "Тесты", description: "Учебные тесты и ключи ответов", href: "/admin/tests", icon: "check", keywords: ["тесты", "вопросы", "проверка знаний"] },
     { id: "admin-news", label: "Новости", description: "Лента объявлений", href: "/admin/news", icon: "spark", keywords: ["новости", "объявления", "лента"] },
     { id: "admin-catalog", label: "Публикация", description: "Очередь публикации материалов и курсов", href: "/admin/catalog", icon: "book", keywords: ["публикация", "черновик", "каталог"] },
-    { id: "admin-settings", label: "Настройки", description: "Филиалы, мастера и feature flags", href: "/admin/settings", icon: "profile", keywords: ["настройки", "филиалы", "tenant"] },
+    { id: "admin-settings", label: "Настройки", description: "Филиалы, наставники и feature flags", href: "/admin/settings", icon: "profile", keywords: ["настройки", "филиалы", "tenant"] },
     ...hrCatalogEntries,
   ],
   [DemoRole.ADMIN]: [

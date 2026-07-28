@@ -88,3 +88,39 @@ func (store *Store) GetSettings() (fixture.TenantSettings, error) {
 func (store *Store) UpdateSettings(input fixture.SettingsUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.SettingsOperationResult, error) {
 	return store.settings.UpdateSettings(input, actor, now)
 }
+
+func (store *Store) ListStudents(filter fixture.StudentFilter) ([]fixture.StudentAccount, error) {
+	return store.students.ListStudents(filter)
+}
+
+func (store *Store) GetStudent(id string) (fixture.StudentAccount, bool, error) {
+	return store.students.GetStudent(id)
+}
+
+func (store *Store) ListStudentTasks(studentID string) ([]fixture.StudentTask, error) {
+	return store.students.ListStudentTasks(studentID)
+}
+
+func (store *Store) GetStudentTask(id string) (fixture.StudentTask, bool, error) {
+	return store.students.GetStudentTask(id)
+}
+
+func (store *Store) CreateStudent(input fixture.StudentCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentOperationResult, error) {
+	return store.students.CreateStudent(input, actor, now)
+}
+
+func (store *Store) UpdateStudent(id string, input fixture.StudentUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentOperationResult, error) {
+	return store.students.UpdateStudent(id, input, actor, now)
+}
+
+func (store *Store) CreateStudentTask(studentID string, input fixture.StudentTaskCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentTaskOperationResult, error) {
+	return store.students.CreateStudentTask(studentID, input, actor, now)
+}
+
+func (store *Store) SubmitStudentTask(id string, input fixture.StudentTaskSubmissionInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentTaskOperationResult, error) {
+	return store.students.SubmitStudentTask(id, input, actor, now)
+}
+
+func (store *Store) ReviewStudentTask(id string, input fixture.StudentTaskReviewInput, actor fixture.ReviewActor, now time.Time) (fixture.StudentTaskOperationResult, error) {
+	return store.students.ReviewStudentTask(id, input, actor, now)
+}

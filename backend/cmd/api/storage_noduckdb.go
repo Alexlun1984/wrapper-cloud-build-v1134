@@ -20,10 +20,11 @@ func openDuckDBStorage(_ context.Context, _ config.Config) (
 	handler.UserService,
 	handler.NewsService,
 	handler.SettingsService,
+	handler.StudentService,
 	func() error,
 	error,
 ) {
-	return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, fmt.Errorf(
+	return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, fmt.Errorf(
 		"STORAGE_MODE=duckdb requires CGO and a C toolchain. Use STORAGE_MODE=fixture on this machine, or install gcc and rebuild with CGO_ENABLED=1",
 	)
 }

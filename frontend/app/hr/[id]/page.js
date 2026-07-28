@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { EmployeeLearningCard } from "@/components/EmployeeLearningCard";
 import { EmployeeProgressionClient } from "@/components/EmployeeProgressionClient";
 import { EmployeeProfileEditor } from "@/components/EmployeeProfileEditor";
+import { MentorToggleClient } from "@/components/MentorToggleClient";
 import { PracticeAssignmentClient } from "@/components/PracticeAssignmentClient";
 import { Icon } from "@/components/Icons";
 import { Progress } from "@/components/Progress";
@@ -44,9 +45,15 @@ export default async function EmployeeCardPage({ params }) {
     <main className="page">
       <div className="breadcrumb"><Link href="/hr">Сотрудники</Link><Icon name="chevron" size={14} /><span>{employee.displayName}</span></div>
       <header className="profile-header panel">
-        <div className="profile-identity"><span className="profile-avatar">{userInitials(employee.displayName)}</span><div><span className="eyebrow">{employee.branchTitle ?? "Филиал не указан"}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? "не назначена"} · Мастер: {employee.assignedMaster?.displayName ?? "не назначен"}</p></div></div>
+        <div className="profile-identity"><span className="profile-avatar">{userInitials(employee.displayName)}</span><div><span className="eyebrow">{employee.branchTitle ?? "Филиал не указан"}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? "не назначена"} · Наставник: {employee.assignedMaster?.displayName ?? "не назначен"}</p></div></div>
         <div className="profile-status"><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill><span>Обновлено {formatDateTime(employee.updatedAt)}</span></div>
       </header>
+
+      <section className="panel compact-panel">
+        <span className="eyebrow">Наставничество</span>
+        <p className="material-aside-copy">Наставник — тот же сотрудник, дополнительно курирующий других принятых в штат коллег.</p>
+        <MentorToggleClient employee={employee} />
+      </section>
 
       {employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Сотрудник удалён.</strong> Карточка в архиве; новые назначения недоступны.</span></div>}
       {employee.access?.blocked && !employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
@@ -101,7 +108,7 @@ export default async function EmployeeCardPage({ params }) {
                 ))}
               </div>
             ) : (
-              <div className="empty-inline"><strong>Проверок пока нет</strong><span>После проверки мастером запись появится здесь.</span></div>
+              <div className="empty-inline"><strong>Проверок пока нет</strong><span>После проверки наставником запись появится здесь.</span></div>
             )}
           </section>
         </div>

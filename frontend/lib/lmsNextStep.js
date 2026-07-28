@@ -37,7 +37,7 @@ function practiceStep(task) {
       type: "practice_pending",
       eyebrow: "Следующий шаг · практика",
       title: "Ожидайте назначения практики",
-      description: "Учебная часть завершена. Практическое задание назначит мастер.",
+      description: "Учебная часть завершена. Практическое задание назначит наставник.",
       actionLabel: "",
       disabledLabel: "Ожидает назначения",
     };

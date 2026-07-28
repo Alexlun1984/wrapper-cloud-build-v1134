@@ -5,13 +5,17 @@ export const DemoRole = Object.freeze({
   MASTER: "master",
   HR: "hr",
   ADMIN: "admin",
+  STUDENT: "student",
+  CURATOR: "curator",
 });
 
 export const roleLabels = Object.freeze({
   [DemoRole.EMPLOYEE]: "Сотрудник",
-  [DemoRole.MASTER]: "Мастер",
+  [DemoRole.MASTER]: "Наставник",
   [DemoRole.HR]: "HR",
   [DemoRole.ADMIN]: "Администратор",
+  [DemoRole.STUDENT]: "Студент",
+  [DemoRole.CURATOR]: "Куратор",
 });
 
 export const demoAccounts = Object.freeze([
@@ -47,6 +51,22 @@ export const demoAccounts = Object.freeze([
     displayName: "Администратор",
     branchId: "MSQ-01",
   },
+  {
+    id: "STUDENT-01",
+    email: "student@wrapper.local",
+    password: "Student2026!",
+    role: DemoRole.STUDENT,
+    displayName: "Дмитрий Волков",
+    branchId: "MSQ-01",
+  },
+  {
+    id: "CURATOR-01",
+    email: "curator@wrapper.local",
+    password: "Curator2026!",
+    role: DemoRole.CURATOR,
+    displayName: "Ольга Петрова",
+    branchId: "MSQ-01",
+  },
 ]);
 
 const routeRules = Object.freeze([
@@ -59,8 +79,10 @@ const routeRules = Object.freeze([
   { prefix: "/hr", roles: [DemoRole.HR, DemoRole.ADMIN] },
   { prefix: "/audit", roles: [DemoRole.HR, DemoRole.ADMIN] },
   { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN] },
-  { prefix: "/learning", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN] },
-  { prefix: "/profile", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN] },
+  { prefix: "/learning", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.STUDENT, DemoRole.CURATOR] },
+  { prefix: "/my-program", roles: [DemoRole.STUDENT] },
+  { prefix: "/curator", roles: [DemoRole.CURATOR, DemoRole.HR, DemoRole.ADMIN] },
+  { prefix: "/profile", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.STUDENT, DemoRole.CURATOR] },
 ]);
 
 export const defaultRouteByRole = Object.freeze({
@@ -68,6 +90,8 @@ export const defaultRouteByRole = Object.freeze({
   [DemoRole.MASTER]: "/reviews",
   [DemoRole.HR]: "/hr",
   [DemoRole.ADMIN]: "/admin",
+  [DemoRole.STUDENT]: "/my-program",
+  [DemoRole.CURATOR]: "/curator",
 });
 
 /**

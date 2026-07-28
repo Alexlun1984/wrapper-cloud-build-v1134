@@ -1,8 +1,10 @@
 import { PracticeRequestBoardClient } from "@/components/PracticeRequestBoardClient";
+import { LearningHubTabs } from "@/components/LearningHubTabs";
 
 export default function PracticeRequestsPage() {
   return (
     <main className="page">
+      <LearningHubTabs />
       <header className="page-header">
         <div>
           <span className="eyebrow">Практика команды</span>

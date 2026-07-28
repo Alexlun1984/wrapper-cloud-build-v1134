@@ -70,7 +70,7 @@ const entityLabels = Object.freeze({
 
 const actorLabels = Object.freeze({
   employee: "Сотрудник",
-  master: "Мастер",
+  master: "Наставник",
   hr: "HR",
   admin: "Администратор",
   system: "Система",
@@ -212,7 +212,7 @@ export function AuditListClient({ initialEvents = [] }) {
             <select value={actorRole} onChange={(event) => setActorRole(event.target.value)}>
               <option value="">Все</option>
               <option value="employee">Сотрудник</option>
-              <option value="master">Мастер</option>
+              <option value="master">Наставник</option>
               <option value="hr">HR</option>
               <option value="admin">Администратор</option>
             </select>

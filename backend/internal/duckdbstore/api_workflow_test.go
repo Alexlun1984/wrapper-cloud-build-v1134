@@ -247,7 +247,7 @@ func newWorkflowHTTPServer(t *testing.T, store *Store, uploadDirectory string) *
 		DevEmployeeToken: e2eEmployeeToken, DevEmployeeID: e2eEmployeeID, DevEmployeeName: "Сотрудник-E2E",
 		UploadDirectory: uploadDirectory,
 	}
-	srv, err := appserver.New(cfg, store, store, store, store, store, store, nil, store, store, store)
+	srv, err := appserver.New(cfg, store, store, store, store, store, store, nil, store, store, store, store)
 	if err != nil {
 		t.Fatalf("new workflow HTTP server: %v", err)
 	}

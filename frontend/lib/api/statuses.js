@@ -7,6 +7,8 @@ export const UserRole = Object.freeze({
   MENTOR: "mentor",
   MANAGER: "manager",
   ADMIN: "admin",
+  STUDENT: "student",
+  CURATOR: "curator",
 });
 
 export const StageStatus = Object.freeze({
@@ -87,7 +89,7 @@ export const employeeProfileReferences = Object.freeze({
     Object.freeze({ code: "trainee", title: "Стажёр" }),
     Object.freeze({ code: "wrapper", title: "Оклейщик" }),
     Object.freeze({ code: "senior_wrapper", title: "Старший оклейщик" }),
-    Object.freeze({ code: "master", title: "Мастер" }),
+    Object.freeze({ code: "master", title: "Наставник" }),
     Object.freeze({ code: "curator", title: "Куратор" }),
     Object.freeze({ code: "hr", title: "HR" }),
     Object.freeze({ code: "planner", title: "Планировщик" }),

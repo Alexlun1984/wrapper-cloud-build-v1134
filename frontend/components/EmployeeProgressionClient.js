@@ -8,7 +8,7 @@ import { AttestationStatus, OperationStatus } from "@/lib/api/statuses";
 import { formatCoefficient } from "@/lib/formatters";
 import { Icon } from "./Icons";
 
-const masterActor = { id: "MASTER-02", role: "master", displayName: "Мастер-02" };
+const masterActor = { id: "MASTER-02", role: "master", displayName: "Михаил Смирнов" };
 const hrActor = { id: "HR-01", role: "hr", displayName: "HR-01" };
 
 export function EmployeeProgressionClient({ employee }) {
@@ -92,7 +92,7 @@ export function EmployeeProgressionClient({ employee }) {
         <form className="progression-step" onSubmit={saveAttestation}>
           <div className="progression-step-heading">
             <span className="progression-step-number">1</span>
-            <div><strong>Результат аттестации</strong><small>Заполняет мастер</small></div>
+            <div><strong>Результат аттестации</strong><small>Заполняет наставник</small></div>
           </div>
           <div className="progression-fields">
             <label>

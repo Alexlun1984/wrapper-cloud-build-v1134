@@ -22,7 +22,7 @@ const (
 	defaultSeedFixtures          = true
 	defaultDevMasterToken        = "local-master-02-token"
 	defaultDevMasterID           = "MASTER-02"
-	defaultDevMasterName         = "Мастер-02"
+	defaultDevMasterName         = "Михаил Смирнов"
 	defaultDevHRToken            = "local-hr-01-token"
 	defaultDevHRID               = "HR-01"
 	defaultDevHRName             = "HR-01"
@@ -32,6 +32,12 @@ const (
 	defaultDevAdminToken         = "local-admin-01-token"
 	defaultDevAdminID            = "ADMIN-01"
 	defaultDevAdminName          = "Администратор"
+	defaultDevStudentToken       = "local-student-01-token"
+	defaultDevStudentID          = "STUDENT-01"
+	defaultDevStudentName        = "Дмитрий Волков"
+	defaultDevCuratorToken       = "local-curator-01-token"
+	defaultDevCuratorID          = "CURATOR-01"
+	defaultDevCuratorName        = "Ольга Петрова"
 	defaultUploadDirectory       = "../data/uploads"
 )
 
@@ -57,6 +63,12 @@ type Config struct {
 	DevAdminToken             string
 	DevAdminID                string
 	DevAdminName              string
+	DevStudentToken           string
+	DevStudentID              string
+	DevStudentName            string
+	DevCuratorToken           string
+	DevCuratorID              string
+	DevCuratorName            string
 	StorageMode               string
 	DatabasePath              string
 	UploadDirectory           string
@@ -103,6 +115,12 @@ func load(getenv func(string) string) (Config, error) {
 		DevAdminToken:             valueOrDefault(getenv("DEV_ADMIN_TOKEN"), defaultDevAdminToken),
 		DevAdminID:                valueOrDefault(getenv("DEV_ADMIN_ID"), defaultDevAdminID),
 		DevAdminName:              valueOrDefault(getenv("DEV_ADMIN_NAME"), defaultDevAdminName),
+		DevStudentToken:           valueOrDefault(getenv("DEV_STUDENT_TOKEN"), defaultDevStudentToken),
+		DevStudentID:              valueOrDefault(getenv("DEV_STUDENT_ID"), defaultDevStudentID),
+		DevStudentName:            valueOrDefault(getenv("DEV_STUDENT_NAME"), defaultDevStudentName),
+		DevCuratorToken:           valueOrDefault(getenv("DEV_CURATOR_TOKEN"), defaultDevCuratorToken),
+		DevCuratorID:              valueOrDefault(getenv("DEV_CURATOR_ID"), defaultDevCuratorID),
+		DevCuratorName:            valueOrDefault(getenv("DEV_CURATOR_NAME"), defaultDevCuratorName),
 		StorageMode:               valueOrDefault(getenv("STORAGE_MODE"), defaultStorageMode),
 		DatabasePath:              valueOrDefault(getenv("DATABASE_PATH"), defaultDatabasePath),
 		UploadDirectory:           valueOrDefault(getenv("UPLOAD_DIRECTORY"), defaultUploadDirectory),
@@ -182,6 +200,30 @@ func validate(cfg Config) error {
 	}
 	if strings.TrimSpace(cfg.DevAdminID) == "" || strings.TrimSpace(cfg.DevAdminName) == "" {
 		return fmt.Errorf("DEV_ADMIN_ID and DEV_ADMIN_NAME must not be empty")
+	}
+	if len(cfg.DevStudentToken) < 16 {
+		return fmt.Errorf("DEV_STUDENT_TOKEN must contain at least 16 characters")
+	}
+	if fields := strings.Fields(cfg.DevStudentToken); len(fields) != 1 || fields[0] != cfg.DevStudentToken {
+		return fmt.Errorf("DEV_STUDENT_TOKEN must not contain whitespace")
+	}
+	if cfg.DevStudentToken == cfg.DevMasterToken || cfg.DevStudentToken == cfg.DevHRToken || cfg.DevStudentToken == cfg.DevEmployeeToken || cfg.DevStudentToken == cfg.DevAdminToken {
+		return fmt.Errorf("DEV_STUDENT_TOKEN must be different from other dev tokens")
+	}
+	if strings.TrimSpace(cfg.DevStudentID) == "" || strings.TrimSpace(cfg.DevStudentName) == "" {
+		return fmt.Errorf("DEV_STUDENT_ID and DEV_STUDENT_NAME must not be empty")
+	}
+	if len(cfg.DevCuratorToken) < 16 {
+		return fmt.Errorf("DEV_CURATOR_TOKEN must contain at least 16 characters")
+	}
+	if fields := strings.Fields(cfg.DevCuratorToken); len(fields) != 1 || fields[0] != cfg.DevCuratorToken {
+		return fmt.Errorf("DEV_CURATOR_TOKEN must not contain whitespace")
+	}
+	if cfg.DevCuratorToken == cfg.DevMasterToken || cfg.DevCuratorToken == cfg.DevHRToken || cfg.DevCuratorToken == cfg.DevEmployeeToken || cfg.DevCuratorToken == cfg.DevAdminToken || cfg.DevCuratorToken == cfg.DevStudentToken {
+		return fmt.Errorf("DEV_CURATOR_TOKEN must be different from other dev tokens")
+	}
+	if strings.TrimSpace(cfg.DevCuratorID) == "" || strings.TrimSpace(cfg.DevCuratorName) == "" {
+		return fmt.Errorf("DEV_CURATOR_ID and DEV_CURATOR_NAME must not be empty")
 	}
 	if strings.TrimSpace(cfg.UploadDirectory) == "" {
 		return fmt.Errorf("UPLOAD_DIRECTORY must not be empty")
