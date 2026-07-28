@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmployeeLearningCard } from "@/components/EmployeeLearningCard";
+import { EmployeeNotificationComposer } from "@/components/EmployeeNotificationComposer";
 import { EmployeeProgressionClient } from "@/components/EmployeeProgressionClient";
 import { EmployeeProfileEditor } from "@/components/EmployeeProfileEditor";
 import { MentorToggleClient } from "@/components/MentorToggleClient";
@@ -58,6 +59,7 @@ export default async function EmployeeCardPage({ params }) {
       {employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Сотрудник удалён.</strong> Карточка в архиве; новые назначения недоступны.</span></div>}
       {employee.access?.blocked && !employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
       <EmployeeProfileEditor employee={employee} />
+      <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
 
       <div className="profile-grid">
         <div className="profile-main">

@@ -17,7 +17,7 @@ export default async function CuratorPage() {
   }));
 
   return (
-    <main className="page">
+    <main className="page curator-page">
       <header className="page-header">
         <div>
           <span className="eyebrow">Предварительная программа</span>

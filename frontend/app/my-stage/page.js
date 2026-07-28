@@ -33,7 +33,9 @@ export default async function MyStagePage() {
           </div>
         </div>
         <div className={`stage-visual ${employee.risk.isInRiskZone ? "stage-visual-risk" : "stage-visual-ontrack"}`} aria-hidden="true">
-          <span className="stage-ring"><strong>{employee.stage.progressPercent}</strong><small>%</small></span>
+          <div className="stage-visual-progress">
+            <span className="stage-ring"><strong>{employee.stage.progressPercent}</strong><small>%</small></span>
+          </div>
           <div className="stage-visual-earnings"><Icon name="card" size={14} /> Заработано: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></div>
           <div className="stage-grid-lines" />
         </div>

@@ -65,7 +65,8 @@ func main() {
 		}
 	}()
 
-	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams, practiceRequests, users, news, settings, students)
+	notifications := fixture.NewNotificationStore()
+	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams, practiceRequests, users, news, settings, students, notifications)
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)
 	}

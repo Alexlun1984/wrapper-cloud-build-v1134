@@ -58,6 +58,19 @@ type EmployeeWorkflow interface {
 	SetMentorStatus(id string, input fixture.MentorAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 }
 
+type NotificationRepository interface {
+	ListNotifications(employeeID string) ([]fixture.Notification, error)
+}
+
+type NotificationWorkflow interface {
+	CreateNotification(employeeID string, input fixture.NotificationCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.Notification, error)
+}
+
+type NotificationService interface {
+	NotificationRepository
+	NotificationWorkflow
+}
+
 type StageRepository interface {
 	ListStages(includeArchived bool) ([]fixture.DevelopmentStage, error)
 	GetStage(id string) (fixture.DevelopmentStage, bool, error)

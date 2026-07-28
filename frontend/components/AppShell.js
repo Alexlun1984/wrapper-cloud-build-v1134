@@ -10,6 +10,7 @@ import {
   roleLabels,
   userInitials,
 } from "@/lib/auth/demoAuth";
+import { developmentRepository } from "@/lib/api/repository";
 import { useAuth } from "./AuthProvider";
 import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icons";
@@ -96,6 +97,10 @@ function saveReadNotifications(role, hrefs) {
   window.localStorage.setItem(`${READ_NOTIFICATIONS_KEY}:${role}`, JSON.stringify([...hrefs]));
 }
 
+function notificationKey(item) {
+  return item.id ?? item.href;
+}
+
 function isNavigationActive(pathname, item) {
   if (item.exact) return pathname === item.href;
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -126,18 +131,31 @@ export function AppShell({ children }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [readNotificationHrefs, setReadNotificationHrefs] = useState(() => new Set());
+  const [sentNotifications, setSentNotifications] = useState([]);
   const profileRef = useRef(null);
   const isLogin = pathname.startsWith("/login");
   const navigation = useMemo(() => navigationByRole[user?.role] ?? [], [user?.role]);
-  const notifications = notificationsByRole[user?.role] ?? [];
+  const notifications = useMemo(() => [
+    ...sentNotifications,
+    ...((notificationsByRole[user?.role] ?? []).map((item) => ({ ...item, id: `system:${item.href}` }))),
+  ], [sentNotifications, user?.role]);
   const unreadNotifications = useMemo(
-    () => notifications.filter((item) => !readNotificationHrefs.has(item.href)),
+    () => notifications.filter((item) => !readNotificationHrefs.has(notificationKey(item))),
     [notifications, readNotificationHrefs],
   );
 
   useEffect(() => {
     if (!user?.role) return;
     setReadNotificationHrefs(loadReadNotifications(user.role));
+    if (user.role !== DemoRole.EMPLOYEE) {
+      setSentNotifications([]);
+      return;
+    }
+    let active = true;
+    developmentRepository.getNotifications("employee")
+      .then((response) => { if (active) setSentNotifications(response.data.items ?? []); })
+      .catch(() => { if (active) setSentNotifications([]); });
+    return () => { active = false; };
   }, [user?.role]);
 
   function markNotificationsRead(hrefs) {
@@ -220,7 +238,7 @@ export function AppShell({ children }) {
                 onClick={() => {
                   setNotificationsOpen((value) => {
                     const next = !value;
-                    if (next) markNotificationsRead(notifications.map((item) => item.href));
+                    if (next) markNotificationsRead(notifications.map(notificationKey));
                     return next;
                   });
                   setProfileOpen(false);
@@ -239,14 +257,14 @@ export function AppShell({ children }) {
                   </div>
                   {notifications.map((item) => (
                     <Link
-                      key={item.href}
+                      key={notificationKey(item)}
                       href={item.href}
                       onClick={() => {
-                        markNotificationsRead([item.href]);
+                        markNotificationsRead([notificationKey(item)]);
                         setNotificationsOpen(false);
                       }}
                     >
-                      <span className={`notification-dot${readNotificationHrefs.has(item.href) ? " is-read" : ""}`} />
+                      <span className={`notification-dot${readNotificationHrefs.has(notificationKey(item)) ? " is-read" : ""}`} />
                       <span>{item.text}</span>
                       <Icon name="chevron" size={14} />
                     </Link>

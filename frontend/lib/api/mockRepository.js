@@ -218,6 +218,7 @@ export class MockDevelopmentRepository {
     this.state.learningTestAttempts = {};
     this.state.learningProgress = {};
     this.state.practiceRequests = [];
+    this.state.notifications = [];
     this.state.users = [
       { id: "EMP-TEST-002", email: "employee@wrapper.local", role: UserRole.EMPLOYEE, displayName: "Алексей Морозов", status: "active", linkedEmployeeId: "EMP-TEST-002", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "MASTER-02", email: "master@wrapper.local", role: UserRole.MASTER, displayName: "Михаил Смирнов", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
@@ -2050,6 +2051,27 @@ export class MockDevelopmentRepository {
   async exportAuditEvents(filters = {}) {
     const response = await this.getAuditEvents(filters, { id: "ADMIN-01", role: UserRole.ADMIN, displayName: "Администратор" });
     return response.data.items;
+  }
+
+  async getNotifications() {
+    await this.pause();
+    const items = this.state.notifications.filter((item) => item.employeeId === "EMP-TEST-002");
+    return envelope({ items: clone(items).reverse(), total: items.length });
+  }
+
+  async sendEmployeeNotification(employeeId, input, audience = "hr") {
+    await this.pause();
+    if (!["hr", "admin"].includes(audience)) throw new RepositoryError(ErrorCode.FORBIDDEN, "Отправлять уведомления могут только HR и администратор.", 403);
+    const text = input.text?.trim() ?? "";
+    if (text.length < 3 || text.length > 500) throw new RepositoryError(ErrorCode.VALIDATION, "Текст уведомления должен содержать от 3 до 500 символов.", 422);
+    const item = {
+      id: `NOTIFICATION-${String(this.state.notifications.length + 1).padStart(6, "0")}`,
+      employeeId, text, href: "/my-stage",
+      author: { id: audience === "admin" ? "ADMIN-01" : "HR-01", role: audience, displayName: audience === "admin" ? "Администратор" : "HR" },
+      createdAt: now(),
+    };
+    this.state.notifications.push(item);
+    return envelope(item);
   }
 }
 

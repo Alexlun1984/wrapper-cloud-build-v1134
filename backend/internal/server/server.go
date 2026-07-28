@@ -14,7 +14,7 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService, students handler.StudentService) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService, students handler.StudentService, notifications handler.NotificationService) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
@@ -188,6 +188,16 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		}))
 		mux.Handle("/api/v1/news/{id}", withCORS(cfg.AllowedOrigin, &handler.NewsItemHandler{
 			Store: news, Workflow: news, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
+	if notifications != nil {
+		mux.Handle("/api/v1/notifications", withCORS(cfg.AllowedOrigin, &handler.NotificationsHandler{
+			Store: notifications, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/employees/{id}/notifications", withCORS(cfg.AllowedOrigin, &handler.EmployeeNotificationHandler{
+			Employees: employees, Store: notifications, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}

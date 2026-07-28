@@ -112,11 +112,14 @@ function StudentCard({ student, onRefresh }) {
   }
 
   return (
-    <details className="video-course panel" open>
+    <details className="video-course panel curator-student-card">
       <summary className="video-course-summary">
         <span className="video-course-summary-title">
           <Icon name="chevron" size={14} className="video-course-chevron" />
-          {student.fullName}
+          <span className="curator-student-summary-copy">
+            <strong>{student.fullName}</strong>
+            <small>{student.email}</small>
+          </span>
         </span>
         <span className="material-detail-badges">
           <span>{stageLabels[student.stage] ?? student.stage}</span>
@@ -124,10 +127,9 @@ function StudentCard({ student, onRefresh }) {
           {pendingReview > 0 && <span className="video-course-count">{pendingReview} на проверку</span>}
         </span>
       </summary>
-      <div className="video-course-list" style={{ padding: "0 14px 14px", display: "grid", gap: "12px" }}>
-        <div className="material-aside-copy">{student.email}</div>
+      <div className="curator-queue-actions">
         {nextStage[student.stage] && (
-          <button className="button button-secondary" type="button" onClick={advanceStage} style={{ width: "fit-content" }}>
+          <button className="button button-secondary" type="button" onClick={advanceStage}>
             Перевести на этап «{stageLabels[nextStage[student.stage]]}»
           </button>
         )}
@@ -135,7 +137,7 @@ function StudentCard({ student, onRefresh }) {
 
         <ul className="material-list">
           {student.tasks.map((task) => (
-            <li key={task.id} className="material-list-item panel" style={{ gridTemplateColumns: "1fr" }}>
+            <li key={task.id} className="material-list-item panel curator-task-card">
               <div className="material-list-main">
                 <div className="material-list-meta">
                   <span>Попытка {task.attempt} из 3</span>
@@ -181,9 +183,20 @@ export function CuratorQueueClient({ initialStudents }) {
     );
   }
 
+  const theoryCount = students.filter((student) => student.stage === "theory").length;
+  const practicumCount = students.filter((student) => student.stage === "practicum").length;
+  const reviewCount = students.reduce((total, student) => total + student.tasks.filter((task) => task.status === "submitted").length, 0);
+
   return (
-    <div className="video-library">
-      {students.map((student) => <StudentCard key={student.id} student={student} onRefresh={refresh} />)}
+    <div className="curator-queue">
+      <section className="curator-summary-strip" aria-label="Сводка предварительной программы">
+        <div><span>Теория</span><strong>{theoryCount}</strong></div>
+        <div><span>Практикум</span><strong>{practicumCount}</strong></div>
+        <div><span>Ждут проверки</span><strong>{reviewCount}</strong></div>
+      </section>
+      <div className="video-library">
+        {students.map((student) => <StudentCard key={student.id} student={student} onRefresh={refresh} />)}
+      </div>
     </div>
   );
 }

@@ -623,4 +623,16 @@ export class HttpDevelopmentRepository {
       method: "POST", body: input, apiToken: this.curatorApiToken,
     });
   }
+
+  getNotifications(audience = "employee") {
+    const apiToken = audience === "employee" ? this.employeeApiToken : this.hrApiToken;
+    return this.request("/notifications", { apiToken });
+  }
+
+  sendEmployeeNotification(employeeId, input, audience = "hr") {
+    const apiToken = audience === "admin" ? this.adminApiToken : this.hrApiToken;
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/notifications`, {
+      method: "POST", body: input, apiToken,
+    });
+  }
 }

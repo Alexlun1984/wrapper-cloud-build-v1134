@@ -50,7 +50,7 @@ function TaskRow({ task, onSubmitted }) {
   }
 
   return (
-    <li className="material-list-item panel" style={{ gridTemplateColumns: "1fr" }}>
+    <li className="material-list-item panel student-program-card">
       <div className="material-list-main">
         <div className="material-list-meta">
           <span>Попытка {task.attempt} из 3</span>
