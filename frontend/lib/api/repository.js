@@ -9,9 +9,11 @@ if (!["mock", "api"].includes(configuredSource)) {
 }
 
 export const repositoryDataSource = configuredSource;
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
+const apiBaseUrl = typeof window === "undefined" ? configuredApiUrl : "/backend";
 export const developmentRepository = configuredSource === "api"
   ? new HttpDevelopmentRepository({
-    baseUrl: process.env.NEXT_PUBLIC_API_URL,
+    baseUrl: apiBaseUrl,
     apiToken: process.env.NEXT_PUBLIC_API_TOKEN,
     hrApiToken: process.env.NEXT_PUBLIC_HR_API_TOKEN,
     employeeApiToken: process.env.NEXT_PUBLIC_EMPLOYEE_API_TOKEN,

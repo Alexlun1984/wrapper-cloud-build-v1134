@@ -4,6 +4,7 @@ import { getFixtureEmployeeIds, getFixturePracticalTaskIds } from "./adapters.js
 import { ErrorCode, RepositoryError } from "./errors.js";
 
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
+const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
 
 /** HTTP adapter for the current API contract. Writes use role-specific temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
@@ -52,6 +53,7 @@ export class HttpDevelopmentRepository {
         headers,
         body: options.body === undefined ? undefined : (isFormData ? options.body : JSON.stringify(options.body)),
         cache: "no-store",
+        signal: AbortSignal.timeout(DEFAULT_REQUEST_TIMEOUT_MS),
       });
     } catch (error) {
       throw new RepositoryError(ErrorCode.NETWORK, "Сервис временно недоступен. Попробуйте позже.", 0, {
