@@ -28,14 +28,6 @@ export const demoAccounts = Object.freeze([
     branchId: "MSQ-01",
   },
   {
-    id: "MASTER-02",
-    email: "master@wrapper.local",
-    password: "Master2026!",
-    role: DemoRole.MASTER,
-    displayName: "Михаил Смирнов",
-    branchId: "MSQ-01",
-  },
-  {
     id: "HR-01",
     email: "hr@wrapper.local",
     password: "Hr2026!",

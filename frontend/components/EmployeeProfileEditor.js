@@ -128,10 +128,11 @@ export function EmployeeProfileEditor({ employee }) {
   }
 
   return (
-    <section className="panel employee-profile-editor">
-      <div className="section-heading">
-        <div><span className="eyebrow">Анкета</span><h2>Данные сотрудника</h2></div>
-      </div>
+    <details className="panel employee-profile-editor">
+      <summary className="employee-profile-editor-summary">
+        <span><span className="eyebrow">Анкета</span><strong>Данные сотрудника</strong></span>
+        <span className="employee-profile-editor-summary-action">Редактировать</span>
+      </summary>
       <form onSubmit={submit}>
         <div className="employee-profile-fields">
           <label><span>Фамилия</span><input required maxLength="100" value={form.lastName} onChange={(event) => update("lastName", event.target.value)} /></label>
@@ -193,6 +194,6 @@ export function EmployeeProfileEditor({ employee }) {
 
       {operation.status === OperationStatus.FAILED && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{operation.message}</span></div>}
       {operation.status === OperationStatus.COMPLETED && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.message}</span></div>}
-    </section>
+    </details>
   );
 }

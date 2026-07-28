@@ -13,6 +13,7 @@ test("демонстрационная учётная запись возвра�
   assert.equal(user.role, "hr");
   assert.equal("password" in user, false);
   assert.equal(authenticateDemoAccount("hr@wrapper.local", "wrong"), null);
+  assert.equal(authenticateDemoAccount("master@wrapper.local", "Master2026!"), null);
 });
 
 test("маршруты ограничены ролью", () => {

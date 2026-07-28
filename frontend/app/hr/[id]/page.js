@@ -50,16 +50,19 @@ export default async function EmployeeCardPage({ params }) {
         <div className="profile-status"><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill><span>Обновлено {formatDateTime(employee.updatedAt)}</span></div>
       </header>
 
-      <section className="panel compact-panel">
-        <span className="eyebrow">Наставничество</span>
-        <p className="material-aside-copy">Наставник — тот же сотрудник, дополнительно курирующий других принятых в штат коллег.</p>
-        <MentorToggleClient employee={employee} />
-      </section>
-
       {employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Сотрудник удалён.</strong> Карточка в архиве; новые назначения недоступны.</span></div>}
       {employee.access?.blocked && !employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
+
+      <div className="employee-card-tools">
+        <section className="panel compact-panel">
+          <span className="eyebrow">Наставничество</span>
+          <p className="material-aside-copy">Дополнительные полномочия сотрудника для сопровождения коллег.</p>
+          <MentorToggleClient employee={employee} />
+        </section>
+        <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
+      </div>
+
       <EmployeeProfileEditor employee={employee} />
-      <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
 
       <div className="profile-grid">
         <div className="profile-main">

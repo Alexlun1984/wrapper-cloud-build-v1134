@@ -38,7 +38,7 @@ export function EmployeeNotificationComposer({ employeeId, employeeName }) {
       <form onSubmit={submit}>
         <label>
           Сообщение для {employeeName}
-          <textarea value={text} onChange={(event) => { setText(event.target.value); setMessage(""); }} minLength={3} maxLength={500} rows={3} required placeholder="Например: ознакомьтесь с обновлённым планом развития" />
+          <textarea value={text} onChange={(event) => { setText(event.target.value); setMessage(""); }} minLength={3} maxLength={500} rows={2} required placeholder="Например: ознакомьтесь с обновлённым планом развития" />
         </label>
         <div className="employee-notification-actions">
           <span>{text.length}/500</span>
