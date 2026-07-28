@@ -14,10 +14,15 @@ test("демонстрационная учётная запись возвра�
   assert.equal("password" in user, false);
   assert.equal(authenticateDemoAccount("hr@wrapper.local", "wrong"), null);
   assert.equal(authenticateDemoAccount("master@wrapper.local", "Master2026!"), null);
+  assert.equal(authenticateDemoAccount("curator@wrapper.local", "Curator2026!"), null);
 });
 
 test("маршруты ограничены ролью", () => {
   assert.equal(canAccessRoute("/my-stage", "employee"), true);
+  assert.equal(canAccessRoute("/curator", "employee"), false);
+  assert.equal(canAccessRoute("/curator", "employee", { isCurator: true }), true);
+  assert.equal(canAccessRoute("/reviews", "employee"), false);
+  assert.equal(canAccessRoute("/reviews", "employee", { isMentor: true }), true);
   assert.equal(canAccessRoute("/practice/PT-1", "employee"), true);
   assert.equal(canAccessRoute("/hr", "employee"), false);
   assert.equal(canAccessRoute("/reviews", "master"), true);

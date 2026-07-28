@@ -5,6 +5,7 @@ import { EmployeeNotificationComposer } from "@/components/EmployeeNotificationC
 import { EmployeeProgressionClient } from "@/components/EmployeeProgressionClient";
 import { EmployeeProfileEditor } from "@/components/EmployeeProfileEditor";
 import { MentorToggleClient } from "@/components/MentorToggleClient";
+import { CuratorToggleClient } from "@/components/CuratorToggleClient";
 import { PracticeAssignmentClient } from "@/components/PracticeAssignmentClient";
 import { Icon } from "@/components/Icons";
 import { Progress } from "@/components/Progress";
@@ -58,6 +59,10 @@ export default async function EmployeeCardPage({ params }) {
           <span className="eyebrow">Наставничество</span>
           <p className="material-aside-copy">Дополнительные полномочия сотрудника для сопровождения коллег.</p>
           <MentorToggleClient employee={employee} />
+          <div className="employee-capability-divider" />
+          <span className="eyebrow">Кураторство</span>
+          <p className="material-aside-copy">После назначения сотруднику станет доступна вкладка «Мои студенты» и доплата за кураторство.</p>
+          <CuratorToggleClient employee={employee} />
         </section>
         <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
       </div>

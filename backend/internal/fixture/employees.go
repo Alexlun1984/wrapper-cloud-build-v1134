@@ -74,9 +74,17 @@ type CoefficientChangeInput struct {
 // card. A mentor is still the same employee; this only marks that they also
 // curate other already-hired staff.
 type MentorAssignmentInput struct {
-	IsMentor        bool   `json:"isMentor"`
-	Reason          string `json:"reason"`
-	ExpectedVersion int    `json:"expectedVersion"`
+	IsMentor        bool     `json:"isMentor"`
+	MenteeIDs       []string `json:"menteeIds,omitempty"`
+	Reason          string   `json:"reason"`
+	ExpectedVersion int      `json:"expectedVersion"`
+}
+
+type CuratorAssignmentInput struct {
+	IsCurator       bool     `json:"isCurator"`
+	StudentIDs      []string `json:"studentIds,omitempty"`
+	Reason          string   `json:"reason"`
+	ExpectedVersion int      `json:"expectedVersion"`
 }
 
 // ApplyPracticeAssignment updates the employee card after a master creates a task.
@@ -770,11 +778,8 @@ func (store *EmployeeStore) SetMentorStatus(id string, input MentorAssignmentInp
 	if input.ExpectedVersion != version {
 		return EmployeeOperationResult{}, practiceError("version_conflict", "Карточка сотрудника была изменена. Обновите данные и повторите действие.")
 	}
-	current, _ := document["isMentor"].(bool)
-	if current == input.IsMentor {
-		return EmployeeOperationResult{}, practiceError("validation_error", "Статус наставника не изменился.")
-	}
 	document["isMentor"] = input.IsMentor
+	document["menteeIds"] = input.MenteeIDs
 	document["mentorAssignedBy"] = actor.ID
 	document["mentorAssignedAt"] = now.UTC().Format(time.RFC3339Nano)
 	document["version"] = version + 1
@@ -784,6 +789,53 @@ func (store *EmployeeStore) SetMentorStatus(id string, input MentorAssignmentInp
 	}
 	return EmployeeOperationResult{
 		OperationID: fmt.Sprintf("mentor-assignment-%d", now.UnixNano()),
+		Status:      "completed", EntityID: id, Version: version + 1,
+	}, nil
+}
+
+// SetCuratorStatus toggles curator duties for an existing employee.
+func (store *EmployeeStore) SetCuratorStatus(id string, input CuratorAssignmentInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	index, exists := store.byID[id]
+	if !exists {
+		return EmployeeOperationResult{}, practiceError("not_found", fmt.Sprintf("employee %q not found", id))
+	}
+	if actor.ID == "" || actor.Role == "" {
+		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
+	}
+	if !CanActAsHR(actor.Role) {
+		return EmployeeOperationResult{}, practiceError("forbidden", "Назначать куратора может только HR или администратор.")
+	}
+	reason := strings.TrimSpace(input.Reason)
+	if utf8.RuneCountInString(reason) < minimumReasonLength {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Укажите основание изменения не короче 10 символов.")
+	}
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	if employeeDocumentArchived(document) {
+		return EmployeeOperationResult{}, practiceError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.")
+	}
+	version := jsonInteger(document["version"])
+	if version < 1 {
+		version = 1
+	}
+	if input.ExpectedVersion != version {
+		return EmployeeOperationResult{}, practiceError("version_conflict", "Карточка сотрудника была изменена. Обновите данные и повторите действие.")
+	}
+	document["isCurator"] = input.IsCurator
+	document["curatedStudentIds"] = input.StudentIDs
+	document["curatorAssignedBy"] = actor.ID
+	document["curatorAssignedAt"] = now.UTC().Format(time.RFC3339Nano)
+	document["version"] = version + 1
+	document["updatedAt"] = now.UTC().Format(time.RFC3339Nano)
+	if err := store.replaceEmployeeLocked(index, document); err != nil {
+		return EmployeeOperationResult{}, err
+	}
+	return EmployeeOperationResult{
+		OperationID: fmt.Sprintf("curator-assignment-%d", now.UnixNano()),
 		Status:      "completed", EntityID: id, Version: version + 1,
 	}, nil
 }

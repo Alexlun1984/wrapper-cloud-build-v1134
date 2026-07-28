@@ -116,6 +116,12 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
+	mux.Handle("/api/v1/employees/{id}/curator-assignment", withCORS(cfg.AllowedOrigin, &handler.CuratorAssignmentHandler{
+		Workflow:        employeeWorkflow,
+		Authenticator:   authenticator,
+		ContractVersion: cfg.ContractVersion,
+		Source:          cfg.StorageMode,
+	}))
 	mux.Handle("/api/v1/employees/{id}/coefficient-changes", withCORS(cfg.AllowedOrigin, &handler.CoefficientChangeHandler{
 		Workflow:        employeeWorkflow,
 		Authenticator:   authenticator,

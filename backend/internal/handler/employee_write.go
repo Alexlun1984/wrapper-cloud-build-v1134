@@ -90,6 +90,39 @@ type MentorAssignmentHandler struct {
 	Now             func() time.Time
 }
 
+type CuratorAssignmentHandler struct {
+	Workflow        EmployeeWorkflow
+	Authenticator   auth.Authenticator
+	ContractVersion string
+	Source          string
+	Now             func() time.Time
+}
+
+func (h *CuratorAssignmentHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if !allowPost(w, r) {
+		return
+	}
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	var input fixture.CuratorAssignmentInput
+	if err := decodeWriteBody(w, r, &input); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
+		return
+	}
+	result, err := h.Workflow.SetCuratorStatus(r.PathValue("id"), input, actor, currentTime(h.Now))
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, employeeOperationResponse{
+		Data: result,
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+	})
+}
+
 func (h *MentorAssignmentHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !allowPost(w, r) {
 		return

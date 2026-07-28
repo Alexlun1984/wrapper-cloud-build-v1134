@@ -200,6 +200,7 @@ const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
           href: `/api/learning/media/${encodeURIComponent(material.id)}`,
           fileName: media.fileName,
           sizeBytes: media.sizeBytes,
+          durationSeconds: media.durationSeconds,
         }
       : null,
   };

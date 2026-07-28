@@ -45,7 +45,7 @@ export function LoginClient() {
       return;
     }
     const next = searchParams.get("next");
-    router.replace(next?.startsWith("/") && canAccessRoute(next, authenticatedUser.role)
+    router.replace(next?.startsWith("/") && canAccessRoute(next, authenticatedUser.role, authenticatedUser)
       ? next
       : defaultRouteByRole[authenticatedUser.role]);
   }

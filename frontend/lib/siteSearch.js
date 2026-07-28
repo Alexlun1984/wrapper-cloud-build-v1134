@@ -40,11 +40,15 @@ const hrCatalogEntries = [
   profileEntry,
 ];
 
+const employeePersonalEntries = [
+  { id: "my-stage", label: "Прогресс", description: "Текущий этап, коэффициент и следующий шаг", href: "/my-stage", icon: "stage", keywords: ["мой прогресс", "этап", "коэффициент", "риск", "заработано"] },
+  { id: "my-practice", label: "Практика", description: "Мои задания и результаты проверок наставника", href: "/my-practice", icon: "history", keywords: ["моя практика", "задание", "проверка", "оценка", "наставник", "критерии"] },
+  { id: "learning", label: "Обучение", description: "Курсы, уроки и тесты по этапам развития", href: "/learning", icon: "book", keywords: ["курс", "урок", "тест", "материал", "конспект"] },
+];
+
 const catalogByRole = Object.freeze({
   [DemoRole.EMPLOYEE]: [
-    { id: "my-stage", label: "Прогресс", description: "Текущий этап, коэффициент и следующий шаг", href: "/my-stage", icon: "stage", keywords: ["мой прогресс", "этап", "коэффициент", "риск", "заработано"] },
-    { id: "my-practice", label: "Практика", description: "Мои задания и результаты проверок наставника", href: "/my-practice", icon: "history", keywords: ["моя практика", "задание", "проверка", "оценка", "наставник", "критерии"] },
-    { id: "learning", label: "Обучение", description: "Курсы, уроки и тесты по этапам развития", href: "/learning", icon: "book", keywords: ["курс", "урок", "тест", "материал", "конспект"] },
+    ...employeePersonalEntries,
     ...courseEntries,
     ...materialEntries,
     profileEntry,
@@ -59,6 +63,13 @@ const catalogByRole = Object.freeze({
     profileEntry,
   ],
   [DemoRole.HR]: hrCatalogEntries,
+  [DemoRole.CURATOR]: [
+    ...employeePersonalEntries,
+    { id: "curator-students", label: "Мои студенты", description: "Поток, этапы и задания практикума", href: "/curator", icon: "users", keywords: ["студенты", "предварительная программа", "практикум", "проверка"] },
+    ...courseEntries,
+    ...materialEntries,
+    profileEntry,
+  ],
   [DemoRole.ADMIN]: [
     { id: "admin-dashboard", label: "Администрирование", description: "Обзор платформы и счётчики", href: "/admin", icon: "shield", keywords: ["админ", "обзор", "дашборд"] },
     { id: "admin-users", label: "Пользователи", description: "Учётные записи и роли", href: "/admin/users", icon: "users", keywords: ["пользователи", "учётки", "роли", "блокировка"] },

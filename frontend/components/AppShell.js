@@ -49,8 +49,10 @@ const navigationByRole = Object.freeze({
     { href: "/learning", label: "Обучение", description: "Теоретическая часть программы", icon: "book" },
   ],
   [DemoRole.CURATOR]: [
+    { href: "/my-stage", label: "Прогресс", description: "Текущий этап и следующий шаг", icon: "stage" },
+    { href: "/my-practice", label: "Практика", description: "Мои задания и результаты", icon: "history" },
+    { href: "/learning", label: "Обучение", description: "Курсы, уроки и тесты", icon: "book" },
     { href: "/curator", label: "Мои студенты", description: "Поток, этапы и задания практикума", icon: "users", exact: true },
-    { href: "/learning", label: "Обучение", description: "Материалы теоретического курса", icon: "book" },
   ],
 });
 
@@ -134,11 +136,32 @@ export function AppShell({ children }) {
   const [sentNotifications, setSentNotifications] = useState([]);
   const profileRef = useRef(null);
   const isLogin = pathname.startsWith("/login");
-  const navigation = useMemo(() => navigationByRole[user?.role] ?? [], [user?.role]);
-  const notifications = useMemo(() => [
-    ...sentNotifications,
-    ...((notificationsByRole[user?.role] ?? []).map((item) => ({ ...item, id: `system:${item.href}` }))),
-  ], [sentNotifications, user?.role]);
+  const navigation = useMemo(() => {
+    const items = navigationByRole[user?.role] ?? [];
+    if (user?.role === DemoRole.EMPLOYEE) {
+      const capabilityItems = [];
+      if (user.isMentor) {
+        capabilityItems.push(
+          { href: "/reviews", label: "Проверка работ", description: "Практические работы закреплённых сотрудников", icon: "check" },
+          { href: "/team", label: "Подопечные", description: "Закреплённые сотрудники и их прогресс", icon: "users" },
+        );
+      }
+      if (user.isCurator) {
+        capabilityItems.push({ href: "/curator", label: "Мои студенты", description: "Поток, этапы и задания практикума", icon: "users", exact: true });
+      }
+      return [...items, ...capabilityItems];
+    }
+    return items;
+  }, [user?.isCurator, user?.isMentor, user?.role]);
+  const notifications = useMemo(() => {
+    const roleNotifications = user?.role === DemoRole.CURATOR
+      ? [...notificationsByRole[DemoRole.EMPLOYEE], ...notificationsByRole[DemoRole.CURATOR]]
+      : (notificationsByRole[user?.role] ?? []);
+    return [
+      ...sentNotifications,
+      ...roleNotifications.map((item) => ({ ...item, id: `system:${item.href}` })),
+    ];
+  }, [sentNotifications, user?.role]);
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !readNotificationHrefs.has(notificationKey(item))),
     [notifications, readNotificationHrefs],
@@ -188,7 +211,7 @@ export function AppShell({ children }) {
   if (!isReady) return <AuthLoading />;
   if (isLogin) return children;
   if (!user) return <AuthLoading />;
-  if (!canAccessRoute(pathname, user.role)) return <AccessDenied user={user} />;
+  if (!canAccessRoute(pathname, user.role, user)) return <AccessDenied user={user} />;
 
   function signOut() {
     setProfileOpen(false);

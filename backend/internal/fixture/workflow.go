@@ -42,6 +42,10 @@ func (workflow *PracticeWorkflow) SetMentorStatus(id string, input MentorAssignm
 	return workflow.Employees.SetMentorStatus(id, input, actor, now)
 }
 
+func (workflow *PracticeWorkflow) SetCuratorStatus(id string, input CuratorAssignmentInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {
+	return workflow.Employees.SetCuratorStatus(id, input, actor, now)
+}
+
 // UpdateEmployeeProfile coordinates the employee projection, open task ownership
 // and fixture audit under the same in-process mutex.
 func (workflow *PracticeWorkflow) UpdateEmployeeProfile(id string, input EmployeeProfileUpdateInput, actor ReviewActor, now time.Time) (EmployeeOperationResult, error) {

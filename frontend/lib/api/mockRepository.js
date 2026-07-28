@@ -1192,10 +1192,8 @@ export class MockDevelopmentRepository {
     if (reason.length < businessRules.employeeProfile.minimumReasonLength) {
       throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание изменения не короче 10 символов.", 422);
     }
-    if (Boolean(employee.isMentor) === Boolean(input.isMentor)) {
-      throw new RepositoryError(ErrorCode.VALIDATION, "Статус наставника не изменился.", 422);
-    }
     employee.isMentor = Boolean(input.isMentor);
+    employee.menteeIds = input.isMentor ? [...(input.menteeIds ?? [])] : [];
     employee.mentorAssignedBy = actor.id;
     employee.mentorAssignedAt = now();
     employee.version += 1;
@@ -2051,6 +2049,29 @@ export class MockDevelopmentRepository {
   async exportAuditEvents(filters = {}) {
     const response = await this.getAuditEvents(filters, { id: "ADMIN-01", role: UserRole.ADMIN, displayName: "Администратор" });
     return response.data.items;
+  }
+
+  async setCuratorStatus(employeeId, input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
+    await this.pause();
+    assertHR(actor, "Назначать куратора может только HR или администратор.");
+    const employee = this.state.employees.find((item) => item.id === employeeId);
+    if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
+    if (employee.archived) throw new RepositoryError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.", 409);
+    assertVersion(employee, input.expectedVersion);
+    const reason = String(input.reason ?? "").trim();
+    if (reason.length < businessRules.employeeProfile.minimumReasonLength) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание изменения не короче 10 символов.", 422);
+    }
+    employee.isCurator = Boolean(input.isCurator);
+    employee.curatedStudentIds = input.isCurator ? [...(input.studentIds ?? [])] : [];
+    employee.curatorAssignedBy = actor.id;
+    employee.curatorAssignedAt = now();
+    employee.version += 1;
+    employee.updatedAt = now();
+    return envelope({
+      operationId: `curator-assignment-${employee.version}`, status: "completed",
+      entityId: employee.id, version: employee.version,
+    });
   }
 
   async getNotifications() {

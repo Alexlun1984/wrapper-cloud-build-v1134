@@ -51,26 +51,18 @@ export const demoAccounts = Object.freeze([
     displayName: "Дмитрий Волков",
     branchId: "MSQ-01",
   },
-  {
-    id: "CURATOR-01",
-    email: "curator@wrapper.local",
-    password: "Curator2026!",
-    role: DemoRole.CURATOR,
-    displayName: "Ольга Петрова",
-    branchId: "MSQ-01",
-  },
 ]);
 
 const routeRules = Object.freeze([
-  { prefix: "/my-stage", roles: [DemoRole.EMPLOYEE] },
-  { prefix: "/my-practice", roles: [DemoRole.EMPLOYEE] },
+  { prefix: "/my-stage", roles: [DemoRole.EMPLOYEE, DemoRole.CURATOR] },
+  { prefix: "/my-practice", roles: [DemoRole.EMPLOYEE, DemoRole.CURATOR] },
   { prefix: "/reviews", roles: [DemoRole.MASTER] },
   { prefix: "/team", roles: [DemoRole.MASTER] },
   { prefix: "/practice-requests", roles: [DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN] },
   { prefix: "/admin", roles: [DemoRole.ADMIN] },
   { prefix: "/hr", roles: [DemoRole.HR, DemoRole.ADMIN] },
   { prefix: "/audit", roles: [DemoRole.HR, DemoRole.ADMIN] },
-  { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN] },
+  { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.CURATOR] },
   { prefix: "/learning", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.STUDENT, DemoRole.CURATOR] },
   { prefix: "/my-program", roles: [DemoRole.STUDENT] },
   { prefix: "/curator", roles: [DemoRole.CURATOR, DemoRole.HR, DemoRole.ADMIN] },
@@ -102,8 +94,15 @@ export function authenticateDemoAccount(email, password) {
  * @param {string} pathname
  * @param {string} role
  */
-export function canAccessRoute(pathname, role) {
+export function canAccessRoute(pathname, role, capabilities = {}) {
   if (pathname === "/" || pathname.startsWith("/login")) return true;
+  if (pathname === "/curator" || pathname.startsWith("/curator/")) {
+    return [DemoRole.HR, DemoRole.ADMIN, DemoRole.CURATOR].includes(role)
+      || (role === DemoRole.EMPLOYEE && capabilities.isCurator === true);
+  }
+  if (["/reviews", "/team", "/practice-requests"].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+    if (role === DemoRole.EMPLOYEE) return capabilities.isMentor === true;
+  }
   const rule = routeRules.find((item) => pathname === item.prefix || pathname.startsWith(`${item.prefix}/`));
   return Boolean(rule?.roles.includes(role));
 }

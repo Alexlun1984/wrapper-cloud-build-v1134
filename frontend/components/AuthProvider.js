@@ -19,12 +19,22 @@ export function AuthProvider({ children }) {
         if (stored) {
           const parsed = JSON.parse(stored);
           if (parsed?.id && parsed?.role && parsed?.displayName) {
-            if (parsed.role === "employee") {
+            if (["master", "curator"].includes(parsed.role)) {
+              window.localStorage.removeItem(SESSION_KEY);
+            } else if (parsed.role === "employee") {
               const employee = (await developmentRepository.getEmployee(parsed.id)).data;
               if (employee.access?.blocked || employee.learningAccessBlocked) {
                 window.localStorage.removeItem(SESSION_KEY);
               } else if (active) {
-                setUser(parsed);
+                const restoredUser = {
+                  ...parsed,
+                  isMentor: Boolean(employee.isMentor),
+                  isCurator: Boolean(employee.isCurator),
+                  menteeIds: employee.menteeIds ?? [],
+                  curatedStudentIds: employee.curatedStudentIds ?? [],
+                };
+                window.localStorage.setItem(SESSION_KEY, JSON.stringify(restoredUser));
+                setUser(restoredUser);
               }
             } else if (active) {
               setUser(parsed);
@@ -42,13 +52,21 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login(email, password) {
-    const nextUser = authenticateDemoAccount(email, password);
-    if (!nextUser) return null;
-    if (nextUser.role === "employee") {
-      const employee = (await developmentRepository.getEmployee(nextUser.id)).data;
+    const authenticatedUser = authenticateDemoAccount(email, password);
+    if (!authenticatedUser) return null;
+    let nextUser = authenticatedUser;
+    if (authenticatedUser.role === "employee") {
+      const employee = (await developmentRepository.getEmployee(authenticatedUser.id)).data;
       if (employee.access?.blocked || employee.learningAccessBlocked) {
         return { blocked: true, reason: employee.access?.reason || "Доступ сотрудника заблокирован HR." };
       }
+      nextUser = {
+        ...authenticatedUser,
+        isMentor: Boolean(employee.isMentor),
+        isCurator: Boolean(employee.isCurator),
+        menteeIds: employee.menteeIds ?? [],
+        curatedStudentIds: employee.curatedStudentIds ?? [],
+      };
     }
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(nextUser));
     setUser(nextUser);

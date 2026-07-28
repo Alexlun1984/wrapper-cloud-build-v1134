@@ -30,6 +30,12 @@ test("learning material catalog exposes synchronized Unicraft cards and local su
   assert.equal(getLearningMaterialBySourceKey("wrapping-core:heat-gun-and-knife")?.id, "WRAP-SAFE-02");
 });
 
+test("video lessons expose real media duration", () => {
+  const videos = learningMaterials.filter((material) => material.media);
+  assert.equal(videos.length, 214);
+  assert.ok(videos.every((material) => Number.isInteger(material.media.durationSeconds) && material.media.durationSeconds > 0));
+});
+
 test("Unicraft snapshot contains every current course and material in source order", () => {
   assert.equal(unicraftCourses.length, 14);
   assert.equal(unicraftMaterials.length, 281);

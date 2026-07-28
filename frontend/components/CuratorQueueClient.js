@@ -163,13 +163,13 @@ function StudentCard({ student, onRefresh }) {
   );
 }
 
-export function CuratorQueueClient({ initialStudents }) {
+export function CuratorQueueClient({ initialStudents, curatorId }) {
   const [students, setStudents] = useState(initialStudents);
 
   async function refresh() {
-    const studentsResponse = await developmentRepository.getStudents({ curatorId: "CURATOR-01" });
+    const studentsResponse = await developmentRepository.getStudents({ curatorId });
     const items = studentsResponse.data.items;
-    const taskResponses = await Promise.all(items.map((student) => developmentRepository.getStudentTasks(student.id, "curator")));
+    const taskResponses = await Promise.all(items.map((student) => developmentRepository.getStudentTasks(student.id, "hr")));
     setStudents(items.map((student, index) => ({ ...student, tasks: taskResponses[index].data.items })));
   }
 

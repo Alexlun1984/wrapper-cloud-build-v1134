@@ -328,6 +328,12 @@ func (store *Store) SetMentorStatus(id string, input fixture.MentorAssignmentInp
 	}, map[string]any{"isMentor": input.IsMentor, "reason": input.Reason})
 }
 
+func (store *Store) SetCuratorStatus(id string, input fixture.CuratorAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
+	return store.runEmployeeOperation(id, "curator_assignment", "curator_status_changed", actor, now, func(view *fixture.EmployeeStore) (fixture.EmployeeOperationResult, error) {
+		return view.SetCuratorStatus(id, input, actor, now)
+	}, map[string]any{"isCurator": input.IsCurator, "reason": input.Reason})
+}
+
 // ChangeCoefficient persists an HR coefficient change with the same transaction boundary as its audit event.
 func (store *Store) ChangeCoefficient(id string, input fixture.CoefficientChangeInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
 	return store.runEmployeeOperation(id, "coefficient_change", "coefficient_changed", actor, now, func(view *fixture.EmployeeStore) (fixture.EmployeeOperationResult, error) {

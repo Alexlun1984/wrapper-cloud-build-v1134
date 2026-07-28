@@ -1,21 +1,6 @@
-import { CuratorQueueClient } from "@/components/CuratorQueueClient";
-import { developmentRepository } from "@/lib/api/repository";
+import { CuratorWorkspaceClient } from "@/components/CuratorWorkspaceClient";
 
-export const dynamic = "force-dynamic";
-
-const CURATOR_ID = "CURATOR-01";
-
-export default async function CuratorPage() {
-  const studentsResponse = await developmentRepository.getStudents({ curatorId: CURATOR_ID });
-  const students = studentsResponse.data.items;
-  const taskResponses = await Promise.all(
-    students.map((student) => developmentRepository.getStudentTasks(student.id, "curator")),
-  );
-  const initialStudents = students.map((student, index) => ({
-    ...student,
-    tasks: taskResponses[index].data.items,
-  }));
-
+export default function CuratorPage() {
   return (
     <main className="page curator-page">
       <header className="page-header">
@@ -24,9 +9,8 @@ export default async function CuratorPage() {
           <h1>Мои студенты</h1>
           <p>Поток практикума: назначайте задания и проверяйте доказательства выполнения.</p>
         </div>
-        <span className="learning-source-badge">{initialStudents.length} студентов</span>
       </header>
-      <CuratorQueueClient initialStudents={initialStudents} />
+      <CuratorWorkspaceClient />
     </main>
   );
 }

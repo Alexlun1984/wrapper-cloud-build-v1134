@@ -2,8 +2,9 @@ import { Icon } from "@/components/Icons";
 import { LmsNextStepPanel } from "@/components/LmsNextStepPanel";
 import { Progress } from "@/components/Progress";
 import { StatusPill } from "@/components/StatusPill";
+import { StageEarnings } from "@/components/StageEarnings";
 import { developmentRepository } from "@/lib/api/repository";
-import { formatCoefficient, formatCurrency, formatDate } from "@/lib/formatters";
+import { formatCoefficient, formatDate } from "@/lib/formatters";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function MyStagePage() {
   return (
     <main className="page">
       <header className="page-header">
-        <div><span className="eyebrow">Профессиональное развитие</span><h1>Мой прогресс</h1><p>Следите за текущим этапом и сразу переходите к следующему действию.</p></div>
+        <div><span className="eyebrow">Профессиональное развитие</span><h1>Мой прогресс</h1></div>
         <div className="page-header-status">
           <span className="page-header-name">{employee.displayName}</span>
           {employee.risk.isInRiskZone && <StatusPill tone={employee.risk.severity}>{employee.risk.statusLabel}</StatusPill>}
@@ -36,7 +37,7 @@ export default async function MyStagePage() {
           <div className="stage-visual-progress">
             <span className="stage-ring"><strong>{employee.stage.progressPercent}</strong><small>%</small></span>
           </div>
-          <div className="stage-visual-earnings"><Icon name="card" size={14} /> Заработано: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></div>
+          <StageEarnings amount={DEMO_EARNED_TO_DATE} />
           <div className="stage-grid-lines" />
         </div>
       </section>

@@ -56,6 +56,7 @@ type EmployeeWorkflow interface {
 	// employee's own card. HR/admin assign it directly on the employee — a mentor is
 	// the same employee, not a separate account.
 	SetMentorStatus(id string, input fixture.MentorAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
+	SetCuratorStatus(id string, input fixture.CuratorAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error)
 }
 
 type NotificationRepository interface {

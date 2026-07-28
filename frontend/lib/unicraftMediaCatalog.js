@@ -8,7 +8,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Вводный урок по использованию ресурса и структуре курса",
         "relativePath":  "01 - Введение/001 - Вводный урок по использованию ресурса и структуре курса.mkv",
         "fileName":  "001 - Вводный урок по использованию ресурса и структуре курса.mkv",
-        "sizeBytes":  30644593
+        "sizeBytes":  30644593,
+        "durationSeconds":  256
     },
     {
         "materialId":  "62ebc20c-4a10-403d-890e-a3dc27bf596c",
@@ -17,7 +18,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Знакомство и преимущества VinylStudio",
         "relativePath":  "01 - Введение/002 - Знакомство и преимущества VinylStudio.mkv",
         "fileName":  "002 - Знакомство и преимущества VinylStudio.mkv",
-        "sizeBytes":  8936666
+        "sizeBytes":  8936666,
+        "durationSeconds":  25
     },
     {
         "materialId":  "56e0d996-0104-4e4d-8535-64db8e68a9d3",
@@ -26,7 +28,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "История создания VinylStudio",
         "relativePath":  "01 - Введение/003 - История создания VinylStudio.mkv",
         "fileName":  "003 - История создания VinylStudio.mkv",
-        "sizeBytes":  461853072
+        "sizeBytes":  461853072,
+        "durationSeconds":  551
     },
     {
         "materialId":  "4ccbfc65-070c-40df-8ee7-f28d61cd6b25",
@@ -35,7 +38,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Рабочие обязанности оклейщика",
         "relativePath":  "12 - Организация работы оклейщика/001 - Рабочие обязанности оклейщика.mkv",
         "fileName":  "001 - Рабочие обязанности оклейщика.mkv",
-        "sizeBytes":  30055232
+        "sizeBytes":  30055232,
+        "durationSeconds":  86
     },
     {
         "materialId":  "f354967a-368a-46c4-9cd0-b17f677b6981",
@@ -44,7 +48,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дисциплинарные обязанности оклейщика",
         "relativePath":  "12 - Организация работы оклейщика/002 - Дисциплинарные обязанности оклейщика.mkv",
         "fileName":  "002 - Дисциплинарные обязанности оклейщика.mkv",
-        "sizeBytes":  34434690
+        "sizeBytes":  34434690,
+        "durationSeconds":  82
     },
     {
         "materialId":  "d5f72283-fb3b-4d93-8a25-a34827288cf4",
@@ -53,7 +58,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Принципы сотрудников производства",
         "relativePath":  "12 - Организация работы оклейщика/004 - Принципы сотрудников производства.mkv",
         "fileName":  "004 - Принципы сотрудников производства.mkv",
-        "sizeBytes":  96687661
+        "sizeBytes":  96687661,
+        "durationSeconds":  173
     },
     {
         "materialId":  "da2bf445-4865-435c-ae96-6174c93bfc98",
@@ -62,7 +68,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Организация труда оклейщика",
         "relativePath":  "12 - Организация работы оклейщика/006 - Организация труда оклейщика.mkv",
         "fileName":  "006 - Организация труда оклейщика.mkv",
-        "sizeBytes":  8851468
+        "sizeBytes":  8851468,
+        "durationSeconds":  26
     },
     {
         "materialId":  "20d03623-2bfd-4ef6-8486-0297aefb5ae9",
@@ -71,7 +78,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Разъездной характер работы",
         "relativePath":  "12 - Организация работы оклейщика/007 - Разъездной характер работы.mkv",
         "fileName":  "007 - Разъездной характер работы.mkv",
-        "sizeBytes":  22973143
+        "sizeBytes":  22973143,
+        "durationSeconds":  60
     },
     {
         "materialId":  "fb65674c-ead7-4377-aa60-f202e1544134",
@@ -80,7 +88,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Правила использования корпоративного такси",
         "relativePath":  "12 - Организация работы оклейщика/008 - Правила использования корпоративного такси.mkv",
         "fileName":  "008 - Правила использования корпоративного такси.mkv",
-        "sizeBytes":  47947657
+        "sizeBytes":  47947657,
+        "durationSeconds":  122
     },
     {
         "materialId":  "32d1e13b-8c06-4c2e-b4f1-017802560303",
@@ -89,7 +98,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Правила использования личного автомобиля в служебных целях",
         "relativePath":  "12 - Организация работы оклейщика/009 - Правила использования личного автомобиля в служебных целях.mkv",
         "fileName":  "009 - Правила использования личного автомобиля в служебных целях.mkv",
-        "sizeBytes":  38662939
+        "sizeBytes":  38662939,
+        "durationSeconds":  89
     },
     {
         "materialId":  "6b589bf4-2c1a-4c69-b5cd-22bb7d494d24",
@@ -98,7 +108,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Правила использования корпоративного авто с водителем",
         "relativePath":  "12 - Организация работы оклейщика/010 - Правила использования корпоративного авто с водителем.mkv",
         "fileName":  "010 - Правила использования корпоративного авто с водителем.mkv",
-        "sizeBytes":  19722807
+        "sizeBytes":  19722807,
+        "durationSeconds":  69
     },
     {
         "materialId":  "d04b279c-adb4-4fcc-8d57-bf8a804aba0a",
@@ -107,7 +118,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Особенности индивидуальной работы",
         "relativePath":  "12 - Организация работы оклейщика/011 - Особенности индивидуальной работы.mkv",
         "fileName":  "011 - Особенности индивидуальной работы.mkv",
-        "sizeBytes":  29510351
+        "sizeBytes":  29510351,
+        "durationSeconds":  97
     },
     {
         "materialId":  "93e298a1-6154-414c-9b76-f0bd60fb1a51",
@@ -116,7 +128,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Особенности командной работы",
         "relativePath":  "12 - Организация работы оклейщика/012 - Особенности командной работы.mkv",
         "fileName":  "012 - Особенности командной работы.mkv",
-        "sizeBytes":  31620445
+        "sizeBytes":  31620445,
+        "durationSeconds":  106
     },
     {
         "materialId":  "86b02a99-3780-4f14-923a-62b5ef968c8f",
@@ -125,7 +138,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Оклейщик только клеит!",
         "relativePath":  "12 - Организация работы оклейщика/013 - Оклейщик только клеит!.mkv",
         "fileName":  "013 - Оклейщик только клеит!.mkv",
-        "sizeBytes":  31165193
+        "sizeBytes":  31165193,
+        "durationSeconds":  95
     },
     {
         "materialId":  "02f1f0e8-a034-4477-8b01-3f36dfcb8ac7",
@@ -134,7 +148,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Халтуры и их последствия",
         "relativePath":  "12 - Организация работы оклейщика/015 - Халтуры и их последствия.mkv",
         "fileName":  "015 - Халтуры и их последствия.mkv",
-        "sizeBytes":  169425156
+        "sizeBytes":  169425156,
+        "durationSeconds":  367
     },
     {
         "materialId":  "6bd652a9-985b-46ef-93d6-1112ed92a85f",
@@ -143,7 +158,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Профессиональные кризисы оклейщика",
         "relativePath":  "12 - Организация работы оклейщика/017 - Профессиональные кризисы оклейщика.mkv",
         "fileName":  "017 - Профессиональные кризисы оклейщика.mkv",
-        "sizeBytes":  172228508
+        "sizeBytes":  172228508,
+        "durationSeconds":  461
     },
     {
         "materialId":  "2e10f9f7-5640-492e-ae34-d9a8860d4327",
@@ -152,7 +168,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Причины найма и увольнения сотрудников производства",
         "relativePath":  "12 - Организация работы оклейщика/018 - Причины найма и увольнения сотрудников производства.mkv",
         "fileName":  "018 - Причины найма и увольнения сотрудников производства.mkv",
-        "sizeBytes":  269788481
+        "sizeBytes":  269788481,
+        "durationSeconds":  471
     },
     {
         "materialId":  "cf737f62-83fd-42b7-84e1-19e25135b050",
@@ -161,7 +178,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "История полиуретановых пленок",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/001 - История полиуретановых пленок.mkv",
         "fileName":  "001 - История полиуретановых пленок.mkv",
-        "sizeBytes":  20374739
+        "sizeBytes":  20374739,
+        "durationSeconds":  48
     },
     {
         "materialId":  "2c13e43e-b47b-402a-ab48-330ad49965fe",
@@ -170,7 +188,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Структура полиуретановой пленки",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/002 - Структура полиуретановой пленки.mkv",
         "fileName":  "002 - Структура полиуретановой пленки.mkv",
-        "sizeBytes":  35238900
+        "sizeBytes":  35238900,
+        "durationSeconds":  88
     },
     {
         "materialId":  "c84f571f-6b12-46a7-964d-483940773d79",
@@ -179,7 +198,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Верхний слой полиуретановой пленки",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/003 - Верхний слой полиуретановой пленки.mkv",
         "fileName":  "003 - Верхний слой полиуретановой пленки.mkv",
-        "sizeBytes":  39311643
+        "sizeBytes":  39311643,
+        "durationSeconds":  98
     },
     {
         "materialId":  "a3233d8e-cd68-4343-b85d-98589e2e9ef1",
@@ -188,7 +208,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Базовый слой полиуретановой пленки",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/004 - Базовый слой полиуретановой пленки.mkv",
         "fileName":  "004 - Базовый слой полиуретановой пленки.mkv",
-        "sizeBytes":  29799098
+        "sizeBytes":  29799098,
+        "durationSeconds":  81
     },
     {
         "materialId":  "fb969623-26a3-4db0-8298-f09385a4574f",
@@ -197,7 +218,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Адгезивный слой полиуретановой пленки",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/005 - Адгезивный слой полиуретановой пленки.mkv",
         "fileName":  "005 - Адгезивный слой полиуретановой пленки.mkv",
-        "sizeBytes":  30037531
+        "sizeBytes":  30037531,
+        "durationSeconds":  71
     },
     {
         "materialId":  "1a278077-e106-4188-8ba7-a3969cc3e0e2",
@@ -206,7 +228,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Срок службы полиуретановой пленки",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/007 - Срок службы полиуретановой пленки.mkv",
         "fileName":  "007 - Срок службы полиуретановой пленки.mkv",
-        "sizeBytes":  16307165
+        "sizeBytes":  16307165,
+        "durationSeconds":  39
     },
     {
         "materialId":  "ead97180-2e4a-439c-a6f5-cf468b12ef43",
@@ -215,7 +238,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Влияние температуры на полиуретановую пленку",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/008 - Влияние температуры на полиуретановую пленку.mkv",
         "fileName":  "008 - Влияние температуры на полиуретановую пленку.mkv",
-        "sizeBytes":  24305443
+        "sizeBytes":  24305443,
+        "durationSeconds":  53
     },
     {
         "materialId":  "0a9cefb1-7e22-4f57-bb45-4e00a3b9ec0e",
@@ -224,7 +248,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Поколения полиуретановых пленок",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/009 - Поколения полиуретановых пленок.mkv",
         "fileName":  "009 - Поколения полиуретановых пленок.mkv",
-        "sizeBytes":  30315258
+        "sizeBytes":  30315258,
+        "durationSeconds":  90
     },
     {
         "materialId":  "5bbb2fbd-e7a7-4edf-86c1-ff0f7cb50a2f",
@@ -233,7 +258,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дефекты полиуретановой пленки",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/010 - Дефекты полиуретановой пленки.mkv",
         "fileName":  "010 - Дефекты полиуретановой пленки.mkv",
-        "sizeBytes":  77136776
+        "sizeBytes":  77136776,
+        "durationSeconds":  142
     },
     {
         "materialId":  "f0888c56-ae96-493e-b6ad-924d99be08a1",
@@ -242,7 +268,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Структура, свойства, поколения полиуретановой пленки\" (часть 1)",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/012 - Дополнительный материал _Структура, свойства, поколения полиуретановой пленки_ (часть 1).mkv",
         "fileName":  "012 - Дополнительный материал _Структура, свойства, поколения полиуретановой пленки_ (часть 1).mkv",
-        "sizeBytes":  3166610467
+        "sizeBytes":  3166610467,
+        "durationSeconds":  7212
     },
     {
         "materialId":  "924710b0-a774-49cf-b125-debc99b9cb0c",
@@ -251,7 +278,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Структура, свойства, поколения полиуретановой пленки\" (часть 2)",
         "relativePath":  "02 - История создания, свойства и структура полиуретановых пленок/013 - Дополнительный материал _Структура, свойства, поколения полиуретановой пленки_ (часть 2).mkv",
         "fileName":  "013 - Дополнительный материал _Структура, свойства, поколения полиуретановой пленки_ (часть 2).mkv",
-        "sizeBytes":  1191565311
+        "sizeBytes":  1191565311,
+        "durationSeconds":  6967
     },
     {
         "materialId":  "53216b2b-7bd4-4ea1-88b8-df28de67cb8f",
@@ -260,7 +288,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструменты оклейщика",
         "relativePath":  "03 - Рабочие инструменты оклейщика/001 - Инструменты оклейщика.mkv",
         "fileName":  "001 - Инструменты оклейщика.mkv",
-        "sizeBytes":  346896954
+        "sizeBytes":  346896954,
+        "durationSeconds":  412
     },
     {
         "materialId":  "d55abe5a-c04f-45dc-856a-412fc4e22195",
@@ -269,7 +298,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Обзор ракелей для работы с пленкой\"",
         "relativePath":  "03 - Рабочие инструменты оклейщика/003 - Дополнительный материал _Обзор ракелей для работы с пленкой_.mkv",
         "fileName":  "003 - Дополнительный материал _Обзор ракелей для работы с пленкой_.mkv",
-        "sizeBytes":  286512772
+        "sizeBytes":  286512772,
+        "durationSeconds":  879
     },
     {
         "materialId":  "c1af7207-493b-4eae-830c-095f0822118e",
@@ -278,7 +308,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Обзор диспенсеров для работы с пленкой\"",
         "relativePath":  "03 - Рабочие инструменты оклейщика/004 - Дополнительный материал _Обзор диспенсеров для работы с пленкой_.mkv",
         "fileName":  "004 - Дополнительный материал _Обзор диспенсеров для работы с пленкой_.mkv",
-        "sizeBytes":  191622103
+        "sizeBytes":  191622103,
+        "durationSeconds":  1771
     },
     {
         "materialId":  "c6325abe-376f-4650-87e2-43f96f1cad2b",
@@ -287,7 +318,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Обзор мед. инструмента для работы с пленкой\"",
         "relativePath":  "03 - Рабочие инструменты оклейщика/005 - Дополнительный материал _Обзор мед. инструмента для работы с пленкой_.mkv",
         "fileName":  "005 - Дополнительный материал _Обзор мед. инструмента для работы с пленкой_.mkv",
-        "sizeBytes":  69337482
+        "sizeBytes":  69337482,
+        "durationSeconds":  166
     },
     {
         "materialId":  "44d45989-920e-4a00-91a6-7f4cba3f4b71",
@@ -296,7 +328,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Обзор ножей для работы с пленкой\"",
         "relativePath":  "03 - Рабочие инструменты оклейщика/006 - Дополнительный материал _Обзор ножей для работы с пленкой_.mkv",
         "fileName":  "006 - Дополнительный материал _Обзор ножей для работы с пленкой_.mkv",
-        "sizeBytes":  268050018
+        "sizeBytes":  268050018,
+        "durationSeconds":  872
     },
     {
         "materialId":  "b8e23c82-aa84-4bcf-941a-fae0afbf44cb",
@@ -305,7 +338,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Способ доработки турбо-горелки\"",
         "relativePath":  "03 - Рабочие инструменты оклейщика/007 - Дополнительный материал _Способ доработки турбо-горелки_.mkv",
         "fileName":  "007 - Дополнительный материал _Способ доработки турбо-горелки_.mkv",
-        "sizeBytes":  41318526
+        "sizeBytes":  41318526,
+        "durationSeconds":  90
     },
     {
         "materialId":  "a204480f-8697-4724-b36a-43f12c6b91ea",
@@ -314,7 +348,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Способы применения минимального набора инструментов для оклейки авто",
         "relativePath":  "03 - Рабочие инструменты оклейщика/008 - Способы применения минимального набора инструментов для оклейки авто.mkv",
         "fileName":  "008 - Способы применения минимального набора инструментов для оклейки авто.mkv",
-        "sizeBytes":  1402723046
+        "sizeBytes":  1402723046,
+        "durationSeconds":  508
     },
     {
         "materialId":  "ce639871-c6ef-4234-b838-09bcb1fb585e",
@@ -323,7 +358,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Техника безопасности на производстве",
         "relativePath":  "13 - Техника безопасности на производстве/001 - Техника безопасности на производстве.mkv",
         "fileName":  "001 - Техника безопасности на производстве.mkv",
-        "sizeBytes":  400914904
+        "sizeBytes":  400914904,
+        "durationSeconds":  560
     },
     {
         "materialId":  "d936446f-1752-4e3e-9e3d-d5bea67639fb",
@@ -332,7 +368,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Оказание первой помощи\"",
         "relativePath":  "13 - Техника безопасности на производстве/002 - Дополнительный материал _Оказание первой помощи_.mkv",
         "fileName":  "002 - Дополнительный материал _Оказание первой помощи_.mkv",
-        "sizeBytes":  105147274
+        "sizeBytes":  105147274,
+        "durationSeconds":  534
     },
     {
         "materialId":  "22503dcf-56b7-40ed-8428-7b95eaac1be8",
@@ -341,7 +378,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Оказание первой помощи\"",
         "relativePath":  "13 - Техника безопасности на производстве/002 - Дополнительный материал _Оказание первой помощи_.mkv",
         "fileName":  "002 - Дополнительный материал _Оказание первой помощи_.mkv",
-        "sizeBytes":  105147274
+        "sizeBytes":  105147274,
+        "durationSeconds":  534
     },
     {
         "materialId":  "043f557b-89db-470d-a4a0-58a6319ba177",
@@ -350,7 +388,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология оклейки полиуретановой пленкой",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/001 - Технология оклейки полиуретановой пленкой.mkv",
         "fileName":  "001 - Технология оклейки полиуретановой пленкой.mkv",
-        "sizeBytes":  144506169
+        "sizeBytes":  144506169,
+        "durationSeconds":  426
     },
     {
         "materialId":  "27486a07-b325-4a22-9f27-1b5b262592df",
@@ -359,7 +398,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология мойки грязного авто с минимальным набором инструмента",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/003 - Технология мойки грязного авто с минимальным набором инструмента.mkv",
         "fileName":  "003 - Технология мойки грязного авто с минимальным набором инструмента.mkv",
-        "sizeBytes":  88676541
+        "sizeBytes":  88676541,
+        "durationSeconds":  301
     },
     {
         "materialId":  "80e51feb-9e72-4201-8e35-b4cb340a2a62",
@@ -368,7 +408,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Мойка авто с минимальным набором инструмента",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/004 - Мойка авто с минимальным набором инструмента.mkv",
         "fileName":  "004 - Мойка авто с минимальным набором инструмента.mkv",
-        "sizeBytes":  143669706
+        "sizeBytes":  143669706,
+        "durationSeconds":  461
     },
     {
         "materialId":  "0d76ca16-8949-45ee-a938-01a9b05b1de8",
@@ -377,7 +418,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология базовых арматурных работ для оклейки",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/005 - Технология базовых арматурных работ для оклейки.mkv",
         "fileName":  "005 - Технология базовых арматурных работ для оклейки.mkv",
-        "sizeBytes":  182702708
+        "sizeBytes":  182702708,
+        "durationSeconds":  487
     },
     {
         "materialId":  "a07ff38e-e713-4c0f-94c7-724d7b47ee80",
@@ -386,7 +428,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Базовые арматурные работы для оклейки",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/006 - Базовые арматурные работы для оклейки.mkv",
         "fileName":  "006 - Базовые арматурные работы для оклейки.mkv",
-        "sizeBytes":  67365301
+        "sizeBytes":  67365301,
+        "durationSeconds":  140
     },
     {
         "materialId":  "51deb71c-4c6d-4e81-8685-4170c3800a28",
@@ -395,7 +438,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Арматурные работы по демонтажу декоративных накладок капота (на примере Geely Coolray)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/007 - Арматурные работы по демонтажу декоративных накладок капота (на примере Geely Coolray).mkv",
         "fileName":  "007 - Арматурные работы по демонтажу декоративных накладок капота (на примере Geely Coolray).mkv",
-        "sizeBytes":  142165698
+        "sizeBytes":  142165698,
+        "durationSeconds":  222
     },
     {
         "materialId":  "8f65219b-3625-4017-bedd-c8473859fd97",
@@ -404,7 +448,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Демонтаж эмблемы с капота (на примере Bentley Bentayga)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/008 - Демонтаж эмблемы с капота (на примере Bentley Bentayga).mkv",
         "fileName":  "008 - Демонтаж эмблемы с капота (на примере Bentley Bentayga).mkv",
-        "sizeBytes":  147183706
+        "sizeBytes":  147183706,
+        "durationSeconds":  307
     },
     {
         "materialId":  "0b86bcf4-3122-48b7-aec5-1c036bb34b69",
@@ -413,7 +458,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Арматурные работы по демонтажу шильд с кузова авто (на примере Geely Monjaro)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/009 - Арматурные работы по демонтажу шильд с кузова авто (на примере Geely Monjaro).mkv",
         "fileName":  "009 - Арматурные работы по демонтажу шильд с кузова авто (на примере Geely Monjaro).mkv",
-        "sizeBytes":  142863413
+        "sizeBytes":  142863413,
+        "durationSeconds":  274
     },
     {
         "materialId":  "bbbf9f7b-2f4c-4714-83c2-8c93153537be",
@@ -422,7 +468,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Арматурные работы по нанесению двустороннего скотча на шильды (на примере Geely Monjaro и BMW 3)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/010 - Арматурные работы по нанесению двустороннего скотча на шильды (на примере Geely Monjaro и BMW 3).mkv",
         "fileName":  "010 - Арматурные работы по нанесению двустороннего скотча на шильды (на примере Geely Monjaro и BMW 3).mkv",
-        "sizeBytes":  34564397
+        "sizeBytes":  34564397,
+        "durationSeconds":  57
     },
     {
         "materialId":  "9cc26fbe-85a7-49d6-a6e4-d4ecd12650ce",
@@ -431,7 +478,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Преимущества оклейки авто комплектами",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/011 - Преимущества оклейки авто комплектами.mkv",
         "fileName":  "011 - Преимущества оклейки авто комплектами.mkv",
-        "sizeBytes":  136658812
+        "sizeBytes":  136658812,
+        "durationSeconds":  388
     },
     {
         "materialId":  "6c639ab6-ab43-4445-9b22-b76642cfc990",
@@ -440,7 +488,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Базовые комплекты для оклейки авто пленкой",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/012 - Базовые комплекты для оклейки авто пленкой.mkv",
         "fileName":  "012 - Базовые комплекты для оклейки авто пленкой.mkv",
-        "sizeBytes":  233287129
+        "sizeBytes":  233287129,
+        "durationSeconds":  627
     },
     {
         "materialId":  "39398044-6738-47ec-b741-937f133eba14",
@@ -449,7 +498,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке капота частично (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/014 - Инструкция по оклейке капота частично (пример - 1).mkv",
         "fileName":  "014 - Инструкция по оклейке капота частично (пример - 1).mkv",
-        "sizeBytes":  365292251
+        "sizeBytes":  365292251,
+        "durationSeconds":  1282
     },
     {
         "materialId":  "f56f41c6-c195-451d-af5f-4ea37ed7e45d",
@@ -458,7 +508,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке капота частично (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/015 - Инструкция по оклейке капота частично (пример - 2).mkv",
         "fileName":  "015 - Инструкция по оклейке капота частично (пример - 2).mkv",
-        "sizeBytes":  499190447
+        "sizeBytes":  499190447,
+        "durationSeconds":  1678
     },
     {
         "materialId":  "b530ed29-f4c6-4c0f-9b9f-1c7b4067754b",
@@ -467,7 +518,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке полосы над лобовым стеклом (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/016 - Инструкция по оклейке полосы над лобовым стеклом (пример - 1).mkv",
         "fileName":  "016 - Инструкция по оклейке полосы над лобовым стеклом (пример - 1).mkv",
-        "sizeBytes":  220289654
+        "sizeBytes":  220289654,
+        "durationSeconds":  593
     },
     {
         "materialId":  "dc70b9ae-491e-45f8-9404-2b83839ef1cf",
@@ -476,7 +528,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке полосы над лобовым стеклом (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/017 - Инструкция по оклейке полосы над лобовым стеклом (пример - 2).mkv",
         "fileName":  "017 - Инструкция по оклейке полосы над лобовым стеклом (пример - 2).mkv",
-        "sizeBytes":  174126487
+        "sizeBytes":  174126487,
+        "durationSeconds":  439
     },
     {
         "materialId":  "effca86a-76ca-41a4-9a27-8bca02d69157",
@@ -485,7 +538,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке антиманикюра (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/018 - Инструкция по оклейке антиманикюра (пример - 1).mkv",
         "fileName":  "018 - Инструкция по оклейке антиманикюра (пример - 1).mkv",
-        "sizeBytes":  68936581
+        "sizeBytes":  68936581,
+        "durationSeconds":  201
     },
     {
         "materialId":  "5d73f4c2-ecf4-4024-add0-9640e1b0a4a5",
@@ -494,7 +548,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке антиманикюра (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/019 - Инструкция по оклейке антиманикюра (пример - 2).mkv",
         "fileName":  "019 - Инструкция по оклейке антиманикюра (пример - 2).mkv",
-        "sizeBytes":  72262961
+        "sizeBytes":  72262961,
+        "durationSeconds":  160
     },
     {
         "materialId":  "2534458a-b386-401d-9dea-4fcc8bfd3548",
@@ -503,7 +558,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке кантов дверей (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/020 - Инструкция по оклейке кантов дверей (пример - 1).mkv",
         "fileName":  "020 - Инструкция по оклейке кантов дверей (пример - 1).mkv",
-        "sizeBytes":  177591055
+        "sizeBytes":  177591055,
+        "durationSeconds":  392
     },
     {
         "materialId":  "6c0a505d-8d1c-4578-87d5-fa9d60c514c7",
@@ -512,7 +568,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке кантов дверей (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/021 - Инструкция по оклейке кантов дверей (пример - 2).mkv",
         "fileName":  "021 - Инструкция по оклейке кантов дверей (пример - 2).mkv",
-        "sizeBytes":  59886898
+        "sizeBytes":  59886898,
+        "durationSeconds":  209
     },
     {
         "materialId":  "3aa3fb2a-e407-4eef-8deb-e826b5acbaca",
@@ -521,7 +578,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке переднего крыла частично (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/023 - Инструкция по оклейке переднего крыла частично (пример - 1).mkv",
         "fileName":  "023 - Инструкция по оклейке переднего крыла частично (пример - 1).mkv",
-        "sizeBytes":  76352767
+        "sizeBytes":  76352767,
+        "durationSeconds":  277
     },
     {
         "materialId":  "3a48b4ad-5eba-432f-b226-66bd9545d318",
@@ -530,7 +588,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке переднего крыла частично (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/024 - Инструкция по оклейке переднего крыла частично (пример - 2).mkv",
         "fileName":  "024 - Инструкция по оклейке переднего крыла частично (пример - 2).mkv",
-        "sizeBytes":  139207338
+        "sizeBytes":  139207338,
+        "durationSeconds":  435
     },
     {
         "materialId":  "1ac0982a-b38a-40f4-a5b4-bfd5e9d2f16e",
@@ -539,7 +598,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке передней оптики (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/025 - Инструкция по оклейке передней оптики (пример - 1).mkv",
         "fileName":  "025 - Инструкция по оклейке передней оптики (пример - 1).mkv",
-        "sizeBytes":  139866872
+        "sizeBytes":  139866872,
+        "durationSeconds":  390
     },
     {
         "materialId":  "ea6e953d-6623-4767-bb66-225b8f7eae7b",
@@ -548,7 +608,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке передней оптики (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/026 - Инструкция по оклейке передней оптики (пример - 2).mkv",
         "fileName":  "026 - Инструкция по оклейке передней оптики (пример - 2).mkv",
-        "sizeBytes":  80802774
+        "sizeBytes":  80802774,
+        "durationSeconds":  388
     },
     {
         "materialId":  "b752e508-5d32-47b3-a903-3ec691f98fb3",
@@ -557,7 +618,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке передней оптики (пример - 3)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/027 - Инструкция по оклейке передней оптики (пример - 3).mkv",
         "fileName":  "027 - Инструкция по оклейке передней оптики (пример - 3).mkv",
-        "sizeBytes":  22496122
+        "sizeBytes":  22496122,
+        "durationSeconds":  39
     },
     {
         "materialId":  "e8b5c550-f1cc-4b00-bca5-f50408a4e88f",
@@ -566,7 +628,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке капота целиком (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/029 - Инструкция по оклейке капота целиком (пример - 1).mkv",
         "fileName":  "029 - Инструкция по оклейке капота целиком (пример - 1).mkv",
-        "sizeBytes":  1443953738
+        "sizeBytes":  1443953738,
+        "durationSeconds":  2592
     },
     {
         "materialId":  "b6ac66e7-63ca-4b6f-9473-704de760f9e1",
@@ -575,7 +638,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке капота целиком (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/030 - Инструкция по оклейке капота целиком (пример - 2).mkv",
         "fileName":  "030 - Инструкция по оклейке капота целиком (пример - 2).mkv",
-        "sizeBytes":  286473765
+        "sizeBytes":  286473765,
+        "durationSeconds":  860
     },
     {
         "materialId":  "af8e07f5-561a-4f23-8467-428b60f51929",
@@ -584,7 +648,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология оклейки капота целиком со сбросом натяжения пленки (способ - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/031 - Технология оклейки капота целиком со сбросом натяжения пленки (способ - 1).mkv",
         "fileName":  "031 - Технология оклейки капота целиком со сбросом натяжения пленки (способ - 1).mkv",
-        "sizeBytes":  162052797
+        "sizeBytes":  162052797,
+        "durationSeconds":  789
     },
     {
         "materialId":  "2fd80fbd-f904-42a3-bbee-260888cb5563",
@@ -593,7 +658,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке стоек лобового стекла (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/032 - Инструкция по оклейке стоек лобового стекла (пример - 1).mkv",
         "fileName":  "032 - Инструкция по оклейке стоек лобового стекла (пример - 1).mkv",
-        "sizeBytes":  188970071
+        "sizeBytes":  188970071,
+        "durationSeconds":  489
     },
     {
         "materialId":  "97bb44b6-df24-42e2-bd00-18c0abd1afeb",
@@ -602,7 +668,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке стоек лобового стекла (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/033 - Инструкция по оклейке стоек лобового стекла (пример - 2).mkv",
         "fileName":  "033 - Инструкция по оклейке стоек лобового стекла (пример - 2).mkv",
-        "sizeBytes":  212860180
+        "sizeBytes":  212860180,
+        "durationSeconds":  419
     },
     {
         "materialId":  "a9e476cf-c510-4c2d-978e-683091165dee",
@@ -611,7 +678,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке внутренних порогов дверей (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/035 - Инструкция по оклейке внутренних порогов дверей (пример - 1).mkv",
         "fileName":  "035 - Инструкция по оклейке внутренних порогов дверей (пример - 1).mkv",
-        "sizeBytes":  117028518
+        "sizeBytes":  117028518,
+        "durationSeconds":  290
     },
     {
         "materialId":  "99ebabda-6e5e-469a-a593-99361087c03a",
@@ -620,7 +688,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке внутренних порогов дверей (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/036 - Инструкция по оклейке внутренних порогов дверей (пример - 2).mkv",
         "fileName":  "036 - Инструкция по оклейке внутренних порогов дверей (пример - 2).mkv",
-        "sizeBytes":  121976672
+        "sizeBytes":  121976672,
+        "durationSeconds":  483
     },
     {
         "materialId":  "967e2591-4afd-4d10-b659-3c37e45efe51",
@@ -629,7 +698,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке полки заднего бампера (пример - 1)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/037 - Инструкция по оклейке полки заднего бампера (пример - 1).mkv",
         "fileName":  "037 - Инструкция по оклейке полки заднего бампера (пример - 1).mkv",
-        "sizeBytes":  131150807
+        "sizeBytes":  131150807,
+        "durationSeconds":  245
     },
     {
         "materialId":  "ba75af98-e03b-473d-9857-154cecc2484e",
@@ -638,7 +708,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке полки заднего бампера (пример - 2)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/038 - Инструкция по оклейке полки заднего бампера (пример - 2).mkv",
         "fileName":  "038 - Инструкция по оклейке полки заднего бампера (пример - 2).mkv",
-        "sizeBytes":  19516494
+        "sizeBytes":  19516494,
+        "durationSeconds":  70
     },
     {
         "materialId":  "49cd81c6-e630-4efd-8862-f8d9836127ef",
@@ -647,7 +718,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструкция по оклейке полки заднего бампера (пример - 3)",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/039 - Инструкция по оклейке полки заднего бампера (пример - 3).mkv",
         "fileName":  "039 - Инструкция по оклейке полки заднего бампера (пример - 3).mkv",
-        "sizeBytes":  231363256
+        "sizeBytes":  231363256,
+        "durationSeconds":  395
     },
     {
         "materialId":  "abe0541a-91b6-426d-9181-98a8588db938",
@@ -656,7 +728,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дополнительный материал \"Технология резания\"",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/040 - Дополнительный материал _Технология резания_.mkv",
         "fileName":  "040 - Дополнительный материал _Технология резания_.mkv",
-        "sizeBytes":  375191674
+        "sizeBytes":  375191674,
+        "durationSeconds":  1109
     },
     {
         "materialId":  "e860136f-5999-4580-877c-5eca05eb0b2c",
@@ -665,7 +738,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология подрезки торца капота частично",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/041 - Технология подрезки торца капота частично.mkv",
         "fileName":  "041 - Технология подрезки торца капота частично.mkv",
-        "sizeBytes":  43242951
+        "sizeBytes":  43242951,
+        "durationSeconds":  75
     },
     {
         "materialId":  "a994664e-89b6-4a6e-94b0-4156e8ae1eb2",
@@ -674,7 +748,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология формирования углов капота",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/042 - Технология формирования углов капота.mkv",
         "fileName":  "042 - Технология формирования углов капота.mkv",
-        "sizeBytes":  163178937
+        "sizeBytes":  163178937,
+        "durationSeconds":  376
     },
     {
         "materialId":  "4f09c90a-22cd-40a5-b08b-6c084deae063",
@@ -683,7 +758,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология формирования углов передних крыльев",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/043 - Технология формирования углов передних крыльев.mkv",
         "fileName":  "043 - Технология формирования углов передних крыльев.mkv",
-        "sizeBytes":  426198488
+        "sizeBytes":  426198488,
+        "durationSeconds":  666
     },
     {
         "materialId":  "e4b2a872-2cdc-4303-849e-8f7723fb57a3",
@@ -692,7 +768,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология формирования углов стоек лобового стекла",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/044 - Технология формирования углов стоек лобового стекла.mkv",
         "fileName":  "044 - Технология формирования углов стоек лобового стекла.mkv",
-        "sizeBytes":  171312789
+        "sizeBytes":  171312789,
+        "durationSeconds":  331
     },
     {
         "materialId":  "719700fd-4f8a-4609-9f09-5ebc4c7c26c7",
@@ -701,7 +778,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология формирования углов полосы над лобовым стеклом",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/045 - Технология формирования углов полосы над лобовым стеклом.mkv",
         "fileName":  "045 - Технология формирования углов полосы над лобовым стеклом.mkv",
-        "sizeBytes":  90516622
+        "sizeBytes":  90516622,
+        "durationSeconds":  202
     },
     {
         "materialId":  "e67e7e9d-9419-4dfc-b211-71ed76dd445e",
@@ -710,7 +788,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология оклейки полиуретановой пленкой \"из куска\"",
         "relativePath":  "04 - Технологические особенности оклейки пленкой/046 - Технология оклейки полиуретановой пленкой _из куска_.mkv",
         "fileName":  "046 - Технология оклейки полиуретановой пленкой _из куска_.mkv",
-        "sizeBytes":  1290383489
+        "sizeBytes":  1290383489,
+        "durationSeconds":  890
     },
     {
         "materialId":  "5ada1680-28c3-4356-a6af-3bec0ce4189c",
@@ -719,7 +798,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Стандарт качества",
         "relativePath":  "05 - Стандарты в сфере оклейки/001 - Стандарт качества.mkv",
         "fileName":  "001 - Стандарт качества.mkv",
-        "sizeBytes":  144708470
+        "sizeBytes":  144708470,
+        "durationSeconds":  326
     },
     {
         "materialId":  "3e0f9d78-85b9-4ae8-bb38-e8218492b37b",
@@ -728,7 +808,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Дефекты, нарушающие стандарт качества оклейки",
         "relativePath":  "05 - Стандарты в сфере оклейки/002 - Дефекты, нарушающие стандарт качества оклейки.mkv",
         "fileName":  "002 - Дефекты, нарушающие стандарт качества оклейки.mkv",
-        "sizeBytes":  314897072
+        "sizeBytes":  314897072,
+        "durationSeconds":  508
     },
     {
         "materialId":  "c460074e-f56b-45aa-9345-ff8170f37c46",
@@ -737,7 +818,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Стандарт оценки работы оклейщика",
         "relativePath":  "05 - Стандарты в сфере оклейки/005 - Стандарт оценки работы оклейщика.mkv",
         "fileName":  "005 - Стандарт оценки работы оклейщика.mkv",
-        "sizeBytes":  130080839
+        "sizeBytes":  130080839,
+        "durationSeconds":  266
     },
     {
         "materialId":  "75b0376c-90f1-47ad-9274-3a43024c3833",
@@ -746,7 +828,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Почему важно качественно выполнять работу сразу",
         "relativePath":  "05 - Стандарты в сфере оклейки/006 - Почему важно качественно выполнять работу сразу.mkv",
         "fileName":  "006 - Почему важно качественно выполнять работу сразу.mkv",
-        "sizeBytes":  133600200
+        "sizeBytes":  133600200,
+        "durationSeconds":  265
     },
     {
         "materialId":  "8705fc15-cc09-4ce9-853d-39e6a135f3cd",
@@ -755,7 +838,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Заработная плата оклейщика",
         "relativePath":  "07 - Заработная плата и система мотивации/001 - Заработная плата оклейщика.mkv",
         "fileName":  "001 - Заработная плата оклейщика.mkv",
-        "sizeBytes":  201216214
+        "sizeBytes":  201216214,
+        "durationSeconds":  314
     },
     {
         "materialId":  "df54155e-175a-4f3c-956d-f6a416b43410",
@@ -764,7 +848,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Нормы труда: для чего нужны и как работают",
         "relativePath":  "07 - Заработная плата и система мотивации/002 - Нормы труда_ для чего нужны и как работают.mkv",
         "fileName":  "002 - Нормы труда_ для чего нужны и как работают.mkv",
-        "sizeBytes":  349372902
+        "sizeBytes":  349372902,
+        "durationSeconds":  465
     },
     {
         "materialId":  "4cee9353-6879-41ff-8faa-f6aa9a91fd4e",
@@ -773,7 +858,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Социальные гарантии",
         "relativePath":  "07 - Заработная плата и система мотивации/003 - Социальные гарантии.mkv",
         "fileName":  "003 - Социальные гарантии.mkv",
-        "sizeBytes":  180027120
+        "sizeBytes":  180027120,
+        "durationSeconds":  298
     },
     {
         "materialId":  "9e20de9d-0bbe-4621-aa6b-0e4f8ca4cc76",
@@ -782,7 +868,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Система внутреннего обучения",
         "relativePath":  "08 - Система повышения квалификации/001 - Система внутреннего обучения.mkv",
         "fileName":  "001 - Система внутреннего обучения.mkv",
-        "sizeBytes":  225208569
+        "sizeBytes":  225208569,
+        "durationSeconds":  540
     },
     {
         "materialId":  "ea39270c-09ec-4895-a34a-a170b30bd455",
@@ -791,7 +878,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Система коэффициентов",
         "relativePath":  "08 - Система повышения квалификации/002 - Система коэффициентов.mkv",
         "fileName":  "002 - Система коэффициентов.mkv",
-        "sizeBytes":  184537652
+        "sizeBytes":  184537652,
+        "durationSeconds":  306
     },
     {
         "materialId":  "1d840a9a-a4fd-4924-a49e-6f2409932aec",
@@ -800,7 +888,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Особенности выполнения работ по оклейке на выезде",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/002 - Особенности выполнения работ по оклейке на выезде.mkv",
         "fileName":  "002 - Особенности выполнения работ по оклейке на выезде.mkv",
-        "sizeBytes":  167918260
+        "sizeBytes":  167918260,
+        "durationSeconds":  333
     },
     {
         "materialId":  "5199105e-1778-40c7-b2c2-a879aed4e460",
@@ -809,7 +898,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Особенности выполнения работ в летний и зимний периоды",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/003 - Особенности выполнения работ в летний и зимний периоды.mkv",
         "fileName":  "003 - Особенности выполнения работ в летний и зимний периоды.mkv",
-        "sizeBytes":  257319575
+        "sizeBytes":  257319575,
+        "durationSeconds":  283
     },
     {
         "materialId":  "0eb57424-3b3c-4452-8cdc-4ef698762238",
@@ -818,7 +908,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Особенности взаимодействия с другими отделами",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/004 - Особенности взаимодействия с другими отделами.mkv",
         "fileName":  "004 - Особенности взаимодействия с другими отделами.mkv",
-        "sizeBytes":  147142749
+        "sizeBytes":  147142749,
+        "durationSeconds":  302
     },
     {
         "materialId":  "121ab722-b0d1-4788-b955-ee4d04cf73f1",
@@ -827,7 +918,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Обзор локации Geely на Независимости (часть 1)",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/005 - Обзор локации Geely на Независимости (часть 1).mkv",
         "fileName":  "005 - Обзор локации Geely на Независимости (часть 1).mkv",
-        "sizeBytes":  29648011
+        "sizeBytes":  29648011,
+        "durationSeconds":  77
     },
     {
         "materialId":  "c74682bf-652b-4919-a3b1-9dd58b3674e3",
@@ -836,7 +928,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Обзор локации Geely на Независимости (часть 2)",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/006 - Обзор локации Geely на Независимости (часть 2).mkv",
         "fileName":  "006 - Обзор локации Geely на Независимости (часть 2).mkv",
-        "sizeBytes":  9352949
+        "sizeBytes":  9352949,
+        "durationSeconds":  24
     },
     {
         "materialId":  "fc2e780e-88b8-44ce-a490-96311163ea2e",
@@ -845,7 +938,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Обзор локации Lada на Аэродромной",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/007 - Обзор локации Lada на Аэродромной.mkv",
         "fileName":  "007 - Обзор локации Lada на Аэродромной.mkv",
-        "sizeBytes":  21645758
+        "sizeBytes":  21645758,
+        "durationSeconds":  56
     },
     {
         "materialId":  "9b0ef985-e96c-4830-8414-8e344d1d3595",
@@ -854,7 +948,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Обзор локации Geely на Маяковского (часть 1)",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/008 - Обзор локации Geely на Маяковского (часть 1).mkv",
         "fileName":  "008 - Обзор локации Geely на Маяковского (часть 1).mkv",
-        "sizeBytes":  34916080
+        "sizeBytes":  34916080,
+        "durationSeconds":  91
     },
     {
         "materialId":  "4c32947f-5b39-4a17-8db1-24ebe30f5188",
@@ -863,7 +958,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Обзор локации Geely на Маяковского (часть 2)",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/009 - Обзор локации Geely на Маяковского (часть 2).mkv",
         "fileName":  "009 - Обзор локации Geely на Маяковского (часть 2).mkv",
-        "sizeBytes":  23931271
+        "sizeBytes":  23931271,
+        "durationSeconds":  62
     },
     {
         "materialId":  "33fd8f25-0af1-4574-9c03-7e7ecf0ae693",
@@ -872,7 +968,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Обзор локации Geely на Маяковского (часть 3)",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/010 - Обзор локации Geely на Маяковского (часть 3).mkv",
         "fileName":  "010 - Обзор локации Geely на Маяковского (часть 3).mkv",
-        "sizeBytes":  15248953
+        "sizeBytes":  15248953,
+        "durationSeconds":  40
     },
     {
         "materialId":  "c48497e0-bad8-4942-959a-50753deafbc7",
@@ -881,7 +978,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология подписания документов по разъездному характеру работы",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/011 - Технология подписания документов по разъездному характеру работы.mkv",
         "fileName":  "011 - Технология подписания документов по разъездному характеру работы.mkv",
-        "sizeBytes":  221282666
+        "sizeBytes":  221282666,
+        "durationSeconds":  216
     },
     {
         "materialId":  "c8db3033-c889-4551-a010-ecb822aecb16",
@@ -890,7 +988,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология осмотра авто после оклейки",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/013 - Технология осмотра авто после оклейки.mkv",
         "fileName":  "013 - Технология осмотра авто после оклейки.mkv",
-        "sizeBytes":  2272712653
+        "sizeBytes":  2272712653,
+        "durationSeconds":  4405
     },
     {
         "materialId":  "4953ba04-2880-46b7-98b3-79c7981154af",
@@ -899,7 +998,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология подготовки авто к выдаче после оклейки",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/015 - Технология подготовки авто к выдаче после оклейки.mkv",
         "fileName":  "015 - Технология подготовки авто к выдаче после оклейки.mkv",
-        "sizeBytes":  334095522
+        "sizeBytes":  334095522,
+        "durationSeconds":  1907
     },
     {
         "materialId":  "0cb5b614-5db8-41ef-9424-000b00e6e815",
@@ -908,7 +1008,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология нанесения праймера (часть 1)",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/016 - Технология нанесения праймера (часть 1).mkv",
         "fileName":  "016 - Технология нанесения праймера (часть 1).mkv",
-        "sizeBytes":  91197740
+        "sizeBytes":  91197740,
+        "durationSeconds":  190
     },
     {
         "materialId":  "9caf9d3d-929b-418a-a8df-f4e6f1b41bda",
@@ -917,7 +1018,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология нанесения праймера (часть 2)",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/017 - Технология нанесения праймера (часть 2).mkv",
         "fileName":  "017 - Технология нанесения праймера (часть 2).mkv",
-        "sizeBytes":  175915675
+        "sizeBytes":  175915675,
+        "durationSeconds":  366
     },
     {
         "materialId":  "04b40185-604b-44a3-a1b7-56cd0d901998",
@@ -926,7 +1028,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология удаления воздушных пузырей",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/018 - Технология удаления воздушных пузырей.mkv",
         "fileName":  "018 - Технология удаления воздушных пузырей.mkv",
-        "sizeBytes":  54726574
+        "sizeBytes":  54726574,
+        "durationSeconds":  117
     },
     {
         "materialId":  "c68c8f4c-9a0b-4ae6-bd53-1504a0042203",
@@ -935,7 +1038,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология удаления водных пузырей",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/019 - Технология удаления водных пузырей.mkv",
         "fileName":  "019 - Технология удаления водных пузырей.mkv",
-        "sizeBytes":  56783481
+        "sizeBytes":  56783481,
+        "durationSeconds":  118
     },
     {
         "materialId":  "6aefae1b-7f1f-49ec-afb0-19dde078d9c5",
@@ -944,7 +1048,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология установки пленки с поврежденным клеевым слоем",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/020 - Технология установки пленки с поврежденным клеевым слоем.mkv",
         "fileName":  "020 - Технология установки пленки с поврежденным клеевым слоем.mkv",
-        "sizeBytes":  47560911
+        "sizeBytes":  47560911,
+        "durationSeconds":  198
     },
     {
         "materialId":  "408a14cd-8405-48a9-a727-07db6aec42cb",
@@ -953,7 +1058,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология прорезания отверстий под парктроники",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/021 - Технология прорезания отверстий под парктроники.mkv",
         "fileName":  "021 - Технология прорезания отверстий под парктроники.mkv",
-        "sizeBytes":  4870522
+        "sizeBytes":  4870522,
+        "durationSeconds":  53
     },
     {
         "materialId":  "73338cb4-124a-402f-b8e8-0978bbe6d5da",
@@ -962,7 +1068,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология прорезания отверстий под непропорциональные парктроники (на примере Geely Atlas)",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/022 - Технология прорезания отверстий под непропорциональные парктроники (на примере Geely Atlas).mkv",
         "fileName":  "022 - Технология прорезания отверстий под непропорциональные парктроники (на примере Geely Atlas).mkv",
-        "sizeBytes":  37486306
+        "sizeBytes":  37486306,
+        "durationSeconds":  109
     },
     {
         "materialId":  "77b2a4b8-d0a5-48cc-af41-d785794988cd",
@@ -971,7 +1078,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология прорезания отверстия в бампере под камеру кругового обзора",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/023 - Технология прорезания отверстия в бампере под камеру кругового обзора.mkv",
         "fileName":  "023 - Технология прорезания отверстия в бампере под камеру кругового обзора.mkv",
-        "sizeBytes":  36502642
+        "sizeBytes":  36502642,
+        "durationSeconds":  75
     },
     {
         "materialId":  "80b13aba-26f4-45bb-9a64-89021890b503",
@@ -980,7 +1088,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Уход за диспенсером (одна из причин сорности под пленкой)",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/024 - Уход за диспенсером (одна из причин сорности под пленкой).mkv",
         "fileName":  "024 - Уход за диспенсером (одна из причин сорности под пленкой).mkv",
-        "sizeBytes":  13028791
+        "sizeBytes":  13028791,
+        "durationSeconds":  62
     },
     {
         "materialId":  "d0c3b7a1-057d-406f-ad23-0a91a85c6bac",
@@ -989,7 +1098,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология набора проточной воды в высокий диспенсер из раковины малой глубины",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/025 - Технология набора проточной воды в высокий диспенсер из раковины малой глубины.mkv",
         "fileName":  "025 - Технология набора проточной воды в высокий диспенсер из раковины малой глубины.mkv",
-        "sizeBytes":  17579501
+        "sizeBytes":  17579501,
+        "durationSeconds":  46
     },
     {
         "materialId":  "0c240f31-3f71-4af6-8b96-8e66a281d340",
@@ -998,7 +1108,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология пользования пультом климатической установки",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/026 - Технология пользования пультом климатической установки.mkv",
         "fileName":  "026 - Технология пользования пультом климатической установки.mkv",
-        "sizeBytes":  16669500
+        "sizeBytes":  16669500,
+        "durationSeconds":  40
     },
     {
         "materialId":  "ce93e49e-b4e5-4d15-8cd3-8b0d34296ac2",
@@ -1007,7 +1118,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Некорректная технология демонтажа пленки",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/027 - Некорректная технология демонтажа пленки.mkv",
         "fileName":  "027 - Некорректная технология демонтажа пленки.mkv",
-        "sizeBytes":  79850291
+        "sizeBytes":  79850291,
+        "durationSeconds":  208
     },
     {
         "materialId":  "a13df7a4-b609-493f-b85a-268d5b8f1cdb",
@@ -1016,7 +1128,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Последствия складирования рабочего инструмента на элементы авто",
         "relativePath":  "14 - Особенности работы штатного специалиста по оклейке/028 - Последствия складирования рабочего инструмента на элементы авто.mkv",
         "fileName":  "028 - Последствия складирования рабочего инструмента на элементы авто.mkv",
-        "sizeBytes":  4777539
+        "sizeBytes":  4777539,
+        "durationSeconds":  12
     },
     {
         "materialId":  "aa2bc64e-af37-4228-a9a8-ebaaf3c40eff",
@@ -1025,7 +1138,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50+ (передние крылья целиком)",
         "relativePath":  "10 - База знаний по оклейке различных авто/001 - Belgee X50+ (передние крылья целиком).mkv",
         "fileName":  "001 - Belgee X50+ (передние крылья целиком).mkv",
-        "sizeBytes":  123529306
+        "sizeBytes":  123529306,
+        "durationSeconds":  198
     },
     {
         "materialId":  "1d7363c8-9f4c-4af8-a6ea-6397afd2467a",
@@ -1034,7 +1148,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (зона прилегания расширителя передней арки)",
         "relativePath":  "10 - База знаний по оклейке различных авто/003 - Belgee X50 (зона прилегания расширителя передней арки).mkv",
         "fileName":  "003 - Belgee X50 (зона прилегания расширителя передней арки).mkv",
-        "sizeBytes":  69888033
+        "sizeBytes":  69888033,
+        "durationSeconds":  335
     },
     {
         "materialId":  "8559e39e-32e4-46b5-8847-3074d12cc601",
@@ -1043,7 +1158,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (зона прилегания расширителя задней арки)",
         "relativePath":  "10 - База знаний по оклейке различных авто/004 - Belgee X50 (зона прилегания расширителя задней арки).mkv",
         "fileName":  "004 - Belgee X50 (зона прилегания расширителя задней арки).mkv",
-        "sizeBytes":  54799719
+        "sizeBytes":  54799719,
+        "durationSeconds":  262
     },
     {
         "materialId":  "ff536236-e948-4445-a36b-c47c1e956791",
@@ -1052,7 +1168,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (зона прилегания низа передней двери)",
         "relativePath":  "10 - База знаний по оклейке различных авто/005 - Belgee X50 (зона прилегания низа передней двери).mkv",
         "fileName":  "005 - Belgee X50 (зона прилегания низа передней двери).mkv",
-        "sizeBytes":  42253841
+        "sizeBytes":  42253841,
+        "durationSeconds":  202
     },
     {
         "materialId":  "c7a74f38-6306-447e-94e1-c6a5d4e78a1c",
@@ -1061,7 +1178,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (зона прилегания низа задней двери)",
         "relativePath":  "10 - База знаний по оклейке различных авто/006 - Belgee X50 (зона прилегания низа задней двери).mkv",
         "fileName":  "006 - Belgee X50 (зона прилегания низа задней двери).mkv",
-        "sizeBytes":  45155516
+        "sizeBytes":  45155516,
+        "durationSeconds":  216
     },
     {
         "materialId":  "a6741f39-1e90-4bd2-9747-05275bde5150",
@@ -1070,7 +1188,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (особенности демонтажа номерной рамки крышки багажника)",
         "relativePath":  "10 - База знаний по оклейке различных авто/007 - Belgee X50 (особенности демонтажа номерной рамки крышки багажника).mkv",
         "fileName":  "007 - Belgee X50 (особенности демонтажа номерной рамки крышки багажника).mkv",
-        "sizeBytes":  19437464
+        "sizeBytes":  19437464,
+        "durationSeconds":  93
     },
     {
         "materialId":  "3a1a7215-c083-4f61-b111-c44e13e4b983",
@@ -1079,7 +1198,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (зона прилегания номерной рамки)",
         "relativePath":  "10 - База знаний по оклейке различных авто/008 - Belgee X50 (зона прилегания номерной рамки).mkv",
         "fileName":  "008 - Belgee X50 (зона прилегания номерной рамки).mkv",
-        "sizeBytes":  23981859
+        "sizeBytes":  23981859,
+        "durationSeconds":  114
     },
     {
         "materialId":  "7e47982b-f879-4bb5-8391-c592ec5b70f9",
@@ -1088,7 +1208,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (зона прилегания верхней части молдинга крышки багажника)",
         "relativePath":  "10 - База знаний по оклейке различных авто/009 - Belgee X50 (зона прилегания верхней части молдинга крышки багажника).mkv",
         "fileName":  "009 - Belgee X50 (зона прилегания верхней части молдинга крышки багажника).mkv",
-        "sizeBytes":  81300753
+        "sizeBytes":  81300753,
+        "durationSeconds":  390
     },
     {
         "materialId":  "6efc8cf1-9d69-494a-8112-bab47d7bc718",
@@ -1097,7 +1218,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (зона прилегания нижней части молдинга крышки багажника)",
         "relativePath":  "10 - База знаний по оклейке различных авто/010 - Belgee X50 (зона прилегания нижней части молдинга крышки багажника).mkv",
         "fileName":  "010 - Belgee X50 (зона прилегания нижней части молдинга крышки багажника).mkv",
-        "sizeBytes":  45178025
+        "sizeBytes":  45178025,
+        "durationSeconds":  216
     },
     {
         "materialId":  "4afed4ac-40e2-4b0b-b51f-9fa000a8519b",
@@ -1106,7 +1228,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (зона прилегания фонарей крышки багажника)",
         "relativePath":  "10 - База знаний по оклейке различных авто/011 - Belgee X50 (зона прилегания фонарей крышки багажника).mkv",
         "fileName":  "011 - Belgee X50 (зона прилегания фонарей крышки багажника).mkv",
-        "sizeBytes":  6383395
+        "sizeBytes":  6383395,
+        "durationSeconds":  30
     },
     {
         "materialId":  "e52e2c79-8d20-4405-9836-3a43fe2dd726",
@@ -1115,7 +1238,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Coolray (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/012 - Geely Coolray (передняя оптика).mkv",
         "fileName":  "012 - Geely Coolray (передняя оптика).mkv",
-        "sizeBytes":  445002696
+        "sizeBytes":  445002696,
+        "durationSeconds":  412
     },
     {
         "materialId":  "1d6f1ee3-0839-4b51-8132-d26f27a51527",
@@ -1124,7 +1248,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Coolray (подготовка к оклейке капота целиком)",
         "relativePath":  "10 - База знаний по оклейке различных авто/014 - Geely Coolray (подготовка к оклейке капота целиком).mkv",
         "fileName":  "014 - Geely Coolray (подготовка к оклейке капота целиком).mkv",
-        "sizeBytes":  35881655
+        "sizeBytes":  35881655,
+        "durationSeconds":  32
     },
     {
         "materialId":  "c8d0f77e-f303-4ef2-b278-6fafb51ab9a7",
@@ -1133,7 +1258,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Coolray (монитор мультимедиа)",
         "relativePath":  "10 - База знаний по оклейке различных авто/015 - Geely Coolray (монитор мультимедиа).mkv",
         "fileName":  "015 - Geely Coolray (монитор мультимедиа).mkv",
-        "sizeBytes":  68935315
+        "sizeBytes":  68935315,
+        "durationSeconds":  179
     },
     {
         "materialId":  "dd2b5634-825d-4000-b730-3598523fa845",
@@ -1142,7 +1268,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Atlas (передняя оптика - техника 1)",
         "relativePath":  "10 - База знаний по оклейке различных авто/016 - Geely Atlas (передняя оптика - техника 1).mkv",
         "fileName":  "016 - Geely Atlas (передняя оптика - техника 1).mkv",
-        "sizeBytes":  389255696
+        "sizeBytes":  389255696,
+        "durationSeconds":  280
     },
     {
         "materialId":  "02b635f1-0b46-4fb3-b5c2-161ec73638b7",
@@ -1151,7 +1278,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Atlas (передняя оптика - техника 2)",
         "relativePath":  "10 - База знаний по оклейке различных авто/017 - Geely Atlas (передняя оптика - техника 2).mkv",
         "fileName":  "017 - Geely Atlas (передняя оптика - техника 2).mkv",
-        "sizeBytes":  486548879
+        "sizeBytes":  486548879,
+        "durationSeconds":  385
     },
     {
         "materialId":  "304c4ac5-f7b8-448c-ba2c-8b870a98d087",
@@ -1160,7 +1288,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Atlas (особенности демонтажа расширителей передних крыльев)",
         "relativePath":  "10 - База знаний по оклейке различных авто/018 - Geely Atlas (особенности демонтажа расширителей передних крыльев).mkv",
         "fileName":  "018 - Geely Atlas (особенности демонтажа расширителей передних крыльев).mkv",
-        "sizeBytes":  53143738
+        "sizeBytes":  53143738,
+        "durationSeconds":  254
     },
     {
         "materialId":  "782c95a7-432d-4e21-b6e2-cfc9d37c4583",
@@ -1169,7 +1298,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely EX5 (передняя оптика - верхняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/019 - Geely EX5 (передняя оптика - верхняя часть).mkv",
         "fileName":  "019 - Geely EX5 (передняя оптика - верхняя часть).mkv",
-        "sizeBytes":  48393809
+        "sizeBytes":  48393809,
+        "durationSeconds":  231
     },
     {
         "materialId":  "ba841923-0275-487c-a2f0-a60f141e9a9e",
@@ -1178,7 +1308,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely EX5 (передняя оптика - нижняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/020 - Geely EX5 (передняя оптика - нижняя часть).mkv",
         "fileName":  "020 - Geely EX5 (передняя оптика - нижняя часть).mkv",
-        "sizeBytes":  36585314
+        "sizeBytes":  36585314,
+        "durationSeconds":  175
     },
     {
         "materialId":  "60a675f9-8ee2-4ad0-bef4-fe8aeb11ab11",
@@ -1187,7 +1318,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely EX2 (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/021 - Geely EX2 (передняя оптика).mkv",
         "fileName":  "021 - Geely EX2 (передняя оптика).mkv",
-        "sizeBytes":  20371747
+        "sizeBytes":  20371747,
+        "durationSeconds":  75
     },
     {
         "materialId":  "e6db3158-5d5c-4b27-baf0-144b4a12b627",
@@ -1196,7 +1328,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Galaxy E8 (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/022 - Geely Galaxy E8 (передняя оптика).mkv",
         "fileName":  "022 - Geely Galaxy E8 (передняя оптика).mkv",
-        "sizeBytes":  39079115
+        "sizeBytes":  39079115,
+        "durationSeconds":  187
     },
     {
         "materialId":  "265e53bc-114e-4a1c-8b73-c25dccb303aa",
@@ -1205,7 +1338,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Galaxy E8 (капот целиком)",
         "relativePath":  "10 - База знаний по оклейке различных авто/023 - Geely Galaxy E8 (капот целиком).mkv",
         "fileName":  "023 - Geely Galaxy E8 (капот целиком).mkv",
-        "sizeBytes":  110081733
+        "sizeBytes":  110081733,
+        "durationSeconds":  528
     },
     {
         "materialId":  "d3d348ce-0bb1-4e8c-b9d4-8c31bdfc88b9",
@@ -1214,7 +1348,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Preface (стойки лобового стекла)",
         "relativePath":  "10 - База знаний по оклейке различных авто/024 - Geely Preface (стойки лобового стекла).mkv",
         "fileName":  "024 - Geely Preface (стойки лобового стекла).mkv",
-        "sizeBytes":  92302536
+        "sizeBytes":  92302536,
+        "durationSeconds":  443
     },
     {
         "materialId":  "7e735a1e-8fbb-47bc-bf27-52a172b66477",
@@ -1223,7 +1358,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Tugella (наружное зеркало)",
         "relativePath":  "10 - База знаний по оклейке различных авто/025 - Geely Tugella (наружное зеркало).mkv",
         "fileName":  "025 - Geely Tugella (наружное зеркало).mkv",
-        "sizeBytes":  22260671
+        "sizeBytes":  22260671,
+        "durationSeconds":  106
     },
     {
         "materialId":  "5288d54d-c6a9-42a0-9c70-6c0a730ac636",
@@ -1232,7 +1368,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Monjaro (крыло переднее частично)",
         "relativePath":  "10 - База знаний по оклейке различных авто/026 - Geely Monjaro (крыло переднее частично).mkv",
         "fileName":  "026 - Geely Monjaro (крыло переднее частично).mkv",
-        "sizeBytes":  82568177
+        "sizeBytes":  82568177,
+        "durationSeconds":  395
     },
     {
         "materialId":  "a33ffda5-defa-46b7-a396-a27a8e824f7a",
@@ -1241,7 +1378,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Monjaro (крыло переднее целиком)",
         "relativePath":  "10 - База знаний по оклейке различных авто/027 - Geely Monjaro (крыло переднее целиком).mkv",
         "fileName":  "027 - Geely Monjaro (крыло переднее целиком).mkv",
-        "sizeBytes":  165180734
+        "sizeBytes":  165180734,
+        "durationSeconds":  794
     },
     {
         "materialId":  "e56c3371-39ca-4b6b-b1c6-831098c8d8db",
@@ -1250,7 +1388,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Okavango (крыло переднее частично - часть 1)",
         "relativePath":  "10 - База знаний по оклейке различных авто/028 - Geely Okavango (крыло переднее частично - часть 1).mkv",
         "fileName":  "028 - Geely Okavango (крыло переднее частично - часть 1).mkv",
-        "sizeBytes":  64980407
+        "sizeBytes":  64980407,
+        "durationSeconds":  169
     },
     {
         "materialId":  "9e0d8cde-a8e7-4ffa-a21e-bffaf9a568f6",
@@ -1259,7 +1398,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Okavango (крыло переднее частично - часть 2)",
         "relativePath":  "10 - База знаний по оклейке различных авто/029 - Geely Okavango (крыло переднее частично - часть 2).mkv",
         "fileName":  "029 - Geely Okavango (крыло переднее частично - часть 2).mkv",
-        "sizeBytes":  40829022
+        "sizeBytes":  40829022,
+        "durationSeconds":  106
     },
     {
         "materialId":  "20568613-aaa8-4c37-9dee-26724c18fec0",
@@ -1268,7 +1408,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Okavango (крыло частично - 2й способ)",
         "relativePath":  "10 - База знаний по оклейке различных авто/030 - Geely Okavango (крыло частично - 2й способ).mkv",
         "fileName":  "030 - Geely Okavango (крыло частично - 2й способ).mkv",
-        "sizeBytes":  155436020
+        "sizeBytes":  155436020,
+        "durationSeconds":  325
     },
     {
         "materialId":  "848dd2d7-a14c-43b4-9df1-55a6160da632",
@@ -1277,7 +1418,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Okavango (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/031 - Geely Okavango (передняя оптика).mkv",
         "fileName":  "031 - Geely Okavango (передняя оптика).mkv",
-        "sizeBytes":  21898950
+        "sizeBytes":  21898950,
+        "durationSeconds":  57
     },
     {
         "materialId":  "fb950628-e174-422a-af9c-d8968b71256f",
@@ -1286,7 +1428,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Okavango (передний бампер)",
         "relativePath":  "10 - База знаний по оклейке различных авто/032 - Geely Okavango (передний бампер).mkv",
         "fileName":  "032 - Geely Okavango (передний бампер).mkv",
-        "sizeBytes":  807494432
+        "sizeBytes":  807494432,
+        "durationSeconds":  690
     },
     {
         "materialId":  "2616ac65-7cd4-4228-aa3d-e6530bf8c46c",
@@ -1295,7 +1438,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Cityray (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/033 - Geely Cityray (передняя оптика).mkv",
         "fileName":  "033 - Geely Cityray (передняя оптика).mkv",
-        "sizeBytes":  570592282
+        "sizeBytes":  570592282,
+        "durationSeconds":  368
     },
     {
         "materialId":  "16836d74-4fc9-4935-8d41-1af113682b38",
@@ -1304,7 +1448,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Geely Cityray (стойка лобового стекла)",
         "relativePath":  "10 - База знаний по оклейке различных авто/034 - Geely Cityray (стойка лобового стекла).mkv",
         "fileName":  "034 - Geely Cityray (стойка лобового стекла).mkv",
-        "sizeBytes":  494256054
+        "sizeBytes":  494256054,
+        "durationSeconds":  398
     },
     {
         "materialId":  "67920184-5069-49b1-bebc-d1ac395c1bfb",
@@ -1313,7 +1458,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Audi Q8 (крыло переднее целиком)",
         "relativePath":  "10 - База знаний по оклейке различных авто/035 - Audi Q8 (крыло переднее целиком).mkv",
         "fileName":  "035 - Audi Q8 (крыло переднее целиком).mkv",
-        "sizeBytes":  359467786
+        "sizeBytes":  359467786,
+        "durationSeconds":  983
     },
     {
         "materialId":  "9cf25f33-3426-4990-907a-fbaae820f8fa",
@@ -1322,7 +1468,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Audi Q8 (наружное зеркало )",
         "relativePath":  "10 - База знаний по оклейке различных авто/036 - Audi Q8 (наружное зеркало ).mkv",
         "fileName":  "036 - Audi Q8 (наружное зеркало ).mkv",
-        "sizeBytes":  2194677870
+        "sizeBytes":  2194677870,
+        "durationSeconds":  1586
     },
     {
         "materialId":  "7bb12325-3d38-4fe6-a6d9-aab5c88913bc",
@@ -1331,7 +1478,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Audi Q8 (передний бампер - верхняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/037 - Audi Q8 (передний бампер - верхняя часть).mkv",
         "fileName":  "037 - Audi Q8 (передний бампер - верхняя часть).mkv",
-        "sizeBytes":  2449875402
+        "sizeBytes":  2449875402,
+        "durationSeconds":  1311
     },
     {
         "materialId":  "ea326a9c-ede2-4962-a36c-bed5bcb77c21",
@@ -1340,7 +1488,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Audi Q8 (передний бампер - нижняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/038 - Audi Q8 (передний бампер - нижняя часть).mkv",
         "fileName":  "038 - Audi Q8 (передний бампер - нижняя часть).mkv",
-        "sizeBytes":  1047650911
+        "sizeBytes":  1047650911,
+        "durationSeconds":  950
     },
     {
         "materialId":  "4a8d3df4-a017-4289-a7ca-68d457e53297",
@@ -1349,7 +1498,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Audi Q8 (губа переднего бампера)",
         "relativePath":  "10 - База знаний по оклейке различных авто/039 - Audi Q8 (губа переднего бампера).mkv",
         "fileName":  "039 - Audi Q8 (губа переднего бампера).mkv",
-        "sizeBytes":  1207965885
+        "sizeBytes":  1207965885,
+        "durationSeconds":  968
     },
     {
         "materialId":  "38040390-2d72-4657-9032-3175947a6b3a",
@@ -1358,7 +1508,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Audi Q8 (окантовка решетки радиатора)",
         "relativePath":  "10 - База знаний по оклейке различных авто/040 - Audi Q8 (окантовка решетки радиатора).mkv",
         "fileName":  "040 - Audi Q8 (окантовка решетки радиатора).mkv",
-        "sizeBytes":  2252754930
+        "sizeBytes":  2252754930,
+        "durationSeconds":  1162
     },
     {
         "materialId":  "1a681b2d-5914-4331-81a3-6ce0482d63ae",
@@ -1367,7 +1518,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Audi A6 (A7) (особенности демонтажа декоративной накладки консоли КПП)",
         "relativePath":  "10 - База знаний по оклейке различных авто/041 - Audi A6 (A7) (особенности демонтажа декоративной накладки консоли КПП).mkv",
         "fileName":  "041 - Audi A6 (A7) (особенности демонтажа декоративной накладки консоли КПП).mkv",
-        "sizeBytes":  28064942
+        "sizeBytes":  28064942,
+        "durationSeconds":  73
     },
     {
         "materialId":  "bf4b4b34-3996-435e-a470-016ace078572",
@@ -1376,7 +1528,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "BYD Yuan Plus (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/042 - BYD Yuan Plus (передняя оптика).mkv",
         "fileName":  "042 - BYD Yuan Plus (передняя оптика).mkv",
-        "sizeBytes":  70945725
+        "sizeBytes":  70945725,
+        "durationSeconds":  340
     },
     {
         "materialId":  "3e8509d7-1a00-41de-9fd6-ca1551d8291c",
@@ -1385,7 +1538,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "BYD Song Plus (передняя оптика - часть 1)",
         "relativePath":  "10 - База знаний по оклейке различных авто/043 - BYD Song Plus (передняя оптика - часть 1).mkv",
         "fileName":  "043 - BYD Song Plus (передняя оптика - часть 1).mkv",
-        "sizeBytes":  32223901
+        "sizeBytes":  32223901,
+        "durationSeconds":  154
     },
     {
         "materialId":  "e8aa7115-7ce2-4ff9-b6b2-e80ef3f86121",
@@ -1394,7 +1548,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "BYD Song Plus (передняя оптика - часть 2)",
         "relativePath":  "10 - База знаний по оклейке различных авто/044 - BYD Song Plus (передняя оптика - часть 2).mkv",
         "fileName":  "044 - BYD Song Plus (передняя оптика - часть 2).mkv",
-        "sizeBytes":  51535726
+        "sizeBytes":  51535726,
+        "durationSeconds":  247
     },
     {
         "materialId":  "e8cd52f8-9312-404b-ac2a-d3c9abe1da9a",
@@ -1403,7 +1558,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "BYD Song Plus (стойки лобового стекла)",
         "relativePath":  "10 - База знаний по оклейке различных авто/045 - BYD Song Plus (стойки лобового стекла).mkv",
         "fileName":  "045 - BYD Song Plus (стойки лобового стекла).mkv",
-        "sizeBytes":  38526036
+        "sizeBytes":  38526036,
+        "durationSeconds":  100
     },
     {
         "materialId":  "f611e2e1-00d4-4161-bb39-df1c1127195a",
@@ -1412,7 +1568,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "BYD Song Plus (монитор мультимедиа)",
         "relativePath":  "10 - База знаний по оклейке различных авто/046 - BYD Song Plus (монитор мультимедиа).mkv",
         "fileName":  "046 - BYD Song Plus (монитор мультимедиа).mkv",
-        "sizeBytes":  188085072
+        "sizeBytes":  188085072,
+        "durationSeconds":  97
     },
     {
         "materialId":  "857ed78d-cc53-4676-96b7-461ccc74eda3",
@@ -1421,7 +1578,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "BYD Leopard 3 (капот целиком)",
         "relativePath":  "10 - База знаний по оклейке различных авто/047 - BYD Leopard 3 (капот целиком).mkv",
         "fileName":  "047 - BYD Leopard 3 (капот целиком).mkv",
-        "sizeBytes":  93407918
+        "sizeBytes":  93407918,
+        "durationSeconds":  448
     },
     {
         "materialId":  "0fc5c712-a990-49f6-8dac-42d26821c8e7",
@@ -1430,7 +1588,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "BYD Leopard 3 (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/048 - BYD Leopard 3 (передняя оптика).mkv",
         "fileName":  "048 - BYD Leopard 3 (передняя оптика).mkv",
-        "sizeBytes":  42251264
+        "sizeBytes":  42251264,
+        "durationSeconds":  203
     },
     {
         "materialId":  "6e355c83-2484-4f71-8a92-5ba95c524f93",
@@ -1439,7 +1598,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Li L9 (полоса над лобовым стеклом + лидар)",
         "relativePath":  "10 - База знаний по оклейке различных авто/049 - Li L9 (полоса над лобовым стеклом + лидар).mkv",
         "fileName":  "049 - Li L9 (полоса над лобовым стеклом + лидар).mkv",
-        "sizeBytes":  38913766
+        "sizeBytes":  38913766,
+        "durationSeconds":  101
     },
     {
         "materialId":  "9ed47387-0a62-4304-af94-d173e202bc1e",
@@ -1448,7 +1608,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Li L9 (площадка под боковую камеру кругового обзора)",
         "relativePath":  "10 - База знаний по оклейке различных авто/050 - Li L9 (площадка под боковую камеру кругового обзора).mkv",
         "fileName":  "050 - Li L9 (площадка под боковую камеру кругового обзора).mkv",
-        "sizeBytes":  27688069
+        "sizeBytes":  27688069,
+        "durationSeconds":  132
     },
     {
         "materialId":  "eeb99679-a6e9-4c1c-81e0-11cd75959c1a",
@@ -1457,7 +1618,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Voyah Free (монитор мультимедиа)",
         "relativePath":  "10 - База знаний по оклейке различных авто/051 - Voyah Free (монитор мультимедиа).mkv",
         "fileName":  "051 - Voyah Free (монитор мультимедиа).mkv",
-        "sizeBytes":  700901942
+        "sizeBytes":  700901942,
+        "durationSeconds":  332
     },
     {
         "materialId":  "4c42cf97-1b8c-48d6-bcd3-f2151c862fe5",
@@ -1466,7 +1628,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Zeekr 7X (особенности открывания водительской двери)",
         "relativePath":  "10 - База знаний по оклейке различных авто/053 - Zeekr 7X (особенности открывания водительской двери).mkv",
         "fileName":  "053 - Zeekr 7X (особенности открывания водительской двери).mkv",
-        "sizeBytes":  32692775
+        "sizeBytes":  32692775,
+        "durationSeconds":  80
     },
     {
         "materialId":  "8c2e84c7-a28b-4c69-9292-102b9240a030",
@@ -1475,7 +1638,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Nissan X-trail T33 (передняя оптика - верхняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/054 - Nissan X-trail T33 (передняя оптика - верхняя часть).mkv",
         "fileName":  "054 - Nissan X-trail T33 (передняя оптика - верхняя часть).mkv",
-        "sizeBytes":  349852535
+        "sizeBytes":  349852535,
+        "durationSeconds":  324
     },
     {
         "materialId":  "61f0de9f-8173-43b9-af27-718eeddf1230",
@@ -1484,7 +1648,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Nissan X-trail T33 (передняя оптика - нижняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/055 - Nissan X-trail T33 (передняя оптика - нижняя часть).mkv",
         "fileName":  "055 - Nissan X-trail T33 (передняя оптика - нижняя часть).mkv",
-        "sizeBytes":  177414603
+        "sizeBytes":  177414603,
+        "durationSeconds":  164
     },
     {
         "materialId":  "a80909c4-94e5-41c8-b70c-19f529b9940e",
@@ -1493,7 +1658,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Nissan Ariya (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/056 - Nissan Ariya (передняя оптика).mkv",
         "fileName":  "056 - Nissan Ariya (передняя оптика).mkv",
-        "sizeBytes":  866199910
+        "sizeBytes":  866199910,
+        "durationSeconds":  293
     },
     {
         "materialId":  "63535677-dd26-41eb-866a-265beb464636",
@@ -1502,7 +1668,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Hongqi E-QM5 (передняя оптика - верхняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/057 - Hongqi E-QM5 (передняя оптика - верхняя часть).mkv",
         "fileName":  "057 - Hongqi E-QM5 (передняя оптика - верхняя часть).mkv",
-        "sizeBytes":  31376217
+        "sizeBytes":  31376217,
+        "durationSeconds":  150
     },
     {
         "materialId":  "036cee55-5043-4889-ab69-ac34ac192707",
@@ -1511,7 +1678,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Hongqi E-QM5 (передняя оптика - нижняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/058 - Hongqi E-QM5 (передняя оптика - нижняя часть).mkv",
         "fileName":  "058 - Hongqi E-QM5 (передняя оптика - нижняя часть).mkv",
-        "sizeBytes":  37538354
+        "sizeBytes":  37538354,
+        "durationSeconds":  180
     },
     {
         "materialId":  "44befd4e-e331-42a8-974e-741332a027f0",
@@ -1520,7 +1688,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Dong Feng BOX (передняя оптика - техника 1)",
         "relativePath":  "10 - База знаний по оклейке различных авто/059 - Dong Feng BOX (передняя оптика - техника 1).mkv",
         "fileName":  "059 - Dong Feng BOX (передняя оптика - техника 1).mkv",
-        "sizeBytes":  37326484
+        "sizeBytes":  37326484,
+        "durationSeconds":  97
     },
     {
         "materialId":  "2ab86163-f3db-42a1-91f1-e14f60c32a5b",
@@ -1529,7 +1698,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "DongFeng BOX (передняя оптика - техника 2)",
         "relativePath":  "10 - База знаний по оклейке различных авто/060 - DongFeng BOX (передняя оптика - техника 2).mkv",
         "fileName":  "060 - DongFeng BOX (передняя оптика - техника 2).mkv",
-        "sizeBytes":  375786715
+        "sizeBytes":  375786715,
+        "durationSeconds":  347
     },
     {
         "materialId":  "178341de-02e4-4a6d-bf47-be91c8b8f133",
@@ -1538,7 +1708,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Dong Feng M5 (передняя оптика - верхняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/061 - Dong Feng M5 (передняя оптика - верхняя часть).mkv",
         "fileName":  "061 - Dong Feng M5 (передняя оптика - верхняя часть).mkv",
-        "sizeBytes":  21996485
+        "sizeBytes":  21996485,
+        "durationSeconds":  57
     },
     {
         "materialId":  "789676ce-d411-45a1-92e6-00608fe5c191",
@@ -1547,7 +1718,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Dong Feng M5 (передняя оптика - нижняя часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/062 - Dong Feng M5 (передняя оптика - нижняя часть).mkv",
         "fileName":  "062 - Dong Feng M5 (передняя оптика - нижняя часть).mkv",
-        "sizeBytes":  33464412
+        "sizeBytes":  33464412,
+        "durationSeconds":  87
     },
     {
         "materialId":  "1435dd19-3689-4fcf-a8f9-934a2de25041",
@@ -1556,7 +1728,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Dong Feng M5 (полоса над лобовым стеклом)",
         "relativePath":  "10 - База знаний по оклейке различных авто/063 - Dong Feng M5 (полоса над лобовым стеклом).mkv",
         "fileName":  "063 - Dong Feng M5 (полоса над лобовым стеклом).mkv",
-        "sizeBytes":  64503988
+        "sizeBytes":  64503988,
+        "durationSeconds":  167
     },
     {
         "materialId":  "62586107-51af-4b3d-b2e2-7e6d474c169e",
@@ -1565,7 +1738,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Chery Tiggo 7 PRO MAX (подготовка к оклейке стоек лобового стекла)",
         "relativePath":  "10 - База знаний по оклейке различных авто/065 - Chery Tiggo 7 PRO MAX (подготовка к оклейке стоек лобового стекла).mkv",
         "fileName":  "065 - Chery Tiggo 7 PRO MAX (подготовка к оклейке стоек лобового стекла).mkv",
-        "sizeBytes":  49364734
+        "sizeBytes":  49364734,
+        "durationSeconds":  25
     },
     {
         "materialId":  "a8c320b5-376a-4b15-a2ee-08fd1d8b19cc",
@@ -1574,7 +1748,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Chery Tiggo 7 PRO MAX (стойки лобового стекла)",
         "relativePath":  "10 - База знаний по оклейке различных авто/066 - Chery Tiggo 7 PRO MAX (стойки лобового стекла).mkv",
         "fileName":  "066 - Chery Tiggo 7 PRO MAX (стойки лобового стекла).mkv",
-        "sizeBytes":  414974914
+        "sizeBytes":  414974914,
+        "durationSeconds":  376
     },
     {
         "materialId":  "6ed6680f-955b-43d5-967f-0810999ad1ce",
@@ -1583,7 +1758,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Chery Tiggo 7 PRO MAX (крыло переднее частично)",
         "relativePath":  "10 - База знаний по оклейке различных авто/067 - Chery Tiggo 7 PRO MAX (крыло переднее частично).mkv",
         "fileName":  "067 - Chery Tiggo 7 PRO MAX (крыло переднее частично).mkv",
-        "sizeBytes":  445024687
+        "sizeBytes":  445024687,
+        "durationSeconds":  231
     },
     {
         "materialId":  "fa4f0b01-3ca6-4385-9fcb-4404e51931a1",
@@ -1592,7 +1768,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Chery Tiggo 7 PRO MAX (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/068 - Chery Tiggo 7 PRO MAX (передняя оптика).mkv",
         "fileName":  "068 - Chery Tiggo 7 PRO MAX (передняя оптика).mkv",
-        "sizeBytes":  419599970
+        "sizeBytes":  419599970,
+        "durationSeconds":  217
     },
     {
         "materialId":  "2b012554-b25e-4171-9dd6-794367fbb98c",
@@ -1601,7 +1778,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Chery Tiggo 7 PRO MAX (передняя ПТФ вертикальная часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/069 - Chery Tiggo 7 PRO MAX (передняя ПТФ вертикальная часть).mkv",
         "fileName":  "069 - Chery Tiggo 7 PRO MAX (передняя ПТФ вертикальная часть).mkv",
-        "sizeBytes":  234391676
+        "sizeBytes":  234391676,
+        "durationSeconds":  121
     },
     {
         "materialId":  "7d8cdbfc-e7b9-4af3-b717-d0dec67c415b",
@@ -1610,7 +1788,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Chery Tiggo 7 PRO MAX (передняя ПТФ горизонтальная часть)",
         "relativePath":  "10 - База знаний по оклейке различных авто/070 - Chery Tiggo 7 PRO MAX (передняя ПТФ горизонтальная часть).mkv",
         "fileName":  "070 - Chery Tiggo 7 PRO MAX (передняя ПТФ горизонтальная часть).mkv",
-        "sizeBytes":  146728261
+        "sizeBytes":  146728261,
+        "durationSeconds":  76
     },
     {
         "materialId":  "69919e6b-b7fd-44a4-a31b-60762b9a3644",
@@ -1619,7 +1798,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "JAC T6 (стойка лобового стекла)",
         "relativePath":  "10 - База знаний по оклейке различных авто/071 - JAC T6 (стойка лобового стекла).mkv",
         "fileName":  "071 - JAC T6 (стойка лобового стекла).mkv",
-        "sizeBytes":  37104340
+        "sizeBytes":  37104340,
+        "durationSeconds":  96
     },
     {
         "materialId":  "4549d899-b289-403f-96b7-33094cacc8cb",
@@ -1628,7 +1808,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "JAC T6 (крыло переднее частично)",
         "relativePath":  "10 - База знаний по оклейке различных авто/072 - JAC T6 (крыло переднее частично).mkv",
         "fileName":  "072 - JAC T6 (крыло переднее частично).mkv",
-        "sizeBytes":  20335455
+        "sizeBytes":  20335455,
+        "durationSeconds":  53
     },
     {
         "materialId":  "4c65ed5f-35c6-4778-af9e-66e456a655db",
@@ -1637,7 +1818,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "JAC T6 (передняя ПТФ)",
         "relativePath":  "10 - База знаний по оклейке различных авто/073 - JAC T6 (передняя ПТФ).mkv",
         "fileName":  "073 - JAC T6 (передняя ПТФ).mkv",
-        "sizeBytes":  25454548
+        "sizeBytes":  25454548,
+        "durationSeconds":  43
     },
     {
         "materialId":  "eb88c00a-bedf-44c2-81d7-b4c5bb106909",
@@ -1646,7 +1828,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "JAC T6 (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/074 - JAC T6 (передняя оптика).mkv",
         "fileName":  "074 - JAC T6 (передняя оптика).mkv",
-        "sizeBytes":  58960754
+        "sizeBytes":  58960754,
+        "durationSeconds":  153
     },
     {
         "materialId":  "9a2882fb-3a40-439b-af38-5730f7895a97",
@@ -1655,7 +1838,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "JAC T6 (особенности позиционирования передней оптики)",
         "relativePath":  "10 - База знаний по оклейке различных авто/075 - JAC T6 (особенности позиционирования передней оптики).mkv",
         "fileName":  "075 - JAC T6 (особенности позиционирования передней оптики).mkv",
-        "sizeBytes":  43237300
+        "sizeBytes":  43237300,
+        "durationSeconds":  112
     },
     {
         "materialId":  "020f0d2e-a753-44bb-86ba-74df5eb9bf9e",
@@ -1664,7 +1848,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Jac E30 (внутренние пороги)",
         "relativePath":  "10 - База знаний по оклейке различных авто/076 - Jac E30 (внутренние пороги).mkv",
         "fileName":  "076 - Jac E30 (внутренние пороги).mkv",
-        "sizeBytes":  21005130
+        "sizeBytes":  21005130,
+        "durationSeconds":  55
     },
     {
         "materialId":  "4626ae3d-97cd-4a78-9fab-3d3e984375d8",
@@ -1673,7 +1858,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Jac E30 (крыло переднее частично)",
         "relativePath":  "10 - База знаний по оклейке различных авто/077 - Jac E30 (крыло переднее частично).mkv",
         "fileName":  "077 - Jac E30 (крыло переднее частично).mkv",
-        "sizeBytes":  43938980
+        "sizeBytes":  43938980,
+        "durationSeconds":  115
     },
     {
         "materialId":  "a0396f61-21ec-4f5e-967d-2899d5918367",
@@ -1682,7 +1868,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Jac E30 (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/078 - Jac E30 (передняя оптика).mkv",
         "fileName":  "078 - Jac E30 (передняя оптика).mkv",
-        "sizeBytes":  69771036
+        "sizeBytes":  69771036,
+        "durationSeconds":  182
     },
     {
         "materialId":  "12f54ec6-53da-4126-9916-def3e9fb5dd9",
@@ -1691,7 +1878,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Jac E30 (полка заднего бампера)",
         "relativePath":  "10 - База знаний по оклейке различных авто/079 - Jac E30 (полка заднего бампера).mkv",
         "fileName":  "079 - Jac E30 (полка заднего бампера).mkv",
-        "sizeBytes":  78849382
+        "sizeBytes":  78849382,
+        "durationSeconds":  205
     },
     {
         "materialId":  "b2b4f829-a76d-4b52-9596-65ef2ada159e",
@@ -1700,7 +1888,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Jac E30 (стойки лобового стекла)",
         "relativePath":  "10 - База знаний по оклейке различных авто/080 - Jac E30 (стойки лобового стекла).mkv",
         "fileName":  "080 - Jac E30 (стойки лобового стекла).mkv",
-        "sizeBytes":  44767855
+        "sizeBytes":  44767855,
+        "durationSeconds":  117
     },
     {
         "materialId":  "d67a8ace-f7de-462c-8480-1693f5fc7004",
@@ -1709,7 +1898,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Jac J7 (демонтаж эмблемы капота)",
         "relativePath":  "10 - База знаний по оклейке различных авто/081 - Jac J7 (демонтаж эмблемы капота).mkv",
         "fileName":  "081 - Jac J7 (демонтаж эмблемы капота).mkv",
-        "sizeBytes":  16058928
+        "sizeBytes":  16058928,
+        "durationSeconds":  30
     },
     {
         "materialId":  "c668e734-41cc-409d-81c2-bf42799cceda",
@@ -1718,7 +1908,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Sollers Argo (крыло переднее частично)",
         "relativePath":  "10 - База знаний по оклейке различных авто/082 - Sollers Argo (крыло переднее частично).mkv",
         "fileName":  "082 - Sollers Argo (крыло переднее частично).mkv",
-        "sizeBytes":  35064958
+        "sizeBytes":  35064958,
+        "durationSeconds":  91
     },
     {
         "materialId":  "0db4919c-4353-4c56-ae94-ebc139999b4f",
@@ -1727,7 +1918,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Sollers Argo (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/083 - Sollers Argo (передняя оптика).mkv",
         "fileName":  "083 - Sollers Argo (передняя оптика).mkv",
-        "sizeBytes":  31071240
+        "sizeBytes":  31071240,
+        "durationSeconds":  80
     },
     {
         "materialId":  "c8be4dcf-e6b2-4753-97f7-8d167dc4d689",
@@ -1736,7 +1928,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Haval Dargo (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/084 - Haval Dargo (передняя оптика).mkv",
         "fileName":  "084 - Haval Dargo (передняя оптика).mkv",
-        "sizeBytes":  181302346
+        "sizeBytes":  181302346,
+        "durationSeconds":  86
     },
     {
         "materialId":  "9456682f-32d0-45dc-bab5-04f29cb1c1fe",
@@ -1745,7 +1938,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Jetour T2 (крыло переднее частично)",
         "relativePath":  "10 - База знаний по оклейке различных авто/085 - Jetour T2 (крыло переднее частично).mkv",
         "fileName":  "085 - Jetour T2 (крыло переднее частично).mkv",
-        "sizeBytes":  31989349
+        "sizeBytes":  31989349,
+        "durationSeconds":  83
     },
     {
         "materialId":  "e618fdda-6a49-417f-a768-78b85e4c6c92",
@@ -1754,7 +1948,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "FAW Bestune T90 (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/086 - FAW Bestune T90 (передняя оптика).mkv",
         "fileName":  "086 - FAW Bestune T90 (передняя оптика).mkv",
-        "sizeBytes":  718942409
+        "sizeBytes":  718942409,
+        "durationSeconds":  298
     },
     {
         "materialId":  "c112b0b8-70df-498f-8265-5e0fbef3c7cc",
@@ -1763,7 +1958,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "KIA Rio X-line (капот частично)",
         "relativePath":  "10 - База знаний по оклейке различных авто/087 - KIA Rio X-line (капот частично).mkv",
         "fileName":  "087 - KIA Rio X-line (капот частично).mkv",
-        "sizeBytes":  1157071772
+        "sizeBytes":  1157071772,
+        "durationSeconds":  866
     },
     {
         "materialId":  "e2016a0b-ddf1-4f3a-b436-800af06807f8",
@@ -1772,7 +1968,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "KIA Rio X-line (крыло переднее частично)",
         "relativePath":  "10 - База знаний по оклейке различных авто/088 - KIA Rio X-line (крыло переднее частично).mkv",
         "fileName":  "088 - KIA Rio X-line (крыло переднее частично).mkv",
-        "sizeBytes":  281033389
+        "sizeBytes":  281033389,
+        "durationSeconds":  95
     },
     {
         "materialId":  "f644d3fd-1e64-49dd-bd0e-6f22680cfdcf",
@@ -1781,7 +1978,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "KIA Rio X-line (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/089 - KIA Rio X-line (передняя оптика).mkv",
         "fileName":  "089 - KIA Rio X-line (передняя оптика).mkv",
-        "sizeBytes":  1977532514
+        "sizeBytes":  1977532514,
+        "durationSeconds":  1387
     },
     {
         "materialId":  "a5870a40-329d-4242-8b87-c8ad98d4d621",
@@ -1790,7 +1988,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "KIA Seltos (передняя оптика)",
         "relativePath":  "10 - База знаний по оклейке различных авто/090 - KIA Seltos (передняя оптика).mkv",
         "fileName":  "090 - KIA Seltos (передняя оптика).mkv",
-        "sizeBytes":  203101789
+        "sizeBytes":  203101789,
+        "durationSeconds":  399
     },
     {
         "materialId":  "47dba12f-044f-4b57-a9c4-aa1fee65cfda",
@@ -1799,7 +1998,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Skoda Octavia A8 (консоль селектора КПП)",
         "relativePath":  "10 - База знаний по оклейке различных авто/091 - Skoda Octavia A8 (консоль селектора КПП).mkv",
         "fileName":  "091 - Skoda Octavia A8 (консоль селектора КПП).mkv",
-        "sizeBytes":  235588455
+        "sizeBytes":  235588455,
+        "durationSeconds":  441
     },
     {
         "materialId":  "49086858-0069-4064-87f8-9345d42871d2",
@@ -1808,7 +2008,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Skoda Octavia A8 (монитор мультимедиа)",
         "relativePath":  "10 - База знаний по оклейке различных авто/092 - Skoda Octavia A8 (монитор мультимедиа).mkv",
         "fileName":  "092 - Skoda Octavia A8 (монитор мультимедиа).mkv",
-        "sizeBytes":  124477970
+        "sizeBytes":  124477970,
+        "durationSeconds":  387
     },
     {
         "materialId":  "a8cbf84a-ebca-48ff-b15c-f42e99a7cf63",
@@ -1817,7 +2018,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Skoda Octavia A7 рестайлинг (задний фонарь)",
         "relativePath":  "10 - База знаний по оклейке различных авто/093 - Skoda Octavia A7 рестайлинг (задний фонарь).mkv",
         "fileName":  "093 - Skoda Octavia A7 рестайлинг (задний фонарь).mkv",
-        "sizeBytes":  225409494
+        "sizeBytes":  225409494,
+        "durationSeconds":  220
     },
     {
         "materialId":  "65f5dd1d-b54e-49ea-9e96-f161a050352a",
@@ -1826,7 +2028,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Инструменты тонировщика",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/001 - Инструменты тонировщика.mkv",
         "fileName":  "001 - Инструменты тонировщика.mkv",
-        "sizeBytes":  329107425
+        "sizeBytes":  329107425,
+        "durationSeconds":  321
     },
     {
         "materialId":  "1b3e2502-c255-4f25-8f88-82bdeefea8cd",
@@ -1835,7 +2038,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология формования тонировочной плёнки на заднее стекло",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/002 - Технология формования тонировочной плёнки на заднее стекло.mkv",
         "fileName":  "002 - Технология формования тонировочной плёнки на заднее стекло.mkv",
-        "sizeBytes":  180297297
+        "sizeBytes":  180297297,
+        "durationSeconds":  949
     },
     {
         "materialId":  "3ad8ea08-d2ca-4b25-8c58-85ecdec537f2",
@@ -1844,7 +2048,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология установки тонировочной пленки на заднее стекло",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/003 - Технология установки тонировочной пленки на заднее стекло.mkv",
         "fileName":  "003 - Технология установки тонировочной пленки на заднее стекло.mkv",
-        "sizeBytes":  223425634
+        "sizeBytes":  223425634,
+        "durationSeconds":  875
     },
     {
         "materialId":  "abb4568f-8536-4741-8dd1-2ae4674bed4d",
@@ -1853,7 +2058,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология формования и установки тонировочной плёнки на боковое стекло",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/004 - Технология формования и установки тонировочной плёнки на боковое стекло.mkv",
         "fileName":  "004 - Технология формования и установки тонировочной плёнки на боковое стекло.mkv",
-        "sizeBytes":  99676290
+        "sizeBytes":  99676290,
+        "durationSeconds":  1547
     },
     {
         "materialId":  "ff00dddf-e5c5-471f-a4ea-423a5d2d4ea8",
@@ -1862,7 +2068,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология установки тонировочной пленки на заднюю форточку авто",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/005 - Технология установки тонировочной пленки на заднюю форточку авто.mkv",
         "fileName":  "005 - Технология установки тонировочной пленки на заднюю форточку авто.mkv",
-        "sizeBytes":  288483694
+        "sizeBytes":  288483694,
+        "durationSeconds":  282
     },
     {
         "materialId":  "1100da16-e152-46e8-ba92-3dbd39145b92",
@@ -1871,7 +2078,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X70 (технология демонтажа дверной карты)",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/006 - Belgee X70 (технология демонтажа дверной карты).mkv",
         "fileName":  "006 - Belgee X70 (технология демонтажа дверной карты).mkv",
-        "sizeBytes":  227677844
+        "sizeBytes":  227677844,
+        "durationSeconds":  222
     },
     {
         "materialId":  "3beb0462-d2a5-40ff-9cd9-adf41be26f7a",
@@ -1880,7 +2088,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X70 (технология демонтажа обшивки крышки багажника)",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/007 - Belgee X70 (технология демонтажа обшивки крышки багажника).mkv",
         "fileName":  "007 - Belgee X70 (технология демонтажа обшивки крышки багажника).mkv",
-        "sizeBytes":  59179848
+        "sizeBytes":  59179848,
+        "durationSeconds":  57
     },
     {
         "materialId":  "039e5e77-6500-4034-b026-683d0f253f21",
@@ -1889,7 +2098,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (технология демонтажа дверной карты)",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/008 - Belgee X50 (технология демонтажа дверной карты).mkv",
         "fileName":  "008 - Belgee X50 (технология демонтажа дверной карты).mkv",
-        "sizeBytes":  70588695
+        "sizeBytes":  70588695,
+        "durationSeconds":  338
     },
     {
         "materialId":  "cf3296c8-9fc9-4d07-aa31-6a341e913ea8",
@@ -1898,7 +2108,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (технология монтажа дверной карты)",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/009 - Belgee X50 (технология монтажа дверной карты).mkv",
         "fileName":  "009 - Belgee X50 (технология монтажа дверной карты).mkv",
-        "sizeBytes":  194786710
+        "sizeBytes":  194786710,
+        "durationSeconds":  190
     },
     {
         "materialId":  "600cbcbe-3baf-49bf-8599-586e508a4116",
@@ -1907,7 +2118,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Belgee X50 (технология демонтажа обшивки крышки багажника)",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/010 - Belgee X50 (технология демонтажа обшивки крышки багажника).mkv",
         "fileName":  "010 - Belgee X50 (технология демонтажа обшивки крышки багажника).mkv",
-        "sizeBytes":  51404593
+        "sizeBytes":  51404593,
+        "durationSeconds":  50
     },
     {
         "materialId":  "98f826ba-6d9d-42c8-a52f-20d0ab1c3492",
@@ -1916,7 +2128,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Lada Largus (особенности тонировки бокового стекла)",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/011 - Lada Largus (особенности тонировки бокового стекла).mkv",
         "fileName":  "011 - Lada Largus (особенности тонировки бокового стекла).mkv",
-        "sizeBytes":  25781318
+        "sizeBytes":  25781318,
+        "durationSeconds":  123
     },
     {
         "materialId":  "66cd5c49-9cfc-4cbf-8fbb-38d10355f584",
@@ -1925,7 +2138,8 @@ export const unicraftMediaFiles = [
         "lessonTitle":  "Технология устранения мелких дефектов при оклейке тонировочной пленкой",
         "relativePath":  "11 - База знаний по оклейке тонировочной плёнкой/012 - Технология устранения мелких дефектов при оклейке тонировочной пленкой.mkv",
         "fileName":  "012 - Технология устранения мелких дефектов при оклейке тонировочной пленкой.mkv",
-        "sizeBytes":  64359459
+        "sizeBytes":  64359459,
+        "durationSeconds":  113
     }
 ];
 

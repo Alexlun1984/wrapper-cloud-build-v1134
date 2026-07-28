@@ -580,8 +580,7 @@ export class HttpDevelopmentRepository {
     if (filters.stage) query.set("stage", filters.stage);
     if (filters.curatorId) query.set("curatorId", filters.curatorId);
     const suffix = query.size ? `?${query.toString()}` : "";
-    const apiToken = filters.curatorId ? this.curatorApiToken : this.hrApiToken;
-    return this.request(`/students${suffix}`, { apiToken });
+    return this.request(`/students${suffix}`, { apiToken: this.hrApiToken });
   }
 
   /** @param {string} id @param {"student" | "curator"=} audience */
@@ -600,15 +599,15 @@ export class HttpDevelopmentRepository {
     return this.request(`/students/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken });
   }
 
-  /** @param {string} studentId @param {"student" | "curator"=} audience */
+  /** @param {string} studentId @param {"student" | "curator" | "hr"=} audience */
   getStudentTasks(studentId, audience = "curator") {
-    const apiToken = audience === "student" ? this.studentApiToken : this.curatorApiToken;
+    const apiToken = audience === "student" ? this.studentApiToken : audience === "hr" ? this.hrApiToken : this.curatorApiToken;
     return this.request(`/students/${encodeURIComponent(studentId)}/practicum-tasks`, { apiToken });
   }
 
   createStudentTask(studentId, input) {
     return this.request(`/students/${encodeURIComponent(studentId)}/practicum-tasks`, {
-      method: "POST", body: input, apiToken: this.curatorApiToken,
+      method: "POST", body: input, apiToken: this.hrApiToken,
     });
   }
 
@@ -620,7 +619,15 @@ export class HttpDevelopmentRepository {
 
   reviewStudentTask(id, input) {
     return this.request(`/practicum-tasks/${encodeURIComponent(id)}/reviews`, {
-      method: "POST", body: input, apiToken: this.curatorApiToken,
+      method: "POST", body: input, apiToken: this.hrApiToken,
+    });
+  }
+
+  setCuratorStatus(employeeId, input) {
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/curator-assignment`, {
+      method: "POST",
+      body: input,
+      apiToken: this.hrApiToken,
     });
   }
 

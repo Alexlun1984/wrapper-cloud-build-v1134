@@ -5,9 +5,15 @@ import { useMemo, useState } from "react";
 import { learningMaterialHref } from "@/lib/learningMaterials";
 import { Icon } from "./Icons";
 
-function formatMegabytes(bytes) {
-  if (!bytes) return null;
-  return `${(bytes / (1024 ** 2)).toFixed(0)} МБ`;
+function formatDuration(totalSeconds) {
+  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return null;
+  const seconds = Math.round(totalSeconds);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainder = seconds % 60;
+  return hours > 0
+    ? `${hours}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`
+    : `${minutes}:${String(remainder).padStart(2, "0")}`;
 }
 
 function groupByCourse(materials) {
@@ -31,7 +37,9 @@ function VideoRow({ material, showCourse = false }) {
         {material.title}
         {showCourse && <span className="video-row-course"> · {material.courseTitle}</span>}
       </span>
-      <span className="video-row-size">{formatMegabytes(material.media?.sizeBytes)}</span>
+      <span className="video-row-size" aria-label={`Продолжительность ${formatDuration(material.media?.durationSeconds)}`}>
+        {formatDuration(material.media?.durationSeconds)}
+      </span>
       <Icon name="chevron" size={14} className="video-row-arrow" />
     </Link>
   );
