@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "./Icons";
+import { ToastNotice } from "./ToastNotice";
 
 const STORAGE_KEY = "wrapper-payroll-v2";
 const money = { format: (value) => `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(value)} руб.` };
@@ -69,7 +70,7 @@ export function PayrollAdminClient({ employees }) {
   return <main className="page payroll-page">
     <header className="page-header"><div><h1>Зарплата</h1><p>Ставки сотрудников и история выплат.</p></div></header>
     <div className="payroll-stats"><div><span>Сотрудников</span><strong>{employees.length}</strong></div><div><span>Фонд ставок</span><strong>{money.format(Object.values(payroll).reduce((sum, item) => sum + item.salary, 0))}</strong></div><div><span>Выплачено</span><strong>{money.format(paidTotal)}</strong></div></div>
-    {message && <div className="form-notice" role="status">{message}</div>}
+    <ToastNotice message={message} kind={message.startsWith("Укажите") ? "error" : "success"} onClose={() => setMessage("")} />
     <div className="payroll-layout">
       <section className="panel payroll-employees">
         <label className="payroll-search"><Icon name="search" size={17}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Найти сотрудника"/></label>

@@ -1,10 +1,16 @@
-﻿"use client";
-import { useMemo, useState } from "react";
+"use client";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "./Icons";
 export function NewsPageClient({ initialNews }) {
   const [query, setQuery] = useState("");
   const [importantOnly, setImportantOnly] = useState(false);
   const visible = useMemo(() => { const value = query.trim().toLowerCase(); return initialNews.filter((item) => (!importantOnly || item.important) && (!value || item.text.toLowerCase().includes(value))); }, [importantOnly, initialNews, query]);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("wrapper-news-read-ids", JSON.stringify(initialNews.map((item) => item.id)));
+      window.dispatchEvent(new CustomEvent("wrapper:news-read"));
+    } catch { /* local storage may be unavailable */ }
+  }, [initialNews]);
   return <main className="page">
     <header className="page-header"><div><span className="eyebrow">Команда</span><h1>Новости</h1><p>Объявления, изменения процессов и важные сообщения компании.</p></div></header>
     <section className="panel news-page-panel">

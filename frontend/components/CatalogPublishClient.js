@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
 import { Icon } from "./Icons";
+import { ToastNotice } from "./ToastNotice";
 
 export function CatalogPublishClient({ initialMaterials, initialCourses }) {
   const [materials, setMaterials] = useState(initialMaterials.filter((item) => item.reviewStatus === "draft"));
@@ -54,7 +55,7 @@ export function CatalogPublishClient({ initialMaterials, initialCourses }) {
         </div>
       </header>
 
-      {message && <div className="form-notice" role="status">{message}</div>}
+      <ToastNotice message={message} kind={message.startsWith("Не удалось") ? "error" : "success"} onClose={() => setMessage("")} />
 
       <div className="catalog-publish-layout">
         <PublishSection

@@ -6,6 +6,16 @@ import { developmentRepository } from "@/lib/api/repository";
 import { Icon } from "./Icons";
 
 const NEWS_RAIL_COLLAPSED_KEY = "wrapper-news-rail-collapsed";
+const NEWS_READ_KEY = "wrapper-news-read-ids";
+
+function loadReadIds() {
+  if (typeof window === "undefined") return new Set();
+  try {
+    return new Set(JSON.parse(window.localStorage.getItem(NEWS_READ_KEY) || "[]"));
+  } catch {
+    return new Set();
+  }
+}
 
 function loadCollapsed() {
   if (typeof window === "undefined") return false;
@@ -28,9 +38,11 @@ function saveCollapsed(collapsed) {
 export function NewsFeed() {
   const [items, setItems] = useState([]);
   const [collapsed, setCollapsed] = useState(false);
+  const [readIds, setReadIds] = useState(() => new Set());
 
   useEffect(() => {
     setCollapsed(loadCollapsed());
+    setReadIds(loadReadIds());
   }, []);
 
   useEffect(() => {
@@ -43,11 +55,14 @@ export function NewsFeed() {
         if (!cancelled) setItems([]);
       }
     }
+    function syncRead() { setReadIds(loadReadIds()); }
     refreshNews();
     window.addEventListener("wrapper:news-updated", refreshNews);
+    window.addEventListener("wrapper:news-read", syncRead);
     return () => {
       cancelled = true;
       window.removeEventListener("wrapper:news-updated", refreshNews);
+      window.removeEventListener("wrapper:news-read", syncRead);
     };
   }, []);
 
@@ -73,7 +88,7 @@ export function NewsFeed() {
         </div>
         <ul className="news-list" aria-hidden={collapsed}>
           {items.map((item) => (
-            <li key={item.id} className="news-item">
+            <li key={item.id} className={`news-item ${readIds.has(item.id) ? "is-read" : "is-unread"}`}>
               <div className="news-item-meta">
                 <span className="news-date">{item.date}</span>
                 {item.important && <span className="news-flag">Важно</span>}

@@ -1797,3 +1797,155 @@ input[type="checkbox"], input[type="radio"] {
 .news-rail-toggle:active { transform: scale(.96); }
 .news-rail-toggle:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 3px; }
 @media (max-width: 960px) { .news-rail-toggle { top: 8px; right: 10px; } }
+/* Unified visual system v1.1.15 */
+:root {
+  --ui-shadow: 0 7px 22px rgba(18, 31, 39, .055);
+  --ui-shadow-hover: 0 11px 28px rgba(18, 31, 39, .09);
+  --ui-focus: 0 0 0 3px rgba(229, 27, 43, .16);
+  --ui-row-alt: #fbfaf9;
+}
+
+/* Shared cards and hierarchy */
+.panel, .metric-card, .news-page-card, .payroll-stats > div {
+  border-color: #e4e0df;
+  box-shadow: var(--ui-shadow);
+}
+.panel { background: var(--surface-raised); }
+.panel, .news-page-card, .course-material-row, .payroll-stats > div {
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease, background .16s ease;
+}
+.panel:hover { border-color: #dbd4d3; }
+.section-heading { align-items: flex-start; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.section-heading h2, .learning-section-heading h2 { color: var(--ink); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.25; letter-spacing: -.015em; }
+.section-heading p, .page-header p, .cell-subtitle { color: var(--muted); line-height: 1.5; }
+.eyebrow { letter-spacing: .075em; }
+
+/* Unified buttons */
+.button {
+  min-height: 36px;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-weight: 760;
+  line-height: 1.1;
+  box-shadow: none;
+  transition: color .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .12s ease;
+}
+.button:hover { transform: translateY(-1px); }
+.button:active { transform: translateY(0) scale(.98); }
+.button:focus-visible { outline: 0; box-shadow: var(--ui-focus); }
+.button-primary { border-color: var(--brand-red); background: var(--brand-red); }
+.button-primary:hover { border-color: #c91222; background: #c91222; box-shadow: 0 6px 16px rgba(229,27,43,.2); }
+.button-secondary { color: var(--ink); border-color: #d8d2d1; background: #fff; }
+.button-secondary:hover { color: var(--brand-red); border-color: #e7aab0; background: #fff8f8; }
+.button:disabled { transform: none; box-shadow: none; }
+
+/* Unified status chips */
+.status-badge, .status-pill, .news-flag, .mentor-badge-inline, .learning-ready, .material-detail-badges > span {
+  display: inline-flex;
+  min-height: 23px;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.status-badge { color: #625d5e; border-color: #ded9d8; background: #f5f3f2; }
+.news-flag { color: #a70f1c; border-color: #f0c4c8; background: #fff0f1; }
+.mentor-badge-inline { color: #31596b; border-color: #cbdde5; background: #eef7fa; }
+
+/* Tables */
+.table-wrap, .audit-table-wrap { border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; box-shadow: var(--ui-shadow); }
+.employee-table, .audit-table { border-collapse: separate; border-spacing: 0; }
+.employee-table thead th, .audit-table thead th { position: sticky; top: 0; z-index: 2; color: #6c6668; background: #f5f3f2; font-size: 10px; letter-spacing: .055em; text-transform: uppercase; }
+.employee-table tbody tr:nth-child(even), .audit-table tbody tr:nth-child(even) { background: var(--ui-row-alt); }
+.employee-table tbody tr, .audit-table tbody tr { transition: background .14s ease, box-shadow .14s ease; }
+.employee-table tbody tr:hover, .audit-table tbody tr:hover { background: #fff5f5; box-shadow: inset 3px 0 0 var(--brand-red); }
+.employee-table th, .employee-table td { padding-top: 10px; padding-bottom: 10px; }
+.employee-salary-cell, .payroll-history-list strong, .payroll-employee b { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* News rail and read state */
+.news-item { position: relative; border-color: transparent; }
+.news-item.is-unread { padding-left: 24px; border-color: #efc3c7; background: #fff8f8; }
+.news-item.is-unread::before { position: absolute; top: 16px; left: 10px; width: 6px; height: 6px; border-radius: 50%; content: ""; background: var(--brand-red); box-shadow: 0 0 0 3px rgba(229,27,43,.11); }
+.news-item.is-unread p { color: var(--ink); font-weight: 650; }
+.news-item.is-read { opacity: .82; }
+.news-item p, .news-page-card p { display: -webkit-box; overflow: hidden; line-height: 1.48; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.news-page-card { position: relative; padding: 14px 16px; background: #fff; }
+.news-page-card:hover { border-color: #d8d0cf; box-shadow: var(--ui-shadow-hover); transform: translateY(-1px); }
+.news-rail { box-shadow: 8px 0 24px rgba(19,28,34,.045); }
+
+/* Toast feedback */
+.app-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 120;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 24px;
+  gap: 10px;
+  width: min(390px, calc(100vw - 32px));
+  align-items: center;
+  padding: 11px 12px;
+  color: var(--ink);
+  border: 1px solid #d8e3dd;
+  border-radius: 12px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 16px 42px rgba(17,28,34,.18);
+  font-size: var(--text-sm);
+  font-weight: 680;
+  animation: toast-in .2s ease-out;
+}
+.app-toast-icon { display: grid; width: 30px; height: 30px; place-items: center; color: #16734a; border-radius: 50%; background: #e8f7ef; }
+.app-toast-error { border-color: #efc6ca; }
+.app-toast-error .app-toast-icon { color: #b41422; background: #fff0f1; }
+.app-toast button { display: grid; width: 24px; height: 24px; place-items: center; color: var(--muted); border: 0; border-radius: 6px; background: transparent; cursor: pointer; font-size: 19px; }
+.app-toast button:hover { color: var(--ink); background: var(--surface-muted); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Responsive navigation and dense content */
+@media (max-width: 760px) {
+  .topbar-nav, .admin-sidebar nav { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .topbar-nav::-webkit-scrollbar, .admin-sidebar nav::-webkit-scrollbar { display: none; }
+  .topbar-nav > *, .admin-sidebar nav > * { flex: 0 0 auto; scroll-snap-align: start; }
+  .button-row { flex-wrap: wrap; }
+  .button-row .button { flex: 1 1 150px; }
+  .news-page-toolbar { align-items: stretch; flex-direction: column; }
+  .app-toast { right: 16px; bottom: 16px; }
+}
+
+/* Tables become readable cards on phones */
+@media (max-width: 640px) {
+  .table-wrap, .audit-table-wrap { overflow: visible; border: 0; background: transparent; box-shadow: none; }
+  .employee-table, .audit-table, .employee-table tbody, .audit-table tbody { display: block; min-width: 0; width: 100%; }
+  .employee-table thead, .audit-table thead { display: none; }
+  .employee-table tr, .audit-table tr { display: grid; width: 100%; margin-bottom: 9px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff !important; box-shadow: var(--ui-shadow); }
+  .employee-table td, .audit-table td { display: grid; grid-template-columns: minmax(92px, .4fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 0; border: 0; font-size: var(--text-xs); }
+  .employee-table td::before, .audit-table td::before { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
+  .employee-table td:nth-child(1)::before { content: "Сотрудник"; }
+  .employee-table td:nth-child(2)::before { content: "Этап"; }
+  .employee-table td:nth-child(3)::before { content: "Прогресс"; }
+  .employee-table td:nth-child(4)::before { content: "Состояние"; }
+  .employee-table td:nth-child(5)::before { content: "Зарплата"; }
+  .employee-table td:nth-child(6)::before { content: "Следующий шаг"; }
+  .employee-table td:last-child { display: none; }
+  .user-table td:nth-child(1)::before { content: "Пользователь"; }
+  .user-table td:nth-child(2)::before { content: "Роль"; }
+  .user-table td:nth-child(3)::before { content: "Статус"; }
+  .user-table td:nth-child(4)::before { content: "Сотрудник"; }
+  .audit-table td:nth-child(1)::before { content: "Дата"; }
+  .audit-table td:nth-child(2)::before { content: "Действие"; }
+  .audit-table td:nth-child(3)::before { content: "Объект"; }
+  .audit-table td:nth-child(4)::before { content: "Автор"; }
+  .audit-table td:nth-child(5)::before { content: "Подробности"; }
+  .audit-table td > strong, .audit-table td > span, .audit-table td > a { white-space: normal; }
+  .payroll-history-list article { padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .button, .news-page-card, .course-material-row, .app-toast { animation: none; transition: none; }
+}

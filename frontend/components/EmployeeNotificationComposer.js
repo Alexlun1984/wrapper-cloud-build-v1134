@@ -5,6 +5,7 @@ import { DemoRole } from "@/lib/auth/demoAuth";
 import { developmentRepository } from "@/lib/api/repository";
 import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
+import { ToastNotice } from "./ToastNotice";
 
 export function EmployeeNotificationComposer({ employeeId, employeeName }) {
   const { user } = useAuth();
@@ -45,7 +46,7 @@ export function EmployeeNotificationComposer({ employeeId, employeeName }) {
           <button className="button button-primary" type="submit" disabled={isPending}><Icon name="bell" size={15} />{isPending ? "Отправляем…" : "Отправить"}</button>
         </div>
       </form>
-      {message && <div className={`form-notice ${message.includes("отправлено") ? "notice-success" : "notice-error"}`} role="status">{message}</div>}
+      <ToastNotice message={message} kind={message.includes("отправлено") ? "success" : "error"} onClose={() => setMessage("")} />
     </section>
   );
 }

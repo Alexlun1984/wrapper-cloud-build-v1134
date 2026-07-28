@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
+import { ToastNotice } from "./ToastNotice";
 
 export function NewsAdminClient({ initialNews }) {
   const [items, setItems] = useState(initialNews);
@@ -40,6 +41,8 @@ export function NewsAdminClient({ initialNews }) {
 
   return (
     <main className="page">
+      <ToastNotice message={message} kind={message.startsWith("Не удалось") ? "error" : "success"} onClose={() => setMessage("")} />
+      <ToastNotice message={message} kind={message.startsWith("Не удалось") ? "error" : "success"} onClose={() => setMessage("")} />
       <header className="page-header">
         <div>
           <span className="eyebrow">Администрирование</span>
@@ -70,7 +73,7 @@ export function NewsAdminClient({ initialNews }) {
             </div>
             <button className="button button-primary" type="submit">Опубликовать</button>
           </form>
-          {message && <div className="success-banner">{message}</div>}
+
         </section>
 
         <section className="panel list-panel">
