@@ -41,6 +41,7 @@ const navigationByRole = Object.freeze({
   ],
   [DemoRole.ADMIN]: [
     { href: "/admin", label: "Администрирование", description: "Обзор и управление платформой", icon: "shield", exact: true },
+    { href: "/admin/tests", label: "Тесты", description: "Вопросы, ответы и параметры прохождения", icon: "check" },
     { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users" },
     { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },
     { href: "/hr/skills", label: "Навыки", description: "Навыки и квалификационные комплекты", icon: "spark" },
@@ -69,6 +70,7 @@ const notificationsByRole = Object.freeze({
   [DemoRole.ADMIN]: [
     { href: "/admin/catalog", text: "Проверьте черновики к публикации" },
     { href: "/admin/users", text: "Управляйте учётными записями" },
+    { href: "/admin/tests", text: "Проверьте настройки опубликованных тестов" },
   ],
 });
 

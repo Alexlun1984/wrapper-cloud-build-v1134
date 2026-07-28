@@ -16,7 +16,7 @@ export class HttpDevelopmentRepository {
     this.apiToken = options.apiToken ?? "";
     this.hrApiToken = options.hrApiToken ?? this.apiToken;
     this.employeeApiToken = options.employeeApiToken ?? "";
-    this.adminApiToken = options.adminApiToken ?? "";
+    this.adminApiToken = options.adminApiToken ?? this.hrApiToken;
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = true;
   }
@@ -195,14 +195,14 @@ export class HttpDevelopmentRepository {
   }
   getLearningTests(courseId = "", audience = "admin") {
     const suffix = courseId ? `?courseId=${encodeURIComponent(courseId)}` : "";
-    const apiToken = audience === "employee" ? this.employeeApiToken : this.adminApiToken || this.hrApiToken;
+    const apiToken = audience === "employee" ? this.employeeApiToken : this.adminApiToken;
     return this.request(`/learning-tests${suffix}`, { apiToken });
   }
   createLearningTest(input) {
-    return this.request("/learning-tests", { method: "POST", body: input, apiToken: this.adminApiToken || this.hrApiToken });
+    return this.request("/learning-tests", { method: "POST", body: input, apiToken: this.adminApiToken });
   }
   updateLearningTest(id, input) {
-    return this.request(`/learning-tests/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.adminApiToken || this.hrApiToken });
+    return this.request(`/learning-tests/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.adminApiToken });
   }
   getLearningTestAttempts(employeeId, testId = "") {
     const suffix = testId ? `?testId=${encodeURIComponent(testId)}` : "";

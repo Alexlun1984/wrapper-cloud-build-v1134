@@ -2,6 +2,9 @@ const backendApiOrigin = (process.env.BACKEND_API_ORIGIN ?? "http://localhost:80
 
 const nextConfig = {
   poweredByHeader: false,
+  experimental: {
+    cpus: 2,
+  },
   async rewrites() {
     return [
       {

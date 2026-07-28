@@ -51,6 +51,25 @@ export default async function LearningMaterialPage({ params }) {
 
       <div className="learning-detail-layout">
         <article className="learning-content">
+          {material.materialType === "video_summary" && material.media && (
+            <section className="learning-section panel">
+              <div className="learning-section-heading">
+                <span>▶</span>
+                <h2>Видеоурок</h2>
+              </div>
+              <video
+                controls
+                preload="metadata"
+                src={material.media.href}
+                style={{ display: "block", width: "100%", maxHeight: "70vh", background: "#08111f" }}
+              >
+                Ваш браузер не поддерживает воспроизведение видео.
+              </video>
+              <p className="material-aside-copy">
+                Локальный файл: {material.media.fileName}
+              </p>
+            </section>
+          )}
           <section className="learning-section panel">
             <div className="learning-section-heading">
               <span>01</span>
