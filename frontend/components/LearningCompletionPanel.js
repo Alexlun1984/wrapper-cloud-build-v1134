@@ -5,6 +5,8 @@ import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 import { developmentRepository } from "@/lib/api/repository";
 import { toErrorMessage } from "@/lib/api/errors";
+import { getLearningMaterialBySourceKey, learningMaterialHref } from "@/lib/learningMaterials";
+import Link from "next/link";
 
 export function LearningCompletionPanel({ courseSlug }) {
   const { user } = useAuth();
@@ -36,7 +38,7 @@ export function LearningCompletionPanel({ courseSlug }) {
       <div className="completion-list">
         {course.lessons.map((lesson)=>(
           <div className="completion-row" id={`lesson-${lesson.id}`} key={lesson.id}>
-            <div><strong>{lesson.title}</strong><span>{lesson.status==="completed"?"Пройден":"Не пройден"}</span></div>
+            <div>{getLearningMaterialBySourceKey(lesson.sourceMaterialKey) ? <Link href={learningMaterialHref(getLearningMaterialBySourceKey(lesson.sourceMaterialKey))}><strong>{lesson.title}</strong></Link> : <strong>{lesson.title}</strong>}<span>{lesson.status==="completed"?"Пройден":"Не пройден"}</span></div>
             {lesson.status==="completed"?<span className="status-badge"><Icon name="check" size={14}/> Готово</span>:<button className="button button-primary" type="button" disabled={state.pending===lesson.id} onClick={()=>complete(lesson.id)}>Отметить пройденным</button>}
           </div>
         ))}

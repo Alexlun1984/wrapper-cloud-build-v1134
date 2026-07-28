@@ -7,19 +7,18 @@ export function NewsAdminClient({ initialNews }) {
   const [items, setItems] = useState(initialNews);
   const [text, setText] = useState("");
   const [important, setImportant] = useState(false);
-  const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
 
   async function publish(event) {
     event.preventDefault();
     setMessage("");
     try {
-      await developmentRepository.createNews({ text, important, reason });
+      await developmentRepository.createNews({ text, important, reason: "Публикация новости" });
       const response = await developmentRepository.getNews({ includeArchived: true });
       setItems(response.data.items);
       setText("");
       setImportant(false);
-      setReason("");
+      window.dispatchEvent(new CustomEvent("wrapper:news-updated"));
       setMessage("Новость опубликована.");
     } catch (error) {
       setMessage(error.message ?? "Не удалось сохранить новость.");
@@ -67,16 +66,6 @@ export function NewsAdminClient({ initialNews }) {
               <label className="checkbox-row">
                 <input type="checkbox" checked={important} onChange={(e) => setImportant(e.target.checked)} />
                 Важно
-              </label>
-              <label className="stage-form-wide">
-                Основание
-                <textarea
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  rows={2}
-                  required
-                  placeholder="Почему публикуете это сообщение"
-                />
               </label>
             </div>
             <button className="button button-primary" type="submit">Опубликовать</button>

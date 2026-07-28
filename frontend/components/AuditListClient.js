@@ -207,6 +207,7 @@ export function AuditListClient({ initialEvents = [] }) {
     <>
       {isAdmin && (
         <section className="panel onboarding-form audit-admin-filters">
+          <div className="audit-filter-title"><Icon name="filter" size={17} /><strong>Расширенные фильтры</strong></div>
           <label>
             Роль актора
             <select value={actorRole} onChange={(event) => setActorRole(event.target.value)}>
@@ -239,6 +240,7 @@ export function AuditListClient({ initialEvents = [] }) {
       {message && <div className="form-notice">{message}</div>}
 
       <section className="list-toolbar panel audit-toolbar">
+        <span className="audit-result-count"><strong>{visible.length}</strong> событий</span>
         <label className="search-field">
           <Icon name="search" size={18} />
           <span className="sr-only">Поиск по журналу</span>
@@ -274,11 +276,11 @@ export function AuditListClient({ initialEvents = [] }) {
           <tbody>
             {visible.map((event) => (
               <tr key={event.eventId}>
-                <td><strong>{formatDateTime(event.occurredAt)}</strong></td>
-                <td><strong>{actionLabels[event.action] ?? "Действие выполнено"}</strong></td>
-                <td><Link href={entityHref(event)}>{entityLabels[event.entityType] ?? "Запись"}</Link></td>
-                <td><strong>{actorLabels[event.actor.role] ?? "Система"}</strong></td>
-                <td><span>{metadataLabel(event.metadata ?? {})}</span></td>
+                <td className="audit-time"><strong>{formatDateTime(event.occurredAt)}</strong></td>
+                <td className="audit-action"><strong>{actionLabels[event.action] ?? "Действие выполнено"}</strong></td>
+                <td className="audit-entity"><Link href={entityHref(event)}>{entityLabels[event.entityType] ?? "Запись"}</Link></td>
+                <td className="audit-actor"><strong>{actorLabels[event.actor.role] ?? "Система"}</strong></td>
+                <td className="audit-details"><span title={metadataLabel(event.metadata ?? {})}>{metadataLabel(event.metadata ?? {})}</span></td>
               </tr>
             ))}
           </tbody>

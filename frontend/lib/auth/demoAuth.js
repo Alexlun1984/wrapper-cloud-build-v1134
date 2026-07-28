@@ -54,6 +54,7 @@ export const demoAccounts = Object.freeze([
 ]);
 
 const routeRules = Object.freeze([
+  { prefix: "/news", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.STUDENT, DemoRole.CURATOR] },
   { prefix: "/my-stage", roles: [DemoRole.EMPLOYEE, DemoRole.CURATOR] },
   { prefix: "/my-practice", roles: [DemoRole.EMPLOYEE, DemoRole.CURATOR] },
   { prefix: "/reviews", roles: [DemoRole.MASTER] },

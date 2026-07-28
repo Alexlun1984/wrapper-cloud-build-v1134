@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
+import AuditPage from "../../audit/page";
 
-export default function AdminAuditPage() {
-  redirect("/audit");
-}
+export const dynamic = "force-dynamic";
+export default AuditPage;

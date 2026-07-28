@@ -22,5 +22,5 @@ export function formatCoefficient(value) {
 }
 
 export function formatCurrency(value) {
-  return new Intl.NumberFormat("ru-BY", { style: "currency", currency: "BYN", maximumFractionDigits: 0 }).format(value);
+  return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(value)} руб.`;
 }

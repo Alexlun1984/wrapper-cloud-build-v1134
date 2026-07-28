@@ -84,19 +84,19 @@ const notificationsByRole = Object.freeze({
 
 const READ_NOTIFICATIONS_KEY = "wrapper-read-notifications";
 
-function loadReadNotifications(role) {
+function loadReadNotifications(ownerId) {
   if (typeof window === "undefined") return new Set();
   try {
-    const raw = window.localStorage.getItem(`${READ_NOTIFICATIONS_KEY}:${role}`);
+    const raw = window.localStorage.getItem(`${READ_NOTIFICATIONS_KEY}:${ownerId}`);
     return new Set(raw ? JSON.parse(raw) : []);
   } catch {
     return new Set();
   }
 }
 
-function saveReadNotifications(role, hrefs) {
+function saveReadNotifications(ownerId, hrefs) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(`${READ_NOTIFICATIONS_KEY}:${role}`, JSON.stringify([...hrefs]));
+  window.localStorage.setItem(`${READ_NOTIFICATIONS_KEY}:${ownerId}`, JSON.stringify([...hrefs]));
 }
 
 function notificationKey(item) {
@@ -136,6 +136,7 @@ export function AppShell({ children }) {
   const [sentNotifications, setSentNotifications] = useState([]);
   const profileRef = useRef(null);
   const isLogin = pathname.startsWith("/login");
+  const notificationOwnerId = user?.id ?? user?.role;
   const navigation = useMemo(() => {
     const items = navigationByRole[user?.role] ?? [];
     if (user?.role === DemoRole.EMPLOYEE) {
@@ -168,8 +169,8 @@ export function AppShell({ children }) {
   );
 
   useEffect(() => {
-    if (!user?.role) return;
-    setReadNotificationHrefs(loadReadNotifications(user.role));
+    if (!notificationOwnerId) return;
+    setReadNotificationHrefs(loadReadNotifications(notificationOwnerId));
     if (user.role !== DemoRole.EMPLOYEE) {
       setSentNotifications([]);
       return;
@@ -179,16 +180,23 @@ export function AppShell({ children }) {
       .then((response) => { if (active) setSentNotifications(response.data.items ?? []); })
       .catch(() => { if (active) setSentNotifications([]); });
     return () => { active = false; };
-  }, [user?.role]);
+  }, [notificationOwnerId, user?.role]);
 
   function markNotificationsRead(hrefs) {
-    if (!user?.role || hrefs.length === 0) return;
+    if (!notificationOwnerId || hrefs.length === 0) return;
     setReadNotificationHrefs((current) => {
       const next = new Set(current);
       for (const href of hrefs) next.add(href);
-      saveReadNotifications(user.role, next);
+      saveReadNotifications(notificationOwnerId, next);
       return next;
     });
+  }
+
+  function toggleNotifications() {
+    const nextOpen = !notificationsOpen;
+    setNotificationsOpen(nextOpen);
+    setProfileOpen(false);
+    if (nextOpen) markNotificationsRead(notifications.map(notificationKey));
   }
 
   useEffect(() => {
@@ -258,14 +266,7 @@ export function AppShell({ children }) {
                 type="button"
                 aria-label="Уведомления"
                 aria-expanded={notificationsOpen}
-                onClick={() => {
-                  setNotificationsOpen((value) => {
-                    const next = !value;
-                    if (next) markNotificationsRead(notifications.map(notificationKey));
-                    return next;
-                  });
-                  setProfileOpen(false);
-                }}
+                onClick={toggleNotifications}
               >
                 <Icon name="bell" />
                 {unreadNotifications.length > 0 && (

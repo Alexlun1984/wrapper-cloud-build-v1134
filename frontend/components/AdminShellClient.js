@@ -8,9 +8,10 @@ const adminSections = [
   { href: "/admin", label: "Обзор", icon: "shield", exact: true },
   { href: "/admin/users", label: "Пользователи", icon: "users" },
   { href: "/admin/news", label: "Новости", icon: "spark" },
+  { href: "/admin/payroll", label: "Зарплата", icon: "card" },
   { href: "/admin/catalog", label: "Публикация", icon: "book" },
   { href: "/admin/settings", label: "Настройки", icon: "profile" },
-  { href: "/audit", label: "Аудит", icon: "history" },
+  { href: "/admin/audit", label: "Аудит", icon: "history" },
 ];
 
 function isActive(pathname, item) {
@@ -22,8 +23,7 @@ export function AdminShellClient({ children }) {
   const pathname = usePathname();
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar panel">
-        <span className="eyebrow">Администрирование</span>
+      <aside className="admin-sidebar">
         <nav aria-label="Разделы администрирования">
           {adminSections.map((item) => (
             <Link key={item.href} href={item.href} className={`admin-nav-link ${isActive(pathname, item) ? "admin-nav-link-active" : ""}`}>

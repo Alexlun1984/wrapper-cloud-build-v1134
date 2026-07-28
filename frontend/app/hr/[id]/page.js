@@ -17,7 +17,7 @@ import { userInitials } from "@/lib/auth/demoAuth";
 
 export const dynamic = "force-dynamic";
 
-const DEMO_EARNED_TO_DATE = 2380;
+const DEMO_EARNED_TO_DATE = 4800;
 
 export function generateStaticParams() {
   return developmentRepository.listEmployeeIds().map((id) => ({ id }));

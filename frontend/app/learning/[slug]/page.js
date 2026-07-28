@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { LearningCompletionPanel } from "@/components/LearningCompletionPanel";
 import { LearningTestAttemptPanel } from "@/components/LearningTestAttemptPanel";
+import { learningMaterials, learningMaterialHref } from "@/lib/learningMaterials";
 import {
   getLearningCourse,
   formatLearningCoefficient,
@@ -28,6 +29,7 @@ export default async function LearningCoursePage({ params }) {
 
   const showQualifications = course.slug === "qualification-and-mentoring";
   const showQualityScale = course.slug === "quality-standards";
+  const courseMaterials = learningMaterials.filter((material) => material.courseId === course.id && material.status === "active").sort((a, b) => a.position - b.position);
 
   return (
     <main className="page learning-page">
@@ -47,19 +49,32 @@ export default async function LearningCoursePage({ params }) {
         <LearningTestAttemptPanel courseId={course.id} />
       </div>
 
-      <div className="learning-detail-layout">
+      <div className="learning-detail-layout learning-detail-layout-wide">
         <article className="learning-content">
-          {course.sections.map((section, index) => (
-            <section className="learning-section panel" key={section.title}>
-              <div className="learning-section-heading">
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <h2>{section.title}</h2>
+          <section className="learning-section panel course-materials-section">
+            <div className="learning-section-heading">
+              <span>▶</span>
+              <div><h2>Материалы курса</h2><p>Откройте материал, чтобы изучить полное содержание.</p></div>
+            </div>
+            {courseMaterials.length > 0 ? (
+              <div className="course-materials-list">
+                {courseMaterials.map((material) => (
+                  <article className="course-material-row" key={material.id}>
+                    <div className="course-material-index">{String(material.position).padStart(2, "0")}</div>
+                    <div className="course-material-main">
+                      <h3>{material.title}</h3>
+                      <p>{material.summary}</p>
+                    </div>
+                    <div className="course-material-meta">
+                      <span>{material.materialType === "video_summary" ? "Видео" : material.materialType === "ocr_document" ? "Документ" : "Материал"} · {material.estimatedMinutes} мин</span>
+                      <Link className="button button-secondary" href={learningMaterialHref(material)}>Открыть <Icon name="arrow" size={14} /></Link>
+                    </div>
+                  </article>
+                ))}
               </div>
-              <ul className="learning-list">
-                {section.items.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </section>
-          ))}
+            ) : <div className="empty-inline"><strong>Материалы готовятся</strong><span>Содержание курса скоро появится.</span></div>}
+          </section>
+
 
           {showQualifications && (
             <section className="learning-section panel">
@@ -100,15 +115,6 @@ export default async function LearningCoursePage({ params }) {
           )}
         </article>
 
-        <aside className="learning-aside">
-          <section className="panel compact-panel">
-            <span className="eyebrow">Для продукта</span>
-            <h2>Правила внедрения</h2>
-            <ul className="learning-rule-list">
-              {course.productRules.map((rule) => <li key={rule}>{rule}</li>)}
-            </ul>
-          </section>
-        </aside>
       </div>
     </main>
   );

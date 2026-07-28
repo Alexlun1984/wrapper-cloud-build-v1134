@@ -8,7 +8,7 @@ import { formatCoefficient, formatDate } from "@/lib/formatters";
 
 export const dynamic = "force-dynamic";
 
-const DEMO_EARNED_TO_DATE = 2380;
+const DEMO_EARNED_TO_DATE = 4800;
 
 export default async function MyStagePage() {
   const response = await developmentRepository.getMyDevelopment();

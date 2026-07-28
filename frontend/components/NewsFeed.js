@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { developmentRepository } from "@/lib/api/repository";
 import { Icon } from "./Icons";
 
@@ -34,12 +35,20 @@ export function NewsFeed() {
 
   useEffect(() => {
     let cancelled = false;
-    developmentRepository.getNews().then((response) => {
-      if (!cancelled) setItems(response.data.items);
-    }).catch(() => {
-      if (!cancelled) setItems([]);
-    });
-    return () => { cancelled = true; };
+    async function refreshNews() {
+      try {
+        const response = await developmentRepository.getNews();
+        if (!cancelled) setItems(response.data.items);
+      } catch {
+        if (!cancelled) setItems([]);
+      }
+    }
+    refreshNews();
+    window.addEventListener("wrapper:news-updated", refreshNews);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("wrapper:news-updated", refreshNews);
+    };
   }, []);
 
   function toggleCollapsed() {
@@ -58,8 +67,9 @@ export function NewsFeed() {
         <div className="news-rail-heading">
           <h2>
             <Icon name="bell" size={20} />
-            <span className="news-rail-title">Новости</span>
+            <Link className="news-rail-title" href="/news">Новости</Link>
           </h2>
+          {!collapsed && <Link className="news-rail-all" href="/news">Все новости <Icon name="arrow" size={14} /></Link>}
         </div>
         <ul className="news-list" aria-hidden={collapsed}>
           {items.map((item) => (

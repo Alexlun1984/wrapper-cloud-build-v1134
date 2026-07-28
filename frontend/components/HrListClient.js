@@ -37,7 +37,7 @@ function demoEarnedAmount(employeeId) {
   hash = Math.imul(hash, 3266489917);
   hash ^= hash >>> 16;
   hash = hash >>> 0;
-  return 1400 + (hash % 1800);
+  return 4000 + (hash % 2001);
 }
 
 export function HrListClient({ initialEmployees, initialFilter = "all", lockScope = false }) {
