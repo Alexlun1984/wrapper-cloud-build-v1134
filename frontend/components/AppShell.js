@@ -136,6 +136,7 @@ export function AppShell({ children }) {
   const { user, isReady, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const [readNotificationHrefs, setReadNotificationHrefs] = useState(() => new Set());
   const [sentNotifications, setSentNotifications] = useState([]);
   const profileRef = useRef(null);
@@ -210,6 +211,10 @@ export function AppShell({ children }) {
   }, [isLogin, isReady, pathname, router, user]);
 
   useEffect(() => {
+    setMobileNavigationOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     function closeMenus(event) {
       if (!profileRef.current?.contains(event.target)) {
         setProfileOpen(false);
@@ -264,6 +269,20 @@ export function AppShell({ children }) {
           </nav>
           <SiteSearch />
           <div className="topbar-actions" ref={profileRef}>
+            <button
+              className="icon-button mobile-navigation-toggle"
+              type="button"
+              aria-label={mobileNavigationOpen ? "Закрыть меню" : "Открыть меню"}
+              aria-expanded={mobileNavigationOpen}
+              aria-controls="mobile-main-navigation"
+              onClick={() => {
+                setMobileNavigationOpen((value) => !value);
+                setNotificationsOpen(false);
+                setProfileOpen(false);
+              }}
+            >
+              <Icon name={mobileNavigationOpen ? "close" : "menu"} />
+            </button>
             <div className="topbar-popover-anchor">
               <button
                 className="icon-button notification-button"
@@ -326,6 +345,28 @@ export function AppShell({ children }) {
             </div>
           </div>
         </div>
+        {mobileNavigationOpen && (
+          <nav id="mobile-main-navigation" className="mobile-navigation" aria-label="Мобильная навигация">
+            {navigation.map((item) => {
+              const active = isNavigationActive(pathname, item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={active ? "is-active" : ""}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <Icon name={item.icon} size={18} />
+                  <span>
+                    <strong>{item.label}</strong>
+                    <small>{item.description}</small>
+                  </span>
+                  <Icon name="chevron" size={15} />
+                </Link>
+              );
+            })}
+          </nav>
+        )}
       </header>
 
       <div className="app-body">

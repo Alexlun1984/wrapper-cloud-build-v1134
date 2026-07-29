@@ -4,8 +4,8 @@ import { Icon } from "@/components/Icons";
 import { getLearningMaterial, learningMaterials } from "@/lib/learningMaterials";
 
 const materialTypeLabels = {
-  video_summary: "Видео",
-  ocr_document: "Документ (OCR)",
+  video_summary: "Видеоурок",
+  ocr_document: "Документ",
   checklist: "Практика",
   text: "Текст",
 };
@@ -32,7 +32,7 @@ export default async function LearningMaterialPage({ params }) {
         <Icon name="chevron" size={14} />
         <Link href="/learning/materials">Материалы</Link>
         <Icon name="chevron" size={14} />
-        <span>{material.title}</span>
+        <span className="breadcrumb-current" title={material.title}>{material.title}</span>
       </div>
 
       <header className="learning-detail-header material-detail-header">
@@ -44,6 +44,9 @@ export default async function LearningMaterialPage({ params }) {
             <span>{materialTypeLabels[material.materialType] ?? "Материал"}</span>
             <span>{material.estimatedMinutes} мин</span>
             {material.required && <span>Обязательный</span>}
+            {material.materialType === "video_summary" && (
+              <span>{material.hasTranscript ? "Текст готов" : "Только видео"}</span>
+            )}
             <span>{material.reviewStatus === "reviewed" ? "Проверено" : "Черновик"}</span>
           </div>
         </div>
@@ -58,10 +61,10 @@ export default async function LearningMaterialPage({ params }) {
                 <h2>Видеоурок</h2>
               </div>
               <video
+                className="learning-video"
                 controls
                 preload="metadata"
                 src={material.media.href}
-                style={{ display: "block", width: "100%", maxHeight: "70vh", background: "#08111f" }}
               >
                 Ваш браузер не поддерживает воспроизведение видео.
               </video>

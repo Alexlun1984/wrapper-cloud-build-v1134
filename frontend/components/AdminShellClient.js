@@ -21,18 +21,21 @@ function isActive(pathname, item) {
 
 export function AdminShellClient({ children }) {
   const pathname = usePathname();
+  const learningAdministration = pathname === "/admin/tests";
   return (
-    <div className="admin-shell">
-      <aside className="admin-sidebar">
-        <nav aria-label="Разделы администрирования">
-          {adminSections.map((item) => (
-            <Link key={item.href} href={item.href} className={`admin-nav-link ${isActive(pathname, item) ? "admin-nav-link-active" : ""}`}>
-              <Icon name={item.icon} size={17} />
-              <span>{item.label}</span>
-            </Link>
-          ))}
-        </nav>
-      </aside>
+    <div className={`admin-shell ${learningAdministration ? "admin-shell-learning" : ""}`}>
+      {!learningAdministration && (
+        <aside className="admin-sidebar">
+          <nav aria-label="Разделы администрирования">
+            {adminSections.map((item) => (
+              <Link key={item.href} href={item.href} className={`admin-nav-link ${isActive(pathname, item) ? "admin-nav-link-active" : ""}`}>
+                <Icon name={item.icon} size={17} />
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </nav>
+        </aside>
+      )}
       <div className="admin-content">{children}</div>
     </div>
   );

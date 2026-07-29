@@ -35,15 +35,21 @@ function AnswerPanel({ answer }) {
         <div className="ai-answer">
           <p>{answer.answer}</p>
           {answer.sources?.length > 0 && (
-            <div className="ai-answer-sources">
-              <span className="ai-answer-sources-label"><Icon name="book" size={13} /> Источники</span>
-              {answer.sources.map((source) => (
-                <Link key={source.materialId} className="ai-source-chip" href={`/learning/materials/${encodeURIComponent(source.materialId)}`}>
-                  <span>{source.title}</span>
-                  <Icon name="chevron" size={13} />
-                </Link>
-              ))}
-            </div>
+            <details className="ai-answer-sources">
+              <summary className="ai-answer-sources-label">
+                <Icon name="book" size={13} />
+                Источники · {answer.sources.length}
+                <Icon name="chevron" size={13} />
+              </summary>
+              <div className="ai-answer-source-list">
+                {answer.sources.map((source) => (
+                  <Link key={source.materialId} className="ai-source-chip" href={`/learning/materials/${encodeURIComponent(source.materialId)}`}>
+                    <span>{source.title}</span>
+                    <Icon name="chevron" size={13} />
+                  </Link>
+                ))}
+              </div>
+            </details>
           )}
         </div>
       </div>
@@ -105,13 +111,47 @@ export function AIMentorClient() {
     }
   }
 
+  const composer = (
+    <form className="ai-mentor-form" onSubmit={submit}>
+      <label className="ai-composer">
+        <span className="sr-only">Ваш вопрос</span>
+        <textarea
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
+          rows={2}
+          required
+          placeholder="Напишите вопрос по учебным материалам…"
+        />
+        <span className="ai-composer-hint">Ctrl + Enter</span>
+      </label>
+      <div className="ai-composer-actions">
+        {exchanges.length > 0 && (
+          <button className="ai-clear-button" type="button" disabled={isPending} onClick={clearHistory}>
+            <Icon name="history" size={15} />
+            Очистить историю
+          </button>
+        )}
+        <button className="button button-primary ai-send-button" type="submit" disabled={isPending || !question.trim()}>
+          {isPending ? <><span className="state-spinner" /> Ищу ответ</> : <>Отправить <Icon name="arrow" size={16} /></>}
+        </button>
+      </div>
+    </form>
+  );
+
   return (
-    <div className="ai-mentor">
+    <div className={`ai-mentor ${exchanges.length === 0 ? "is-empty" : "has-history"}`}>
       {exchanges.length === 0 ? (
         <section className="ai-welcome">
           <div className="ai-welcome-mark"><Icon name="spark" size={28} /></div>
           <strong>С чего начнём?</strong>
           <span>Задайте вопрос своими словами или выберите один из примеров.</span>
+          {composer}
           <div className="ai-suggestions">
             {SUGGESTED_QUESTIONS.map((suggestion) => (
               <button key={suggestion} type="button" onClick={() => setQuestion(suggestion)}>
@@ -149,36 +189,7 @@ export function AIMentorClient() {
         </div>
       )}
 
-      <form className="ai-mentor-form" onSubmit={submit}>
-        <label className="ai-composer">
-          <span className="sr-only">Ваш вопрос</span>
-          <textarea
-            value={question}
-            onChange={(event) => setQuestion(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-                event.preventDefault();
-                event.currentTarget.form?.requestSubmit();
-              }
-            }}
-            rows={2}
-            required
-            placeholder="Напишите вопрос по учебным материалам…"
-          />
-          <span className="ai-composer-hint">Ctrl + Enter</span>
-        </label>
-        <div className="ai-composer-actions">
-          {exchanges.length > 0 && (
-            <button className="ai-clear-button" type="button" disabled={isPending} onClick={clearHistory}>
-              <Icon name="history" size={15} />
-              Очистить историю
-            </button>
-          )}
-          <button className="button button-primary ai-send-button" type="submit" disabled={isPending || !question.trim()}>
-            {isPending ? <><span className="state-spinner" /> Ищу ответ</> : <>Отправить <Icon name="arrow" size={16} /></>}
-          </button>
-        </div>
-      </form>
+      {exchanges.length > 0 && composer}
     </div>
   );
 }

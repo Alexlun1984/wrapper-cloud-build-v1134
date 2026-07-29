@@ -1,6 +1,7 @@
 import { learningContentVersion, learningCourses } from "./learningContent.js";
 import { unicraftMaterials } from "./unicraftCatalog.js";
 import { unicraftMediaByMaterialId } from "./unicraftMediaCatalog.js";
+import { unicraftTranscriptContent } from "./unicraftTranscriptContent.js";
 import { wrappingLearningMaterials } from "./wrappingLearningMaterials.js";
 
 const sourcePrefixes = {
@@ -170,6 +171,7 @@ const fallbackUnicraftContentByKind = {
 
 const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
   const realContent = realUnicraftContent[material.id];
+  const transcriptContent = unicraftTranscriptContent[material.id];
   const media = unicraftMediaByMaterialId.get(material.id);
   return {
     id: `UNICRAFT-${material.id.toUpperCase()}`,
@@ -183,9 +185,12 @@ const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
     materialType: unicraftTypeMap[material.kind] ?? "text",
     required: true,
     position: material.position,
-    estimatedMinutes: 5,
+    estimatedMinutes: media?.durationSeconds
+      ? Math.max(1, Math.round(media.durationSeconds / 60))
+      : 5,
     tags: ["Unicraft", material.kind],
-    content: realContent ?? [fallbackUnicraftContentByKind[material.kind] ?? fallbackUnicraftContentByKind.material],
+    hasTranscript: Boolean(realContent || transcriptContent),
+    content: realContent ?? transcriptContent ?? [fallbackUnicraftContentByKind[material.kind] ?? fallbackUnicraftContentByKind.material],
     sourceMaterialKey: `unicraft:${material.sourceCourseId}:${material.id}`,
     sourceVersion: learningContentVersion,
     reviewStatus: realContent ? "reviewed" : "draft",
