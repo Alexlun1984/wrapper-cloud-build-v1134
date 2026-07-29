@@ -13,6 +13,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -23,6 +24,11 @@ import (
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 	"github.com/wearminsk-collab/wrapper/backend/internal/rag"
 )
+
+// rateLimitPause covers a Voyage account without a payment method on file,
+// capped at 3 requests/minute: retrying immediately would just burn through
+// the same 60s window, so this waits long enough for the next one to open up.
+const rateLimitPause = 22 * time.Second
 
 func main() {
 	outputPath := flag.String("out", "../data/embeddings/materials.json", "output path for the embeddings file")
@@ -50,9 +56,17 @@ func main() {
 		for i, chunk := range batch {
 			texts[i] = chunk.Text
 		}
-		vectors, err := provider.Embed(ctx, texts)
-		if err != nil {
-			log.Fatalf("embed batch %d-%d: %v", start, end, err)
+		var vectors [][]float32
+		for attempt := 1; ; attempt++ {
+			vectors, err = provider.Embed(ctx, texts)
+			if err == nil {
+				break
+			}
+			if !errors.Is(err, rag.ErrRateLimited) || attempt >= 10 {
+				log.Fatalf("embed batch %d-%d: %v", start, end, err)
+			}
+			fmt.Printf("  rate limited, waiting %s before retrying batch %d-%d (attempt %d)\n", rateLimitPause, start, end, attempt)
+			time.Sleep(rateLimitPause)
 		}
 		for i, chunk := range batch {
 			embedded = append(embedded, rag.EmbeddedChunk{Chunk: chunk, Vector: vectors[i]})

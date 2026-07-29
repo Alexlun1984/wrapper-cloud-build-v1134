@@ -82,14 +82,10 @@ func (index *Index) Search(ctx context.Context, query string, topK int) ([]Resul
 	if topK <= 0 {
 		topK = 5
 	}
-	vectors, err := index.provider.Embed(ctx, []string{query})
+	queryVector, err := index.provider.EmbedQuery(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("embed query: %w", err)
 	}
-	if len(vectors) == 0 {
-		return nil, fmt.Errorf("no embedding returned for query")
-	}
-	queryVector := vectors[0]
 	results := make([]Result, 0, len(index.chunks))
 	for _, chunk := range index.chunks {
 		results = append(results, Result{Chunk: chunk.Chunk, Score: cosineSimilarity(queryVector, chunk.Vector)})

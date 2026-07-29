@@ -8,6 +8,7 @@ package rag
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -16,9 +17,25 @@ import (
 	"time"
 )
 
+// ErrRateLimited is returned when Voyage AI throttles a request (429). Voyage
+// accounts without a payment method on file are capped at 3 requests/minute,
+// so the offline embed-materials pipeline retries on this error; live search
+// requests surface it as a normal error instead of blocking the caller.
+var ErrRateLimited = errors.New("voyage: rate limited, retry after a pause")
+
 // EmbeddingProvider turns text into a fixed-size vector.
 type EmbeddingProvider interface {
+	// Embed embeds a batch of document chunks for indexing.
 	Embed(ctx context.Context, texts []string) ([][]float32, error)
+	// EmbedQuery embeds a single search query. Kept separate from Embed
+	// because Voyage trains an asymmetric encoder: a query and its matching
+	// document land close in vector space only when each is embedded with
+	// its own input_type. Embedding a query the same way as a document
+	// measurably weakens retrieval (verified empirically against this
+	// catalog: top result for "какие уровни коэффициентов у оклейщика" was
+	// an unrelated HR document at input_type=document, the correct
+	// "Система коэффициентов" chunk at input_type=query).
+	EmbedQuery(ctx context.Context, text string) ([]float32, error)
 	Dimensions() int
 	// Name identifies the provider+model in the persisted embeddings file so
 	// a stale index (embedded with a different model) is never queried with
@@ -72,10 +89,25 @@ type voyageResponse struct {
 }
 
 func (p *VoyageProvider) Embed(ctx context.Context, texts []string) ([][]float32, error) {
+	return p.embed(ctx, texts, "document")
+}
+
+func (p *VoyageProvider) EmbedQuery(ctx context.Context, text string) ([]float32, error) {
+	vectors, err := p.embed(ctx, []string{text}, "query")
+	if err != nil {
+		return nil, err
+	}
+	if len(vectors) == 0 {
+		return nil, fmt.Errorf("no embedding returned for query")
+	}
+	return vectors[0], nil
+}
+
+func (p *VoyageProvider) embed(ctx context.Context, texts []string, inputType string) ([][]float32, error) {
 	if len(texts) == 0 {
 		return nil, nil
 	}
-	payload, err := json.Marshal(voyageRequest{Input: texts, Model: p.model, InputType: "document"})
+	payload, err := json.Marshal(voyageRequest{Input: texts, Model: p.model, InputType: inputType})
 	if err != nil {
 		return nil, fmt.Errorf("encode voyage request: %w", err)
 	}
@@ -90,6 +122,9 @@ func (p *VoyageProvider) Embed(ctx context.Context, texts []string) ([][]float32
 		return nil, fmt.Errorf("call voyage embeddings: %w", err)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusTooManyRequests {
+		return nil, ErrRateLimited
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("voyage embeddings returned status %d", resp.StatusCode)
 	}
@@ -124,6 +159,10 @@ func (p *LocalHashProvider) Embed(_ context.Context, texts []string) ([][]float3
 		vectors[i] = hashEmbed(text, p.dimensions)
 	}
 	return vectors, nil
+}
+
+func (p *LocalHashProvider) EmbedQuery(_ context.Context, text string) ([]float32, error) {
+	return hashEmbed(text, p.dimensions), nil
 }
 
 func hashEmbed(text string, dimensions int) []float32 {
