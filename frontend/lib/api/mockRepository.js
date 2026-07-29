@@ -2003,6 +2003,10 @@ export class MockDevelopmentRepository {
     return this.updateNews(id, { ...input, status: "archived" });
   }
 
+  async restoreNews(id, input) {
+    return this.updateNews(id, { ...input, status: "active" });
+  }
+
   async getSettings() {
     await this.pause();
     return envelope(clone(this.state.settings));
@@ -2029,6 +2033,37 @@ export class MockDevelopmentRepository {
     assertVersion(item, input.expectedVersion);
     if (input.reason.trim().length < 10) throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание не короче 10 символов.", 422);
     item.reviewStatus = "reviewed";
+    item.version += 1;
+    item.updatedAt = now();
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
+  }
+
+  async uploadLearningMaterialMedia(id, { file, expectedVersion, reason }) {
+    await this.pause();
+    const item = this.state.learningMaterials.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Материал не найден.", 404);
+    assertVersion(item, expectedVersion);
+    if (!file) throw new RepositoryError(ErrorCode.VALIDATION, "Приложите видеофайл.", 422);
+    item.mediaFileName = file.name || "video.mp4";
+    item.mediaRelativePath = `learning-media/${id}/${item.mediaFileName}`;
+    item.mediaContentType = file.type || "video/mp4";
+    item.mediaSizeBytes = file.size || 1;
+    item.version += 1;
+    item.updatedAt = now();
+    return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
+  }
+
+  async clearLearningMaterialMedia(id, input) {
+    await this.pause();
+    const item = this.state.learningMaterials.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Материал не найден.", 404);
+    assertVersion(item, input.expectedVersion);
+    if (!item.mediaRelativePath) throw new RepositoryError(ErrorCode.VALIDATION, "У материала нет загруженного медиа.", 422);
+    delete item.mediaFileName;
+    delete item.mediaRelativePath;
+    delete item.mediaContentType;
+    delete item.mediaSizeBytes;
+    delete item.mediaDurationSeconds;
     item.version += 1;
     item.updatedAt = now();
     return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });

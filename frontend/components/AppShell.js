@@ -74,7 +74,7 @@ const notificationsByRole = Object.freeze({
     { href: "/audit", text: "Проверьте последние изменения" },
   ],
   [DemoRole.ADMIN]: [
-    { href: "/admin/catalog", text: "Проверьте черновики к публикации" },
+    { href: "/admin/catalog", text: "Откройте каталог материалов" },
     { href: "/admin/users", text: "Управляйте учётными записями" },
     { href: "/admin/tests", text: "Проверьте настройки опубликованных тестов" },
   ],

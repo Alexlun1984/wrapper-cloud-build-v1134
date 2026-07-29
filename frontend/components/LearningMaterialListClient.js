@@ -21,7 +21,7 @@ export function LearningMaterialListClient({ materials }) {
         item.summary,
         item.courseTitle,
         item.category,
-        ...item.tags,
+        ...(item.tags || []),
       ].join(" ").toLowerCase();
       return !normalized || searchable.includes(normalized);
     });

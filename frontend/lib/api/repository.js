@@ -11,14 +11,24 @@ if (!["mock", "api"].includes(configuredSource)) {
 export const repositoryDataSource = configuredSource;
 const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
 const apiBaseUrl = typeof window === "undefined" ? configuredApiUrl : "/backend";
+
+// Dev Bearer tokens: prefer .env.local, fall back to the same defaults as backend config
+// so role pages (student/curator) never call the API without Authorization.
+const defaultMasterToken = "local-master-02-token";
+const defaultHrToken = "local-hr-01-token";
+const defaultEmployeeToken = "local-employee-02-token";
+const defaultAdminToken = "local-admin-01-token";
+const defaultStudentToken = "local-student-01-token";
+const defaultCuratorToken = "local-curator-01-token";
+
 export const developmentRepository = configuredSource === "api"
   ? new HttpDevelopmentRepository({
     baseUrl: apiBaseUrl,
-    apiToken: process.env.NEXT_PUBLIC_API_TOKEN,
-    hrApiToken: process.env.NEXT_PUBLIC_HR_API_TOKEN,
-    employeeApiToken: process.env.NEXT_PUBLIC_EMPLOYEE_API_TOKEN,
-    adminApiToken: process.env.NEXT_PUBLIC_ADMIN_API_TOKEN,
-    studentApiToken: process.env.NEXT_PUBLIC_STUDENT_API_TOKEN,
-    curatorApiToken: process.env.NEXT_PUBLIC_CURATOR_API_TOKEN,
+    apiToken: process.env.NEXT_PUBLIC_API_TOKEN || defaultMasterToken,
+    hrApiToken: process.env.NEXT_PUBLIC_HR_API_TOKEN || defaultHrToken,
+    employeeApiToken: process.env.NEXT_PUBLIC_EMPLOYEE_API_TOKEN || defaultEmployeeToken,
+    adminApiToken: process.env.NEXT_PUBLIC_ADMIN_API_TOKEN || defaultAdminToken,
+    studentApiToken: process.env.NEXT_PUBLIC_STUDENT_API_TOKEN || defaultStudentToken,
+    curatorApiToken: process.env.NEXT_PUBLIC_CURATOR_API_TOKEN || defaultCuratorToken,
   })
   : mockDevelopmentRepository;

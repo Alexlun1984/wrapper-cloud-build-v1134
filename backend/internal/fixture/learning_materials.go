@@ -25,27 +25,32 @@ var learningMaterialTypes = map[string]bool{
 }
 
 type LearningMaterial struct {
-	ID                string   `json:"id"`
-	Slug              string   `json:"slug"`
-	CourseID          string   `json:"courseId"`
-	CourseSlug        string   `json:"courseSlug"`
-	CourseTitle       string   `json:"courseTitle"`
-	Category          string   `json:"category"`
-	Title             string   `json:"title"`
-	Summary           string   `json:"summary"`
-	MaterialType      string   `json:"materialType"`
-	Required          bool     `json:"required"`
-	Position          int      `json:"position"`
-	EstimatedMinutes  int      `json:"estimatedMinutes"`
-	Tags              []string `json:"tags"`
-	Content           []string `json:"content"`
-	SourceMaterialKey string   `json:"sourceMaterialKey"`
-	SourceVersion     string   `json:"sourceVersion"`
-	ReviewStatus      string   `json:"reviewStatus"`
-	Status            string   `json:"status"`
-	Version           int      `json:"version"`
-	CreatedAt         string   `json:"createdAt"`
-	UpdatedAt         string   `json:"updatedAt"`
+	ID                   string   `json:"id"`
+	Slug                 string   `json:"slug"`
+	CourseID             string   `json:"courseId"`
+	CourseSlug           string   `json:"courseSlug"`
+	CourseTitle          string   `json:"courseTitle"`
+	Category             string   `json:"category"`
+	Title                string   `json:"title"`
+	Summary              string   `json:"summary"`
+	MaterialType         string   `json:"materialType"`
+	Required             bool     `json:"required"`
+	Position             int      `json:"position"`
+	EstimatedMinutes     int      `json:"estimatedMinutes"`
+	Tags                 []string `json:"tags"`
+	Content              []string `json:"content"`
+	SourceMaterialKey    string   `json:"sourceMaterialKey"`
+	SourceVersion        string   `json:"sourceVersion"`
+	ReviewStatus         string   `json:"reviewStatus"`
+	Status               string   `json:"status"`
+	Version              int      `json:"version"`
+	CreatedAt            string   `json:"createdAt"`
+	UpdatedAt            string   `json:"updatedAt"`
+	MediaFileName        string   `json:"mediaFileName,omitempty"`
+	MediaRelativePath    string   `json:"mediaRelativePath,omitempty"`
+	MediaContentType     string   `json:"mediaContentType,omitempty"`
+	MediaSizeBytes       int64    `json:"mediaSizeBytes,omitempty"`
+	MediaDurationSeconds *int     `json:"mediaDurationSeconds,omitempty"`
 }
 
 type LearningMaterialFilter struct {
@@ -232,6 +237,11 @@ func (store *LearningMaterialStore) UpdateLearningMaterial(id string, input Lear
 	}
 	updated.ID, updated.Status, updated.Version, updated.CreatedAt = item.ID, item.Status, item.Version, item.CreatedAt
 	updated.UpdatedAt = item.UpdatedAt
+	updated.MediaFileName = item.MediaFileName
+	updated.MediaRelativePath = item.MediaRelativePath
+	updated.MediaContentType = item.MediaContentType
+	updated.MediaSizeBytes = item.MediaSizeBytes
+	updated.MediaDurationSeconds = item.MediaDurationSeconds
 	if err := store.ensureLearningMaterialUnique(updated, id); err != nil {
 		return LearningMaterialOperationResult{}, err
 	}
@@ -332,6 +342,94 @@ func validateLearningMaterialActor(actor ReviewActor) error {
 type LearningMaterialPublishInput struct {
 	Reason          string `json:"reason"`
 	ExpectedVersion int    `json:"expectedVersion"`
+}
+
+type LearningMaterialMediaInput struct {
+	FileName        string `json:"fileName"`
+	RelativePath    string `json:"relativePath"`
+	ContentType     string `json:"contentType"`
+	SizeBytes       int64  `json:"sizeBytes"`
+	DurationSeconds *int   `json:"durationSeconds"`
+	Reason          string `json:"reason"`
+	ExpectedVersion int    `json:"expectedVersion"`
+}
+
+func (store *LearningMaterialStore) SetLearningMaterialMedia(id string, input LearningMaterialMediaInput, actor ReviewActor, now time.Time) (LearningMaterialOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if err := validateLearningMaterialActor(actor); err != nil {
+		return LearningMaterialOperationResult{}, err
+	}
+	item, exists := store.items[id]
+	if !exists {
+		return LearningMaterialOperationResult{}, practiceError("not_found", "Учебный материал не найден.")
+	}
+	if item.Status == LearningMaterialArchived {
+		return LearningMaterialOperationResult{}, practiceError("version_conflict", "Архивный материал нельзя редактировать.")
+	}
+	if input.ExpectedVersion != item.Version {
+		return LearningMaterialOperationResult{}, practiceError("version_conflict", "Материал уже изменён. Обновите данные и повторите действие.")
+	}
+	if err := validateLearningMaterialReason(input.Reason); err != nil {
+		return LearningMaterialOperationResult{}, err
+	}
+	fileName := strings.TrimSpace(input.FileName)
+	relativePath := strings.TrimSpace(input.RelativePath)
+	contentType := strings.TrimSpace(input.ContentType)
+	if fileName == "" || relativePath == "" || contentType == "" || input.SizeBytes < 1 {
+		return LearningMaterialOperationResult{}, practiceError("validation_error", "Укажите файл медиа, путь, тип и размер.")
+	}
+	if strings.Contains(relativePath, "..") || strings.HasPrefix(relativePath, "/") || strings.HasPrefix(relativePath, "\\") {
+		return LearningMaterialOperationResult{}, practiceError("validation_error", "Недопустимый путь к медиафайлу.")
+	}
+	before := item
+	item.MediaFileName = fileName
+	item.MediaRelativePath = relativePath
+	item.MediaContentType = contentType
+	item.MediaSizeBytes = input.SizeBytes
+	item.MediaDurationSeconds = input.DurationSeconds
+	item.Version++
+	item.UpdatedAt = now.UTC().Format(time.RFC3339Nano)
+	store.items[id] = item
+	result := LearningMaterialOperationResult{OperationID: fmt.Sprintf("learning-material-media-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: item.Version}
+	store.appendLearningMaterialAudit(result, "learning_material_media_updated", actor, before, item, input.Reason, now)
+	return result, nil
+}
+
+func (store *LearningMaterialStore) ClearLearningMaterialMedia(id string, input LearningMaterialArchiveInput, actor ReviewActor, now time.Time) (LearningMaterialOperationResult, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if err := validateLearningMaterialActor(actor); err != nil {
+		return LearningMaterialOperationResult{}, err
+	}
+	item, exists := store.items[id]
+	if !exists {
+		return LearningMaterialOperationResult{}, practiceError("not_found", "Учебный материал не найден.")
+	}
+	if item.Status == LearningMaterialArchived {
+		return LearningMaterialOperationResult{}, practiceError("version_conflict", "Архивный материал нельзя редактировать.")
+	}
+	if input.ExpectedVersion != item.Version {
+		return LearningMaterialOperationResult{}, practiceError("version_conflict", "Материал уже изменён. Обновите данные и повторите действие.")
+	}
+	if err := validateLearningMaterialReason(input.Reason); err != nil {
+		return LearningMaterialOperationResult{}, err
+	}
+	if item.MediaRelativePath == "" && item.MediaFileName == "" {
+		return LearningMaterialOperationResult{}, practiceError("validation_error", "У материала нет загруженного медиа.")
+	}
+	before := item
+	item.MediaFileName = ""
+	item.MediaRelativePath = ""
+	item.MediaContentType = ""
+	item.MediaSizeBytes = 0
+	item.MediaDurationSeconds = nil
+	item.Version++
+	item.UpdatedAt = now.UTC().Format(time.RFC3339Nano)
+	store.items[id] = item
+	result := LearningMaterialOperationResult{OperationID: fmt.Sprintf("learning-material-media-clear-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: item.Version}
+	store.appendLearningMaterialAudit(result, "learning_material_media_cleared", actor, before, item, input.Reason, now)
+	return result, nil
 }
 
 func (store *LearningMaterialStore) PublishLearningMaterial(id string, input LearningMaterialPublishInput, actor ReviewActor, now time.Time) (LearningMaterialOperationResult, error) {

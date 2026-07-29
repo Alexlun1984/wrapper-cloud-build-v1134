@@ -46,6 +46,7 @@ const actionLabels = Object.freeze({
   news_created: "Новость создана",
   news_updated: "Новость изменена",
   news_archived: "Новость архивирована",
+  news_restored: "Новость восстановлена",
   settings_updated: "Настройки обновлены",
 });
 

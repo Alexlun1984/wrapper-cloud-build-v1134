@@ -9,7 +9,7 @@ const adminSections = [
   { href: "/admin/users", label: "Пользователи", icon: "users" },
   { href: "/admin/news", label: "Новости", icon: "spark" },
   { href: "/admin/payroll", label: "Зарплата", icon: "card" },
-  { href: "/admin/catalog", label: "Публикация", icon: "book" },
+  { href: "/admin/catalog", label: "Материалы", icon: "book" },
   { href: "/admin/settings", label: "Настройки", icon: "profile" },
   { href: "/admin/audit", label: "Аудит", icon: "history" },
 ];

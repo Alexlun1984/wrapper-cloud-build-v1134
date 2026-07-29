@@ -151,12 +151,16 @@ func (store *NewsStore) UpdateNews(id string, input NewsUpdateInput, actor Revie
 		item.Important = *input.Important
 	}
 	archived := false
+	restored := false
 	if status := strings.TrimSpace(input.Status); status != "" {
 		if status != NewsStatusActive && status != NewsStatusArchived {
 			return NewsOperationResult{}, practiceError("validation_error", "Статус новости должен быть active или archived.")
 		}
-		if status == NewsStatusArchived {
+		if status == NewsStatusArchived && before.Status != NewsStatusArchived {
 			archived = true
+		}
+		if status == NewsStatusActive && before.Status == NewsStatusArchived {
+			restored = true
 		}
 		item.Status = status
 	}
@@ -169,6 +173,8 @@ func (store *NewsStore) UpdateNews(id string, input NewsUpdateInput, actor Revie
 	action := "news_updated"
 	if archived {
 		action = "news_archived"
+	} else if restored {
+		action = "news_restored"
 	}
 	result := NewsOperationResult{OperationID: fmt.Sprintf("news-update-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: item.Version, Archived: archived}
 	store.appendNewsAudit(result, action, actor, before, item, input.Reason, now)

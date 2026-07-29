@@ -9,7 +9,7 @@ export function AdminDashboardClient({ stats, recentAudit }) {
         <div>
           <span className="eyebrow">Администрирование</span>
           <h1>Обзор платформы</h1>
-          <p>Счётчики, черновики к публикации и последние события аудита.</p>
+          <p>Счётчики, черновики материалов и последние события аудита.</p>
         </div>
       </header>
       <div className="admin-stats">
@@ -30,10 +30,10 @@ export function AdminDashboardClient({ stats, recentAudit }) {
           </ul>
         </section>
         <section className="panel admin-publication-queue">
-          <span className="eyebrow">Публикация</span>
-          <strong>{stats.draftMaterials > 0 ? `${stats.draftMaterials} ожидают проверки` : "Очередь пуста"}</strong>
-          <p>{stats.draftMaterials > 0 ? "Проверьте черновики и опубликуйте готовые материалы." : "Новых материалов для проверки пока нет."}</p>
-          <Link className="button button-primary" href="/admin/catalog">Открыть очередь</Link>
+          <span className="eyebrow">Материалы</span>
+          <strong>{stats.draftMaterials > 0 ? `${stats.draftMaterials} черновиков` : "Черновиков нет"}</strong>
+          <p>{stats.draftMaterials > 0 ? "Откройте каталог, отредактируйте и опубликуйте готовые материалы." : "Все активные материалы уже опубликованы."}</p>
+          <Link className="button button-primary" href="/admin/catalog">Открыть материалы</Link>
         </section>
       </div>
     </main>

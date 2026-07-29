@@ -69,6 +69,20 @@ func (store *Store) PublishLearningMaterial(id string, input fixture.LearningMat
 		})
 }
 
+func (store *Store) SetLearningMaterialMedia(id string, input fixture.LearningMaterialMediaInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error) {
+	return store.runLearningMaterialOperation(id, "learning_material_media_update", "learning_material_media_updated", actor, now, input.Reason,
+		func(view *fixture.LearningMaterialStore) (fixture.LearningMaterialOperationResult, error) {
+			return view.SetLearningMaterialMedia(id, input, actor, now)
+		})
+}
+
+func (store *Store) ClearLearningMaterialMedia(id string, input fixture.LearningMaterialArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error) {
+	return store.runLearningMaterialOperation(id, "learning_material_media_clear", "learning_material_media_cleared", actor, now, input.Reason,
+		func(view *fixture.LearningMaterialStore) (fixture.LearningMaterialOperationResult, error) {
+			return view.ClearLearningMaterialMedia(id, input, actor, now)
+		})
+}
+
 type learningMaterialMutation func(*fixture.LearningMaterialStore) (fixture.LearningMaterialOperationResult, error)
 
 func (store *Store) runLearningMaterialOperation(id, operationType, action string, actor fixture.ReviewActor, now time.Time, reason string, mutate learningMaterialMutation) (fixture.LearningMaterialOperationResult, error) {

@@ -161,6 +161,11 @@ export const API_CONTRACT_VERSION = "development-draft-2026-07-24-v15";
  * @property {number} version
  * @property {string} createdAt
  * @property {string} updatedAt
+ * @property {string=} mediaFileName
+ * @property {string=} mediaRelativePath
+ * @property {string=} mediaContentType
+ * @property {number=} mediaSizeBytes
+ * @property {number=} mediaDurationSeconds
  */
 
 /**

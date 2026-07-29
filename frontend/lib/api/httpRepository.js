@@ -175,15 +175,35 @@ export class HttpDevelopmentRepository {
   }
 
   createLearningMaterial(input) {
-    return this.request("/learning-materials", { method: "POST", body: input, apiToken: this.hrApiToken });
+    return this.request("/learning-materials", { method: "POST", body: input, apiToken: this.adminApiToken || this.hrApiToken });
   }
 
   updateLearningMaterial(id, input) {
-    return this.request(`/learning-materials/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.hrApiToken });
+    return this.request(`/learning-materials/${encodeURIComponent(id)}`, { method: "PATCH", body: input, apiToken: this.adminApiToken || this.hrApiToken });
   }
 
   archiveLearningMaterial(id, input) {
-    return this.request(`/learning-materials/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.hrApiToken });
+    return this.request(`/learning-materials/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.adminApiToken || this.hrApiToken });
+  }
+
+  uploadLearningMaterialMedia(id, { file, expectedVersion, reason }) {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("expectedVersion", String(expectedVersion ?? 0));
+    body.append("reason", reason || "Загрузка видеоматериала");
+    return this.request(`/learning-materials/${encodeURIComponent(id)}/media`, {
+      method: "POST",
+      body,
+      apiToken: this.adminApiToken || this.hrApiToken,
+    });
+  }
+
+  clearLearningMaterialMedia(id, input) {
+    return this.request(`/learning-materials/${encodeURIComponent(id)}/media`, {
+      method: "DELETE",
+      body: input,
+      apiToken: this.adminApiToken || this.hrApiToken,
+    });
   }
 
   getLearningCourses() { return this.request("/learning-courses"); }
@@ -488,6 +508,10 @@ export class HttpDevelopmentRepository {
 
   archiveNews(id, input) {
     return this.request(`/news/${encodeURIComponent(id)}`, { method: "DELETE", body: input, apiToken: this.adminApiToken });
+  }
+
+  restoreNews(id, input) {
+    return this.updateNews(id, { ...input, status: "active" });
   }
 
   getSettings() {

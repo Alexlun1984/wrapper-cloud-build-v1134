@@ -256,6 +256,10 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			Workflow: catalog, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
+		mux.Handle("/api/v1/learning-materials/{id}/media", withCORS(cfg.AllowedOrigin, &handler.LearningMaterialMediaHandler{
+			Store: catalog, Workflow: catalog, Media: mediaStore, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
 		mux.Handle("/api/v1/learning-courses", withCORS(cfg.AllowedOrigin, &handler.LearningCoursesHandler{Store: catalog, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
 		mux.Handle("/api/v1/learning-courses/{id}", withCORS(cfg.AllowedOrigin, &handler.LearningCourseHandler{Store: catalog, Workflow: catalog, Authenticator: authenticator, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode}))
 		mux.Handle("/api/v1/learning-courses/{id}/publish", withCORS(cfg.AllowedOrigin, &handler.LearningCoursePublishHandler{
@@ -375,7 +379,8 @@ func withCORS(allowedOrigin string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-ID")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-ID, Range")
+		w.Header().Set("Access-Control-Expose-Headers", "Content-Length, Content-Range, Accept-Ranges")
 		w.Header().Set("Vary", "Origin")
 
 		if r.Method == http.MethodOptions {

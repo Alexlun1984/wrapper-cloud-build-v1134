@@ -134,6 +134,8 @@ type LearningMaterialWorkflow interface {
 	UpdateLearningMaterial(id string, input fixture.LearningMaterialUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
 	ArchiveLearningMaterial(id string, input fixture.LearningMaterialArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
 	PublishLearningMaterial(id string, input fixture.LearningMaterialPublishInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
+	SetLearningMaterialMedia(id string, input fixture.LearningMaterialMediaInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
+	ClearLearningMaterialMedia(id string, input fixture.LearningMaterialArchiveInput, actor fixture.ReviewActor, now time.Time) (fixture.LearningMaterialOperationResult, error)
 }
 
 type LearningMaterialService interface {
