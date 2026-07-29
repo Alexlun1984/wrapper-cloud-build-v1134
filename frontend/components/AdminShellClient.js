@@ -10,6 +10,7 @@ const adminSections = [
   { href: "/admin/news", label: "Новости", icon: "spark" },
   { href: "/admin/payroll", label: "Зарплата", icon: "card" },
   { href: "/admin/catalog", label: "Публикация", icon: "book" },
+  { href: "/admin/ai-mentor", label: "AI-наставник", icon: "spark" },
   { href: "/admin/settings", label: "Настройки", icon: "profile" },
   { href: "/admin/audit", label: "Аудит", icon: "history" },
 ];

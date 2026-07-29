@@ -303,6 +303,10 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}
+	mux.Handle("/api/v1/admin/ai-mentor/status", withCORS(cfg.AllowedOrigin, &handler.AIStatusHandler{
+		Index: materialIndex, Chat: chat, Authenticator: authenticator,
+		ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+	}))
 	if students != nil {
 		mux.Handle("/api/v1/students", withCORS(cfg.AllowedOrigin, &handler.StudentsHandler{
 			Store: students, Workflow: students, Authenticator: authenticator,

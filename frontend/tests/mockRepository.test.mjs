@@ -471,3 +471,13 @@ test("employee passes a published LMS test after required lessons", async () => 
   assert.equal(result.attempt.status, "passed");
   assert.equal(result.progress.courses[0].tests[0].status, "passed");
 });
+
+test("mock repository exposes safe AI mentor diagnostics", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const response = await repository.getAIMentorAdminStatus();
+  assert.equal(response.data.runtime.ready, true);
+  assert.equal(response.data.index.provider, "mock:keyword");
+  assert.equal(response.data.transcription.total, 214);
+  assert.ok(response.data.transcription.completed > 0);
+  assert.deepEqual(response.data.transcription.failures, []);
+});

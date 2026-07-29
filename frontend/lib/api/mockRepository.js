@@ -8,6 +8,8 @@ import { createDefaultCoefficientLevels } from "../coefficientCatalog.js";
 import { learningMaterials } from "../learningMaterials.js";
 import { createDefaultLearningCatalog } from "../learningCatalogAdmin.js";
 import { createDefaultLearningTests, redactLearningTest } from "../learningTests.js";
+import { unicraftMediaFiles } from "../unicraftMediaCatalog.js";
+import { unicraftTranscriptContent } from "../unicraftTranscriptContent.js";
 import {
   AttestationStatus,
   PracticeDecision,
@@ -2149,6 +2151,51 @@ export class MockDevelopmentRepository {
   async clearAIMentorHistory() {
     await this.pause();
     this.aiChatHistory = [];
+  }
+
+  async getAIMentorAdminStatus() {
+    await this.pause();
+    const completed = Object.keys(unicraftTranscriptContent).length;
+    const total = unicraftMediaFiles.length;
+    return envelope({
+      releaseReady: false,
+      runtime: {
+        ready: true,
+        searchAvailable: true,
+        chatAvailable: true,
+        geminiModel: "mock",
+      },
+      credentials: {
+        voyageConfigured: false,
+        geminiConfigured: false,
+      },
+      index: {
+        available: true,
+        provider: "mock:keyword",
+        dimensions: 0,
+        chunks: learningMaterials.filter((material) => material.hasTranscript).length,
+        materials: learningMaterials.length,
+        generatedAt: now(),
+      },
+      transcription: {
+        available: true,
+        state: completed === total ? "complete" : "running",
+        completed,
+        failed: 0,
+        total,
+        progressPercent: total ? completed / total * 100 : 0,
+        current: null,
+        failures: [],
+        updatedAt: now(),
+      },
+      evaluation: {
+        available: false,
+        passed: false,
+        search: { passed: 0, total: 0 },
+        groundedChat: { passed: 0, total: 0 },
+        refusalChat: { passed: 0, total: 0 },
+      },
+    });
   }
 }
 
