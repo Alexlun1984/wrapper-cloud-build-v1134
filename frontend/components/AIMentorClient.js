@@ -6,29 +6,47 @@ import { ErrorCode, RepositoryError } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
 import { Icon } from "./Icons";
 
+const SUGGESTED_QUESTIONS = [
+  "Что делать, если на плёнке обнаружен дефект?",
+  "Как подготовить автомобиль к оклейке?",
+  "К кому обратиться, если не запускается видеоурок?",
+];
+
 function AnswerPanel({ answer }) {
   if (!answer.confident) {
     return (
-      <div className="ai-answer ai-answer-unconfident">
-        <Icon name="alert" size={17} />
-        <span>{answer.answer}</span>
+      <div className="ai-message ai-message-assistant">
+        <div className="ai-message-avatar"><Icon name="spark" size={17} /></div>
+        <div className="ai-message-content">
+          <span className="ai-message-author">AI-наставник</span>
+          <div className="ai-answer ai-answer-unconfident">
+            <Icon name="alert" size={17} />
+            <span>{answer.answer}</span>
+          </div>
+        </div>
       </div>
     );
   }
   return (
-    <div className="ai-answer">
-      <p>{answer.answer}</p>
-      {answer.sources?.length > 0 && (
-        <div className="ai-answer-sources">
-          <span className="ai-answer-sources-label">Источники</span>
-          {answer.sources.map((source) => (
-            <Link key={source.materialId} className="ai-source-chip" href={`/learning/materials/${encodeURIComponent(source.materialId)}`}>
-              <Icon name="book" size={14} />
-              <span>{source.title}</span>
-            </Link>
-          ))}
+    <div className="ai-message ai-message-assistant">
+      <div className="ai-message-avatar"><Icon name="spark" size={17} /></div>
+      <div className="ai-message-content">
+        <span className="ai-message-author">AI-наставник</span>
+        <div className="ai-answer">
+          <p>{answer.answer}</p>
+          {answer.sources?.length > 0 && (
+            <div className="ai-answer-sources">
+              <span className="ai-answer-sources-label"><Icon name="book" size={13} /> Источники</span>
+              {answer.sources.map((source) => (
+                <Link key={source.materialId} className="ai-source-chip" href={`/learning/materials/${encodeURIComponent(source.materialId)}`}>
+                  <span>{source.title}</span>
+                  <Icon name="chevron" size={13} />
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -39,6 +57,7 @@ export function AIMentorClient() {
   const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
+    if (typeof developmentRepository.getAIMentorHistory !== "function") return undefined;
     let active = true;
     developmentRepository.getAIMentorHistory()
       .then((response) => {
@@ -55,7 +74,9 @@ export function AIMentorClient() {
     if (isPending) return;
     setIsPending(true);
     try {
-      await developmentRepository.clearAIMentorHistory();
+      if (typeof developmentRepository.clearAIMentorHistory === "function") {
+        await developmentRepository.clearAIMentorHistory();
+      }
       setExchanges([]);
     } finally {
       setIsPending(false);
@@ -87,45 +108,76 @@ export function AIMentorClient() {
   return (
     <div className="ai-mentor">
       {exchanges.length === 0 ? (
-        <section className="empty-inline panel learning-empty">
-          <Icon name="spark" size={24} />
-          <strong>Задайте первый вопрос</strong>
-          <span>Например: «Как оценивается качество оклейки?» или «Что делать при обнаружении дефекта плёнки?»</span>
+        <section className="ai-welcome">
+          <div className="ai-welcome-mark"><Icon name="spark" size={28} /></div>
+          <strong>С чего начнём?</strong>
+          <span>Задайте вопрос своими словами или выберите один из примеров.</span>
+          <div className="ai-suggestions">
+            {SUGGESTED_QUESTIONS.map((suggestion) => (
+              <button key={suggestion} type="button" onClick={() => setQuestion(suggestion)}>
+                <Icon name="spark" size={14} />
+                <span>{suggestion}</span>
+                <Icon name="arrow" size={14} />
+              </button>
+            ))}
+          </div>
         </section>
       ) : (
         <div className="ai-mentor-log">
           {exchanges.map((exchange) => (
-            <section className="panel ai-exchange" key={exchange.id}>
-              <div className="ai-question"><Icon name="profile" size={16} /><strong>{exchange.question}</strong></div>
+            <section className="ai-exchange" key={exchange.id}>
+              <div className="ai-message ai-message-user">
+                <div className="ai-message-avatar"><Icon name="profile" size={16} /></div>
+                <div className="ai-message-content">
+                  <span className="ai-message-author">Вы</span>
+                  <div className="ai-question">{exchange.question}</div>
+                </div>
+              </div>
               {exchange.answer && <AnswerPanel answer={exchange.answer} />}
               {exchange.error && <div className="error-banner">{exchange.error}</div>}
               {!exchange.answer && !exchange.error && (
-                <div className="ai-answer ai-answer-pending"><span className="state-spinner" /> Ищу ответ в материалах…</div>
+                <div className="ai-message ai-message-assistant">
+                  <div className="ai-message-avatar"><Icon name="spark" size={17} /></div>
+                  <div className="ai-message-content">
+                    <span className="ai-message-author">AI-наставник</span>
+                    <div className="ai-answer ai-answer-pending"><span className="state-spinner" /> Ищу ответ в материалах…</div>
+                  </div>
+                </div>
               )}
             </section>
           ))}
         </div>
       )}
 
-      <form className="stage-form ai-mentor-form" onSubmit={submit}>
-        <label className="stage-form-wide">
-          Вопрос
+      <form className="ai-mentor-form" onSubmit={submit}>
+        <label className="ai-composer">
+          <span className="sr-only">Ваш вопрос</span>
           <textarea
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
             rows={2}
             required
-            placeholder="Спросите что-нибудь по учебным материалам"
+            placeholder="Напишите вопрос по учебным материалам…"
           />
+          <span className="ai-composer-hint">Ctrl + Enter</span>
         </label>
-        <button className="button button-primary" type="submit" disabled={isPending || !question.trim()}>
-          {isPending ? "Отправка…" : "Спросить"}
-        </button>
-        {exchanges.length > 0 && (
-          <button className="button button-secondary" type="button" disabled={isPending} onClick={clearHistory}>
-            Очистить историю
+        <div className="ai-composer-actions">
+          {exchanges.length > 0 && (
+            <button className="ai-clear-button" type="button" disabled={isPending} onClick={clearHistory}>
+              <Icon name="history" size={15} />
+              Очистить историю
+            </button>
+          )}
+          <button className="button button-primary ai-send-button" type="submit" disabled={isPending || !question.trim()}>
+            {isPending ? <><span className="state-spinner" /> Ищу ответ</> : <>Отправить <Icon name="arrow" size={16} /></>}
           </button>
-        )}
+        </div>
       </form>
     </div>
   );
