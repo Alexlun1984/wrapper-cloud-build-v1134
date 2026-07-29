@@ -33,6 +33,7 @@ frontend/*.tsbuildinfo
 frontend/next-env.d.ts
 
 # Logs and editors
+.cache/
 *.log
 .idea/
 .vscode/
