@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "ai:evaluate": "node scripts/evaluate-ai-mentor.mjs",
     "fixtures:export": "node scripts/export-fixtures.mjs"
   },
   "devDependencies": {

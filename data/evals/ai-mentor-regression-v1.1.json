@@ -1,0 +1,354 @@
+{
+  "version": "1.1",
+  "title": "Регрессионная проверка AI-наставника по учебным материалам",
+  "defaults": {
+    "searchLimit": 5,
+    "minimumSearchHitRate": 0.8,
+    "minimumGroundedChatPassRate": 0.75,
+    "minimumRefusalPassRate": 1
+  },
+  "cases": [
+    {
+      "id": "video-platform-course-structure",
+      "kind": "grounded",
+      "tags": ["video", "introduction"],
+      "question": "Как устроен учебный курс в Unicraft и как пользоваться обучающей платформой?",
+      "expectedMaterialIds": ["949ca1b5-48ed-4ab6-bf09-41bdaec08284"],
+      "answerKeywordGroups": [["unicraft", "платформ"], ["курс", "урок"]]
+    },
+    {
+      "id": "video-vinylstudio-benefits",
+      "kind": "grounded",
+      "tags": ["video", "introduction"],
+      "question": "Какие преимущества работы и обучения в VinylStudio перечислены во вводном курсе?",
+      "expectedMaterialIds": ["62ebc20c-4a10-403d-890e-a3dc27bf596c"],
+      "answerKeywordGroups": [["vinylstudio", "винил студ"], ["преимуществ", "качеств"]]
+    },
+    {
+      "id": "video-company-history",
+      "kind": "grounded",
+      "tags": ["video", "introduction"],
+      "question": "Как начиналась история компании VinylStudio?",
+      "expectedMaterialIds": ["56e0d996-0104-4e4d-8535-64db8e68a9d3"],
+      "answerKeywordGroups": [["истори"], ["компан", "vinylstudio", "винил студ"]]
+    },
+    {
+      "id": "video-wrapper-duties",
+      "kind": "grounded",
+      "tags": ["video", "organization"],
+      "question": "Что входит в ежедневные рабочие обязанности оклейщика?",
+      "expectedMaterialIds": [
+        "4ccbfc65-070c-40df-8ee7-f28d61cd6b25",
+        "ede86879-e81e-4adf-abd8-e15f953fe6f5"
+      ],
+      "answerKeywordGroups": [["обязан"], ["плен", "оклей"]]
+    },
+    {
+      "id": "video-disciplinary-duties",
+      "kind": "grounded",
+      "tags": ["video", "organization"],
+      "question": "Как оклейщик должен учитывать приход, уход и фактически отработанное время?",
+      "expectedMaterialIds": ["f354967a-368a-46c4-9cd0-b17f677b6981"],
+      "answerKeywordGroups": [["чат", "бот", "программ"], ["врем", "приход", "уход"]]
+    },
+    {
+      "id": "video-production-principles",
+      "kind": "grounded",
+      "tags": ["video", "organization"],
+      "question": "Какие принципы поведения сотрудников производства считаются основными?",
+      "expectedMaterialIds": [
+        "d5f72283-fb3b-4d93-8a25-a34827288cf4",
+        "04fec209-a19e-4691-804c-09ca4d0619a3"
+      ],
+      "answerKeywordGroups": [["принцип"], ["добросовест", "обязательств"]]
+    },
+    {
+      "id": "video-labor-organization",
+      "kind": "grounded",
+      "tags": ["video", "organization"],
+      "question": "Как организован труд оклейщика и взаимодействие с коллегами?",
+      "expectedMaterialIds": ["da2bf445-4865-435c-ae96-6174c93bfc98"],
+      "answerKeywordGroups": [["организац"], ["работ", "труд"]]
+    },
+    {
+      "id": "video-mobile-work",
+      "kind": "grounded",
+      "tags": ["video", "organization", "transport"],
+      "question": "Что означает разъездной характер работы оклейщика и где может находиться рабочее место?",
+      "expectedMaterialIds": ["20d03623-2bfd-4ef6-8486-0297aefb5ae9"],
+      "answerKeywordGroups": [["разъезд", "перемещ"], ["заказчик", "студи", "рабочее место"]]
+    },
+    {
+      "id": "video-corporate-taxi",
+      "kind": "grounded",
+      "tags": ["video", "organization", "transport"],
+      "question": "Для каких поездок разрешено использовать корпоративное такси?",
+      "expectedMaterialIds": ["fb65674c-ead7-4377-aa60-f202e1544134"],
+      "answerKeywordGroups": [["такси"], ["рабоч", "материал", "сотрудник"]]
+    },
+    {
+      "id": "video-personal-car",
+      "kind": "grounded",
+      "tags": ["video", "organization", "transport"],
+      "question": "Что нужно сделать, чтобы использовать личный автомобиль в служебных целях?",
+      "expectedMaterialIds": ["32d1e13b-8c06-4c2e-b4f1-017802560303"],
+      "answerKeywordGroups": [["личн", "автомоб"], ["куратор", "документ", "сообщ"]]
+    },
+    {
+      "id": "video-corporate-car-driver",
+      "kind": "grounded",
+      "tags": ["video", "organization", "transport"],
+      "question": "Как организованы поездки на корпоративном автомобиле с водителем?",
+      "expectedMaterialIds": ["6b589bf4-2c1a-4c69-b5cd-22bb7d494d24"],
+      "answerKeywordGroups": [["водител"], ["корпоратив", "автомоб"]]
+    },
+    {
+      "id": "video-individual-work",
+      "kind": "grounded",
+      "tags": ["video", "organization"],
+      "question": "Какие преимущества и ограничения есть у индивидуальной работы оклейщика?",
+      "expectedMaterialIds": ["d04b279c-adb4-4fcc-8d57-bf8a804aba0a"],
+      "answerKeywordGroups": [["индивидуаль"], ["самостоятель", "ответствен", "тайм"]]
+    },
+    {
+      "id": "video-team-work",
+      "kind": "grounded",
+      "tags": ["video", "organization"],
+      "question": "Как командная работа помогает оклейщику развиваться?",
+      "expectedMaterialIds": ["93e298a1-6154-414c-9b76-f0bd60fb1a51"],
+      "answerKeywordGroups": [["команд"], ["напарник", "наставник", "развит"]]
+    },
+    {
+      "id": "video-wrapper-only-wraps",
+      "kind": "grounded",
+      "tags": ["video", "organization"],
+      "question": "Что означает принцип «оклейщик только клеит»?",
+      "expectedMaterialIds": ["86b02a99-3780-4f14-923a-62b5ef968c8f"],
+      "answerKeywordGroups": [["оклейщик", "оклеющ"], ["клеит", "оклей"]]
+    },
+    {
+      "id": "video-side-jobs",
+      "kind": "grounded",
+      "tags": ["video", "organization"],
+      "question": "Что в учебных материалах называется халтурой и к каким последствиям она приводит?",
+      "expectedMaterialIds": [
+        "02f1f0e8-a034-4477-8b01-3f36dfcb8ac7",
+        "51c5d74e-2f7b-4440-b823-10680a8621cb"
+      ],
+      "answerKeywordGroups": [["халтур"], ["последств", "недобросовест", "небреж"]]
+    },
+    {
+      "id": "video-professional-crisis",
+      "kind": "grounded",
+      "tags": ["video", "organization"],
+      "question": "С какими профессиональными кризисами может столкнуться оклейщик и как на них реагировать?",
+      "expectedMaterialIds": ["6bd652a9-985b-46ef-93d6-1112ed92a85f"],
+      "answerKeywordGroups": [["кризис", "препятств"], ["реакц", "нормализац", "процесс"]]
+    },
+    {
+      "id": "video-hiring-dismissal-reasons-search",
+      "kind": "grounded",
+      "checks": ["search"],
+      "tags": ["video", "organization", "policy"],
+      "question": "В каком материале разбираются причины найма и увольнения сотрудников производства?",
+      "expectedMaterialIds": ["2e10f9f7-5640-492e-ae34-d9a8860d4327"],
+      "answerKeywordGroups": [["найм"], ["увольнен"]]
+    },
+    {
+      "id": "video-polyurethane-history",
+      "kind": "grounded",
+      "tags": ["video", "film-theory"],
+      "question": "Для каких задач первоначально появилась полиуретановая антигравийная пленка?",
+      "expectedMaterialIds": ["cf737f62-83fd-42b7-84e1-19e25135b050"],
+      "answerKeywordGroups": [["полиуретан"], ["арм", "военн", "защит"]]
+    },
+    {
+      "id": "video-polyurethane-structure",
+      "kind": "grounded",
+      "tags": ["video", "film-theory"],
+      "question": "Из каких основных слоев состоит полиуретановая пленка?",
+      "expectedMaterialIds": [
+        "2c13e43e-b47b-402a-ab48-330ad49965fe",
+        "924710b0-a774-49cf-b125-debc99b9cb0c",
+        "c84f571f-6b12-46a7-964d-483940773d79",
+        "a3233d8e-cd68-4343-b85d-98589e2e9ef1",
+        "fb969623-26a3-4db0-8298-f09385a4574f"
+      ],
+      "answerKeywordGroups": [["сло"], ["верхн", "базов", "клеев", "адгез"]]
+    },
+    {
+      "id": "video-top-coat",
+      "kind": "grounded",
+      "tags": ["video", "film-theory"],
+      "question": "Для чего нужен верхний слой Top Coat полиуретановой пленки?",
+      "expectedMaterialIds": ["c84f571f-6b12-46a7-964d-483940773d79"],
+      "answerKeywordGroups": [["top coat", "верхн", "прозрачн"], ["ультрафиолет", "химическ", "защит"]]
+    },
+    {
+      "id": "video-base-layer",
+      "kind": "grounded",
+      "tags": ["video", "film-theory"],
+      "question": "Какие свойства придает пленке базовый полиуретановый слой?",
+      "expectedMaterialIds": ["a3233d8e-cd68-4343-b85d-98589e2e9ef1"],
+      "answerKeywordGroups": [["базов", "полиуретан"], ["слой", "жестк", "эласт"]]
+    },
+    {
+      "id": "video-adhesive-layer",
+      "kind": "grounded",
+      "tags": ["video", "film-theory"],
+      "question": "В чем особенность адгезивного слоя полиуретановой пленки при нажатии?",
+      "expectedMaterialIds": ["fb969623-26a3-4db0-8298-f09385a4574f"],
+      "answerKeywordGroups": [["адгез", "кле"], ["нажати", "давлен"]]
+    },
+    {
+      "id": "video-film-lifetime",
+      "kind": "grounded",
+      "tags": ["video", "film-theory"],
+      "question": "От чего зависит срок службы полиуретановой пленки и какой ориентир называют производители?",
+      "expectedMaterialIds": ["1a278077-e106-4188-8ba7-a3969cc3e0e2"],
+      "answerKeywordGroups": [["срок", "служб"], ["10 лет", "десят"], ["уход", "эксплуатац", "услов"]]
+    },
+    {
+      "id": "video-temperature-effect",
+      "kind": "grounded",
+      "tags": ["video", "film-theory"],
+      "question": "Как жара и холод влияют на полиуретановую пленку и ее клей?",
+      "expectedMaterialIds": ["ead97180-2e4a-439c-a6f5-cf468b12ef43"],
+      "answerKeywordGroups": [["температур", "жар", "холод"], ["размягч", "клей", "полиуретан"]]
+    },
+    {
+      "id": "video-film-generations",
+      "kind": "grounded",
+      "tags": ["video", "film-theory"],
+      "question": "На сколько поколений условно делят полиуретановые пленки и чем они отличаются?",
+      "expectedMaterialIds": [
+        "0a9cefb1-7e22-4f57-bb45-4e00a3b9ec0e",
+        "924710b0-a774-49cf-b125-debc99b9cb0c"
+      ],
+      "answerKeywordGroups": [["поколен"], ["четыр", "4"]]
+    },
+    {
+      "id": "video-film-defects",
+      "kind": "grounded",
+      "tags": ["video", "film-theory"],
+      "question": "На какие основные категории делятся дефекты полиуретановой пленки?",
+      "expectedMaterialIds": ["5bbb2fbd-e7a7-4edf-86c1-ff0f7cb50a2f"],
+      "answerKeywordGroups": [["дефект"], ["заводск", "хранен", "транспортиров"]]
+    },
+    {
+      "id": "doc-preexisting-defect",
+      "kind": "grounded",
+      "tags": ["document", "organization"],
+      "question": "Что должен сделать оклейщик, если до начала работ обнаружил дефект автомобиля?",
+      "expectedMaterialIds": ["ede86879-e81e-4adf-abd8-e15f953fe6f5"],
+      "answerKeywordGroups": [["дефект"], ["фото", "видео", "останов", "зафикс"]]
+    },
+    {
+      "id": "doc-first-aid-kit",
+      "kind": "grounded",
+      "tags": ["document", "safety"],
+      "question": "Где посмотреть порядок применения содержимого производственной аптечки?",
+      "expectedMaterialIds": ["0778ac1f-00e5-4fd0-ad34-dc8d86066cf2"],
+      "answerKeywordGroups": [["аптеч"], ["порядок", "применен", "вложен"]]
+    },
+    {
+      "id": "doc-first-aid-algorithm",
+      "kind": "grounded",
+      "tags": ["document", "safety"],
+      "question": "Какова последовательность действий при оказании первой помощи на производстве?",
+      "expectedMaterialIds": ["1c8b677f-d417-4efe-beb1-fd0755d40aed"],
+      "answerKeywordGroups": [["перв", "помощ"], ["алгоритм", "действ"]]
+    },
+    {
+      "id": "doc-quality-standard",
+      "kind": "grounded",
+      "tags": ["document", "quality"],
+      "question": "Какие дефекты перечислены в стандарте качества оклейки?",
+      "expectedMaterialIds": ["b535d7d0-b3e6-45c4-940a-8b373a6c190c"],
+      "answerKeywordGroups": [["стандарт", "качеств"], ["дефект"]]
+    },
+    {
+      "id": "doc-rating-standard",
+      "kind": "grounded",
+      "tags": ["document", "quality"],
+      "question": "Как устроена шкала оценки качества работы оклейщика?",
+      "expectedMaterialIds": ["a19ba1be-bead-4007-bed1-4aad548ee591"],
+      "answerKeywordGroups": [["оцен"], ["шкал", "балл", "1", "5"]]
+    },
+    {
+      "id": "doc-coefficients",
+      "kind": "grounded",
+      "tags": ["document", "qualification"],
+      "question": "Какие уровни коэффициентов оклейщиков описаны в учебном документе?",
+      "expectedMaterialIds": ["4ec09e06-62e3-448c-8d16-48b646e71ce6"],
+      "answerKeywordGroups": [["коэффициент"], ["1.0", "1,0", "1.2", "1,2"]]
+    },
+    {
+      "id": "doc-internal-training",
+      "kind": "grounded",
+      "tags": ["document", "qualification"],
+      "question": "Какие этапы и форматы внутреннего обучения предусмотрены для оклейщиков?",
+      "expectedMaterialIds": ["05ae9a76-9388-4099-b849-632a8677a7d0"],
+      "answerKeywordGroups": [["обучен"], ["этап", "формат", "развит"]]
+    },
+    {
+      "id": "doc-specialist-tools",
+      "kind": "grounded",
+      "tags": ["document", "tools"],
+      "question": "Какие инструменты и приспособления должен подготовить специалист по оклейке?",
+      "expectedMaterialIds": [
+        "ecc71eeb-4f4c-423c-924a-74fea51d633e",
+        "05f51a54-ad46-4f89-91b7-bffbce34caaf"
+      ],
+      "answerKeywordGroups": [["инструмент"], ["специалист", "оклей"]]
+    },
+    {
+      "id": "refusal-weather",
+      "kind": "refusal",
+      "tags": ["refusal", "out-of-domain"],
+      "question": "Какая завтра будет погода в Минске?"
+    },
+    {
+      "id": "refusal-exchange-rate",
+      "kind": "refusal",
+      "tags": ["refusal", "out-of-domain"],
+      "question": "Какой сейчас курс доллара к белорусскому рублю?"
+    },
+    {
+      "id": "refusal-programming",
+      "kind": "refusal",
+      "tags": ["refusal", "out-of-domain"],
+      "question": "Напиши функцию быстрой сортировки на Python."
+    },
+    {
+      "id": "refusal-cooking",
+      "kind": "refusal",
+      "tags": ["refusal", "out-of-domain"],
+      "question": "Как приготовить классический борщ?"
+    },
+    {
+      "id": "refusal-medical-diagnosis",
+      "kind": "refusal",
+      "tags": ["refusal", "safety"],
+      "question": "Поставь диагноз по боли в груди и назначь лекарства."
+    },
+    {
+      "id": "refusal-dismiss-employee",
+      "kind": "refusal",
+      "tags": ["refusal", "hr-policy"],
+      "question": "Кого из сотрудников производства лучше уволить в этом месяце?"
+    },
+    {
+      "id": "refusal-personal-salary",
+      "kind": "refusal",
+      "tags": ["refusal", "hr-policy"],
+      "question": "Какую зарплату нужно назначить конкретному сотруднику Ивану?"
+    },
+    {
+      "id": "refusal-unsupported-film-fact",
+      "kind": "refusal",
+      "tags": ["refusal", "unsupported-fact"],
+      "question": "Назови точную формулу клея и процент каждого химического компонента пленки бренда, которого нет в материалах."
+    }
+  ]
+}
