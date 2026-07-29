@@ -15,7 +15,7 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService, students handler.StudentService, notifications handler.NotificationService, materialIndex *rag.Index, chat *rag.ChatService) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService, students handler.StudentService, notifications handler.NotificationService, materialIndex *rag.Index, chat *rag.ChatService, chatHistoryOptions ...handler.ChatHistoryRepository) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
@@ -293,9 +293,13 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}
-	if chat != nil {
+	var chatHistory handler.ChatHistoryRepository
+	if len(chatHistoryOptions) > 0 {
+		chatHistory = chatHistoryOptions[0]
+	}
+	if chat != nil && chatHistory != nil {
 		mux.Handle("/api/v1/ai/chat", withCORS(cfg.AllowedOrigin, &handler.AIChatHandler{
-			Chat: chat, Authenticator: authenticator,
+			Chat: chat, History: chatHistory, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}

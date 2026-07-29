@@ -2119,20 +2119,36 @@ export class MockDevelopmentRepository {
       .slice(0, 2);
 
     if (!scored.length) {
-      return envelope({
+      const response = {
         answer: "В базе знаний нет уверенного ответа на этот вопрос. Обратитесь к своему наставнику или куратору.",
         confident: false, escalate: true, sources: [],
-      });
+      };
+      this.aiChatHistory ??= [];
+      this.aiChatHistory.push({ id: `CHAT-${Date.now()}`, question: trimmed, answer: response, createdAt: now() });
+      return envelope(response);
     }
     const answer = scored
       .map(({ material }) => (material.content ?? [])[0] ?? material.summary)
       .filter(Boolean)
       .join(" ");
-    return envelope({
+    const response = {
       answer,
       confident: true, escalate: false,
       sources: scored.map(({ material }) => ({ materialId: material.id, title: material.title, courseTitle: material.courseTitle })),
-    });
+    };
+    this.aiChatHistory ??= [];
+    this.aiChatHistory.push({ id: `CHAT-${Date.now()}`, question: trimmed, answer: response, createdAt: now() });
+    return envelope(response);
+  }
+
+  async getAIMentorHistory() {
+    await this.pause();
+    return { items: [...(this.aiChatHistory ?? [])], meta: { source: "mock" } };
+  }
+
+  async clearAIMentorHistory() {
+    await this.pause();
+    this.aiChatHistory = [];
   }
 }
 

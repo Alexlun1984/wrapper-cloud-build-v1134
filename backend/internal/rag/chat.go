@@ -89,12 +89,16 @@ func NewChatServiceFromEnv(index *Index) *ChatService {
 // return the structured answer schema and report its own confidence — a
 // second safety net on top of the retrieval-score cutoff, since a bag of
 // chunks can pass the score threshold without actually containing the answer.
-func (service *ChatService) Ask(ctx context.Context, question string) (ChatAnswer, error) {
+func (service *ChatService) Ask(ctx context.Context, question string, history ...ChatExchange) (ChatAnswer, error) {
 	question = strings.TrimSpace(question)
 	if question == "" {
 		return ChatAnswer{}, fmt.Errorf("question must not be empty")
 	}
-	results, err := service.index.Search(ctx, question, defaultTopK)
+	searchQuestion := question
+	if len(history) > 0 {
+		searchQuestion = history[len(history)-1].Question + "\n" + question
+	}
+	results, err := service.index.Search(ctx, searchQuestion, defaultTopK)
 	if err != nil {
 		return ChatAnswer{}, fmt.Errorf("search materials: %w", err)
 	}
@@ -102,7 +106,7 @@ func (service *ChatService) Ask(ctx context.Context, question string) (ChatAnswe
 		return noConfidentAnswer(), nil
 	}
 
-	modelAnswer, err := service.callGemini(ctx, question, results)
+	modelAnswer, err := service.callGemini(ctx, question, results, history)
 	if err != nil {
 		return ChatAnswer{}, err
 	}
@@ -208,12 +212,20 @@ type geminiResponse struct {
 	} `json:"error"`
 }
 
-func (service *ChatService) callGemini(ctx context.Context, question string, results []Result) (modelAnswer, error) {
+func (service *ChatService) callGemini(ctx context.Context, question string, results []Result, history []ChatExchange) (modelAnswer, error) {
 	var contextBuilder strings.Builder
 	for i, result := range results {
 		fmt.Fprintf(&contextBuilder, "[%d] materialId=%s, курс «%s», тема «%s»\n%s\n\n", i+1, result.MaterialID, result.CourseTitle, result.Title, result.Text)
 	}
-	userMessage := fmt.Sprintf("Материалы:\n\n%s\nВопрос сотрудника: %s", contextBuilder.String(), question)
+	var historyBuilder strings.Builder
+	start := 0
+	if len(history) > DefaultHistoryLimit {
+		start = len(history) - DefaultHistoryLimit
+	}
+	for _, exchange := range history[start:] {
+		fmt.Fprintf(&historyBuilder, "Сотрудник: %s\nНаставник: %s\n\n", exchange.Question, exchange.Answer.Answer)
+	}
+	userMessage := fmt.Sprintf("Предыдущий диалог (только для понимания контекста вопроса; факты бери исключительно из материалов):\n%s\nМатериалы:\n\n%s\nВопрос сотрудника: %s", historyBuilder.String(), contextBuilder.String(), question)
 
 	payload := geminiRequest{
 		Contents:          []geminiContent{{Role: "user", Parts: []geminiPart{{Text: userMessage}}}},

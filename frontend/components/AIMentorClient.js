@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ErrorCode, RepositoryError } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
 import { Icon } from "./Icons";
@@ -37,6 +37,30 @@ export function AIMentorClient() {
   const [question, setQuestion] = useState("");
   const [exchanges, setExchanges] = useState([]);
   const [isPending, setIsPending] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    developmentRepository.getAIMentorHistory()
+      .then((response) => {
+        if (!active) return;
+        setExchanges((response.items ?? []).map((item) => ({
+          id: item.id, question: item.question, answer: item.answer, error: null,
+        })));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  async function clearHistory() {
+    if (isPending) return;
+    setIsPending(true);
+    try {
+      await developmentRepository.clearAIMentorHistory();
+      setExchanges([]);
+    } finally {
+      setIsPending(false);
+    }
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -97,6 +121,11 @@ export function AIMentorClient() {
         <button className="button button-primary" type="submit" disabled={isPending || !question.trim()}>
           {isPending ? "Отправка…" : "Спросить"}
         </button>
+        {exchanges.length > 0 && (
+          <button className="button button-secondary" type="button" disabled={isPending} onClick={clearHistory}>
+            Очистить историю
+          </button>
+        )}
       </form>
     </div>
   );
