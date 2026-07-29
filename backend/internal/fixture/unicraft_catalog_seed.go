@@ -309,7 +309,9 @@ func defaultUnicraftLearningMaterials() []LearningMaterial {
 		content, ok := unicraftExtractedContent[items[index].CourseID][items[index].Position]
 		if ok {
 			items[index].Content = append([]string(nil), content...)
-			items[index].ReviewStatus = "reviewed"
+			if unicraftExtractedContentReviewed[items[index].CourseID][items[index].Position] {
+				items[index].ReviewStatus = "reviewed"
+			}
 		}
 	}
 	return items

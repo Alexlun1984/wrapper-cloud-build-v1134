@@ -109,6 +109,10 @@ NEXT_PUBLIC_EMPLOYEE_API_TOKEN=local-employee-02-token
 `node .\scripts\build-unicraft-text-content.mjs`. Покрытие RAG-корпуса
 проверяется из `backend` командой `go run ./cmd/audit-materials`.
 
+Один ролик можно повторно транскрибировать локальным Whisper Small командой
+`node .\scripts\transcribe-video.mjs <video> <output.json>`. Скрипт извлекает
+моно-аудио 16 кГц через `ffmpeg-static` и сохраняет полный текст с таймкодами.
+
 AI-наставник хранит историю отдельно для каждого Bearer-пользователя:
 `GET /api/v1/ai/chat` читает её, `POST` добавляет обмен репликами, `DELETE`
 очищает. В контекст Gemini передаются только 10 последних обменов.

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const textsRoot = path.join(root, "docs", "learning-source", "unicraft", "2026-07-23", "texts");
 const output = path.join(root, "backend", "internal", "fixture", "unicraft_text_content_seed.go");
+const transcriptRoot = path.join(root, "docs", "learning-source", "unicraft", "2026-07-29", "transcripts");
 const courseIDs = {
   "02-work-organization": "COURSE-ORG",
   "03-tools": "COURSE-TOOLS",
@@ -22,12 +23,8 @@ async function filesBelow(directory) {
   return nested.flat();
 }
 
-function contentBlocks(markdown) {
-  const bodyStart = markdown.search(/\n## /);
-  if (bodyStart < 0) return [];
-  return markdown.slice(bodyStart).trim()
-    .split(/\n(?=## |\n)/)
-    .map((block) => block.replace(/^## .+\n/, "").trim())
+function splitContent(blocks) {
+  return blocks
     .filter((block) => block.length >= 40)
     .flatMap((block) => {
       const chunks = [];
@@ -46,6 +43,16 @@ function contentBlocks(markdown) {
     });
 }
 
+function contentBlocks(markdown) {
+  const bodyStart = markdown.search(/\n## /);
+  if (bodyStart < 0) return [];
+  return splitContent(
+    markdown.slice(bodyStart).trim()
+      .split(/\n(?=## |\n)/)
+      .map((block) => block.replace(/^## .+\n/, "").trim()),
+  );
+}
+
 const records = [];
 for (const file of await filesBelow(textsRoot)) {
   if (!file.endsWith(".md") || path.basename(file).startsWith("00-")) continue;
@@ -57,8 +64,18 @@ for (const file of await filesBelow(textsRoot)) {
   if (!courseID || !position) throw new Error(`Material location is not mapped: ${file}`);
   const blocks = contentBlocks(markdown);
   if (!blocks.length) throw new Error(`No content blocks found in ${file}`);
-  records.push({ courseID, position, blocks });
+  records.push({ courseID, position, blocks, reviewed: true });
 }
+const introTranscript = JSON.parse(await fs.readFile(
+  path.join(transcriptRoot, "949ca1b5-48ed-4ab6-bf09-41bdaec08284.json"),
+  "utf8",
+));
+records.push({
+  courseID: "COURSE-INTRO",
+  position: 1,
+  blocks: splitContent([introTranscript.text.trim()]),
+  reviewed: false,
+});
 records.sort((a, b) => a.courseID.localeCompare(b.courseID) || a.position - b.position);
 const grouped = Map.groupBy(records, ({ courseID }) => courseID);
 
@@ -70,6 +87,14 @@ const lines = [
   ...[...grouped].flatMap(([courseID, materials]) => [
     `\t${JSON.stringify(courseID)}: {`,
     ...materials.map(({ position, blocks }) => `\t\t${position}: {${blocks.map((block) => JSON.stringify(block)).join(", ")}},`),
+    "\t},",
+  ]),
+  "}",
+  "",
+  "var unicraftExtractedContentReviewed = map[string]map[int]bool{",
+  ...[...grouped].flatMap(([courseID, materials]) => [
+    `\t${JSON.stringify(courseID)}: {`,
+    ...materials.map(({ position, reviewed }) => `\t\t${position}: ${reviewed},`),
     "\t},",
   ]),
   "}",

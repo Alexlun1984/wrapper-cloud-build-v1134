@@ -5,5 +5,10 @@
   "type": "module",
   "scripts": {
     "fixtures:export": "node scripts/export-fixtures.mjs"
+  },
+  "devDependencies": {
+    "@xenova/transformers": "^2.17.2",
+    "ffmpeg-static": "^5.2.0",
+    "iconv-lite": "^0.7.0"
   }
 }
