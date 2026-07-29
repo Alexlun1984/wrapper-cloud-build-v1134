@@ -34,7 +34,7 @@ export class HttpDevelopmentRepository {
 
   /**
    * @param {string} path
-   * @param {{ method?: string, body?: unknown, authenticated?: boolean, apiToken?: string }=} options
+   * @param {{ method?: string, body?: unknown, authenticated?: boolean, apiToken?: string, timeoutMs?: number }=} options
    */
   async request(path, options = {}) {
     if (typeof this.fetchImpl !== "function") {
@@ -53,7 +53,7 @@ export class HttpDevelopmentRepository {
         headers,
         body: options.body === undefined ? undefined : (isFormData ? options.body : JSON.stringify(options.body)),
         cache: "no-store",
-        signal: AbortSignal.timeout(DEFAULT_REQUEST_TIMEOUT_MS),
+        signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS),
       });
     } catch (error) {
       throw new RepositoryError(ErrorCode.NETWORK, "Сервис временно недоступен. Попробуйте позже.", 0, {
@@ -642,6 +642,20 @@ export class HttpDevelopmentRepository {
     const apiToken = audience === "admin" ? this.adminApiToken : this.hrApiToken;
     return this.request(`/employees/${encodeURIComponent(employeeId)}/notifications`, {
       method: "POST", body: input, apiToken,
+    });
+  }
+
+  /**
+   * Asks the AI mentor a question grounded in the learning material index.
+   * Backed by /api/v1/ai/chat, which is only registered when the backend has
+   * ANTHROPIC_API_KEY configured — until then this call fails with a network
+   * error, which the caller should show as "AI mentor not configured yet".
+   * @param {string} question
+   */
+  askAIMentor(question) {
+    return this.request("/ai/chat", {
+      method: "POST", body: { question }, apiToken: this.employeeApiToken,
+      timeoutMs: 30_000,
     });
   }
 }

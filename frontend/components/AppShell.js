@@ -22,12 +22,14 @@ const navigationByRole = Object.freeze({
     { href: "/my-stage", label: "Прогресс", description: "Текущий этап и следующий шаг", icon: "stage" },
     { href: "/my-practice", label: "Практика", description: "Мои задания и результаты", icon: "history" },
     { href: "/learning", label: "Обучение", description: "Курсы, уроки и тесты", icon: "book" },
+    { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.MASTER]: [
     { href: "/reviews", label: "Проверка работ", description: "Практические работы сотрудников", icon: "check" },
     { href: "/team", label: "Команда", description: "Сотрудники и их прогресс", icon: "users" },
     { href: "/practice-requests", label: "Запросы на практику", description: "Создание и обработка запросов", icon: "clock" },
     { href: "/learning", label: "Обучение", description: "Курсы и материалы команды", icon: "book" },
+    { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.HR]: [
     { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users", exact: true },
@@ -47,11 +49,13 @@ const navigationByRole = Object.freeze({
   [DemoRole.STUDENT]: [
     { href: "/my-program", label: "Моя программа", description: "Этап, куратор и задания практикума", icon: "stage", exact: true },
     { href: "/learning", label: "Обучение", description: "Теоретическая часть программы", icon: "book" },
+    { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.CURATOR]: [
     { href: "/my-stage", label: "Прогресс", description: "Текущий этап и следующий шаг", icon: "stage" },
     { href: "/my-practice", label: "Практика", description: "Мои задания и результаты", icon: "history" },
     { href: "/learning", label: "Обучение", description: "Курсы, уроки и тесты", icon: "book" },
+    { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
     { href: "/curator", label: "Мои студенты", description: "Поток, этапы и задания практикума", icon: "users", exact: true },
   ],
 });

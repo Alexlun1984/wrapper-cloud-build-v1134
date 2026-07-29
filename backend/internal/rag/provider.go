@@ -1,0 +1,168 @@
+// Package rag implements retrieval-augmented generation over the learning
+// material catalog: chunk materials, embed the chunks, and answer a query
+// with the closest chunks by cosine similarity. The embedding step is a
+// pluggable provider so a real model can replace the local fallback without
+// touching the indexing or search code.
+package rag
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+)
+
+// EmbeddingProvider turns text into a fixed-size vector.
+type EmbeddingProvider interface {
+	Embed(ctx context.Context, texts []string) ([][]float32, error)
+	Dimensions() int
+	// Name identifies the provider+model in the persisted embeddings file so
+	// a stale index (embedded with a different model) is never queried with
+	// mismatched query vectors.
+	Name() string
+}
+
+// NewProviderFromEnv selects Voyage AI (Anthropic's recommended embedding
+// partner — Claude has no first-party embeddings endpoint) when
+// VOYAGE_API_KEY is set, otherwise a dependency-free local fallback so the
+// pipeline still runs end-to-end without any external key.
+func NewProviderFromEnv() EmbeddingProvider {
+	if key := strings.TrimSpace(os.Getenv("VOYAGE_API_KEY")); key != "" {
+		model := strings.TrimSpace(os.Getenv("VOYAGE_EMBEDDING_MODEL"))
+		if model == "" {
+			model = "voyage-3-lite"
+		}
+		return &VoyageProvider{apiKey: key, model: model, httpClient: &http.Client{Timeout: 30 * time.Second}}
+	}
+	return &LocalHashProvider{dimensions: 256}
+}
+
+// --- Voyage AI ---
+
+type VoyageProvider struct {
+	apiKey     string
+	model      string
+	httpClient *http.Client
+}
+
+func (p *VoyageProvider) Name() string { return "voyage:" + p.model }
+
+func (p *VoyageProvider) Dimensions() int {
+	if p.model == "voyage-3-lite" {
+		return 512
+	}
+	return 1024
+}
+
+type voyageRequest struct {
+	Input     []string `json:"input"`
+	Model     string   `json:"model"`
+	InputType string   `json:"input_type,omitempty"`
+}
+
+type voyageResponse struct {
+	Data []struct {
+		Embedding []float32 `json:"embedding"`
+		Index     int       `json:"index"`
+	} `json:"data"`
+}
+
+func (p *VoyageProvider) Embed(ctx context.Context, texts []string) ([][]float32, error) {
+	if len(texts) == 0 {
+		return nil, nil
+	}
+	payload, err := json.Marshal(voyageRequest{Input: texts, Model: p.model, InputType: "document"})
+	if err != nil {
+		return nil, fmt.Errorf("encode voyage request: %w", err)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.voyageai.com/v1/embeddings", strings.NewReader(string(payload)))
+	if err != nil {
+		return nil, fmt.Errorf("build voyage request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+p.apiKey)
+	resp, err := p.httpClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("call voyage embeddings: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("voyage embeddings returned status %d", resp.StatusCode)
+	}
+	var decoded voyageResponse
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("decode voyage response: %w", err)
+	}
+	vectors := make([][]float32, len(texts))
+	for _, item := range decoded.Data {
+		if item.Index >= 0 && item.Index < len(vectors) {
+			vectors[item.Index] = item.Embedding
+		}
+	}
+	return vectors, nil
+}
+
+// --- Local fallback (no external calls, deterministic) ---
+
+// LocalHashProvider hashes word tokens into a fixed-size vector (the
+// "hashing trick"). It proves the chunking/indexing/search mechanics without
+// any API key; swap in VoyageProvider for real semantic quality.
+type LocalHashProvider struct {
+	dimensions int
+}
+
+func (p *LocalHashProvider) Name() string    { return "local-hash" }
+func (p *LocalHashProvider) Dimensions() int { return p.dimensions }
+
+func (p *LocalHashProvider) Embed(_ context.Context, texts []string) ([][]float32, error) {
+	vectors := make([][]float32, len(texts))
+	for i, text := range texts {
+		vectors[i] = hashEmbed(text, p.dimensions)
+	}
+	return vectors, nil
+}
+
+func hashEmbed(text string, dimensions int) []float32 {
+	vector := make([]float32, dimensions)
+	for _, token := range tokenize(text) {
+		vector[fnv1a(token)%uint32(dimensions)]++
+	}
+	normalize(vector)
+	return vector
+}
+
+func tokenize(text string) []string {
+	return strings.FieldsFunc(strings.ToLower(text), func(r rune) bool {
+		isLatin := r >= 'a' && r <= 'z'
+		isDigit := r >= '0' && r <= '9'
+		isCyrillic := r >= 'а' && r <= 'я'
+		return !(isLatin || isDigit || isCyrillic || r == 'ё')
+	})
+}
+
+func fnv1a(s string) uint32 {
+	var h uint32 = 2166136261
+	for i := 0; i < len(s); i++ {
+		h ^= uint32(s[i])
+		h *= 16777619
+	}
+	return h
+}
+
+func normalize(vector []float32) {
+	var sumSquares float64
+	for _, v := range vector {
+		sumSquares += float64(v) * float64(v)
+	}
+	if sumSquares == 0 {
+		return
+	}
+	norm := float32(1 / math.Sqrt(sumSquares))
+	for i := range vector {
+		vector[i] *= norm
+	}
+}

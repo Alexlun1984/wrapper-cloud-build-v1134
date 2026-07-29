@@ -26,7 +26,7 @@ func TestHRCanSendNotificationAndEmployeeCanReadIt(t *testing.T) {
 		DevHRToken: "test-hr-token-123456", DevHRID: "HR-1", DevHRName: "HR",
 		DevEmployeeToken: "test-employee-token-123456", DevEmployeeID: "EMP-1", DevEmployeeName: "Алексей Морозов",
 	}
-	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil, notifications)
+	srv, err := New(cfg, employees, tasks, fixture.NewPracticeWorkflow(tasks, employees), employees, nil, nil, nil, nil, nil, nil, nil, notifications, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

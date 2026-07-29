@@ -65,6 +65,7 @@ const routeRules = Object.freeze([
   { prefix: "/audit", roles: [DemoRole.HR, DemoRole.ADMIN] },
   { prefix: "/practice", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.CURATOR] },
   { prefix: "/learning", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.STUDENT, DemoRole.CURATOR] },
+  { prefix: "/assistant", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.STUDENT, DemoRole.CURATOR] },
   { prefix: "/my-program", roles: [DemoRole.STUDENT] },
   { prefix: "/curator", roles: [DemoRole.CURATOR, DemoRole.HR, DemoRole.ADMIN] },
   { prefix: "/profile", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.STUDENT, DemoRole.CURATOR] },

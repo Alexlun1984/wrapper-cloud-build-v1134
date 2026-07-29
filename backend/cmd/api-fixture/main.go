@@ -2,11 +2,32 @@ package main
 
 import (
 	"log"
+	"os"
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
+	"github.com/wearminsk-collab/wrapper/backend/internal/rag"
 	"github.com/wearminsk-collab/wrapper/backend/internal/server"
 )
+
+const defaultMaterialEmbeddingsPath = "../data/embeddings/materials.json"
+
+// loadMaterialIndex loads the embeddings file produced by cmd/embed-materials,
+// if one exists. Its absence just means /api/v1/ai/materials/search stays
+// unregistered — run `go run ./cmd/embed-materials` once to enable it.
+func loadMaterialIndex() *rag.Index {
+	path := os.Getenv("MATERIAL_EMBEDDINGS_PATH")
+	if path == "" {
+		path = defaultMaterialEmbeddingsPath
+	}
+	provider := rag.NewProviderFromEnv()
+	index, err := rag.LoadIndex(path, provider)
+	if err != nil {
+		log.Printf("material search disabled: %v (run `go run ./cmd/embed-materials` to enable)", err)
+		return nil
+	}
+	return index
+}
 
 // api-fixture starts the real HTTP handlers with in-memory fixture storage.
 // It is intended for offline frontend/API acceptance when DuckDB modules are
@@ -39,7 +60,9 @@ func main() {
 	settings := fixture.NewSettingsStore(cfg.TenantID, tasks)
 	students := fixture.NewStudentStore(tasks)
 	notifications := fixture.NewNotificationStore()
-	srv, err := server.New(cfg, employees, tasks, workflow, workflow, catalog, teams, practiceRequests, users, news, settings, students, notifications)
+	materialIndex := loadMaterialIndex()
+	chat := rag.NewChatServiceFromEnv(materialIndex)
+	srv, err := server.New(cfg, employees, tasks, workflow, workflow, catalog, teams, practiceRequests, users, news, settings, students, notifications, materialIndex, chat)
 
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)

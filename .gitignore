@@ -19,6 +19,7 @@ backend/data/*.duckdb
 backend/data/*.duckdb.wal
 data/uploads/
 backend/data/uploads/
+data/embeddings/
 
 # Node / Next.js
 node_modules/

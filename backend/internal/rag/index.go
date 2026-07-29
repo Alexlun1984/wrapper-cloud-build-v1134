@@ -1,0 +1,118 @@
+package rag
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"sort"
+)
+
+// EmbeddedChunk is a Chunk plus its persisted vector — what the offline
+// embedding job (cmd/embed-materials) writes and the online index loads.
+type EmbeddedChunk struct {
+	Chunk
+	Vector []float32 `json:"vector"`
+}
+
+type embeddingFile struct {
+	Provider    string          `json:"provider"`
+	Dimensions  int             `json:"dimensions"`
+	GeneratedAt string          `json:"generatedAt"`
+	Chunks      []EmbeddedChunk `json:"chunks"`
+}
+
+// Index is a brute-force cosine-similarity search over embedded chunks held
+// in memory. Fine up to a few thousand chunks — today's catalog is a few
+// hundred; move to DuckDB's vss extension (or a dedicated vector store) if
+// the material catalog grows an order of magnitude past that.
+type Index struct {
+	provider EmbeddingProvider
+	chunks   []EmbeddedChunk
+}
+
+func NewIndex(provider EmbeddingProvider, chunks []EmbeddedChunk) *Index {
+	return &Index{provider: provider, chunks: chunks}
+}
+
+// LoadIndex reads a previously generated embeddings file. It refuses to load
+// a file embedded with a different provider/model, since query vectors from
+// today's provider would not be comparable to stale document vectors.
+func LoadIndex(path string, provider EmbeddingProvider) (*Index, error) {
+	payload, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read embeddings file: %w", err)
+	}
+	var file embeddingFile
+	if err := json.Unmarshal(payload, &file); err != nil {
+		return nil, fmt.Errorf("decode embeddings file: %w", err)
+	}
+	if file.Provider != provider.Name() {
+		return nil, fmt.Errorf("embeddings were generated with provider %q, current provider is %q; regenerate with cmd/embed-materials", file.Provider, provider.Name())
+	}
+	return NewIndex(provider, file.Chunks), nil
+}
+
+// SaveEmbeddings writes chunks embedded by provider to path (cmd/embed-materials).
+func SaveEmbeddings(path string, provider EmbeddingProvider, chunks []EmbeddedChunk, generatedAt string) error {
+	file := embeddingFile{Provider: provider.Name(), Dimensions: provider.Dimensions(), GeneratedAt: generatedAt, Chunks: chunks}
+	payload, err := json.MarshalIndent(file, "", "  ")
+	if err != nil {
+		return fmt.Errorf("encode embeddings file: %w", err)
+	}
+	if err := os.WriteFile(path, payload, 0o644); err != nil {
+		return fmt.Errorf("write embeddings file: %w", err)
+	}
+	return nil
+}
+
+// Result is a chunk with its similarity score, ready to hand to an LLM as
+// grounding context or to cite back to the user.
+type Result struct {
+	Chunk
+	Score float64 `json:"score"`
+}
+
+// Search embeds the query with the index's provider and returns the topK
+// chunks ranked by cosine similarity — the retrieval half of RAG. The
+// generation half (calling an LLM with these chunks as context) is a
+// separate, later step this endpoint intentionally doesn't own.
+func (index *Index) Search(ctx context.Context, query string, topK int) ([]Result, error) {
+	if topK <= 0 {
+		topK = 5
+	}
+	vectors, err := index.provider.Embed(ctx, []string{query})
+	if err != nil {
+		return nil, fmt.Errorf("embed query: %w", err)
+	}
+	if len(vectors) == 0 {
+		return nil, fmt.Errorf("no embedding returned for query")
+	}
+	queryVector := vectors[0]
+	results := make([]Result, 0, len(index.chunks))
+	for _, chunk := range index.chunks {
+		results = append(results, Result{Chunk: chunk.Chunk, Score: cosineSimilarity(queryVector, chunk.Vector)})
+	}
+	sort.Slice(results, func(i, j int) bool { return results[i].Score > results[j].Score })
+	if len(results) > topK {
+		results = results[:topK]
+	}
+	return results, nil
+}
+
+func cosineSimilarity(a, b []float32) float64 {
+	if len(a) != len(b) || len(a) == 0 {
+		return 0
+	}
+	var dot, normA, normB float64
+	for i := range a {
+		dot += float64(a[i]) * float64(b[i])
+		normA += float64(a[i]) * float64(a[i])
+		normB += float64(b[i]) * float64(b[i])
+	}
+	if normA == 0 || normB == 0 {
+		return 0
+	}
+	return dot / (math.Sqrt(normA) * math.Sqrt(normB))
+}

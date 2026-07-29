@@ -11,10 +11,11 @@ import (
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
 	"github.com/wearminsk-collab/wrapper/backend/internal/localmedia"
+	"github.com/wearminsk-collab/wrapper/backend/internal/rag"
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService, students handler.StudentService, notifications handler.NotificationService) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService, students handler.StudentService, notifications handler.NotificationService, materialIndex *rag.Index, chat *rag.ChatService) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
@@ -283,6 +284,18 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		}))
 		mux.Handle("/api/v1/teams/{id}", withCORS(cfg.AllowedOrigin, &handler.TeamHandler{
 			Store: teams, Workflow: teams, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
+	if materialIndex != nil {
+		mux.Handle("/api/v1/ai/materials/search", withCORS(cfg.AllowedOrigin, &handler.AIMaterialSearchHandler{
+			Index: materialIndex, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
+	if chat != nil {
+		mux.Handle("/api/v1/ai/chat", withCORS(cfg.AllowedOrigin, &handler.AIChatHandler{
+			Chat: chat, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}

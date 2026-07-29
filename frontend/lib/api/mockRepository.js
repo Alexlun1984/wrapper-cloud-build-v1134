@@ -2094,6 +2094,46 @@ export class MockDevelopmentRepository {
     this.state.notifications.push(item);
     return envelope(item);
   }
+
+  /**
+   * Naive keyword-match stand-in for the real /api/v1/ai/chat (retrieval +
+   * Claude tool-use). Same response shape (confident/escalate/sources) so
+   * the UI behaves identically in mock and real API mode; the "no confident
+   * answer" honesty rule holds here too — no keyword hits, no invented answer.
+   * @param {string} question
+   */
+  async askAIMentor(question) {
+    await this.pause();
+    const trimmed = String(question ?? "").trim();
+    if (!trimmed) throw new RepositoryError(ErrorCode.VALIDATION, "Введите вопрос.", 422);
+    const words = trimmed.toLowerCase().split(/[^a-zа-яё0-9]+/).filter((word) => word.length > 3);
+    const scored = this.state.learningMaterials
+      .filter((material) => material.status === "active")
+      .map((material) => {
+        const haystack = [material.title, material.summary, ...(material.content ?? [])].join(" ").toLowerCase();
+        const hits = words.filter((word) => haystack.includes(word)).length;
+        return { material, hits };
+      })
+      .filter((entry) => entry.hits > 0)
+      .sort((a, b) => b.hits - a.hits)
+      .slice(0, 2);
+
+    if (!scored.length) {
+      return envelope({
+        answer: "В базе знаний нет уверенного ответа на этот вопрос. Обратитесь к своему наставнику или куратору.",
+        confident: false, escalate: true, sources: [],
+      });
+    }
+    const answer = scored
+      .map(({ material }) => (material.content ?? [])[0] ?? material.summary)
+      .filter(Boolean)
+      .join(" ");
+    return envelope({
+      answer,
+      confident: true, escalate: false,
+      sources: scored.map(({ material }) => ({ materialId: material.id, title: material.title, courseTitle: material.courseTitle })),
+    });
+  }
 }
 
 export const developmentRepository = new MockDevelopmentRepository();

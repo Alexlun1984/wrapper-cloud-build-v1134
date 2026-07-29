@@ -3,12 +3,33 @@ package main
 import (
 	"context"
 	"log"
+	"os"
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
+	"github.com/wearminsk-collab/wrapper/backend/internal/rag"
 	"github.com/wearminsk-collab/wrapper/backend/internal/server"
 )
+
+const defaultMaterialEmbeddingsPath = "../data/embeddings/materials.json"
+
+// loadMaterialIndex loads the embeddings file produced by cmd/embed-materials,
+// if one exists. Its absence just means /api/v1/ai/materials/search stays
+// unregistered — run `go run ./cmd/embed-materials` once to enable it.
+func loadMaterialIndex() *rag.Index {
+	path := os.Getenv("MATERIAL_EMBEDDINGS_PATH")
+	if path == "" {
+		path = defaultMaterialEmbeddingsPath
+	}
+	provider := rag.NewProviderFromEnv()
+	index, err := rag.LoadIndex(path, provider)
+	if err != nil {
+		log.Printf("material search disabled: %v (run `go run ./cmd/embed-materials` to enable)", err)
+		return nil
+	}
+	return index
+}
 
 func main() {
 	cfg, err := config.Load()
@@ -66,7 +87,9 @@ func main() {
 	}()
 
 	notifications := fixture.NewNotificationStore()
-	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams, practiceRequests, users, news, settings, students, notifications)
+	materialIndex := loadMaterialIndex()
+	chat := rag.NewChatServiceFromEnv(materialIndex)
+	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams, practiceRequests, users, news, settings, students, notifications, materialIndex, chat)
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)
 	}
