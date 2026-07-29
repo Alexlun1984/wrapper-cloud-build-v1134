@@ -6,9 +6,9 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
 
-/** HTTP adapter for the current API contract. Writes use role-specific temporary development Bearer tokens. */
+/** HTTP adapter for the current API contract. Supports signed session cookies and temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
-  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string, adminApiToken?: string, studentApiToken?: string, curatorApiToken?: string }=} options */
+  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string, adminApiToken?: string, studentApiToken?: string, curatorApiToken?: string, cookieProvider?: () => Promise<string> }=} options */
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API_URL).replace(/\/$/, "");
     // Bind fetch: bare `globalThis.fetch` throws "Illegal invocation" in the browser
@@ -20,8 +20,11 @@ export class HttpDevelopmentRepository {
     this.adminApiToken = options.adminApiToken ?? this.hrApiToken;
     this.studentApiToken = options.studentApiToken ?? "";
     this.curatorApiToken = options.curatorApiToken ?? this.hrApiToken;
+    this.cookieProvider = options.cookieProvider;
     this.isReadOnly = false;
-    this.usesDevelopmentBearerToken = true;
+    this.usesDevelopmentBearerToken = Boolean(
+      this.apiToken || this.hrApiToken || this.employeeApiToken || this.adminApiToken || this.studentApiToken || this.curatorApiToken,
+    );
   }
 
   listEmployeeIds() {
@@ -46,13 +49,16 @@ export class HttpDevelopmentRepository {
       const headers = { Accept: "application/json" };
       const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
       if (options.body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
-      const apiToken = options.apiToken ?? (options.authenticated ? this.apiToken : "");
-      if (apiToken) headers.Authorization = `Bearer ${apiToken}`;
+      const cookie = this.cookieProvider ? await this.cookieProvider() : "";
+      const apiToken = cookie ? "" : (options.apiToken ?? (options.authenticated ? this.apiToken : ""));
+      if (cookie) headers.Cookie = cookie;
+      else if (apiToken) headers.Authorization = `Bearer ${apiToken}`;
       response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method: options.method ?? "GET",
         headers,
         body: options.body === undefined ? undefined : (isFormData ? options.body : JSON.stringify(options.body)),
         cache: "no-store",
+        credentials: "include",
         signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS),
       });
     } catch (error) {
@@ -61,6 +67,9 @@ export class HttpDevelopmentRepository {
       });
     }
 
+    if (response.status === 204) {
+      return { data: null };
+    }
     let body;
     try {
       body = await response.json();
@@ -657,6 +666,23 @@ export class HttpDevelopmentRepository {
       method: "POST", body: { question }, apiToken: this.employeeApiToken,
       timeoutMs: 30_000,
     });
+  }
+
+  /** @param {string} email @param {string} password */
+  login(email, password) {
+    return this.request("/auth/login", {
+      method: "POST",
+      body: { email, password },
+      timeoutMs: 15_000,
+    });
+  }
+
+  getSession() {
+    return this.request("/auth/session");
+  }
+
+  logout() {
+    return this.request("/auth/session", { method: "DELETE" });
   }
 
   getAIMentorHistory() {

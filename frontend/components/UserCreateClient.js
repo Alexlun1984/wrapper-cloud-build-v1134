@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { developmentRepository } from "@/lib/api/repository";
+import { developmentRepository, repositoryAuthMode } from "@/lib/api/repository";
 import { roleLabels } from "@/lib/auth/demoAuth";
 
-const roleOptions = ["employee", "master", "hr", "admin"];
+const roleOptions = ["employee", "master", "hr", "admin", "student", "curator"];
 
 const emptyForm = {
   id: "",
@@ -13,6 +13,7 @@ const emptyForm = {
   role: "employee",
   displayName: "",
   linkedEmployeeId: "",
+  temporaryPassword: "",
   reason: "",
 };
 
@@ -22,7 +23,8 @@ export function UserCreateClient() {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const needsLink = form.role === "employee";
-  const allowOptionalLink = form.role === "employee" || form.role === "master";
+  const allowOptionalLink = ["employee", "master", "curator"].includes(form.role);
+  const requiresPassword = repositoryAuthMode === "api_session";
 
   function updateField(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -69,6 +71,21 @@ export function UserCreateClient() {
           ))}
         </select>
       </label>
+      {requiresPassword && (
+        <label>
+          Временный пароль
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={form.temporaryPassword}
+            onChange={(event) => updateField("temporaryPassword", event.target.value)}
+            required
+            minLength={12}
+            placeholder="Не менее 12 символов"
+          />
+          <small>Строчная и заглавная буквы, цифра и специальный символ.</small>
+        </label>
+      )}
       {allowOptionalLink && (
         <label>
           Связанный сотрудник{needsLink ? "" : " (необязательно)"}

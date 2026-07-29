@@ -1,0 +1,20 @@
+{
+  "model": "Xenova/whisper-small",
+  "materialId": "c8be4dcf-e6b2-4753-97f7-8d167dc4d689",
+  "sourceFile": "084 - Haval Dargo (передняя оптика).mkv",
+  "sourceRelativePath": "10 - База знаний по оклейке различных авто/084 - Haval Dargo (передняя оптика).mkv",
+  "durationSeconds": 87,
+  "generatedAt": "2026-07-29T18:24:57.965Z",
+  "text": "Смотри, как он работает. (весёлая музыка) [музыка]",
+  "chunks": [
+    {
+      "timestamp": [
+        0,
+        82.98
+      ],
+      "text": "Смотри, как он работает. (весёлая музыка) [музыка]"
+    }
+  ],
+  "normalizationVersion": 1,
+  "normalizedAt": "2026-07-29T19:41:34.157Z"
+}

@@ -47,6 +47,14 @@ func TestServerRegistersEmployeesAndCORS(t *testing.T) {
 	if srv.ReadHeaderTimeout == 0 || srv.WriteTimeout == 0 {
 		t.Fatal("server timeouts must be configured")
 	}
+
+	blockedRequest := httptest.NewRequest(http.MethodGet, "/api/v1/employees", nil)
+	blockedRequest.Header.Set("Origin", "https://untrusted.example")
+	blockedRecorder := httptest.NewRecorder()
+	srv.Handler.ServeHTTP(blockedRecorder, blockedRequest)
+	if blockedRecorder.Code != http.StatusForbidden {
+		t.Fatalf("untrusted origin status = %d, want %d", blockedRecorder.Code, http.StatusForbidden)
+	}
 }
 
 func TestServerRegistersPracticeWriteRoutes(t *testing.T) {

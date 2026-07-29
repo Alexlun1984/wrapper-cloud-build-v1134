@@ -71,7 +71,12 @@ for (const file of await filesBelow(textsRoot)) {
 const videoMaterials = new Map(unicraftCourses.flatMap((course) =>
   course.materials
     .filter((material) => material.kind === "video")
-    .map((material) => [material.id, { courseID: course.id, position: material.position }]),
+    .map((material) => [material.id, {
+      courseID: course.id,
+      courseTitle: course.title,
+      position: material.position,
+      title: material.title,
+    }]),
 ));
 const transcriptContent = {};
 for (const file of await filesBelow(transcriptRoot)) {
@@ -81,12 +86,20 @@ for (const file of await filesBelow(transcriptRoot)) {
   const material = videoMaterials.get(materialID);
   if (!material) throw new Error(`Transcript material is not mapped: ${file}`);
   if (!transcript.text?.trim()) throw new Error(`Transcript is empty: ${file}`);
+  const transcriptBlocks = splitContent([transcript.text.trim()]);
+  const blocks = transcriptBlocks.length > 0
+    ? transcriptBlocks
+    : [
+      `Видео «${material.title}» входит в курс «${material.courseTitle}». `
+      + "В записи не обнаружена распознаваемая речь: технология показана визуально. "
+      + "Для точного выполнения работы используйте видеоряд и утверждённые регламенты.",
+    ];
   records.push({
     ...material,
-    blocks: splitContent([transcript.text.trim()]),
+    blocks,
     reviewed: false,
   });
-  transcriptContent[materialID] = splitContent([transcript.text.trim()]);
+  transcriptContent[materialID] = blocks;
 }
 records.sort((a, b) => a.courseID.localeCompare(b.courseID) || a.position - b.position);
 const grouped = Map.groupBy(records, ({ courseID }) => courseID);

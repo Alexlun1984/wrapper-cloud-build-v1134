@@ -2,6 +2,12 @@
 
 Интеграционный монорепозиторий: Next.js frontend, Go API, постоянное хранилище DuckDB и общие обезличенные fixtures.
 
+Для пилота с постоянными учётными записями используйте
+[`docs/pilot-runbook-v1.0.md`](docs/pilot-runbook-v1.0.md). Режим
+`AUTH_MODE=local_accounts` проверяет пароль на backend, хранит только
+PBKDF2-хэш и выдаёт подписанную HttpOnly-сессию; frontend не содержит
+ролевых API-токенов.
+
 ## Структура
 
 ```text
