@@ -408,7 +408,8 @@ func (store *LearningMaterialStore) GetLearningMaterial(id string) (LearningMate
 
 func DefaultLearningMaterials() []LearningMaterial {
 	items := defaultUnicraftLearningMaterials()
-	return append(items, defaultWrappingLearningMaterials()...)
+	items = append(items, defaultWrappingLearningMaterials()...)
+	return append(items, defaultDomainGlossaryLearningMaterials()...)
 	/*
 		type courseSeed struct {
 			id, slug, title, category, sourcePrefix string

@@ -656,9 +656,8 @@ export class HttpDevelopmentRepository {
 
   /**
    * Asks the AI mentor a question grounded in the learning material index.
-   * Backed by /api/v1/ai/chat, which is only registered when the backend has
-   * ANTHROPIC_API_KEY configured — until then this call fails with a network
-   * error, which the caller should show as "AI mentor not configured yet".
+   * Backed by /api/v1/ai/chat, which is registered when the backend has
+   * GEMINI_API_KEY configured.
    * @param {string} question
    */
   askAIMentor(question) {

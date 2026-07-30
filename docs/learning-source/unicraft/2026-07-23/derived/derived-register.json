@@ -1,13 +1,13 @@
 {
-  "version": "learning-derived-2026-07-24-v1",
-  "generatedAt": "2026-07-24T09:41:35+03:00",
+  "version": "learning-derived-2026-07-30-v2",
+  "generatedAt": "2026-07-30T09:47:23+03:00",
   "sourceVersion": "unicraft-2026-07-23",
   "sources": [
     {
       "fileName": "course-catalog.json",
       "relativePath": "manifests/course-catalog.json",
-      "sizeBytes": 62384,
-      "sha256": "f6be476b04c18050665a35c0c29d1eb3174aa18cdb3d7b810367af836ac2086a"
+      "sizeBytes": 64199,
+      "sha256": "4920ae20f464a5105786e2c5e6a537dce8a4efba1be2a4f75c89bf5049587d28"
     },
     {
       "fileName": "course-index.csv",
@@ -30,8 +30,14 @@
     {
       "fileName": "live-course-metadata-2026-07-24.json",
       "relativePath": "manifests/live-course-metadata-2026-07-24.json",
-      "sizeBytes": 6561,
-      "sha256": "32c37a1db284820bfea02fc6c4d2586d377ec8a3062d7c9334e1e6e5271e03cf"
+      "sizeBytes": 6664,
+      "sha256": "83ab3e9d714fb5cef802807b6f8e30dd37115410d5027c76b4fc796f82e699cd"
+    },
+    {
+      "fileName": "glossary-live-audit.json",
+      "relativePath": "../2026-07-30/glossary-live-audit.json",
+      "sizeBytes": 8781,
+      "sha256": "c7c2cea0cf8d360301e488517c3b758856452f41d191f260df6f3f847bf7d9f2"
     }
   ],
   "outputs": [
@@ -39,13 +45,13 @@
       "fileName": "README.md",
       "relativePath": "derived/README.md",
       "sizeBytes": 3931,
-      "sha256": "6e7d094eac0f9ebd3febf6362f51e9f1f30f8b78e83d43ab1b8e621c7b5643da"
+      "sha256": "8b5582286573a3dc6caa8a5bd038b92df494c1cd5bb324bcd25b69886c992d6c"
     },
     {
       "fileName": "vehicle-operation-catalog.json",
       "relativePath": "derived/vehicle-operation-catalog.json",
       "sizeBytes": 113461,
-      "sha256": "733db8aa54bb2df20b14e22f28628f463c48d0b61c265004a1c03540b5647e93"
+      "sha256": "338beebb3ba5007f33386f1b2decf9e99b63e78eb4659610b278ce13cc0daf5d"
     },
     {
       "fileName": "vehicle-operation-catalog.csv",
@@ -57,7 +63,7 @@
       "fileName": "practice-task-templates.json",
       "relativePath": "derived/practice-task-templates.json",
       "sizeBytes": 19409,
-      "sha256": "e261ab764ad5788539736f0239d27d351541cc9128a6e6fd10f39d15ac2d9873"
+      "sha256": "ac38e330d718865d05eb89165c9bdcaaa3d021a02b33c3a9772632a58396bc6d"
     },
     {
       "fileName": "practice-task-templates.csv",
@@ -69,7 +75,7 @@
       "fileName": "question-bank.json",
       "relativePath": "derived/question-bank.json",
       "sizeBytes": 26236,
-      "sha256": "f1b4f28236d6c34cc7f5dd8cca980d2cfad849a64f68e3f0c62885b6e69503ee"
+      "sha256": "4d8fbca204de44ec3ba9fb53c9edb8c77c4dde69d7b4e9c264125fdd3465d0c7"
     },
     {
       "fileName": "question-bank.csv",
@@ -81,13 +87,13 @@
       "fileName": "testing-policy.json",
       "relativePath": "derived/testing-policy.json",
       "sizeBytes": 1508,
-      "sha256": "c8e40135dd58be0cdf664df0f861bdd665b99668786c9b5c209b5d7765da4caa"
+      "sha256": "d2e430fd87ace69b730e49a0cbbd73d6dff90179e491f10514378f5efe98a618"
     },
     {
       "fileName": "learning-dependency-graph.json",
       "relativePath": "derived/learning-dependency-graph.json",
       "sizeBytes": 198829,
-      "sha256": "b0c59cc81b8a6a7afc1483680c488dd2ca7c74bd44a320d1e089f6b9d7aec64b"
+      "sha256": "4a910ad6a85f1fff7855d0b15530269d6ab9dd7e621cb3f5bf57b2a72645a339"
     },
     {
       "fileName": "learning-dependencies.csv",
@@ -99,7 +105,7 @@
       "fileName": "defect-catalog.json",
       "relativePath": "derived/defect-catalog.json",
       "sizeBytes": 5110,
-      "sha256": "7798282dc7d189b37e5a9b56c9bc86748b44887695339f7393339dc017515141"
+      "sha256": "eba2dbe4459f9c54a220fb1310ef92dc2958af38b0717cc74e7bd0b9e85f1cca"
     },
     {
       "fileName": "defect-catalog.csv",
@@ -111,19 +117,19 @@
       "fileName": "quality-criteria.json",
       "relativePath": "derived/quality-criteria.json",
       "sizeBytes": 2371,
-      "sha256": "f207bc91e1b18e2d43792292c278e4e5b5206e877f699966510102a720e00d32"
+      "sha256": "5627cc5fb839ba76ac983b3ab8a1deb1505e9d0100def67295837cf65c85c6ae"
     },
     {
       "fileName": "quality-scales.json",
       "relativePath": "derived/quality-scales.json",
       "sizeBytes": 2111,
-      "sha256": "e94c6a71ae4fae30a8d31e7647214b674e1e47ddfe34ad91a84d8a7a0cde8667"
+      "sha256": "ace0c10c1d69c016a27b420c30a0ab2a1a677ed541e0428ce1fc52176d1f65d3"
     },
     {
       "fileName": "qualification-matrix.json",
       "relativePath": "derived/qualification-matrix.json",
       "sizeBytes": 8846,
-      "sha256": "182f2499b2fd62278eb64eef2c63bfbe097a4f8bd3734f6c39701d8112bd40f2"
+      "sha256": "da90e240ef3ba73ff842101ea6fd3cebb205f796cd39003b622820804984a855"
     },
     {
       "fileName": "qualification-matrix.csv",
@@ -134,14 +140,14 @@
     {
       "fileName": "domain-dictionaries.json",
       "relativePath": "derived/domain-dictionaries.json",
-      "sizeBytes": 15759,
-      "sha256": "2e81aadf7536d648ccc42f90ac62cbe55e59921e31f134814f5b88b9ff0d776a"
+      "sizeBytes": 33040,
+      "sha256": "aad1a3ea8e75e830d0c0dfa742eda3ed02cd54f5e849345c8b624ba37a51d54e"
     },
     {
       "fileName": "content-version-register.json",
       "relativePath": "derived/content-version-register.json",
       "sizeBytes": 259570,
-      "sha256": "c4b9acd21c226afd32d9171a4207af69b8270ebcfa9aef5bef3eb4c35cd0cccc"
+      "sha256": "3b51ce511eda22839fd0c7faa99f9053e622b636f6ea5007e5311c10f468a726"
     },
     {
       "fileName": "content-version-register.csv",

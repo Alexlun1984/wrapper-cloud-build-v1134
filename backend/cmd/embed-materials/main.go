@@ -13,6 +13,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -42,6 +43,7 @@ func main() {
 	outputPath := flag.String("out", "../data/embeddings/materials.json", "output path for the embeddings file")
 	batchSize := flag.Int("batch", 16, "maximum chunks embedded per API call")
 	batchRunes := flag.Int("batch-runes", 2000, "initial maximum Unicode characters embedded per API call")
+	reuseExisting := flag.Bool("reuse-existing", true, "reuse vectors whose chunk id and text are unchanged")
 	flag.Parse()
 	if *batchSize < 1 || *batchRunes < 1 {
 		log.Fatal("batch and batch-runes must be positive")
@@ -60,6 +62,23 @@ func main() {
 	fmt.Printf("Embedding %d chunks from %d materials with provider %q (%d dims)\n", len(chunks), len(materials), provider.Name(), provider.Dimensions())
 
 	embedded := make([]rag.EmbeddedChunk, 0, len(chunks))
+	if *reuseExisting {
+		reused, pending, err := reuseUnchangedVectors(*outputPath, provider, chunks)
+		if err != nil {
+			fmt.Printf("  existing index not reused: %v\n", err)
+		} else {
+			embedded = append(embedded, reused...)
+			chunks = pending
+			fmt.Printf("  reused %d unchanged chunks; %d chunks require embedding\n", len(reused), len(pending))
+		}
+	}
+	if len(chunks) == 0 {
+		if err := rag.SaveEmbeddings(*outputPath, provider, embedded, time.Now().UTC().Format(time.RFC3339)); err != nil {
+			log.Fatalf("save embeddings: %v", err)
+		}
+		fmt.Printf("Saved %s\n", *outputPath)
+		return
+	}
 	ctx := context.Background()
 	runeBudget := *batchRunes
 	for start := 0; start < len(chunks); {
@@ -127,4 +146,38 @@ func main() {
 		log.Fatalf("save embeddings: %v", err)
 	}
 	fmt.Printf("Saved %s\n", *outputPath)
+}
+
+func reuseUnchangedVectors(path string, provider rag.EmbeddingProvider, chunks []rag.Chunk) ([]rag.EmbeddedChunk, []rag.Chunk, error) {
+	payload, err := os.ReadFile(path)
+	if err != nil {
+		return nil, chunks, err
+	}
+	var existing struct {
+		Provider   string              `json:"provider"`
+		Dimensions int                 `json:"dimensions"`
+		Chunks     []rag.EmbeddedChunk `json:"chunks"`
+	}
+	if err := json.Unmarshal(payload, &existing); err != nil {
+		return nil, chunks, err
+	}
+	if existing.Provider != provider.Name() || existing.Dimensions != provider.Dimensions() {
+		return nil, chunks, fmt.Errorf("provider or dimensions changed")
+	}
+	vectorByChunk := make(map[string][]float32, len(existing.Chunks))
+	for _, item := range existing.Chunks {
+		if len(item.Vector) == provider.Dimensions() {
+			vectorByChunk[item.ID+"\x00"+item.Text] = item.Vector
+		}
+	}
+	reused := make([]rag.EmbeddedChunk, 0, len(chunks))
+	pending := make([]rag.Chunk, 0)
+	for _, chunk := range chunks {
+		if vector, ok := vectorByChunk[chunk.ID+"\x00"+chunk.Text]; ok {
+			reused = append(reused, rag.EmbeddedChunk{Chunk: chunk, Vector: vector})
+		} else {
+			pending = append(pending, chunk)
+		}
+	}
+	return reused, pending, nil
 }

@@ -101,9 +101,12 @@ export function AIMentorClient() {
       const response = await developmentRepository.askAIMentor(asked);
       setExchanges((current) => current.map((item) => (item.id === id ? { ...item, answer: response.data } : item)));
     } catch (error) {
-      const notConfigured = error instanceof RepositoryError && (error.status === 404 || error.code === ErrorCode.NETWORK);
+      const notConfigured = error instanceof RepositoryError && error.status === 404;
+      const backendUnavailable = error instanceof RepositoryError && error.code === ErrorCode.NETWORK;
       const message = notConfigured
         ? "AI-наставник ещё не настроен администратором (нет ключа доступа к модели). Обратитесь к наставнику или HR напрямую."
+        : backendUnavailable
+          ? "Не удалось подключиться к AI-наставнику. Проверьте, что локальный backend запущен, и повторите вопрос."
         : (error?.message ?? "AI-наставник временно недоступен. Попробуйте позже.");
       setExchanges((current) => current.map((item) => (item.id === id ? { ...item, error: message } : item)));
     } finally {
