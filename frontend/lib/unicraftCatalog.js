@@ -260,13 +260,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/cd4c4b8f-fc09-4a7b-8645-50bd6897394e/view/fb969623-26a3-4db0-8298-f09385a4574f"
       },
       {
-        "id": "c4f0bb63-2f9c-4afb-a2ee-94c6590c15a4",
-        "kind": "pdf",
-        "position": 6,
-        "title": "Документ \"Для специалиста\" (часть)",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/cd4c4b8f-fc09-4a7b-8645-50bd6897394e/view/c4f0bb63-2f9c-4afb-a2ee-94c6590c15a4"
-      },
-      {
         "id": "1a278077-e106-4188-8ba7-a3969cc3e0e2",
         "kind": "video",
         "position": 7,
@@ -300,13 +293,6 @@ export const unicraftCourses = [
         "position": 11,
         "title": "Дефекты полиуретановой пленки",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/cd4c4b8f-fc09-4a7b-8645-50bd6897394e/view/5bbb2fbd-e7a7-4edf-86c1-ff0f7cb50a2f"
-      },
-      {
-        "id": "34707662-03f8-4ade-b5da-e4e1c0b04770",
-        "kind": "pdf",
-        "position": 12,
-        "title": "Документ \"Для специалиста\" (часть)",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/cd4c4b8f-fc09-4a7b-8645-50bd6897394e/view/34707662-03f8-4ade-b5da-e4e1c0b04770"
       },
       {
         "id": "29572f46-f8bb-4a99-a040-21b294e15bfb",
@@ -482,13 +468,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/043f557b-89db-470d-a4a0-58a6319ba177"
       },
       {
-        "id": "7748bd35-fb5f-41fd-8437-a4ea374e95d7",
-        "kind": "pdf",
-        "position": 2,
-        "title": "Документ \"Для специалиста\" (часть)",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/7748bd35-fb5f-41fd-8437-a4ea374e95d7"
-      },
-      {
         "id": "27486a07-b325-4a22-9f27-1b5b262592df",
         "kind": "video",
         "position": 3,
@@ -559,13 +538,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/6c639ab6-ab43-4445-9b22-b76642cfc990"
       },
       {
-        "id": "5f07566c-e785-43b6-961b-dc4ba0606392",
-        "kind": "pdf",
-        "position": 13,
-        "title": "Документ \"Для специалиста\" (часть)",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/5f07566c-e785-43b6-961b-dc4ba0606392"
-      },
-      {
         "id": "39398044-6738-47ec-b741-937f133eba14",
         "kind": "video",
         "position": 14,
@@ -622,13 +594,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/6c0a505d-8d1c-4578-87d5-fa9d60c514c7"
       },
       {
-        "id": "4015144c-f5d8-41c1-9581-608aa724ab09",
-        "kind": "pdf",
-        "position": 22,
-        "title": "Документ \"Для специалиста\" (часть)",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/4015144c-f5d8-41c1-9581-608aa724ab09"
-      },
-      {
         "id": "3aa3fb2a-e407-4eef-8deb-e826b5acbaca",
         "kind": "video",
         "position": 23,
@@ -662,13 +627,6 @@ export const unicraftCourses = [
         "position": 27,
         "title": "Инструкция по оклейке передней оптики (пример - 3)",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/b752e508-5d32-47b3-a903-3ec691f98fb3"
-      },
-      {
-        "id": "50647ea3-3379-41e1-b7e4-70e2f3cb3813",
-        "kind": "pdf",
-        "position": 28,
-        "title": "Документ \"Для специалиста\" (часть)",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/50647ea3-3379-41e1-b7e4-70e2f3cb3813"
       },
       {
         "id": "e8b5c550-f1cc-4b00-bca5-f50408a4e88f",

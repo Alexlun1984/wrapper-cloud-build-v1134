@@ -23,8 +23,8 @@ test("learning catalog has stable unique identifiers", () => {
 });
 
 test("learning material catalog exposes synchronized Unicraft cards and local supplements", () => {
-  assert.equal(learningMaterials.length, 296);
-  assert.equal(new Set(learningMaterials.map((material) => material.id)).size, 296);
+  assert.equal(learningMaterials.length, 290);
+  assert.equal(new Set(learningMaterials.map((material) => material.id)).size, 290);
   assert.ok(learningMaterials.every((material) => material.content.length > 0));
   assert.equal(getLearningMaterial("WRAP-SAFE-02")?.title, "Фен и нож без повреждения автомобиля");
   assert.equal(getLearningMaterialBySourceKey("wrapping-core:heat-gun-and-knife")?.id, "WRAP-SAFE-02");
@@ -39,13 +39,13 @@ test("video lessons expose real media duration", () => {
 
 test("Unicraft snapshot contains every current course and material in source order", () => {
   assert.equal(unicraftCourses.length, 14);
-  assert.equal(unicraftMaterials.length, 281);
+  assert.equal(unicraftMaterials.length, 275);
   assert.deepEqual(
     unicraftCourses.map((course) => course.materials.length),
-    [3, 23, 15, 9, 7, 47, 8, 12, 5, 7, 30, 10, 93, 12],
+    [3, 23, 13, 9, 7, 43, 8, 12, 5, 7, 30, 10, 93, 12],
   );
   assert.equal(new Set(unicraftCourses.map((course) => course.sourceId)).size, 14);
-  assert.equal(new Set(unicraftMaterials.map((material) => material.id)).size, 281);
+  assert.equal(new Set(unicraftMaterials.map((material) => material.id)).size, 275);
 });
 
 test("qualification catalog covers the approved coefficient path", () => {

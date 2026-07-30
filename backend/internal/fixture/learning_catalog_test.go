@@ -13,7 +13,7 @@ func TestLearningCatalogSeedAndHRUpdates(t *testing.T) {
 		t.Fatalf("courses=%d err=%v", len(courses), err)
 	}
 	lessons, err := store.ListLearningLessons("")
-	if err != nil || len(lessons) != 281 {
+	if err != nil || len(lessons) != 275 {
 		t.Fatalf("lessons=%d err=%v", len(lessons), err)
 	}
 	now := time.Date(2026, 7, 24, 15, 0, 0, 0, time.UTC)
