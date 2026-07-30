@@ -1,7 +1,7 @@
 import { learningContentVersion, learningCourses } from "./learningContent.js";
 import { unicraftMaterials } from "./unicraftCatalog.js";
 import { unicraftMediaByMaterialId } from "./unicraftMediaCatalog.js";
-import { unicraftTranscriptContent } from "./unicraftTranscriptContent.js";
+import { unicraftDocumentContent, unicraftTranscriptContent } from "./unicraftTranscriptContent.js";
 import { wrappingLearningMaterials } from "./wrappingLearningMaterials.js";
 import { domainGlossaryLearningMaterial } from "./domainGlossaryLearningMaterial.js";
 
@@ -54,6 +54,53 @@ const unicraftTypeMap = {
   practice: "checklist",
   text: "text",
   material: "text",
+};
+
+const formattedUnicraftDocuments = {
+  "51c5d74e-2f7b-4440-b823-10680a8621cb": [
+    {
+      heading: "Что считается халтурой",
+      paragraphs: [
+        "Халтура — добровольное выполнение профильных работ по арматуре, оклейке или детейлингу в пользу сторонней организации либо частного лица. Такая работа выполняется ради материальной выгоды вне официальных трудовых отношений.",
+      ],
+    },
+    {
+      heading: "Позиция организации",
+      paragraphs: [
+        "Организация считает выполнение халтур недопустимым. Использовать полученные в компании знания, рабочее время, инструмент, расходные материалы и помощь коллег в интересах сторонних лиц нельзя.",
+        "Сторонняя работа подрывает доверие внутри команды и может мешать выполнению основных обязанностей.",
+      ],
+    },
+    {
+      heading: "Почему это создаёт проблемы",
+      paragraphs: [
+        "Работа без полноценного отдыха снижает эффективность на следующий рабочий день. При этом внутри организации сотрудникам доступны дополнительный заработок, обучение и профессиональное развитие.",
+        "Неофициальный доход не учитывается при оформлении кредита, лизинга или рассрочки, не обеспечивает социальных выплат и может вызвать вопросы со стороны налоговых органов.",
+      ],
+    },
+    {
+      heading: "Как рассматриваются нарушения",
+      paragraphs: [
+        "При выявлении халтуры проводится индивидуальный разбор с сотрудником и его непосредственным руководителем.",
+        "Последующие решения принимаются по результатам рассмотрения ситуации и только в рамках действующих внутренних правил и законодательства.",
+      ],
+    },
+    {
+      heading: "Как легально помочь знакомым",
+      paragraphs: [
+        "Согласовать с начальником производства и заместителем директора аренду рабочего места на выходные.",
+        "Рассчитать стоимость комплекта оклейки в отделе продаж и приобрести его на согласованных для сотрудника условиях.",
+        "Получить подготовленный и отсортированный комплект в отделе резки.",
+        "Разместить автомобиль на согласованном рабочем месте, выполнить работы и убрать за собой.",
+      ],
+    },
+    {
+      heading: "Стоимость рабочего места",
+      paragraphs: [
+        "В исходной редакции документа указана стоимость 100 BYN в сутки. В неё включены вода, спирт, освещение и рабочий инструмент. Перед использованием необходимо уточнить актуальную стоимость и условия у руководителя.",
+      ],
+    },
+  ],
 };
 
 // Конспекты, уже извлечённые вручную из первоисточника (см. docs/unicraft-text-materials-v1.0.md).
@@ -171,7 +218,10 @@ const fallbackUnicraftContentByKind = {
 };
 
 const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
+  const documentSections = formattedUnicraftDocuments[material.id];
+  const formattedDocumentContent = documentSections?.flatMap((section) => section.paragraphs);
   const realContent = realUnicraftContent[material.id];
+  const documentContent = unicraftDocumentContent[material.id];
   const transcriptContent = unicraftTranscriptContent[material.id];
   const media = unicraftMediaByMaterialId.get(material.id);
   return {
@@ -190,17 +240,17 @@ const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
       ? Math.max(1, Math.round(media.durationSeconds / 60))
       : 5,
     tags: ["Unicraft", material.kind],
-    hasTranscript: Boolean(realContent || transcriptContent),
-    content: realContent ?? transcriptContent ?? [fallbackUnicraftContentByKind[material.kind] ?? fallbackUnicraftContentByKind.material],
+    hasTranscript: material.kind === "video" && Boolean(realContent || transcriptContent),
+    content: formattedDocumentContent ?? realContent ?? documentContent ?? transcriptContent ?? [fallbackUnicraftContentByKind[material.kind] ?? fallbackUnicraftContentByKind.material],
+    documentSections: documentSections ?? null,
     sourceMaterialKey: `unicraft:${material.sourceCourseId}:${material.id}`,
     sourceVersion: learningContentVersion,
-    reviewStatus: realContent ? "reviewed" : "draft",
+    reviewStatus: formattedDocumentContent || realContent || documentContent ? "reviewed" : "draft",
     status: "active",
     version: 1,
     createdAt: "2026-07-25T00:00:00Z",
     updatedAt: "2026-07-25T00:00:00Z",
     sourceId: material.id,
-    sourceUrl: material.sourceUrl,
     media: media
       ? {
           href: `/api/learning/media/${encodeURIComponent(material.id)}`,

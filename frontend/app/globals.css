@@ -939,8 +939,11 @@ p { max-width: 72ch; }
 .learning-section-heading { display: flex; gap: 13px; align-items: center; margin-bottom: 19px; }
 .learning-section-heading > span { display: grid; min-width: 34px; height: 34px; place-items: center; padding: 0 7px; color: white; background: var(--navy-800); font-size: 12px; font-weight: 850; }
 .learning-list { display: grid; gap: 11px; margin: 0; padding: 0; list-style: none; }
-.material-source-link { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); color: var(--blue-700); font-size: var(--text-sm); font-weight: 800; }
-.material-source-link:hover { text-decoration: underline; }
+.learning-document { display: grid; max-width: 780px; gap: 24px; color: #444146; }
+.learning-document section { display: grid; gap: 10px; }
+.learning-document h3 { margin: 0; color: var(--navy-900); font-size: 17px; line-height: 1.35; }
+.learning-document p { margin: 0; font-size: 14px; line-height: 1.75; white-space: pre-line; }
+.learning-document section + section { padding-top: 22px; border-top: 1px solid var(--line); }
 .learning-list li { position: relative; padding-left: 19px; color: #555156; font-size: 13px; }
 .learning-list li::before { position: absolute; top: .55em; left: 0; width: 6px; height: 6px; background: var(--blue-600); content: ""; transform: rotate(45deg); }
 .learning-rule-list { display: grid; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }

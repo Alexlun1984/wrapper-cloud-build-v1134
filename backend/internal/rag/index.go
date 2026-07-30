@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"sort"
+	"strings"
 )
 
 // EmbeddedChunk is a Chunk plus its persisted vector — what the offline
@@ -115,14 +116,53 @@ func (index *Index) Search(ctx context.Context, query string, topK int) ([]Resul
 		return nil, fmt.Errorf("embed query: %w", err)
 	}
 	results := make([]Result, 0, len(index.chunks))
+	queryTokens := meaningfulQueryTokens(query)
 	for _, chunk := range index.chunks {
-		results = append(results, Result{Chunk: chunk.Chunk, Score: cosineSimilarity(queryVector, chunk.Vector)})
+		score := cosineSimilarity(queryVector, chunk.Vector)
+		searchable := strings.ToLower(chunk.Title + " " + chunk.Text)
+		if len(queryTokens) > 0 {
+			matches := 0
+			seen := make(map[string]struct{}, len(queryTokens))
+			for _, token := range queryTokens {
+				if _, ok := seen[token]; ok {
+					continue
+				}
+				seen[token] = struct{}{}
+				if strings.Contains(searchable, token) {
+					matches++
+				}
+			}
+			lexicalScore := float64(matches) / float64(len(seen))
+			if lexicalScore > score {
+				score = lexicalScore
+			}
+		}
+		results = append(results, Result{Chunk: chunk.Chunk, Score: score})
 	}
 	sort.Slice(results, func(i, j int) bool { return results[i].Score > results[j].Score })
 	if len(results) > topK {
 		results = results[:topK]
 	}
 	return results, nil
+}
+
+func meaningfulQueryTokens(query string) []string {
+	stopwords := map[string]struct{}{
+		"что": {}, "такое": {}, "это": {}, "как": {}, "какие": {}, "какой": {},
+		"где": {}, "когда": {}, "почему": {}, "зачем": {}, "ли": {}, "и": {},
+		"в": {}, "во": {}, "на": {}, "по": {}, "для": {}, "из": {}, "с": {},
+	}
+	tokens := tokenize(query)
+	filtered := make([]string, 0, len(tokens))
+	for _, token := range tokens {
+		if _, skip := stopwords[token]; !skip {
+			filtered = append(filtered, token)
+		}
+	}
+	if len(filtered) == 0 {
+		return tokens
+	}
+	return filtered
 }
 
 func cosineSimilarity(a, b []float32) float64 {
