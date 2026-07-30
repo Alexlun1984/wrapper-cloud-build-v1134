@@ -11,8 +11,8 @@ func TestLearningMaterialStoreSeedsListFiltersAndDetail(t *testing.T) {
 	if err != nil {
 		t.Fatalf("list learning materials: %v", err)
 	}
-	if len(items) != 290 {
-		t.Fatalf("material count = %d, want 290", len(items))
+	if len(items) != 247 {
+		t.Fatalf("material count = %d, want 247", len(items))
 	}
 	filtered, err := store.ListLearningMaterials(LearningMaterialFilter{
 		CourseID: "COURSE-SAFETY", Query: "нагрева",

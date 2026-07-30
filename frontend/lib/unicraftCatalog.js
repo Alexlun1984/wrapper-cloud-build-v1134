@@ -74,13 +74,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/ede86879-e81e-4adf-abd8-e15f953fe6f5"
       },
       {
-        "id": "11dc2640-bbdc-4a44-82ed-0964291ee8ce",
-        "kind": "practice",
-        "position": 4,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/11dc2640-bbdc-4a44-82ed-0964291ee8ce"
-      },
-      {
         "id": "d5f72283-fb3b-4d93-8a25-a34827288cf4",
         "kind": "video",
         "position": 5,
@@ -93,13 +86,6 @@ export const unicraftCourses = [
         "position": 6,
         "title": "Документ \"Принципы сотрудников производства\"",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/04fec209-a19e-4691-804c-09ca4d0619a3"
-      },
-      {
-        "id": "aeb3edfe-8cae-46c7-ae99-bcbda4bb4376",
-        "kind": "practice",
-        "position": 7,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/aeb3edfe-8cae-46c7-ae99-bcbda4bb4376"
       },
       {
         "id": "da2bf445-4865-435c-ae96-6174c93bfc98",
@@ -137,13 +123,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/6b589bf4-2c1a-4c69-b5cd-22bb7d494d24"
       },
       {
-        "id": "c130dff5-99ca-4e83-96cd-e4d1555df21f",
-        "kind": "practice",
-        "position": 13,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/c130dff5-99ca-4e83-96cd-e4d1555df21f"
-      },
-      {
         "id": "d04b279c-adb4-4fcc-8d57-bf8a804aba0a",
         "kind": "video",
         "position": 14,
@@ -156,13 +135,6 @@ export const unicraftCourses = [
         "position": 15,
         "title": "Особенности командной работы",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/93e298a1-6154-414c-9b76-f0bd60fb1a51"
-      },
-      {
-        "id": "7b66f03f-0f52-4683-be27-2307e773132e",
-        "kind": "practice",
-        "position": 16,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/7b66f03f-0f52-4683-be27-2307e773132e"
       },
       {
         "id": "86b02a99-3780-4f14-923a-62b5ef968c8f",
@@ -191,13 +163,6 @@ export const unicraftCourses = [
         "position": 20,
         "title": "Документ \"Халтуры и их последствия\"",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/51c5d74e-2f7b-4440-b823-10680a8621cb"
-      },
-      {
-        "id": "98804016-61d6-4854-a078-6c5696f2650c",
-        "kind": "practice",
-        "position": 21,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/ebed6cef-ed52-4b2f-a14a-48caaf4c4c72/view/98804016-61d6-4854-a078-6c5696f2650c"
       },
       {
         "id": "6bd652a9-985b-46ef-93d6-1112ed92a85f",
@@ -274,13 +239,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/cd4c4b8f-fc09-4a7b-8645-50bd6897394e/view/ead97180-2e4a-439c-a6f5-cf468b12ef43"
       },
       {
-        "id": "8807bc19-f9d7-465a-b4a8-93c25540a149",
-        "kind": "practice",
-        "position": 9,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/cd4c4b8f-fc09-4a7b-8645-50bd6897394e/view/8807bc19-f9d7-465a-b4a8-93c25540a149"
-      },
-      {
         "id": "0a9cefb1-7e22-4f57-bb45-4e00a3b9ec0e",
         "kind": "video",
         "position": 10,
@@ -293,13 +251,6 @@ export const unicraftCourses = [
         "position": 11,
         "title": "Дефекты полиуретановой пленки",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/cd4c4b8f-fc09-4a7b-8645-50bd6897394e/view/5bbb2fbd-e7a7-4edf-86c1-ff0f7cb50a2f"
-      },
-      {
-        "id": "29572f46-f8bb-4a99-a040-21b294e15bfb",
-        "kind": "practice",
-        "position": 13,
-        "title": "Выберите правильный вариант ответа",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/cd4c4b8f-fc09-4a7b-8645-50bd6897394e/view/29572f46-f8bb-4a99-a040-21b294e15bfb"
       },
       {
         "id": "f0888c56-ae96-493e-b6ad-924d99be08a1",
@@ -376,13 +327,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/df2d0673-2100-4969-970e-cff357d3f0b6/view/b8e23c82-aa84-4bcf-941a-fae0afbf44cb"
       },
       {
-        "id": "4ec385b8-f188-4331-8a80-177c45e3969f",
-        "kind": "practice",
-        "position": 8,
-        "title": "Выберите верные утверждения",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/df2d0673-2100-4969-970e-cff357d3f0b6/view/4ec385b8-f188-4331-8a80-177c45e3969f"
-      },
-      {
         "id": "a204480f-8697-4724-b36a-43f12c6b91ea",
         "kind": "video",
         "position": 9,
@@ -435,21 +379,7 @@ export const unicraftCourses = [
         "title": "Дополнительный материал \"Алгоритм оказания первой помощи\"",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c361d4e7-b760-46e0-98f3-278049242fc4/view/1c8b677f-d417-4efe-beb1-fd0755d40aed"
       },
-      {
-        "id": "0d2d80d8-d846-4d7f-ad70-acdfffec42d7",
-        "kind": "practice",
-        "position": 6,
-        "title": "Выберите правильный вариант ответа",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c361d4e7-b760-46e0-98f3-278049242fc4/view/0d2d80d8-d846-4d7f-ad70-acdfffec42d7"
-      },
-      {
-        "id": "c30f2098-db2e-49fc-adc1-161d82d80f76",
-        "kind": "practice",
-        "position": 7,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c361d4e7-b760-46e0-98f3-278049242fc4/view/c30f2098-db2e-49fc-adc1-161d82d80f76"
-      }
-    ]
+      ]
   },
   {
     "id": "COURSE-TECH",
@@ -664,13 +594,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/97bb44b6-df24-42e2-bd00-18c0abd1afeb"
       },
       {
-        "id": "c1192ed2-7bf2-49de-9cad-bd3b772b6f4a",
-        "kind": "material",
-        "position": 34,
-        "title": "Комментарий по оклейке Комплектов 2.1, 3.1 и 6.1",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/c1192ed2-7bf2-49de-9cad-bd3b772b6f4a"
-      },
-      {
         "id": "a9e476cf-c510-4c2d-978e-683091165dee",
         "kind": "video",
         "position": 35,
@@ -704,13 +627,6 @@ export const unicraftCourses = [
         "position": 39,
         "title": "Инструкция по оклейке полки заднего бампера (пример - 3)",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/49cd81c6-e630-4efd-8862-f8d9836127ef"
-      },
-      {
-        "id": "f120bda3-91d1-43f0-9ea4-665e3eef69e8",
-        "kind": "practice",
-        "position": 40,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/c4a56fc8-f213-4479-bf95-69d6e58a0457/view/f120bda3-91d1-43f0-9ea4-665e3eef69e8"
       },
       {
         "id": "abe0541a-91b6-426d-9181-98a8588db938",
@@ -794,13 +710,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/730870aa-567c-452b-b926-7a6f4c82e104/view/b535d7d0-b3e6-45c4-940a-8b373a6c190c"
       },
       {
-        "id": "5863931c-b93b-40b4-baf3-57d8e1e99b43",
-        "kind": "practice",
-        "position": 4,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/730870aa-567c-452b-b926-7a6f4c82e104/view/5863931c-b93b-40b4-baf3-57d8e1e99b43"
-      },
-      {
         "id": "c460074e-f56b-45aa-9345-ff8170f37c46",
         "kind": "video",
         "position": 5,
@@ -813,13 +722,6 @@ export const unicraftCourses = [
         "position": 6,
         "title": "Документ \"Стандарт оценки\"",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/730870aa-567c-452b-b926-7a6f4c82e104/view/a19ba1be-bead-4007-bed1-4aad548ee591"
-      },
-      {
-        "id": "1f25f73b-fb43-44ac-a09f-875d7b0b07fa",
-        "kind": "practice",
-        "position": 7,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/730870aa-567c-452b-b926-7a6f4c82e104/view/1f25f73b-fb43-44ac-a09f-875d7b0b07fa"
       },
       {
         "id": "75b0376c-90f1-47ad-9274-3a43024c3833",
@@ -846,84 +748,7 @@ export const unicraftCourses = [
         "title": "Первый день тестового периода",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/8652585f-f639-435f-92c7-68be6a1d0a6f"
       },
-      {
-        "id": "6c9bbf20-fdd8-4e4c-92e7-7ba7e25b7ee8",
-        "kind": "practice",
-        "position": 2,
-        "title": "Зафиксируйте выводы по первому дню тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/6c9bbf20-fdd8-4e4c-92e7-7ba7e25b7ee8"
-      },
-      {
-        "id": "f1d0f508-55b8-4216-b995-c73d04bd9bb8",
-        "kind": "material",
-        "position": 3,
-        "title": "Второй день тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/f1d0f508-55b8-4216-b995-c73d04bd9bb8"
-      },
-      {
-        "id": "344eff8d-e960-4612-b0c3-6420c8715bf7",
-        "kind": "practice",
-        "position": 4,
-        "title": "Зафиксируйте выводы по второму дню тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/344eff8d-e960-4612-b0c3-6420c8715bf7"
-      },
-      {
-        "id": "bf314023-e8b3-439b-a4ba-4d478b902c90",
-        "kind": "material",
-        "position": 5,
-        "title": "Третий день тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/bf314023-e8b3-439b-a4ba-4d478b902c90"
-      },
-      {
-        "id": "55d17843-58de-4970-8b4b-246a13a2180e",
-        "kind": "practice",
-        "position": 6,
-        "title": "Зафиксируйте выводы по третьему дню тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/55d17843-58de-4970-8b4b-246a13a2180e"
-      },
-      {
-        "id": "c7bed8bf-5c99-4976-9bf6-821d40f6bb17",
-        "kind": "material",
-        "position": 7,
-        "title": "Четвертый день тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/c7bed8bf-5c99-4976-9bf6-821d40f6bb17"
-      },
-      {
-        "id": "9871f457-dcb8-43e6-ae10-741162e27ac6",
-        "kind": "practice",
-        "position": 8,
-        "title": "Зафиксируйте выводы по четвертому дню тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/9871f457-dcb8-43e6-ae10-741162e27ac6"
-      },
-      {
-        "id": "7420b8a4-a727-4545-9ff2-ced07f9965aa",
-        "kind": "material",
-        "position": 9,
-        "title": "Пятый день тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/7420b8a4-a727-4545-9ff2-ced07f9965aa"
-      },
-      {
-        "id": "5693b3d6-f298-4ba5-aa8d-560536bbedd9",
-        "kind": "practice",
-        "position": 10,
-        "title": "Зафиксируйте выводы по пятому дню тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/5693b3d6-f298-4ba5-aa8d-560536bbedd9"
-      },
-      {
-        "id": "86b9660a-d74f-4472-86aa-ce12391f6599",
-        "kind": "material",
-        "position": 11,
-        "title": "Аттестация",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/86b9660a-d74f-4472-86aa-ce12391f6599"
-      },
-      {
-        "id": "5f7eb0a8-f830-405d-914a-b4e3b42de103",
-        "kind": "practice",
-        "position": 12,
-        "title": "Зафиксируйте итоговые выводы по экзаменационному дню тестового периода",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/be02f1ff-9bb8-4806-8205-174c387924a2/view/5f7eb0a8-f830-405d-914a-b4e3b42de103"
-      }
-    ]
+      ]
   },
   {
     "id": "COURSE-PAY",
@@ -955,21 +780,7 @@ export const unicraftCourses = [
         "title": "Социальные гарантии",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/1698f376-a5a4-41e7-9087-94af45e0456a/view/4cee9353-6879-41ff-8faa-f6aa9a91fd4e"
       },
-      {
-        "id": "3fe805d5-767f-4af3-ab34-4b3e18775bbe",
-        "kind": "practice",
-        "position": 4,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/1698f376-a5a4-41e7-9087-94af45e0456a/view/3fe805d5-767f-4af3-ab34-4b3e18775bbe"
-      },
-      {
-        "id": "fa42a521-1d26-4378-b5b4-a52d4f403aeb",
-        "kind": "practice",
-        "position": 5,
-        "title": "Сделайте расчеты",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/1698f376-a5a4-41e7-9087-94af45e0456a/view/fa42a521-1d26-4378-b5b4-a52d4f403aeb"
-      }
-    ]
+      ]
   },
   {
     "id": "COURSE-QUALIFICATION",
@@ -1008,28 +819,7 @@ export const unicraftCourses = [
         "title": "Документ \"Положение о внутреннем обучении оклейщиков\"",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/2c81e3cf-ae6a-4463-98a5-74b2b889b971/view/05ae9a76-9388-4099-b849-632a8677a7d0"
       },
-      {
-        "id": "2a62d75e-8f3a-4045-9a9a-5f5b27372d29",
-        "kind": "practice",
-        "position": 5,
-        "title": "Сравните предложенные способы обучения",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/2c81e3cf-ae6a-4463-98a5-74b2b889b971/view/2a62d75e-8f3a-4045-9a9a-5f5b27372d29"
-      },
-      {
-        "id": "1f45e685-3ac2-4714-975c-654d82e726bf",
-        "kind": "practice",
-        "position": 6,
-        "title": "Сопоставьте предложенные коэффициенты и их значение",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/2c81e3cf-ae6a-4463-98a5-74b2b889b971/view/1f45e685-3ac2-4714-975c-654d82e726bf"
-      },
-      {
-        "id": "a41b6ddb-028f-4aa7-abd0-5843c5612f88",
-        "kind": "practice",
-        "position": 7,
-        "title": "Выберите подходящую форму обучения",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/2c81e3cf-ae6a-4463-98a5-74b2b889b971/view/a41b6ddb-028f-4aa7-abd0-5843c5612f88"
-      }
-    ]
+      ]
   },
   {
     "id": "COURSE-STAFF",
@@ -1040,20 +830,6 @@ export const unicraftCourses = [
     "category": "Рабочие процессы",
     "position": 11,
     "materials": [
-      {
-        "id": "1a873f2d-7071-4e8f-997c-511650e1aa1f",
-        "kind": "material",
-        "position": 1,
-        "title": "Чат-бот и его функционал",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/5530cc15-2bb6-4529-b957-f7bdc7f79b5b/view/1a873f2d-7071-4e8f-997c-511650e1aa1f"
-      },
-      {
-        "id": "94b0ae0f-c0b3-4545-8682-97114c46a614",
-        "kind": "practice",
-        "position": 2,
-        "title": "Прикрепите пример взаимодействия с чат-ботом и дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/5530cc15-2bb6-4529-b957-f7bdc7f79b5b/view/94b0ae0f-c0b3-4545-8682-97114c46a614"
-      },
       {
         "id": "1d840a9a-a4fd-4924-a49e-6f2409932aec",
         "kind": "video",
@@ -1074,13 +850,6 @@ export const unicraftCourses = [
         "position": 5,
         "title": "Особенности взаимодействия с другими отделами",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/5530cc15-2bb6-4529-b957-f7bdc7f79b5b/view/0eb57424-3b3c-4452-8cdc-4ef698762238"
-      },
-      {
-        "id": "f6386cdb-2477-4c8e-9b77-db3bfb27fb68",
-        "kind": "practice",
-        "position": 6,
-        "title": "Дайте ответы на предложенные вопросы",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/5530cc15-2bb6-4529-b957-f7bdc7f79b5b/view/f6386cdb-2477-4c8e-9b77-db3bfb27fb68"
       },
       {
         "id": "121ab722-b0d1-4788-b955-ee4d04cf73f1",
@@ -1132,25 +901,11 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/5530cc15-2bb6-4529-b957-f7bdc7f79b5b/view/c48497e0-bad8-4942-959a-50753deafbc7"
       },
       {
-        "id": "179ae14c-e706-4f69-8bbc-31ef3efda84e",
-        "kind": "material",
-        "position": 14,
-        "title": "Технология осмотра авто после оклейки",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/5530cc15-2bb6-4529-b957-f7bdc7f79b5b/view/179ae14c-e706-4f69-8bbc-31ef3efda84e"
-      },
-      {
         "id": "c8db3033-c889-4551-a010-ecb822aecb16",
         "kind": "video",
         "position": 15,
         "title": "Технология осмотра авто после оклейки",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/5530cc15-2bb6-4529-b957-f7bdc7f79b5b/view/c8db3033-c889-4551-a010-ecb822aecb16"
-      },
-      {
-        "id": "6f4ef53c-60b5-45a7-a760-afb4800b3ac3",
-        "kind": "material",
-        "position": 16,
-        "title": "Технология подготовки авто к выдаче после оклейки",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/5530cc15-2bb6-4529-b957-f7bdc7f79b5b/view/6f4ef53c-60b5-45a7-a760-afb4800b3ac3"
       },
       {
         "id": "4953ba04-2880-46b7-98b3-79c7981154af",
@@ -1269,25 +1024,11 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/e3aa91bd-ae63-461e-b412-700b5f57681a/view/1dca01de-2108-4634-bbaa-51c3fa6e3fd8"
       },
       {
-        "id": "1369fdb0-5dca-42df-9ee5-588e30870891",
-        "kind": "practice",
-        "position": 2,
-        "title": "Зафиксируйте выводы по первому рабочему дню",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/e3aa91bd-ae63-461e-b412-700b5f57681a/view/1369fdb0-5dca-42df-9ee5-588e30870891"
-      },
-      {
         "id": "7b7645fa-75a3-4b1d-95e7-fd607ec3029f",
         "kind": "material",
         "position": 3,
         "title": "Второй рабочий день",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/e3aa91bd-ae63-461e-b412-700b5f57681a/view/7b7645fa-75a3-4b1d-95e7-fd607ec3029f"
-      },
-      {
-        "id": "d3eea594-e7b1-4beb-a1ec-4a708f8cdacf",
-        "kind": "practice",
-        "position": 4,
-        "title": "Зафиксируйте выводы по второму рабочему дню",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/e3aa91bd-ae63-461e-b412-700b5f57681a/view/d3eea594-e7b1-4beb-a1ec-4a708f8cdacf"
       },
       {
         "id": "6c950776-cdda-4482-8305-f5800918101d",
@@ -1304,25 +1045,11 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/e3aa91bd-ae63-461e-b412-700b5f57681a/view/da962ec7-616e-4331-b7bf-f9ce191ed581"
       },
       {
-        "id": "31fffc5d-34bc-4c40-b3f8-e43c2bf3d949",
-        "kind": "practice",
-        "position": 7,
-        "title": "Проверьте функционирование ссылки на ваш ИП",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/e3aa91bd-ae63-461e-b412-700b5f57681a/view/31fffc5d-34bc-4c40-b3f8-e43c2bf3d949"
-      },
-      {
         "id": "db248412-c8f4-4ab6-b443-b47252424818",
         "kind": "material",
         "position": 8,
         "title": "Шестнадцатый рабочий день",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/e3aa91bd-ae63-461e-b412-700b5f57681a/view/db248412-c8f4-4ab6-b443-b47252424818"
-      },
-      {
-        "id": "8295a2e9-227f-42bf-9394-09fc73612f81",
-        "kind": "practice",
-        "position": 9,
-        "title": "Зафиксируйте выводы по шестнадцатому рабочему дню",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/e3aa91bd-ae63-461e-b412-700b5f57681a/view/8295a2e9-227f-42bf-9394-09fc73612f81"
       },
       {
         "id": "b85fd791-dbab-4b0f-ac28-ba5e36f7ef0c",
@@ -1348,13 +1075,6 @@ export const unicraftCourses = [
         "position": 1,
         "title": "Belgee X50+ (передние крылья целиком)",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb/view/aa2bc64e-af37-4228-a9a8-ebaaf3c40eff"
-      },
-      {
-        "id": "d3deaf9a-a42e-4f8c-b874-96686cff7522",
-        "kind": "material",
-        "position": 2,
-        "title": "Belgee X50 (особенности позиционирования стоек лобового стекла).",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb/view/d3deaf9a-a42e-4f8c-b874-96686cff7522"
       },
       {
         "id": "1d7363c8-9f4c-4af8-a6ea-6397afd2467a",
@@ -1425,13 +1145,6 @@ export const unicraftCourses = [
         "position": 12,
         "title": "Geely Coolray (передняя оптика)",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb/view/e52e2c79-8d20-4405-9836-3a43fe2dd726"
-      },
-      {
-        "id": "8b8ab6c4-ce8d-4e19-9891-e22a854caebe",
-        "kind": "material",
-        "position": 13,
-        "title": "Geely Coolray (особенности оклейки капота целиком)",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb/view/8b8ab6c4-ce8d-4e19-9891-e22a854caebe"
       },
       {
         "id": "1d6f1ee3-0839-4b51-8132-d26f27a51527",
@@ -1700,13 +1413,6 @@ export const unicraftCourses = [
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb/view/eeb99679-a6e9-4c1c-81e0-11cd75959c1a"
       },
       {
-        "id": "64676cda-543f-46ed-97b4-194192e6ce0a",
-        "kind": "material",
-        "position": 52,
-        "title": "Zeekr 7X (особенности открывания водительской двери - механизм аварийного выхода)",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb/view/64676cda-543f-46ed-97b4-194192e6ce0a"
-      },
-      {
         "id": "4c42cf97-1b8c-48d6-bcd3-f2151c862fe5",
         "kind": "video",
         "position": 53,
@@ -1782,13 +1488,6 @@ export const unicraftCourses = [
         "position": 63,
         "title": "Dong Feng M5 (полоса над лобовым стеклом)",
         "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb/view/1435dd19-3689-4fcf-a8f9-934a2de25041"
-      },
-      {
-        "id": "ce7aab11-58b1-4dd7-abb9-d97d57441492",
-        "kind": "material",
-        "position": 64,
-        "title": "Chery Tiggo 7 PRO MAX (особенности оклейки стоек лобового стекла)",
-        "sourceUrl": "https://vinylstudio.unicraft.org/admin/courses/48a4f0cc-0d5d-4104-9c8b-12f09351f6cb/view/ce7aab11-58b1-4dd7-abb9-d97d57441492"
       },
       {
         "id": "62586107-51af-4b3d-b2e2-7e6d474c169e",
