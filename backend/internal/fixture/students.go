@@ -115,6 +115,7 @@ type StudentUpdateInput struct {
 	CuratorID       string `json:"curatorId"`
 	CuratorName     string `json:"curatorName"`
 	Notes           string `json:"notes"`
+	Reason          string `json:"reason"`
 	ExpectedVersion int    `json:"expectedVersion"`
 }
 
@@ -324,7 +325,7 @@ func (store *StudentStore) CreateStudent(input StudentCreateInput, actor ReviewA
 	}
 	store.students[id] = item
 	result := StudentOperationResult{OperationID: fmt.Sprintf("student-create-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: 1}
-	store.appendAudit(result.OperationID, "student_enrolled", "student", id, actor, nil, item, now)
+	store.appendAudit(result.OperationID, "student_enrolled", "student", id, actor, nil, item, "", now)
 	return result, nil
 }
 
@@ -393,7 +394,7 @@ func (store *StudentStore) UpdateStudent(id string, input StudentUpdateInput, ac
 		action = "student_stage_advanced"
 	}
 	result := StudentOperationResult{OperationID: fmt.Sprintf("student-update-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: item.Version}
-	store.appendAudit(result.OperationID, action, "student", id, actor, before, item, now)
+	store.appendAudit(result.OperationID, action, "student", id, actor, before, item, input.Reason, now)
 	return result, nil
 }
 
@@ -429,7 +430,7 @@ func (store *StudentStore) CreateStudentTask(studentID string, input StudentTask
 	}
 	store.tasks[id] = task
 	result := StudentTaskOperationResult{OperationID: fmt.Sprintf("student-task-create-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: 1}
-	store.appendAudit(result.OperationID, "student_task_assigned", "student_task", id, actor, nil, task, now)
+	store.appendAudit(result.OperationID, "student_task_assigned", "student_task", id, actor, nil, task, "", now)
 	return result, nil
 }
 
@@ -464,7 +465,7 @@ func (store *StudentStore) SubmitStudentTask(id string, input StudentTaskSubmiss
 	task.UpdatedAt = now.UTC().Format(time.RFC3339Nano)
 	store.tasks[id] = task
 	result := StudentTaskOperationResult{OperationID: fmt.Sprintf("student-task-submit-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: task.Version}
-	store.appendAudit(result.OperationID, "student_task_submitted", "student_task", id, actor, before, task, now)
+	store.appendAudit(result.OperationID, "student_task_submitted", "student_task", id, actor, before, task, "", now)
 	return result, nil
 }
 
@@ -510,11 +511,11 @@ func (store *StudentStore) ReviewStudentTask(id string, input StudentTaskReviewI
 	task.UpdatedAt = now.UTC().Format(time.RFC3339Nano)
 	store.tasks[id] = task
 	opResult := StudentTaskOperationResult{OperationID: fmt.Sprintf("student-task-review-%d", now.UnixNano()), Status: "completed", EntityID: id, Version: task.Version}
-	store.appendAudit(opResult.OperationID, "student_task_reviewed", "student_task", id, actor, before, task, now)
+	store.appendAudit(opResult.OperationID, "student_task_reviewed", "student_task", id, actor, before, task, "", now)
 	return opResult, nil
 }
 
-func (store *StudentStore) appendAudit(operationID, action, entityType, entityID string, actor ReviewActor, before, after any, now time.Time) {
+func (store *StudentStore) appendAudit(operationID, action, entityType, entityID string, actor ReviewActor, before, after any, reason string, now time.Time) {
 	if store.audit == nil {
 		return
 	}
@@ -522,7 +523,7 @@ func (store *StudentStore) appendAudit(operationID, action, entityType, entityID
 		EventID: operationID + "-" + entityType, OperationID: operationID,
 		EntityType: entityType, EntityID: entityID, Action: action,
 		Actor:      AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
-		Metadata:   map[string]any{"before": before, "after": after},
+		Metadata:   map[string]any{"reason": strings.TrimSpace(reason), "before": before, "after": after},
 		OccurredAt: now.UTC().Format(time.RFC3339Nano),
 	})
 }

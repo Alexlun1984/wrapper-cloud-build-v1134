@@ -43,6 +43,14 @@ export default async function EmployeeCardPage({ params }) {
     throw error;
   }
 
+  let mentorOf = null;
+  try {
+    const allEmployees = (await developmentRepository.getEmployees()).data.items;
+    mentorOf = allEmployees.find((item) => item.menteeIds?.includes(employee.id)) ?? null;
+  } catch {
+    mentorOf = null;
+  }
+
   return (
     <main className="page">
       <div className="breadcrumb"><Link href="/hr">Сотрудники</Link><Icon name="chevron" size={14} /><span>{employee.displayName}</span></div>
@@ -53,6 +61,7 @@ export default async function EmployeeCardPage({ params }) {
 
       {employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Сотрудник удалён.</strong> Карточка в архиве; новые назначения недоступны.</span></div>}
       {employee.access?.blocked && !employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
+      {mentorOf && <div className="form-notice notice-pending employee-access-banner" role="status"><Icon name="spark" size={20} /><span>Закреплён за наставником: <strong>{mentorOf.displayName}</strong></span></div>}
 
       <div className="employee-card-tools">
         <section className="panel compact-panel">

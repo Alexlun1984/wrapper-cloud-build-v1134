@@ -20,7 +20,9 @@ function loadReadIds() {
 function loadCollapsed() {
   if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(NEWS_RAIL_COLLAPSED_KEY) === "1";
+    const stored = window.localStorage.getItem(NEWS_RAIL_COLLAPSED_KEY);
+    if (stored !== null) return stored === "1";
+    return window.matchMedia("(max-width: 820px)").matches;
   } catch {
     return false;
   }
@@ -75,6 +77,7 @@ export function NewsFeed() {
   }
 
   if (items.length === 0) return null;
+  const visibleItems = items.slice(0, 3);
 
   return (
     <div className={`news-rail-shell ${collapsed ? "is-collapsed" : ""}`}>
@@ -87,7 +90,7 @@ export function NewsFeed() {
           {!collapsed && <Link className="news-rail-all" href="/news">Все новости <Icon name="arrow" size={14} /></Link>}
         </div>
         <ul className="news-list" aria-hidden={collapsed}>
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <li key={item.id} className={`news-item ${readIds.has(item.id) ? "is-read" : "is-unread"}`}>
               <div className="news-item-meta">
                 <span className="news-date">{item.date}</span>
@@ -111,6 +114,7 @@ export function NewsFeed() {
           size={16}
           className={collapsed ? "" : "news-rail-toggle-icon-flipped"}
         />
+        <span className="news-rail-toggle-label">Новости</span>
       </button>
     </div>
   );

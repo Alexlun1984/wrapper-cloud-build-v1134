@@ -493,3 +493,20 @@ test("HTTP repository manages courses and completes lessons with role tokens", a
   assert.deepEqual(requests.map((item)=>item.options.headers.Authorization ?? ""), ["", "", "Bearer hr-token", "Bearer hr-token", "Bearer employee-token", "Bearer employee-token"]);
   assert.deepEqual(requests.map((item)=>item.options.method), ["GET","GET","PATCH","PATCH","GET","POST"]);
 });
+
+test("HTTP repository reads AI mentor diagnostics with the admin token", async () => {
+  const requests = [];
+  const repository = new HttpDevelopmentRepository({
+    baseUrl: "http://api.test/api/v1",
+    adminApiToken: "test-admin-token",
+    fetchImpl: async (url, options) => {
+      requests.push({ url: String(url), options });
+      return jsonResponse({ data: { runtime: { ready: true } }, meta: {} });
+    },
+  });
+  const response = await repository.getAIMentorAdminStatus();
+  assert.equal(response.data.runtime.ready, true);
+  assert.equal(requests[0].url, "http://api.test/api/v1/admin/ai-mentor/status");
+  assert.equal(requests[0].options.method, "GET");
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-admin-token");
+});

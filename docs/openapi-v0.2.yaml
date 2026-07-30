@@ -880,6 +880,19 @@ paths:
       security: [{ devBearerAuth: [] }]
       responses:
         "200": { description: Updated }
+  /admin/ai-mentor/status:
+    get:
+      operationId: getAIMentorStatus
+      summary: Non-sensitive AI mentor runtime and corpus diagnostics (admin only)
+      security: [{ devBearerAuth: [] }]
+      responses:
+        "200":
+          description: Current model, index, transcription and evaluation state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AIStatusEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /learning-materials/{materialId}/publish:
     post:
       operationId: publishLearningMaterial
@@ -1153,6 +1166,72 @@ components:
         requestId: { type: string }
         generatedAt: { type: string, format: date-time }
         source: { type: string, enum: [duckdb, fixture] }
+    AIStatusEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: "#/components/schemas/AIStatus"
+        meta:
+          $ref: "#/components/schemas/Meta"
+    AIStatus:
+      type: object
+      required: [releaseReady, runtime, credentials, index, transcription, evaluation]
+      properties:
+        releaseReady: { type: boolean }
+        runtime:
+          type: object
+          required: [ready, searchAvailable, chatAvailable, geminiModel]
+          properties:
+            ready: { type: boolean }
+            searchAvailable: { type: boolean }
+            chatAvailable: { type: boolean }
+            geminiModel: { type: string }
+        credentials:
+          type: object
+          description: Configuration flags only; credential values are never returned.
+          required: [voyageConfigured, geminiConfigured]
+          properties:
+            voyageConfigured: { type: boolean }
+            geminiConfigured: { type: boolean }
+        index:
+          type: object
+          required: [available, provider, dimensions, chunks, materials]
+          properties:
+            available: { type: boolean }
+            provider: { type: string }
+            dimensions: { type: integer }
+            chunks: { type: integer }
+            materials: { type: integer }
+            generatedAt: { type: string, format: date-time }
+        transcription:
+          type: object
+          required: [available, state, completed, failed, total, progressPercent, failures]
+          properties:
+            available: { type: boolean }
+            state: { type: string, enum: [unavailable, pending, running, attention, complete] }
+            completed: { type: integer }
+            failed: { type: integer }
+            total: { type: integer }
+            progressPercent: { type: number }
+            current: { type: object, additionalProperties: true }
+            failures:
+              type: array
+              items: { type: object, additionalProperties: true }
+            updatedAt: { type: string, format: date-time }
+            finishedAt: { type: string, format: date-time }
+        evaluation:
+          type: object
+          required: [available, passed, search, groundedChat, refusalChat]
+          properties:
+            available: { type: boolean }
+            passed: { type: boolean }
+            generatedAt: { type: string, format: date-time }
+            datasetVersion: { type: string }
+            mode: { type: string }
+            search: { type: object, additionalProperties: true }
+            groundedChat: { type: object, additionalProperties: true }
+            refusalChat: { type: object, additionalProperties: true }
     Employee:
       type: object
       required: [id, displayName]

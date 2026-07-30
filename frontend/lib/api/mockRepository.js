@@ -8,6 +8,8 @@ import { createDefaultCoefficientLevels } from "../coefficientCatalog.js";
 import { learningMaterials } from "../learningMaterials.js";
 import { createDefaultLearningCatalog } from "../learningCatalogAdmin.js";
 import { createDefaultLearningTests, redactLearningTest } from "../learningTests.js";
+import { unicraftMediaFiles } from "../unicraftMediaCatalog.js";
+import { unicraftTranscriptContent } from "../unicraftTranscriptContent.js";
 import {
   AttestationStatus,
   PracticeDecision,
@@ -2119,19 +2121,80 @@ export class MockDevelopmentRepository {
       .slice(0, 2);
 
     if (!scored.length) {
-      return envelope({
+      const response = {
         answer: "В базе знаний нет уверенного ответа на этот вопрос. Обратитесь к своему наставнику или куратору.",
         confident: false, escalate: true, sources: [],
-      });
+      };
+      this.aiChatHistory ??= [];
+      this.aiChatHistory.push({ id: `CHAT-${Date.now()}`, question: trimmed, answer: response, createdAt: now() });
+      return envelope(response);
     }
     const answer = scored
       .map(({ material }) => (material.content ?? [])[0] ?? material.summary)
       .filter(Boolean)
       .join(" ");
-    return envelope({
+    const response = {
       answer,
       confident: true, escalate: false,
       sources: scored.map(({ material }) => ({ materialId: material.id, title: material.title, courseTitle: material.courseTitle })),
+    };
+    this.aiChatHistory ??= [];
+    this.aiChatHistory.push({ id: `CHAT-${Date.now()}`, question: trimmed, answer: response, createdAt: now() });
+    return envelope(response);
+  }
+
+  async getAIMentorHistory() {
+    await this.pause();
+    return { items: [...(this.aiChatHistory ?? [])], meta: { source: "mock" } };
+  }
+
+  async clearAIMentorHistory() {
+    await this.pause();
+    this.aiChatHistory = [];
+  }
+
+  async getAIMentorAdminStatus() {
+    await this.pause();
+    const completed = Object.keys(unicraftTranscriptContent).length;
+    const total = unicraftMediaFiles.length;
+    return envelope({
+      releaseReady: false,
+      runtime: {
+        ready: true,
+        searchAvailable: true,
+        chatAvailable: true,
+        geminiModel: "mock",
+      },
+      credentials: {
+        voyageConfigured: false,
+        geminiConfigured: false,
+      },
+      index: {
+        available: true,
+        provider: "mock:keyword",
+        dimensions: 0,
+        chunks: learningMaterials.filter((material) => material.hasTranscript).length,
+        materials: learningMaterials.length,
+        generatedAt: now(),
+      },
+      transcription: {
+        available: true,
+        state: completed === total ? "complete" : "running",
+        completed,
+        failed: 0,
+        total,
+        progressPercent: total ? completed / total * 100 : 0,
+        current: null,
+        failures: [],
+        updatedAt: now(),
+      },
+      evaluation: {
+        available: false,
+        passed: false,
+        search: { passed: 0, total: 0 },
+        groundedChat: { passed: 0, total: 0 },
+        refusalChat: { passed: 0, total: 0 },
+      },
     });
   }
 }

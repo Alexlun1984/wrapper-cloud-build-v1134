@@ -42,3 +42,17 @@ frontend/next-env.d.ts
 # OS
 .DS_Store
 Thumbs.db
+
+# Claude Code CLI session/tooling state (not project source)
+.claude/
+.cache/
+.last-cleanup
+backups/
+launch.json
+plans/
+projects/
+sessions/
+settings.json
+shell-snapshots/
+telemetry/
+*.bak-*

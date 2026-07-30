@@ -658,4 +658,20 @@ export class HttpDevelopmentRepository {
       timeoutMs: 30_000,
     });
   }
+
+  getAIMentorHistory() {
+    return this.request("/ai/chat", { apiToken: this.employeeApiToken });
+  }
+
+  clearAIMentorHistory() {
+    return this.request("/ai/chat", {
+      method: "DELETE", apiToken: this.employeeApiToken,
+    });
+  }
+
+  getAIMentorAdminStatus() {
+    return this.request("/admin/ai-mentor/status", {
+      apiToken: this.adminApiToken,
+    });
+  }
 }

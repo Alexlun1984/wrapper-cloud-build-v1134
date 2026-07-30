@@ -1,4 +1,5 @@
 import { TeamListClient } from "@/components/TeamListClient";
+import { PracticeRequestBoardClient } from "@/components/PracticeRequestBoardClient";
 import { developmentRepository } from "@/lib/api/repository";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +47,15 @@ export default async function TeamPage() {
         </div>
       </header>
       <TeamListClient initialEmployees={employees} tasksByEmployeeId={tasksByEmployeeId} />
+
+      <header className="page-header">
+        <div>
+          <span className="eyebrow">Практика команды</span>
+          <h2>Запросы на практику</h2>
+          <p>Запрашивайте у HR объект практики, когда для сотрудника нет подходящей задачи.</p>
+        </div>
+      </header>
+      <PracticeRequestBoardClient />
     </main>
   );
 }

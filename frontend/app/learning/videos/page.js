@@ -24,7 +24,7 @@ export default function LearningVideosPage() {
         <div>
           <span className="eyebrow">База знаний</span>
           <h1>Видеоуроки</h1>
-          <p>Локальная медиатека Unicraft — уроки со стримингом с диска, без хранения в Git.</p>
+          <p>Локальная медиатека видеоуроков со стримингом с диска, без хранения в Git.</p>
         </div>
         <span className="learning-source-badge">{videoMaterials.length} видео</span>
       </header>

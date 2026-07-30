@@ -28,12 +28,40 @@ type embeddingFile struct {
 // hundred; move to DuckDB's vss extension (or a dedicated vector store) if
 // the material catalog grows an order of magnitude past that.
 type Index struct {
-	provider EmbeddingProvider
-	chunks   []EmbeddedChunk
+	provider    EmbeddingProvider
+	chunks      []EmbeddedChunk
+	generatedAt string
 }
 
 func NewIndex(provider EmbeddingProvider, chunks []EmbeddedChunk) *Index {
 	return &Index{provider: provider, chunks: chunks}
+}
+
+// IndexStats exposes non-sensitive operational metadata for admin diagnostics.
+// It intentionally contains no vectors, chunk text, credentials or file paths.
+type IndexStats struct {
+	Provider    string `json:"provider"`
+	Dimensions  int    `json:"dimensions"`
+	Chunks      int    `json:"chunks"`
+	Materials   int    `json:"materials"`
+	GeneratedAt string `json:"generatedAt,omitempty"`
+}
+
+func (index *Index) Stats() IndexStats {
+	if index == nil {
+		return IndexStats{}
+	}
+	materials := make(map[string]struct{})
+	for _, chunk := range index.chunks {
+		materials[chunk.MaterialID] = struct{}{}
+	}
+	return IndexStats{
+		Provider:    index.provider.Name(),
+		Dimensions:  index.provider.Dimensions(),
+		Chunks:      len(index.chunks),
+		Materials:   len(materials),
+		GeneratedAt: index.generatedAt,
+	}
 }
 
 // LoadIndex reads a previously generated embeddings file. It refuses to load
@@ -51,7 +79,7 @@ func LoadIndex(path string, provider EmbeddingProvider) (*Index, error) {
 	if file.Provider != provider.Name() {
 		return nil, fmt.Errorf("embeddings were generated with provider %q, current provider is %q; regenerate with cmd/embed-materials", file.Provider, provider.Name())
 	}
-	return NewIndex(provider, file.Chunks), nil
+	return &Index{provider: provider, chunks: file.Chunks, generatedAt: file.GeneratedAt}, nil
 }
 
 // SaveEmbeddings writes chunks embedded by provider to path (cmd/embed-materials).

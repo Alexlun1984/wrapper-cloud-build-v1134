@@ -7,19 +7,26 @@ export const metadata = {
 
 export default function AssistantPage() {
   return (
-    <main className="page">
-      <header className="page-header">
-        <div>
-          <span className="eyebrow">База знаний</span>
+    <main className="page assistant-page">
+      <header className="assistant-hero">
+        <div className="assistant-hero-icon" aria-hidden="true">
+          <Icon name="spark" size={28} />
+        </div>
+        <div className="assistant-hero-copy">
+          <span className="eyebrow">База знаний VinylStudio</span>
           <h1>AI-наставник</h1>
-          <p>Отвечает только по учебным материалам платформы и всегда указывает источник. Если уверенного ответа нет — честно скажет и предложит обратиться к наставнику.</p>
+          <p>Поможет быстро найти ответ в учебных материалах и покажет, на какие источники опирался.</p>
+        </div>
+        <div className="assistant-status">
+          <span className="assistant-status-dot" />
+          На связи
         </div>
       </header>
-      <section className="learning-notice" role="note">
+      <section className="assistant-notice" role="note">
         <Icon name="alert" size={20} />
         <div>
-          <strong>Это не замена наставнику</strong>
-          <span>AI не оценивает работу, не советует по кадровым вопросам и не называет зарплату или коэффициент — с этим только к HR и наставнику.</span>
+          <strong>Отвечает только по базе знаний</strong>
+          <span>Не оценивает работу и не консультирует по кадровым вопросам, зарплате или коэффициентам — с этим лучше обратиться к HR или наставнику.</span>
         </div>
       </section>
       <AIMentorClient />

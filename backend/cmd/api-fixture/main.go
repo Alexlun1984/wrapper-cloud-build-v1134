@@ -6,6 +6,7 @@ import (
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
+	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
 	"github.com/wearminsk-collab/wrapper/backend/internal/rag"
 	"github.com/wearminsk-collab/wrapper/backend/internal/server"
 )
@@ -62,7 +63,8 @@ func main() {
 	notifications := fixture.NewNotificationStore()
 	materialIndex := loadMaterialIndex()
 	chat := rag.NewChatServiceFromEnv(materialIndex)
-	srv, err := server.New(cfg, employees, tasks, workflow, workflow, catalog, teams, practiceRequests, users, news, settings, students, notifications, materialIndex, chat)
+	chatHistory := handler.NewMemoryChatHistoryStore()
+	srv, err := server.New(cfg, employees, tasks, workflow, workflow, catalog, teams, practiceRequests, users, news, settings, students, notifications, materialIndex, chat, chatHistory)
 
 	if err != nil {
 		log.Fatalf("build HTTP server: %v", err)

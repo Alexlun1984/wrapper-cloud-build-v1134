@@ -50,12 +50,12 @@ test("Unicraft snapshot contains every current course and material in source ord
 test("qualification catalog covers the approved coefficient path", () => {
   assert.deepEqual(
     qualificationLevels.map((level) => level.coefficient),
-    [1, 1.05, 1.1, 1.15, 1.2],
+    [0, 1, 1.05, 1.1, 1.15, 1.2],
   );
   assert.ok(qualificationLevels.every((level) => level.evidence.length > 0));
   assert.deepEqual(
     qualificationLevels.map((level) => formatLearningCoefficient(level.coefficient)),
-    ["1.0", "1.05", "1.1", "1.15", "1.2"],
+    ["0", "1.0", "1.05", "1.1", "1.15", "1.2"],
   );
 });
 

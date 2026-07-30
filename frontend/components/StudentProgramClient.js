@@ -54,7 +54,6 @@ function TaskRow({ task, onSubmitted }) {
       <div className="material-list-main">
         <div className="material-list-meta">
           <span>Попытка {task.attempt} из 3</span>
-          {task.skillTag && <span>{task.skillTag}</span>}
           {task.dueAt && <span>Срок: {task.dueAt}</span>}
         </div>
         <h2>{task.title}</h2>

@@ -1,6 +1,7 @@
 import { learningContentVersion, learningCourses } from "./learningContent.js";
 import { unicraftMaterials } from "./unicraftCatalog.js";
 import { unicraftMediaByMaterialId } from "./unicraftMediaCatalog.js";
+import { unicraftTranscriptContent } from "./unicraftTranscriptContent.js";
 import { wrappingLearningMaterials } from "./wrappingLearningMaterials.js";
 
 const sourcePrefixes = {
@@ -162,14 +163,15 @@ const realUnicraftContent = {
 };
 
 const fallbackUnicraftContentByKind = {
-  video: "Видеоурок хранится в личном кабинете Unicraft — текстовый конспект пока не подготовлен для платформы.",
-  pdf: "Документ хранится в личном кабинете Unicraft — текст пока не расшифрован для платформы.",
-  practice: "Практическое задание или тест проходится в личном кабинете Unicraft.",
-  material: "Материал хранится в личном кабинете Unicraft — конспект пока не подготовлен для платформы.",
+  video: "Текстовый конспект пока не подготовлен.",
+  pdf: "Текст документа пока не подготовлен.",
+  practice: "Конспект практического задания пока не подготовлен.",
+  material: "Конспект пока не подготовлен.",
 };
 
 const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
   const realContent = realUnicraftContent[material.id];
+  const transcriptContent = unicraftTranscriptContent[material.id];
   const media = unicraftMediaByMaterialId.get(material.id);
   return {
     id: `UNICRAFT-${material.id.toUpperCase()}`,
@@ -183,9 +185,12 @@ const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
     materialType: unicraftTypeMap[material.kind] ?? "text",
     required: true,
     position: material.position,
-    estimatedMinutes: 5,
-    tags: ["Unicraft", material.kind],
-    content: realContent ?? [fallbackUnicraftContentByKind[material.kind] ?? fallbackUnicraftContentByKind.material],
+    estimatedMinutes: media?.durationSeconds
+      ? Math.max(1, Math.round(media.durationSeconds / 60))
+      : 5,
+    tags: [material.kind],
+    hasTranscript: Boolean(realContent || transcriptContent),
+    content: realContent ?? transcriptContent ?? [fallbackUnicraftContentByKind[material.kind] ?? fallbackUnicraftContentByKind.material],
     sourceMaterialKey: `unicraft:${material.sourceCourseId}:${material.id}`,
     sourceVersion: learningContentVersion,
     reviewStatus: realContent ? "reviewed" : "draft",
