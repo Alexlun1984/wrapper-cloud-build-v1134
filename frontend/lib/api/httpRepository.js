@@ -6,9 +6,9 @@ import { ErrorCode, RepositoryError } from "./errors.js";
 const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
 
-/** HTTP adapter for the current API contract. Writes use role-specific temporary development Bearer tokens. */
+/** HTTP adapter for the current API contract. Supports signed session cookies and temporary development Bearer tokens. */
 export class HttpDevelopmentRepository {
-  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string, adminApiToken?: string, studentApiToken?: string, curatorApiToken?: string }=} options */
+  /** @param {{ baseUrl?: string, fetchImpl?: typeof fetch, apiToken?: string, hrApiToken?: string, employeeApiToken?: string, adminApiToken?: string, studentApiToken?: string, curatorApiToken?: string, cookieProvider?: () => Promise<string> }=} options */
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API_URL).replace(/\/$/, "");
     // Bind fetch: bare `globalThis.fetch` throws "Illegal invocation" in the browser
@@ -20,8 +20,11 @@ export class HttpDevelopmentRepository {
     this.adminApiToken = options.adminApiToken ?? this.hrApiToken;
     this.studentApiToken = options.studentApiToken ?? "";
     this.curatorApiToken = options.curatorApiToken ?? this.hrApiToken;
+    this.cookieProvider = options.cookieProvider;
     this.isReadOnly = false;
-    this.usesDevelopmentBearerToken = true;
+    this.usesDevelopmentBearerToken = Boolean(
+      this.apiToken || this.hrApiToken || this.employeeApiToken || this.adminApiToken || this.studentApiToken || this.curatorApiToken,
+    );
   }
 
   listEmployeeIds() {
@@ -46,13 +49,16 @@ export class HttpDevelopmentRepository {
       const headers = { Accept: "application/json" };
       const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
       if (options.body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
-      const apiToken = options.apiToken ?? (options.authenticated ? this.apiToken : "");
-      if (apiToken) headers.Authorization = `Bearer ${apiToken}`;
+      const cookie = this.cookieProvider ? await this.cookieProvider() : "";
+      const apiToken = cookie ? "" : (options.apiToken ?? (options.authenticated ? this.apiToken : ""));
+      if (cookie) headers.Cookie = cookie;
+      else if (apiToken) headers.Authorization = `Bearer ${apiToken}`;
       response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method: options.method ?? "GET",
         headers,
         body: options.body === undefined ? undefined : (isFormData ? options.body : JSON.stringify(options.body)),
         cache: "no-store",
+        credentials: "include",
         signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS),
       });
     } catch (error) {
@@ -61,6 +67,9 @@ export class HttpDevelopmentRepository {
       });
     }
 
+    if (response.status === 204) {
+      return { data: null };
+    }
     let body;
     try {
       body = await response.json();
@@ -352,11 +361,12 @@ export class HttpDevelopmentRepository {
    * @param {string} employeeId
    * @param {import("./contracts.js").PracticeRequestInput} input
    */
-  createPracticeRequest(employeeId, input) {
+  createPracticeRequest(employeeId, input, actor) {
+    const apiToken = actor?.role === "employee" ? this.employeeApiToken : this.apiToken;
     return this.request(`/employees/${encodeURIComponent(employeeId)}/practice-requests`, {
       method: "POST",
       body: input,
-      apiToken: this.apiToken,
+      apiToken,
     });
   }
 
@@ -366,7 +376,9 @@ export class HttpDevelopmentRepository {
     if (filters.status && filters.status !== "all") query.set("status", filters.status);
     if (filters.employeeId) query.set("employeeId", filters.employeeId);
     const suffix = query.size ? `?${query.toString()}` : "";
-    const apiToken = filters.scope === "master" ? this.apiToken : this.hrApiToken;
+    const apiToken = filters.scope === "master"
+      ? (filters.requestedById?.startsWith("MASTER") ? this.apiToken : this.employeeApiToken)
+      : this.hrApiToken;
     return this.request(`/practice-requests${suffix}`, { apiToken });
   }
 
@@ -433,7 +445,7 @@ export class HttpDevelopmentRepository {
     if (filters.reviewerId) query.set("reviewerId", filters.reviewerId);
     const suffix = query.size ? `?${query.toString()}` : "";
     const apiToken = filters.reviewerId
-      ? this.apiToken
+      ? (filters.reviewerId.startsWith("MASTER") ? this.apiToken : this.employeeApiToken)
       : filters.employeeId
         ? this.employeeApiToken
         : this.hrApiToken;
@@ -567,11 +579,12 @@ export class HttpDevelopmentRepository {
    * @param {import("./contracts.js").PracticeReviewInput} input
    * @param {import("./contracts.js").ReviewActor} actor
    */
-  submitPracticeReview(id, input, _actor) {
+  submitPracticeReview(id, input, actor) {
+    const apiToken = actor?.role === "employee" ? this.employeeApiToken : this.apiToken;
     return this.request(`/practical-tasks/${encodeURIComponent(id)}/reviews`, {
       method: "POST",
       body: input,
-      authenticated: true,
+      apiToken,
     });
   }
 
@@ -623,6 +636,33 @@ export class HttpDevelopmentRepository {
     if (filters.curatorId) query.set("curatorId", filters.curatorId);
     const suffix = query.size ? `?${query.toString()}` : "";
     return this.request(`/students${suffix}`, { apiToken: this.hrApiToken });
+  }
+
+  registerStudent(input) {
+    return this.request("/auth/register", { method: "POST", body: input });
+  }
+
+  getRegistrations(status = "pending") {
+    const suffix = status ? `?status=${encodeURIComponent(status)}` : "";
+    return this.request(`/registrations${suffix}`, { apiToken: this.hrApiToken });
+  }
+
+  approveRegistration(id, input) {
+    return this.request(`/registrations/${encodeURIComponent(id)}/approve`, {
+      method: "POST", body: input, apiToken: this.hrApiToken,
+    });
+  }
+
+  rejectRegistration(id, input) {
+    return this.request(`/registrations/${encodeURIComponent(id)}/reject`, {
+      method: "POST", body: input, apiToken: this.hrApiToken,
+    });
+  }
+
+  allowRegistrationRetry(id) {
+    return this.request(`/registrations/${encodeURIComponent(id)}/allow-retry`, {
+      method: "POST", body: {}, apiToken: this.hrApiToken,
+    });
   }
 
   /** @param {string} id @param {"student" | "curator"=} audience */
@@ -687,15 +727,47 @@ export class HttpDevelopmentRepository {
 
   /**
    * Asks the AI mentor a question grounded in the learning material index.
-   * Backed by /api/v1/ai/chat, which is only registered when the backend has
-   * ANTHROPIC_API_KEY configured — until then this call fails with a network
-   * error, which the caller should show as "AI mentor not configured yet".
+   * Backed by /api/v1/ai/chat, which is registered when the backend has
+   * GEMINI_API_KEY configured.
    * @param {string} question
    */
   askAIMentor(question) {
     return this.request("/ai/chat", {
       method: "POST", body: { question }, apiToken: this.employeeApiToken,
       timeoutMs: 30_000,
+    });
+  }
+
+  /** @param {string} email @param {string} password */
+  login(email, password) {
+    return this.request("/auth/login", {
+      method: "POST",
+      body: { email, password },
+      timeoutMs: 15_000,
+    });
+  }
+
+  getSession() {
+    return this.request("/auth/session");
+  }
+
+  logout() {
+    return this.request("/auth/session", { method: "DELETE" });
+  }
+
+  getAIMentorHistory() {
+    return this.request("/ai/chat", { apiToken: this.employeeApiToken });
+  }
+
+  clearAIMentorHistory() {
+    return this.request("/ai/chat", {
+      method: "DELETE", apiToken: this.employeeApiToken,
+    });
+  }
+
+  getAIMentorAdminStatus() {
+    return this.request("/admin/ai-mentor/status", {
+      apiToken: this.adminApiToken,
     });
   }
 }

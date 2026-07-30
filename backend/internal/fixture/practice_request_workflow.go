@@ -42,7 +42,7 @@ func (workflow *PracticeRequestWorkflow) CreatePracticeRequest(employeeID string
 	if actor.ID == "" || actor.Role == "" {
 		return PracticeRequestOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "master" {
+	if actor.Role != "master" && !workflow.isMentorEmployee(actor) {
 		return PracticeRequestOperationResult{}, practiceError("forbidden", "Запрос практики может создать только наставник.")
 	}
 	raw, ok := workflow.Practice.Employees.Get(employeeID)
@@ -60,8 +60,8 @@ func (workflow *PracticeRequestWorkflow) CreatePracticeRequest(employeeID string
 	}
 	workflow.Practice.Tasks.AppendAuditEvent(AuditEvent{
 		EventID: item.ID + "-created", EntityType: "practice_request", EntityID: item.ID,
-		Action: "practice_request_created",
-		Actor:   AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
+		Action:     "practice_request_created",
+		Actor:      AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
 		OccurredAt: item.CreatedAt,
 		Metadata: map[string]any{
 			"employeeId": employeeID, "employeeDisplayName": employee.DisplayName,
@@ -102,8 +102,8 @@ func (workflow *PracticeRequestWorkflow) FulfillPracticeRequest(id string, input
 	}
 	workflow.Practice.Tasks.AppendAuditEvent(AuditEvent{
 		EventID: id + "-fulfilled", EntityType: "practice_request", EntityID: id,
-		Action: "practice_request_fulfilled",
-		Actor:   AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
+		Action:     "practice_request_fulfilled",
+		Actor:      AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
 		OccurredAt: now.UTC().Format(time.RFC3339Nano),
 		Metadata:   map[string]any{"taskId": result.EntityID},
 	})
@@ -134,8 +134,8 @@ func (workflow *PracticeRequestWorkflow) DeclinePracticeRequest(id string, input
 	}
 	workflow.Practice.Tasks.AppendAuditEvent(AuditEvent{
 		EventID: id + "-declined", EntityType: "practice_request", EntityID: id,
-		Action: "practice_request_declined",
-		Actor:   AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
+		Action:     "practice_request_declined",
+		Actor:      AuditActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName},
 		OccurredAt: item.UpdatedAt,
 		Metadata:   map[string]any{"reason": reason},
 	})
@@ -143,4 +143,24 @@ func (workflow *PracticeRequestWorkflow) DeclinePracticeRequest(id string, input
 		OperationID: fmt.Sprintf("practice-request-decline-%d", now.UnixNano()),
 		Status:      "completed", EntityID: item.ID, Version: item.Version,
 	}, nil
+}
+
+// isMentorEmployee reports whether actor is an "employee" role actor who has
+// been marked as a mentor (наставник) on their own employee card, letting
+// them request practice slots for their mentees the same way a master would.
+func (workflow *PracticeRequestWorkflow) isMentorEmployee(actor ReviewActor) bool {
+	if actor.Role != "employee" || workflow.Practice == nil || workflow.Practice.Employees == nil {
+		return false
+	}
+	raw, ok := workflow.Practice.Employees.Get(actor.ID)
+	if !ok {
+		return false
+	}
+	var record struct {
+		IsMentor bool `json:"isMentor"`
+	}
+	if err := json.Unmarshal(raw, &record); err != nil {
+		return false
+	}
+	return record.IsMentor
 }

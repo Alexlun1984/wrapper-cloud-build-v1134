@@ -107,6 +107,10 @@
     "employmentStatusLabel": "На испытательном сроке",
     "jobTitle": "wrapper",
     "jobTitleLabel": "Оклейщик",
+    "isMentor": true,
+    "menteeIds": ["EMP-TEST-004", "EMP-TEST-005"],
+    "mentorAssignedBy": "HR-01",
+    "mentorAssignedAt": "2026-07-24T00:00:00Z",
     "access": {
       "blocked": false,
       "reason": "",

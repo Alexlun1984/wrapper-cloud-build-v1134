@@ -77,8 +77,10 @@ const catalogByRole = Object.freeze({
     { id: "admin-tests", label: "Тесты", description: "Учебные тесты и ключи ответов", href: "/admin/tests", icon: "check", keywords: ["тесты", "вопросы", "проверка знаний"] },
     { id: "admin-news", label: "Новости", description: "Лента объявлений", href: "/admin/news", icon: "spark", keywords: ["новости", "объявления", "лента"] },
     { id: "admin-catalog", label: "Материалы", description: "Создание и редактирование учебных материалов", href: "/admin/catalog", icon: "book", keywords: ["материалы", "каталог", "черновик", "публикация"] },
+    { id: "admin-ai-mentor", label: "AI-наставник", description: "Модели, индекс, транскрибация и проверки качества", href: "/admin/ai-mentor", icon: "spark", keywords: ["ai", "ии", "rag", "gemini", "voyage", "транскрибация", "индекс", "диагностика"] },
     { id: "admin-settings", label: "Настройки", description: "Филиалы, наставники и feature flags", href: "/admin/settings", icon: "profile", keywords: ["настройки", "филиалы", "tenant"] },
     ...hrCatalogEntries,
+    profileEntry,
   ],
 });
 

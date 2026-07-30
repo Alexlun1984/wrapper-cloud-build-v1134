@@ -176,23 +176,32 @@ export function LearningTestAdminClient({ initialTests, courses }) {
 
           <div className="test-question-list">
             {selected.questions.map((question, questionIndex) => (
-              <article className="test-question-editor" key={question.id}>
-                <div className="test-question-heading">
-                  <strong>Вопрос {questionIndex + 1}</strong>
-                  <button className="button button-ghost" type="button" disabled={selected.questions.length === 1} onClick={() => removeQuestion(question.id)}>Удалить</button>
+              <details className="test-question-editor" key={question.id} open={questionIndex === 0 ? true : undefined}>
+                <summary className="test-question-summary">
+                  <span>
+                    <strong>Вопрос {questionIndex + 1}</strong>
+                    <small>{question.text || "Без текста"} · {question.options.length} варианта</small>
+                  </span>
+                  <Icon name="chevron" size={17} />
+                </summary>
+                <div className="test-question-body">
+                  <div className="test-question-heading">
+                    <span>Отметьте правильный вариант переключателем.</span>
+                    <button className="button button-ghost" type="button" disabled={selected.questions.length === 1} onClick={() => removeQuestion(question.id)}>Удалить вопрос</button>
+                  </div>
+                  <label>Текст<textarea rows="2" value={question.text} onChange={(event) => updateQuestion(question.id, { text: event.target.value })} /></label>
+                  <div className="test-option-list">
+                    {question.options.map((option) => (
+                      <div className="test-option-editor" key={option.id}>
+                        <input type="radio" name={`correct-${question.id}`} checked={question.correctOptionId === option.id} onChange={() => updateQuestion(question.id, { correctOptionId: option.id })} aria-label="Правильный вариант" />
+                        <input value={option.text} onChange={(event) => updateOption(question.id, option.id, { text: event.target.value })} aria-label="Текст варианта" />
+                        <button className="icon-button" type="button" disabled={question.options.length === 2} onClick={() => removeOption(question.id, option.id)} aria-label="Удалить вариант"><Icon name="close" size={15} /></button>
+                      </div>
+                    ))}
+                  </div>
+                  <button className="button button-secondary" type="button" disabled={question.options.length >= 8} onClick={() => addOption(question.id)}>Добавить вариант</button>
                 </div>
-                <label>Текст<textarea rows="2" value={question.text} onChange={(event) => updateQuestion(question.id, { text: event.target.value })} /></label>
-                <div className="test-option-list">
-                  {question.options.map((option) => (
-                    <div className="test-option-editor" key={option.id}>
-                      <input type="radio" name={`correct-${question.id}`} checked={question.correctOptionId === option.id} onChange={() => updateQuestion(question.id, { correctOptionId: option.id })} aria-label="Правильный вариант" />
-                      <input value={option.text} onChange={(event) => updateOption(question.id, option.id, { text: event.target.value })} aria-label="Текст варианта" />
-                      <button className="icon-button" type="button" disabled={question.options.length === 2} onClick={() => removeOption(question.id, option.id)} aria-label="Удалить вариант"><Icon name="close" size={15} /></button>
-                    </div>
-                  ))}
-                </div>
-                <button className="button button-secondary" type="button" disabled={question.options.length >= 8} onClick={() => addOption(question.id)}>Добавить вариант</button>
-              </article>
+              </details>
             ))}
           </div>
           <button className="button button-secondary" type="button" disabled={selected.questions.length >= 50} onClick={addQuestion}>Добавить вопрос</button>

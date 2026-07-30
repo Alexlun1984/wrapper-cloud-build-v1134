@@ -2,6 +2,24 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MockDevelopmentRepository } from "../lib/api/mockRepository.js";
 
+test("student registration requires policy and HR approval assigns curator", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  await assert.rejects(
+    repository.registerStudent({ fullName: "Новый Студент", email: "new@example.com", password: "password" }),
+  );
+  const created = await repository.registerStudent({
+    fullName: "Новый Студент", email: "new@example.com", phone: "+375 29 000-00-00", password: "Student8",
+  });
+  const queue = await repository.getRegistrations("pending");
+  assert.equal(queue.data.total, 1);
+  await repository.approveRegistration(created.data.entityId, { curatorId: "CURATOR-01", curatorName: "Ольга Петрова" });
+  const students = await repository.getStudents({ query: "new@example.com" });
+  assert.equal(students.data.items[0].curatorId, "CURATOR-01");
+  assert.equal(students.data.items[0].status, "in_progress");
+  const account = await repository.loginRegisteredStudent("NEW@example.com", "Student8");
+  assert.equal(account.id, students.data.items[0].id);
+});
+
 const master2 = { id: "MASTER-02", role: "master", displayName: "Мастер-02" };
 const master3 = { id: "MASTER-03", role: "master", displayName: "Мастер-03" };
 const mentor = { id: "MENTOR-01", role: "mentor", displayName: "Наставник-01" };
@@ -423,8 +441,8 @@ test("HR creates, edits and archives a learning material with audit", async () =
     reason: "Материал заменён новой редакцией", expectedVersion: 2,
   }, hr)).data;
   assert.equal(archived.archived, true);
-  assert.equal((await repository.getLearningMaterials()).data.total, 295);
-  assert.equal((await repository.getLearningMaterials({ includeArchived: true })).data.total, 296);
+  assert.equal((await repository.getLearningMaterials()).data.total, 247);
+  assert.equal((await repository.getLearningMaterials({ includeArchived: true })).data.total, 248);
   assert.equal((await repository.getAuditEvents({ entityType: "learning_material" }, hr)).data.total, 3);
 });
 
@@ -470,4 +488,14 @@ test("employee passes a published LMS test after required lessons", async () => 
   })).data;
   assert.equal(result.attempt.status, "passed");
   assert.equal(result.progress.courses[0].tests[0].status, "passed");
+});
+
+test("mock repository exposes safe AI mentor diagnostics", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const response = await repository.getAIMentorAdminStatus();
+  assert.equal(response.data.runtime.ready, true);
+  assert.equal(response.data.index.provider, "mock:keyword");
+  assert.equal(response.data.transcription.total, 214);
+  assert.ok(response.data.transcription.completed > 0);
+  assert.deepEqual(response.data.transcription.failures, []);
 });

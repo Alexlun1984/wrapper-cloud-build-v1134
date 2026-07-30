@@ -97,11 +97,73 @@ func TestLoadRejectsUnsafeAuthenticationConfiguration(t *testing.T) {
 		{"STORAGE_MODE": "unknown"},
 		{"TENANT_ID": " "},
 		{"SEED_FIXTURES": "sometimes"},
+		{"ALLOWED_ORIGIN": "*"},
+		{"ALLOWED_ORIGIN": "https://example.test/application"},
 	}
 	for _, values := range tests {
 		_, err := load(func(key string) string { return values[key] })
 		if err == nil {
 			t.Fatalf("configuration must fail: %+v", values)
 		}
+	}
+}
+
+func TestLoadAcceptsLocalAccountsForPilot(t *testing.T) {
+	values := map[string]string{
+		"AUTH_MODE":                "local_accounts",
+		"AUTH_SIGNING_SECRET":      "test-signing-secret-with-more-than-32-characters",
+		"AUTH_SESSION_TTL":         "8h",
+		"BOOTSTRAP_ADMIN_ID":       "ADMIN-PILOT",
+		"BOOTSTRAP_ADMIN_EMAIL":    "admin@example.test",
+		"BOOTSTRAP_ADMIN_NAME":     "Администратор пилота",
+		"BOOTSTRAP_ADMIN_PASSWORD": "StrongPilot2026!",
+		"STORAGE_MODE":             "duckdb",
+		"SEED_FIXTURES":            "false",
+		"TENANT_ID":                "TENANT-PILOT",
+	}
+	cfg, err := load(func(key string) string { return values[key] })
+	if err != nil {
+		t.Fatalf("load local accounts: %v", err)
+	}
+	if cfg.AuthMode != "local_accounts" || cfg.AuthSessionTTL.String() != "8h0m0s" {
+		t.Fatalf("unexpected local auth config: %+v", cfg)
+	}
+}
+
+func TestLoadAcceptsHardenedProductionConfiguration(t *testing.T) {
+	values := map[string]string{
+		"ENV":                      "production",
+		"AUTH_MODE":                "local_accounts",
+		"AUTH_SIGNING_SECRET":      "production-signing-secret-with-32-plus-characters",
+		"BOOTSTRAP_ADMIN_ID":       "ADMIN-PROD",
+		"BOOTSTRAP_ADMIN_EMAIL":    "admin@example.com",
+		"BOOTSTRAP_ADMIN_NAME":     "Администратор",
+		"BOOTSTRAP_ADMIN_PASSWORD": "StrongProduction2026!",
+		"STORAGE_MODE":             "duckdb",
+		"SEED_FIXTURES":            "false",
+		"TENANT_ID":                "TENANT-PROD",
+		"ALLOWED_ORIGIN":           "https://team.example.com",
+	}
+	if _, err := load(func(key string) string { return values[key] }); err != nil {
+		t.Fatalf("load production config: %v", err)
+	}
+}
+
+func TestLoadRejectsHTTPOriginInProduction(t *testing.T) {
+	values := map[string]string{
+		"ENV":                      "production",
+		"AUTH_MODE":                "local_accounts",
+		"AUTH_SIGNING_SECRET":      "production-signing-secret-with-32-plus-characters",
+		"BOOTSTRAP_ADMIN_ID":       "ADMIN-PROD",
+		"BOOTSTRAP_ADMIN_EMAIL":    "admin@example.com",
+		"BOOTSTRAP_ADMIN_NAME":     "Администратор",
+		"BOOTSTRAP_ADMIN_PASSWORD": "StrongProduction2026!",
+		"STORAGE_MODE":             "duckdb",
+		"SEED_FIXTURES":            "false",
+		"TENANT_ID":                "TENANT-PROD",
+		"ALLOWED_ORIGIN":           "http://team.example.com",
+	}
+	if _, err := load(func(key string) string { return values[key] }); err == nil {
+		t.Fatal("production HTTP origin must fail")
 	}
 }

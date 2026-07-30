@@ -47,7 +47,7 @@ export default async function LearningMaterialPage({ params }) {
         <Icon name="chevron" size={14} />
         <Link href="/learning/materials">Материалы</Link>
         <Icon name="chevron" size={14} />
-        <span>{material.title}</span>
+        <span className="breadcrumb-current" title={material.title}>{material.title}</span>
       </div>
 
       <LearningMaterialDetailView material={material} />

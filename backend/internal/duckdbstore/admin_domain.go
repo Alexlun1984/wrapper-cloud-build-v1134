@@ -41,28 +41,12 @@ func (store *Store) AppendAuditEvent(event fixture.AuditEvent) {
 	if err := insertAuditEvent(ctx, tx, auditEvent{
 		EventID: event.EventID, OperationID: event.OperationID, TenantID: store.tenantID,
 		EntityType: event.EntityType, EntityID: event.EntityID, Action: event.Action,
-		Actor: fixture.ReviewActor{ID: event.Actor.ID, Role: event.Actor.Role, DisplayName: event.Actor.DisplayName},
+		Actor:  fixture.ReviewActor{ID: event.Actor.ID, Role: event.Actor.Role, DisplayName: event.Actor.DisplayName},
 		Before: beforePayload, After: afterPayload, Metadata: cleanMetadata, OccurredAt: parsed,
 	}); err != nil {
 		return
 	}
 	_ = tx.Commit()
-}
-
-func (store *Store) ListUsers(filter fixture.UserListFilter) ([]fixture.UserAccount, error) {
-	return store.users.ListUsers(filter)
-}
-
-func (store *Store) GetUser(id string) (fixture.UserAccount, bool, error) {
-	return store.users.GetUser(id)
-}
-
-func (store *Store) CreateUser(input fixture.UserCreateInput, actor fixture.ReviewActor, now time.Time) (fixture.UserOperationResult, error) {
-	return store.users.CreateUser(input, actor, now)
-}
-
-func (store *Store) UpdateUser(id string, input fixture.UserUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.UserOperationResult, error) {
-	return store.users.UpdateUser(id, input, actor, now)
 }
 
 func (store *Store) ListNews(includeArchived bool) ([]fixture.NewsItem, error) {

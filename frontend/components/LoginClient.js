@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { canAccessRoute, demoAccounts, defaultRouteByRole, roleLabels, userInitials } from "@/lib/auth/demoAuth";
+import { repositoryAuthMode } from "@/lib/api/repository";
 import { useAuth } from "./AuthProvider";
 import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icons";
@@ -36,7 +38,9 @@ export function LoginClient() {
     }
     if (!authenticatedUser) {
       submitInProgress.current = false;
-      setError("Неверный email или пароль. Выберите роль или проверьте введённые данные.");
+      setError(repositoryAuthMode === "api_session"
+        ? "Неверный email или пароль."
+        : "Выберите демонстрационную роль или проверьте email.");
       return;
     }
     if (authenticatedUser.blocked) {
@@ -52,7 +56,6 @@ export function LoginClient() {
 
   function chooseAccount(account) {
     setEmail(account.email);
-    setPassword(account.password);
     setError("");
   }
 
@@ -90,34 +93,41 @@ export function LoginClient() {
             <h2>Откройте свой раздел</h2>
           </div>
 
-          <div className="demo-account-picker">
-            <div className="demo-account-list" aria-label="Роли для входа">
-              {demoAccounts.map((account) => (
-                <button
-                  className={`demo-account ${email === account.email ? "demo-account-active" : ""}`}
-                  key={account.id}
-                  type="button"
-                  aria-pressed={email === account.email}
-                  onClick={() => chooseAccount(account)}
-                >
-                  <span className="employee-avatar">{userInitials(account.displayName)}</span>
-                  <span><strong>{roleLabels[account.role]}</strong><small>{account.displayName}</small></span>
-                  <Icon name="chevron" size={16} />
-                </button>
-              ))}
+          {repositoryAuthMode === "demo" ? (
+            <div className="demo-account-picker">
+              <div className="demo-account-list" aria-label="Роли для входа">
+                {demoAccounts.map((account) => (
+                  <button
+                    className={`demo-account ${email === account.email ? "demo-account-active" : ""}`}
+                    key={account.id}
+                    type="button"
+                    aria-pressed={email === account.email}
+                    onClick={() => chooseAccount(account)}
+                  >
+                    <span className="employee-avatar">{userInitials(account.displayName)}</span>
+                    <span><strong>{roleLabels[account.role]}</strong><small>{account.displayName}</small></span>
+                    <Icon name="chevron" size={16} />
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : (
+            <p className="cell-subtitle">Используйте учётную запись, созданную администратором платформы.</p>
+          )}
 
           <label className="onboarding-field">
             <span>Email</span>
             <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Введите почту" required />
           </label>
-          <label className="onboarding-field">
-            <span>Пароль</span>
-            <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Введите пароль" required />
-          </label>
+          {(repositoryAuthMode === "api_session" || (repositoryAuthMode === "demo" && !demoAccounts.some((account) => account.email === email.trim().toLowerCase()))) && (
+            <label className="onboarding-field">
+              <span>Пароль</span>
+              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Введите пароль" required />
+            </label>
+          )}
           {error && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={18} /><span>{error}</span></div>}
           <button className="button button-primary login-submit" type="submit">Продолжить <Icon name="arrow" size={17} /></button>
+          <p className="cell-subtitle">Впервые на платформе? <Link href="/register">Подать заявку на обучение</Link></p>
         </form>
       </section>
     </main>

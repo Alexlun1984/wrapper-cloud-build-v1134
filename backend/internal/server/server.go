@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
@@ -15,31 +16,48 @@ import (
 )
 
 // New builds the HTTP server with current public routes.
-func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService, students handler.StudentService, notifications handler.NotificationService, materialIndex *rag.Index, chat *rag.ChatService) (*http.Server, error) {
+func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.PracticalTaskRepository, workflow handler.PracticeWorkflow, employeeWorkflow handler.EmployeeWorkflow, catalog handler.CatalogService, teams handler.TeamService, practiceRequests handler.PracticeRequestService, users handler.UserService, news handler.NewsService, settings handler.SettingsService, students handler.StudentService, notifications handler.NotificationService, materialIndex *rag.Index, chat *rag.ChatService, chatHistoryOptions ...handler.ChatHistoryRepository) (*http.Server, error) {
 	mediaStore, err := localmedia.New(cfg.UploadDirectory)
 	if err != nil {
 		return nil, err
 	}
 	mux := http.NewServeMux()
-	baseAuthenticator := auth.MultiAuthenticator{
-		auth.NewStaticTokenAuthenticator(cfg.DevMasterToken, auth.Actor{
-			ID: cfg.DevMasterID, Role: "master", DisplayName: cfg.DevMasterName,
-		}),
-		auth.NewStaticTokenAuthenticator(cfg.DevHRToken, auth.Actor{
-			ID: cfg.DevHRID, Role: "hr", DisplayName: cfg.DevHRName,
-		}),
-		auth.NewStaticTokenAuthenticator(cfg.DevEmployeeToken, auth.Actor{
-			ID: cfg.DevEmployeeID, Role: "employee", DisplayName: cfg.DevEmployeeName,
-		}),
-		auth.NewStaticTokenAuthenticator(cfg.DevAdminToken, auth.Actor{
-			ID: cfg.DevAdminID, Role: "admin", DisplayName: cfg.DevAdminName,
-		}),
-		auth.NewStaticTokenAuthenticator(cfg.DevStudentToken, auth.Actor{
-			ID: cfg.DevStudentID, Role: "student", DisplayName: cfg.DevStudentName,
-		}),
-		auth.NewStaticTokenAuthenticator(cfg.DevCuratorToken, auth.Actor{
-			ID: cfg.DevCuratorID, Role: "curator", DisplayName: cfg.DevCuratorName,
-		}),
+	var baseAuthenticator auth.Authenticator
+	var sessions *auth.SessionManager
+	var credentials handler.CredentialRepository
+	switch cfg.AuthMode {
+	case "local_accounts":
+		var ok bool
+		credentials, ok = users.(handler.CredentialRepository)
+		if !ok {
+			return nil, errors.New("AUTH_MODE=local_accounts requires a persistent credential repository")
+		}
+		sessions, err = auth.NewSessionManager(cfg.AuthSigningSecret, cfg.TenantID, cfg.AuthSessionTTL)
+		if err != nil {
+			return nil, err
+		}
+		baseAuthenticator = userStatusAuthenticator{next: sessions, users: users}
+	default:
+		baseAuthenticator = auth.MultiAuthenticator{
+			auth.NewStaticTokenAuthenticator(cfg.DevMasterToken, auth.Actor{
+				ID: cfg.DevMasterID, Role: "master", DisplayName: cfg.DevMasterName,
+			}),
+			auth.NewStaticTokenAuthenticator(cfg.DevHRToken, auth.Actor{
+				ID: cfg.DevHRID, Role: "hr", DisplayName: cfg.DevHRName,
+			}),
+			auth.NewStaticTokenAuthenticator(cfg.DevEmployeeToken, auth.Actor{
+				ID: cfg.DevEmployeeID, Role: "employee", DisplayName: cfg.DevEmployeeName,
+			}),
+			auth.NewStaticTokenAuthenticator(cfg.DevAdminToken, auth.Actor{
+				ID: cfg.DevAdminID, Role: "admin", DisplayName: cfg.DevAdminName,
+			}),
+			auth.NewStaticTokenAuthenticator(cfg.DevStudentToken, auth.Actor{
+				ID: cfg.DevStudentID, Role: "student", DisplayName: cfg.DevStudentName,
+			}),
+			auth.NewStaticTokenAuthenticator(cfg.DevCuratorToken, auth.Actor{
+				ID: cfg.DevCuratorID, Role: "curator", DisplayName: cfg.DevCuratorName,
+			}),
+		}
 	}
 	authenticator := employeeStatusAuthenticator{next: baseAuthenticator, employees: employees}
 	if catalog == nil {
@@ -60,6 +78,17 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		Version: cfg.Version,
 		Env:     cfg.Env,
 	}))
+	if sessions != nil {
+		secureCookie := strings.EqualFold(cfg.Env, "production")
+		mux.Handle("/api/v1/auth/login", withCORS(cfg.AllowedOrigin, &handler.LoginHandler{
+			Credentials: credentials, Sessions: sessions, SecureCookie: secureCookie,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/auth/session", withCORS(cfg.AllowedOrigin, &handler.SessionHandler{
+			Users: users, Authenticator: authenticator, SecureCookie: secureCookie,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+	}
 	mux.Handle("/api/v1/employees", withCORS(cfg.AllowedOrigin, &handler.EmployeesHandler{
 		Store:           employees,
 		Workflow:        employeeWorkflow,
@@ -309,13 +338,38 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}
-	if chat != nil {
+	var chatHistory handler.ChatHistoryRepository
+	if len(chatHistoryOptions) > 0 {
+		chatHistory = chatHistoryOptions[0]
+	}
+	if chat != nil && chatHistory != nil {
 		mux.Handle("/api/v1/ai/chat", withCORS(cfg.AllowedOrigin, &handler.AIChatHandler{
-			Chat: chat, Authenticator: authenticator,
+			Chat: chat, History: chatHistory, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 	}
+	mux.Handle("/api/v1/admin/ai-mentor/status", withCORS(cfg.AllowedOrigin, &handler.AIStatusHandler{
+		Index: materialIndex, Chat: chat, Authenticator: authenticator,
+		ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+	}))
 	if students != nil {
+		var registrationAudit fixture.AuditRecorder
+		if recorder, ok := tasks.(fixture.AuditRecorder); ok {
+			registrationAudit = recorder
+		}
+		registrations := fixture.NewRegistrationStore(students, registrationAudit)
+		mux.Handle("/api/v1/auth/register", withCORS(cfg.AllowedOrigin, &handler.RegistrationsHandler{
+			Service: registrations, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode, PublicCreate: true,
+		}))
+		mux.Handle("/api/v1/registrations", withCORS(cfg.AllowedOrigin, &handler.RegistrationsHandler{
+			Service: registrations, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/registrations/{id}/{action}", withCORS(cfg.AllowedOrigin, &handler.RegistrationDecisionHandler{
+			Service: registrations, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
 		mux.Handle("/api/v1/students", withCORS(cfg.AllowedOrigin, &handler.StudentsHandler{
 			Store: students, Workflow: students, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
@@ -375,6 +429,24 @@ type employeeStatusAuthenticator struct {
 	employees handler.EmployeeRepository
 }
 
+type userStatusAuthenticator struct {
+	next  auth.Authenticator
+	users handler.UserRepository
+}
+
+func (a userStatusAuthenticator) Authenticate(token string) (auth.Actor, bool) {
+	actor, ok := a.next.Authenticate(token)
+	if !ok || a.users == nil {
+		return auth.Actor{}, false
+	}
+	account, exists, err := a.users.GetUser(actor.ID)
+	if err != nil || !exists || account.Status != fixture.UserStatusActive || account.Role != actor.Role {
+		return auth.Actor{}, false
+	}
+	actor.DisplayName = account.DisplayName
+	return actor, true
+}
+
 func (a employeeStatusAuthenticator) Authenticate(token string) (auth.Actor, bool) {
 	actor, ok := a.next.Authenticate(token)
 	if !ok || actor.Role != "employee" || a.employees == nil {
@@ -389,7 +461,12 @@ func (a employeeStatusAuthenticator) Authenticate(token string) (auth.Actor, boo
 
 func withCORS(allowedOrigin string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if origin := r.Header.Get("Origin"); origin != "" && origin != allowedOrigin {
+			http.Error(w, "origin not allowed", http.StatusForbidden)
+			return
+		}
 		w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-ID, Range")
 		w.Header().Set("Access-Control-Expose-Headers", "Content-Length, Content-Range, Accept-Ranges")

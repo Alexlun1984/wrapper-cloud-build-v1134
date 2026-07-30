@@ -22,7 +22,6 @@ export const demoAccounts = Object.freeze([
   {
     id: "EMP-TEST-002",
     email: "employee@wrapper.local",
-    password: "Employee2026!",
     role: DemoRole.EMPLOYEE,
     displayName: "Алексей Морозов",
     branchId: "MSQ-01",
@@ -30,7 +29,6 @@ export const demoAccounts = Object.freeze([
   {
     id: "HR-01",
     email: "hr@wrapper.local",
-    password: "Hr2026!",
     role: DemoRole.HR,
     displayName: "Елена Соколова",
     branchId: "MSQ-01",
@@ -38,7 +36,6 @@ export const demoAccounts = Object.freeze([
   {
     id: "ADMIN-01",
     email: "admin@wrapper.local",
-    password: "Admin2026!",
     role: DemoRole.ADMIN,
     displayName: "Администратор",
     branchId: "MSQ-01",
@@ -46,7 +43,6 @@ export const demoAccounts = Object.freeze([
   {
     id: "STUDENT-01",
     email: "student@wrapper.local",
-    password: "Student2026!",
     role: DemoRole.STUDENT,
     displayName: "Дмитрий Волков",
     branchId: "MSQ-01",
@@ -82,14 +78,12 @@ export const defaultRouteByRole = Object.freeze({
 
 /**
  * @param {string} email
- * @param {string} password
  */
-export function authenticateDemoAccount(email, password) {
+export function authenticateDemoAccount(email) {
   const normalizedEmail = email.trim().toLowerCase();
-  const account = demoAccounts.find((item) => item.email === normalizedEmail && item.password === password);
+  const account = demoAccounts.find((item) => item.email === normalizedEmail);
   if (!account) return null;
-  const { password: _password, ...sessionUser } = account;
-  return sessionUser;
+  return account;
 }
 
 /**
@@ -97,7 +91,7 @@ export function authenticateDemoAccount(email, password) {
  * @param {string} role
  */
 export function canAccessRoute(pathname, role, capabilities = {}) {
-  if (pathname === "/" || pathname.startsWith("/login")) return true;
+  if (pathname === "/" || pathname.startsWith("/login") || pathname.startsWith("/register")) return true;
   if (pathname === "/curator" || pathname.startsWith("/curator/")) {
     return [DemoRole.HR, DemoRole.ADMIN, DemoRole.CURATOR].includes(role)
       || (role === DemoRole.EMPLOYEE && capabilities.isCurator === true);

@@ -1,0 +1,13 @@
+.git
+.gitignore
+.cache
+.tools
+**/.next
+**/node_modules
+frontend/test-results
+frontend/playwright-report
+data/uploads
+data/*.duckdb
+docs/learning-source/unicraft/*/documents
+docs/learning-source/unicraft/*/videos
+*.log

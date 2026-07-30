@@ -1,7 +1,8 @@
 {
-  "version": "learning-derived-2026-07-24-v1",
+  "version": "learning-derived-2026-07-30-v2",
   "sourceVersion": "unicraft-2026-07-23",
-  "generatedAt": "2026-07-24T09:41:35+03:00",
+  "glossarySourceVersion": "unicraft-live-glossary-2026-07-30",
+  "generatedAt": "2026-07-30T09:47:23+03:00",
   "vehicleBrands": [
     {
       "code": "belgee",
@@ -385,6 +386,300 @@
     {
       "code": "film_surface",
       "title": "Поверхность плёнки"
+    },
+    {
+      "code": "exterior_01",
+      "title": "Капот частично",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_02",
+      "title": "Капот целиком",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_03",
+      "title": "Передние крылья частично (левое/правое)",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_04",
+      "title": "Передние крылья целиком (левое/правое)",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_05",
+      "title": "Стойки лобового стекла со стандартной полосой крыши",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_06",
+      "title": "Стойки лобового стекла с расширенной полосой крыши",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_07",
+      "title": "Полоса крыши до 15 см",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_08",
+      "title": "Расширенная полоса крыши или зона до люка до 30 см",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_09",
+      "title": "Крыша целиком с учётом люка или панорамы",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_10",
+      "title": "Двери передние и задние (левые/правые)",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_11",
+      "title": "Нижние молдинги дверей",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_12",
+      "title": "Антиманикюрные зоны под ручками",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_13",
+      "title": "Канты дверей 8×1000 мм",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_14",
+      "title": "Заднее крыло целиком",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_15",
+      "title": "Спойлер крышки багажника",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_16",
+      "title": "Стоп-сигнал",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_17",
+      "title": "Задняя оптика",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_18",
+      "title": "Молдинги крышки багажника",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_19",
+      "title": "Крышка багажника",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_20",
+      "title": "Верхняя часть заднего бампера",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_21",
+      "title": "Нижняя часть заднего бампера",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_22",
+      "title": "Молдинги заднего бампера",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_23",
+      "title": "Полка заднего бампера",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_24",
+      "title": "Стойки крышки багажника",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_25",
+      "title": "Верхняя часть спойлера",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_26",
+      "title": "Плавник и вырезы панорамной крыши",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_27",
+      "title": "Оконные молдинги",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_28",
+      "title": "Молдинги дверей",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_29",
+      "title": "Низы дверей до кузовной линии",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_30",
+      "title": "Глянцевые стойки дверей",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_31",
+      "title": "Внутренние пороги",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_32",
+      "title": "Окантовка и хром решётки радиатора",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_33",
+      "title": "Передняя эмблема",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_34",
+      "title": "Вставка решётки радиатора и чёрный глянец",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_35",
+      "title": "Передняя оптика, включая ПТФ",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_36",
+      "title": "Передний бампер целиком",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_37",
+      "title": "Молдинги и хром переднего бампера",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "exterior_38",
+      "title": "Диффузор переднего бампера",
+      "area": "exterior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_01",
+      "title": "Декоративная вставка двери",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_02",
+      "title": "Монитор мультимедиа",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_03",
+      "title": "Плафон салона",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_04",
+      "title": "Приборная или цифровая панель",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_05",
+      "title": "Окантовка приборной панели",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_06",
+      "title": "Дефлектор воздуховода",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_07",
+      "title": "Окантовка дефлектора",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_08",
+      "title": "Вставка подлокотника двери",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_09",
+      "title": "Кнопки и декоративные вставки руля",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_10",
+      "title": "Панель селектора передач",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
+    },
+    {
+      "code": "interior_11",
+      "title": "Задняя панель климат-контроля",
+      "area": "interior",
+      "sourceVersion": "unicraft-live-glossary-2026-07-30"
     }
   ],
   "operations": [
@@ -438,151 +733,275 @@
       "code": "squeegee",
       "title": "Ракель",
       "category": "application",
+      "aliases": [
+        "выгонка",
+        "сквиджи"
+      ],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "water_squeegee",
       "title": "Сгон для воды",
       "category": "surface_preparation",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "dispenser",
       "title": "Диспенсер",
       "category": "solution_application",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "sprayer",
       "title": "Распылитель",
       "category": "solution_application",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "knife",
       "title": "Нож",
       "category": "cutting",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "snail_knife",
       "title": "Нож-улитка",
       "category": "cutting",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "circle_cutter",
       "title": "Циркуль для резки",
       "category": "cutting",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "tucking_tool",
       "title": "Штопфер-гладилка",
       "category": "edge_finishing",
+      "aliases": [
+        "монтажка"
+      ],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "trim_removal_set",
       "title": "Набор съёмников обшивок и клипс",
       "category": "disassembly",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "masking_tape",
       "title": "Малярная лента",
       "category": "marking_and_protection",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "air_wedge",
       "title": "Пневмоклин",
       "category": "fixation",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "flashlight",
       "title": "Фонарик",
       "category": "inspection",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "microfiber",
       "title": "Микрофибра",
       "category": "surface_preparation",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "turbo_torch",
       "title": "Турбогорелка",
       "category": "heating",
+      "aliases": [
+        "зажигалка"
+      ],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "heat_gun",
       "title": "Промышленный фен",
       "category": "heating",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "air_blow_gun",
       "title": "Продувочный пистолет",
       "category": "drying",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "turbo_dryer",
       "title": "Турбосушка",
       "category": "drying",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "creeper",
       "title": "Подкат",
       "category": "access",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     },
     {
       "code": "bench_vise",
       "title": "Настольные тиски",
       "category": "fixation",
+      "aliases": [],
       "sourceVersion": "unicraft-2026-07-23"
     }
   ],
   "filmTypes": [
     {
       "code": "polyurethane",
-      "title": "Полиуретановая антигравийная плёнка"
+      "title": "Полиуретановая антигравийная плёнка",
+      "aliases": [
+        "антигравийная плёнка",
+        "антигравийка"
+      ]
     },
     {
       "code": "vinyl_pvc",
-      "title": "Виниловая ПВХ-плёнка"
+      "title": "Виниловая ПВХ-плёнка",
+      "aliases": [
+        "виниловая плёнка",
+        "винил"
+      ]
     },
     {
       "code": "tinting",
-      "title": "Тонировочная плёнка"
+      "title": "Тонировочная плёнка",
+      "aliases": [
+        "тонировка"
+      ]
     }
   ],
   "kitCodes": [
     {
+      "code": "K1",
+      "title": "Комплект K1",
+      "parts": [
+        "капот частично",
+        "полоса крыши у лобового стекла",
+        "антиманикюрные зоны",
+        "канты дверей"
+      ],
+      "confirmationStatus": "confirmed_in_live_learning_source"
+    },
+    {
+      "code": "K2",
+      "title": "Комплект K2",
+      "parts": [
+        "комплект K1",
+        "передние крылья частично",
+        "передняя оптика и ПТФ"
+      ],
+      "confirmationStatus": "confirmed_in_live_learning_source"
+    },
+    {
       "code": "K2.1",
-      "title": "Комплект К2.1",
-      "confirmationStatus": "requires_catalog_owner_review"
+      "title": "Комплект K2.1",
+      "parts": [
+        "комплект K2",
+        "стойки лобового стекла",
+        "полка заднего бампера",
+        "внутренние пороги"
+      ],
+      "confirmationStatus": "confirmed_in_live_learning_source"
+    },
+    {
+      "code": "K3",
+      "title": "Комплект K3",
+      "parts": [
+        "капот целиком",
+        "передние крылья частично",
+        "полоса крыши у лобового стекла",
+        "стойки лобового стекла",
+        "передняя оптика и ПТФ",
+        "антиманикюрные зоны",
+        "канты дверей"
+      ],
+      "confirmationStatus": "confirmed_in_live_learning_source"
     },
     {
       "code": "K3.1",
-      "title": "Комплект К3.1",
-      "confirmationStatus": "confirmed_in_qualification_source"
+      "title": "Комплект K3.1",
+      "parts": [
+        "комплект K3",
+        "внутренние пороги",
+        "полка заднего бампера"
+      ],
+      "confirmationStatus": "confirmed_in_live_learning_source"
     },
     {
       "code": "K4",
-      "title": "Комплект К4",
-      "confirmationStatus": "confirmed_in_learning_source"
+      "title": "Комплект K4",
+      "parts": [
+        "капот частично",
+        "передние крылья частично",
+        "передний бампер",
+        "передняя оптика и ПТФ",
+        "полоса и стойки лобового стекла",
+        "зеркала",
+        "канты дверей",
+        "антиманикюрные зоны",
+        "полка заднего бампера",
+        "внутренние пороги"
+      ],
+      "confirmationStatus": "confirmed_in_live_learning_source"
+    },
+    {
+      "code": "K5",
+      "title": "Комплект K5",
+      "parts": [
+        "капот целиком",
+        "передние крылья частично",
+        "передний бампер",
+        "передняя оптика и ПТФ",
+        "полоса и стойки лобового стекла",
+        "зеркала",
+        "канты дверей",
+        "антиманикюрные зоны",
+        "полка заднего бампера",
+        "внутренние пороги"
+      ],
+      "confirmationStatus": "confirmed_in_live_learning_source"
     },
     {
       "code": "K6",
-      "title": "Комплект К6",
-      "confirmationStatus": "confirmed_in_qualification_source"
+      "title": "Комплект K6",
+      "parts": [
+        "капот целиком",
+        "передние крылья целиком",
+        "передний бампер",
+        "передняя оптика и ПТФ",
+        "полоса и стойки лобового стекла",
+        "зеркала",
+        "канты дверей",
+        "антиманикюрные зоны",
+        "полка заднего бампера",
+        "внутренние пороги"
+      ],
+      "confirmationStatus": "confirmed_in_live_learning_source"
     },
     {
       "code": "K6.1",
@@ -686,6 +1105,131 @@
     {
       "code": "incorrect_template_positioning",
       "title": "Неправильное позиционирование лекала"
+    }
+  ],
+  "materialDefects": [
+    {
+      "code": "lenses",
+      "title": "Линзы (глазки)",
+      "definition": "Круговой дефект от расплавленных гранул клея."
+    },
+    {
+      "code": "scratches",
+      "title": "Царапины",
+      "definition": "Прямолинейные микроразрывы верхнего слоя плёнки."
+    },
+    {
+      "code": "foreign_inclusions",
+      "title": "Точки и посторонние включения",
+      "definition": "Инородное тело между лайнером и плёнкой."
+    },
+    {
+      "code": "craters",
+      "title": "Кратеры",
+      "definition": "Вогнутые или выпуклые круговые дефекты поверхности."
+    },
+    {
+      "code": "air_pockets",
+      "title": "Воздушные карманы",
+      "definition": "Воздушные подушки, возникающие при складывании материала в плоттере."
+    },
+    {
+      "code": "pressure_dents",
+      "title": "Пролежни",
+      "definition": "Вдавленная зона от длительного давления на рулон."
+    },
+    {
+      "code": "missing_adhesive",
+      "title": "Отсутствие клея",
+      "definition": "Участок с неполной полимеризацией или отсутствием клеевого слоя."
+    },
+    {
+      "code": "top_layer_damage",
+      "title": "Повреждение верхнего слоя (Top)",
+      "definition": "Растрескивание верхнего покрытия при неправильном сворачивании некоторых плёнок."
+    },
+    {
+      "code": "embedded_object",
+      "title": "Впрессованный посторонний предмет",
+      "definition": "Волос, насекомое или другой предмет внутри клеевого слоя."
+    },
+    {
+      "code": "crease_mark",
+      "title": "След залома или сгиба",
+      "definition": "Повреждение, появившееся при раскрое или транспортировке."
+    }
+  ],
+  "normalizationAliases": [
+    {
+      "canonical": "Li Auto",
+      "aliases": [
+        "Li"
+      ]
+    },
+    {
+      "canonical": "DongFeng",
+      "aliases": [
+        "Dong Feng"
+      ]
+    },
+    {
+      "canonical": "JAC",
+      "aliases": [
+        "Jac"
+      ]
+    },
+    {
+      "canonical": "Kia",
+      "aliases": [
+        "KIA"
+      ]
+    },
+    {
+      "canonical": "Ракель",
+      "aliases": [
+        "выгонка",
+        "сквиджи"
+      ]
+    },
+    {
+      "canonical": "Турбогорелка",
+      "aliases": [
+        "зажигалка"
+      ]
+    },
+    {
+      "canonical": "Штопфер-гладилка",
+      "aliases": [
+        "монтажка"
+      ]
+    }
+  ],
+  "glossarySources": [
+    {
+      "scope": "vehicle_elements",
+      "courseId": "56dd7f31-66aa-48ea-b673-47b4de9e9d8e",
+      "materialIds": [
+        "8d117d2c-a5d6-43af-b6d6-048406502870",
+        "8c3b55c4-6272-4b67-a7dd-cb5b758a72ca"
+      ]
+    },
+    {
+      "scope": "film_types",
+      "courseId": "7b26831c-60cd-4ca2-aa57-89435d49cfab"
+    },
+    {
+      "scope": "material_defects",
+      "courseId": "5300dfe1-823e-464f-99ce-8a15cb975006",
+      "materialIds": [
+        "c4a63482-14b5-4371-aaff-0126de798849"
+      ]
+    },
+    {
+      "scope": "base_kits",
+      "courseId": "2ca271c1-ac11-486f-a242-eae75e00bb6b",
+      "materialIds": [
+        "14b3c8f1-f2a0-4744-ac9f-216057e37862"
+      ]
     }
   ],
   "governanceStatuses": [

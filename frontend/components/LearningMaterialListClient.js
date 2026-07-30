@@ -5,9 +5,18 @@ import { useMemo, useState } from "react";
 import { learningMaterialHref } from "@/lib/learningMaterials";
 import { Icon } from "./Icons";
 
+const PAGE_SIZE = 24;
+const materialTypeLabels = {
+  video_summary: "Видеоурок",
+  ocr_document: "Документ",
+  checklist: "Практика",
+  text: "Текст",
+};
+
 export function LearningMaterialListClient({ materials }) {
   const [query, setQuery] = useState("");
   const [courseId, setCourseId] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const courses = useMemo(
     () => [...new Map(materials.map((item) => [item.courseId, item.courseTitle])).entries()],
     [materials],
@@ -26,6 +35,7 @@ export function LearningMaterialListClient({ materials }) {
       return !normalized || searchable.includes(normalized);
     });
   }, [courseId, materials, query]);
+  const displayed = visible.slice(0, visibleCount);
 
   return (
     <>
@@ -35,13 +45,22 @@ export function LearningMaterialListClient({ materials }) {
           <span className="sr-only">Поиск учебного материала</span>
           <input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setVisibleCount(PAGE_SIZE);
+            }}
             placeholder="Название, тема или ключевое слово"
           />
         </label>
         <label className="audit-select">
           <span className="sr-only">Учебный раздел</span>
-          <select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
+          <select
+            value={courseId}
+            onChange={(event) => {
+              setCourseId(event.target.value);
+              setVisibleCount(PAGE_SIZE);
+            }}
+          >
             <option value="all">Все разделы</option>
             {courses.map(([id, title]) => <option key={id} value={id}>{title}</option>)}
           </select>
@@ -50,26 +69,42 @@ export function LearningMaterialListClient({ materials }) {
       </section>
 
       {visible.length ? (
-        <section className="material-list" aria-label="Учебные материалы">
-          {visible.map((material) => (
-            <Link className="material-list-item panel" href={learningMaterialHref(material)} key={material.id}>
-              <div className="material-list-index">{String(material.position).padStart(2, "0")}</div>
-              <div className="material-list-main">
-                <div className="material-list-meta">
-                  <span>{material.courseTitle}</span>
-                  <span>{material.materialType === "text" ? "Текст" : material.materialType}</span>
-                  <span>{material.estimatedMinutes} мин</span>
+        <>
+          <section className="material-list" aria-label="Учебные материалы">
+            {displayed.map((material) => (
+              <Link className="material-list-item panel" href={learningMaterialHref(material)} key={material.id}>
+                <div className="material-list-index">{String(material.position).padStart(2, "0")}</div>
+                <div className="material-list-main">
+                  <div className="material-list-meta">
+                    <span>{material.courseTitle}</span>
+                    <span>{materialTypeLabels[material.materialType] ?? "Материал"}</span>
+                    <span>{material.estimatedMinutes} мин</span>
+                    {material.materialType === "video_summary" && (
+                      <span className={material.hasTranscript ? "material-text-ready" : "material-text-pending"}>
+                        {material.hasTranscript ? "Текст готов" : "Только видео"}
+                      </span>
+                    )}
+                  </div>
+                  <h2>{material.title}</h2>
+                  <p>{material.summary}</p>
                 </div>
-                <h2>{material.title}</h2>
-                <p>{material.summary}</p>
-                <div className="learning-tags">
-                  {material.tags.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}
-                </div>
-              </div>
-              <span className="material-list-arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
-            </Link>
-          ))}
-        </section>
+                <span className="material-list-arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+              </Link>
+            ))}
+          </section>
+          <div className="material-list-footer">
+            <span>Показано {displayed.length} из {visible.length}</span>
+            {displayed.length < visible.length && (
+              <button
+                className="button button-secondary"
+                type="button"
+                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+              >
+                Показать ещё
+              </button>
+            )}
+          </div>
+        </>
       ) : (
         <section className="empty-inline panel learning-empty">
           <Icon name="search" size={24} />

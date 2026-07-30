@@ -1,9 +1,15 @@
 {
   "name": "wrapper-monorepo",
-  "version": "1.1.16",
+  "version": "1.1.26",
   "private": true,
   "type": "module",
   "scripts": {
+    "ai:evaluate": "node scripts/evaluate-ai-mentor.mjs",
     "fixtures:export": "node scripts/export-fixtures.mjs"
+  },
+  "devDependencies": {
+    "@xenova/transformers": "^2.17.2",
+    "ffmpeg-static": "^5.2.0",
+    "iconv-lite": "^0.7.0"
   }
 }

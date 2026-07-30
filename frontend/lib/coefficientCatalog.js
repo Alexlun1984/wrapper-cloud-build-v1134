@@ -1,12 +1,12 @@
 export const coefficientCatalogSource = "unicraft-qualification-2026-07-23";
 
 const seed = [
-  ["COEFF-000", 0, "Без коэффициента"],
-  ["COEFF-100", 1, "Начинающий специалист"],
-  ["COEFF-105", 1.05, "Молодой специалист"],
-  ["COEFF-110", 1.1, "Профессионал"],
-  ["COEFF-115", 1.15, "Мастер"],
-  ["COEFF-120", 1.2, "Эксперт"],
+  ["COEFF-000", 0, "Обучение"],
+  ["COEFF-100", 1, "Базовый уровень"],
+  ["COEFF-105", 1.05, "Начальный уровень"],
+  ["COEFF-110", 1.1, "Начальный уровень"],
+  ["COEFF-115", 1.15, "Мастер оклейки"],
+  ["COEFF-120", 1.2, "Гуру оклейки"],
 ];
 
 export function createDefaultCoefficientLevels() {

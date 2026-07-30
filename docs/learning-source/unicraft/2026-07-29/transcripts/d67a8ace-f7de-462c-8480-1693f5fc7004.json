@@ -1,0 +1,27 @@
+{
+  "model": "Xenova/whisper-small",
+  "materialId": "d67a8ace-f7de-462c-8480-1693f5fc7004",
+  "sourceFile": "081 - Jac J7 (демонтаж эмблемы капота).mkv",
+  "sourceRelativePath": "10 - База знаний по оклейке различных авто/081 - Jac J7 (демонтаж эмблемы капота).mkv",
+  "durationSeconds": 30,
+  "generatedAt": "2026-07-29T18:23:26.562Z",
+  "text": "Редактор субтитров А. Семкин Корректор А. Егорова",
+  "chunks": [
+    {
+      "timestamp": [
+        0,
+        2
+      ],
+      "text": "Редактор субтитров А. Семкин"
+    },
+    {
+      "timestamp": [
+        2,
+        null
+      ],
+      "text": "Корректор А. Егорова"
+    }
+  ],
+  "normalizationVersion": 1,
+  "normalizedAt": "2026-07-29T19:41:34.194Z"
+}

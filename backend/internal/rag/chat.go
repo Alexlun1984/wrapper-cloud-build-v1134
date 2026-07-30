@@ -14,9 +14,12 @@ import (
 )
 
 const (
-	defaultGeminiModel = "gemini-flash-latest"
-	defaultMinScore    = 0.12 // uncalibrated for the local-hash provider; retune once a real embedding provider is wired in
-	defaultTopK        = 5
+	defaultGeminiAPIModel = "gemini-flash-latest"
+	defaultVertexModel    = "gemini-2.5-flash"
+	defaultVertexLocation = "europe-west4"
+	defaultMinScore       = 0.12 // uncalibrated for the local-hash provider; retune once a real embedding provider is wired in
+	defaultTopK           = 5
+	metadataTokenEndpoint = "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"
 )
 
 // ChatSource is a material a chat answer actually drew from — always derived
@@ -55,22 +58,40 @@ func noConfidentAnswer() ChatAnswer {
 type ChatService struct {
 	index      *Index
 	apiKey     string
+	projectID  string
+	location   string
 	model      string
 	minScore   float64
 	httpClient *http.Client
 }
 
-// NewChatServiceFromEnv builds a ChatService when GEMINI_API_KEY is set;
-// otherwise it returns nil so callers can leave /api/v1/ai/chat unregistered
-// rather than serve a route that can never work.
+// NewChatServiceFromEnv prefers Vertex AI when GOOGLE_CLOUD_PROJECT is set.
+// Cloud Run then authenticates through its service identity and ADC, so no
+// long-lived model key is stored. GEMINI_API_KEY remains a local-development
+// fallback for the Google AI Gemini API.
 func NewChatServiceFromEnv(index *Index) *ChatService {
+	if index == nil {
+		return nil
+	}
 	apiKey := strings.TrimSpace(os.Getenv("GEMINI_API_KEY"))
-	if apiKey == "" || index == nil {
+	projectID := strings.TrimSpace(os.Getenv("GOOGLE_CLOUD_PROJECT"))
+	if projectID == "" {
+		projectID = strings.TrimSpace(os.Getenv("GCP_PROJECT"))
+	}
+	if apiKey == "" && projectID == "" {
 		return nil
 	}
 	model := strings.TrimSpace(os.Getenv("GEMINI_MODEL"))
 	if model == "" {
-		model = defaultGeminiModel
+		if projectID != "" {
+			model = defaultVertexModel
+		} else {
+			model = defaultGeminiAPIModel
+		}
+	}
+	location := strings.TrimSpace(os.Getenv("GOOGLE_CLOUD_LOCATION"))
+	if location == "" {
+		location = defaultVertexLocation
 	}
 	minScore := defaultMinScore
 	if raw := strings.TrimSpace(os.Getenv("AI_CHAT_MIN_SCORE")); raw != "" {
@@ -79,7 +100,7 @@ func NewChatServiceFromEnv(index *Index) *ChatService {
 		}
 	}
 	return &ChatService{
-		index: index, apiKey: apiKey, model: model, minScore: minScore,
+		index: index, apiKey: apiKey, projectID: projectID, location: location, model: model, minScore: minScore,
 		httpClient: &http.Client{Timeout: 60 * time.Second},
 	}
 }
@@ -89,12 +110,16 @@ func NewChatServiceFromEnv(index *Index) *ChatService {
 // return the structured answer schema and report its own confidence — a
 // second safety net on top of the retrieval-score cutoff, since a bag of
 // chunks can pass the score threshold without actually containing the answer.
-func (service *ChatService) Ask(ctx context.Context, question string) (ChatAnswer, error) {
+func (service *ChatService) Ask(ctx context.Context, question string, history ...ChatExchange) (ChatAnswer, error) {
 	question = strings.TrimSpace(question)
 	if question == "" {
 		return ChatAnswer{}, fmt.Errorf("question must not be empty")
 	}
-	results, err := service.index.Search(ctx, question, defaultTopK)
+	searchQuestion := question
+	if len(history) > 0 {
+		searchQuestion = history[len(history)-1].Question + "\n" + question
+	}
+	results, err := service.index.Search(ctx, searchQuestion, defaultTopK)
 	if err != nil {
 		return ChatAnswer{}, fmt.Errorf("search materials: %w", err)
 	}
@@ -102,7 +127,7 @@ func (service *ChatService) Ask(ctx context.Context, question string) (ChatAnswe
 		return noConfidentAnswer(), nil
 	}
 
-	modelAnswer, err := service.callGemini(ctx, question, results)
+	modelAnswer, err := service.callGemini(ctx, question, results, history)
 	if err != nil {
 		return ChatAnswer{}, err
 	}
@@ -208,12 +233,20 @@ type geminiResponse struct {
 	} `json:"error"`
 }
 
-func (service *ChatService) callGemini(ctx context.Context, question string, results []Result) (modelAnswer, error) {
+func (service *ChatService) callGemini(ctx context.Context, question string, results []Result, history []ChatExchange) (modelAnswer, error) {
 	var contextBuilder strings.Builder
 	for i, result := range results {
 		fmt.Fprintf(&contextBuilder, "[%d] materialId=%s, курс «%s», тема «%s»\n%s\n\n", i+1, result.MaterialID, result.CourseTitle, result.Title, result.Text)
 	}
-	userMessage := fmt.Sprintf("Материалы:\n\n%s\nВопрос сотрудника: %s", contextBuilder.String(), question)
+	var historyBuilder strings.Builder
+	start := 0
+	if len(history) > DefaultHistoryLimit {
+		start = len(history) - DefaultHistoryLimit
+	}
+	for _, exchange := range history[start:] {
+		fmt.Fprintf(&historyBuilder, "Сотрудник: %s\nНаставник: %s\n\n", exchange.Question, exchange.Answer.Answer)
+	}
+	userMessage := fmt.Sprintf("Предыдущий диалог (только для понимания контекста вопроса; факты бери исключительно из материалов):\n%s\nМатериалы:\n\n%s\nВопрос сотрудника: %s", historyBuilder.String(), contextBuilder.String(), question)
 
 	payload := geminiRequest{
 		Contents:          []geminiContent{{Role: "user", Parts: []geminiPart{{Text: userMessage}}}},
@@ -229,11 +262,28 @@ func (service *ChatService) callGemini(ctx context.Context, question string, res
 		return modelAnswer{}, fmt.Errorf("encode gemini request: %w", err)
 	}
 	endpoint := fmt.Sprintf("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s", service.model, url.QueryEscape(service.apiKey))
+	var accessToken string
+	if service.projectID != "" {
+		endpoint = fmt.Sprintf(
+			"https://%s-aiplatform.googleapis.com/v1/projects/%s/locations/%s/publishers/google/models/%s:generateContent",
+			service.location,
+			url.PathEscape(service.projectID),
+			url.PathEscape(service.location),
+			url.PathEscape(service.model),
+		)
+		accessToken, err = service.cloudAccessToken(ctx)
+		if err != nil {
+			return modelAnswer{}, err
+		}
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
 		return modelAnswer{}, fmt.Errorf("build gemini request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if accessToken != "" {
+		req.Header.Set("Authorization", "Bearer "+accessToken)
+	}
 
 	resp, err := service.httpClient.Do(req)
 	if err != nil {
@@ -273,4 +323,30 @@ func (service *ChatService) callGemini(ctx context.Context, question string, res
 		return modelAnswer{}, fmt.Errorf("decode structured answer: %w", err)
 	}
 	return result, nil
+}
+
+func (service *ChatService) cloudAccessToken(ctx context.Context) (string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, metadataTokenEndpoint, nil)
+	if err != nil {
+		return "", fmt.Errorf("build Google Cloud token request: %w", err)
+	}
+	req.Header.Set("Metadata-Flavor", "Google")
+	resp, err := service.httpClient.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("get Google Cloud service identity token: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("get Google Cloud service identity token: status %d", resp.StatusCode)
+	}
+	var token struct {
+		AccessToken string `json:"access_token"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&token); err != nil {
+		return "", fmt.Errorf("decode Google Cloud service identity token: %w", err)
+	}
+	if strings.TrimSpace(token.AccessToken) == "" {
+		return "", fmt.Errorf("Google Cloud service identity returned an empty access token")
+	}
+	return token.AccessToken, nil
 }

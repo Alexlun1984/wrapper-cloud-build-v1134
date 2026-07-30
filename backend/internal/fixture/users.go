@@ -20,6 +20,7 @@ var userEmailPattern = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 
 var allowedUserRoles = map[string]bool{
 	RoleEmployee: true, RoleMaster: true, RoleHR: true, RoleAdmin: true,
+	RoleStudent: true, RoleCurator: true,
 }
 
 type UserAccount struct {
@@ -35,12 +36,13 @@ type UserAccount struct {
 }
 
 type UserCreateInput struct {
-	ID               string `json:"id"`
-	Email            string `json:"email"`
-	Role             string `json:"role"`
-	DisplayName      string `json:"displayName"`
-	LinkedEmployeeID string `json:"linkedEmployeeId"`
-	Reason           string `json:"reason"`
+	ID                string `json:"id"`
+	Email             string `json:"email"`
+	Role              string `json:"role"`
+	DisplayName       string `json:"displayName"`
+	LinkedEmployeeID  string `json:"linkedEmployeeId"`
+	TemporaryPassword string `json:"temporaryPassword,omitempty"`
+	Reason            string `json:"reason"`
 }
 
 type UserUpdateInput struct {
@@ -72,22 +74,28 @@ type UserStore struct {
 }
 
 func NewUserStore(audit AuditRecorder) *UserStore {
-	return &UserStore{items: defaultUserAccounts(), audit: audit}
+	return NewUserStoreWithAccounts(DefaultUserAccounts(), audit)
 }
 
-func defaultUserAccounts() map[string]UserAccount {
+// NewUserStoreWithAccounts builds a validated in-memory domain view. Persistent
+// adapters use it to reuse the same validation rules inside database transactions.
+func NewUserStoreWithAccounts(accounts []UserAccount, audit AuditRecorder) *UserStore {
+	items := make(map[string]UserAccount, len(accounts))
+	for _, item := range accounts {
+		items[item.ID] = item
+	}
+	return &UserStore{items: items, audit: audit}
+}
+
+// DefaultUserAccounts returns a detached copy of the development-only accounts.
+func DefaultUserAccounts() []UserAccount {
 	timestamp := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
-	seed := []UserAccount{
+	return []UserAccount{
 		{ID: "EMP-TEST-002", Email: "employee@wrapper.local", Role: RoleEmployee, DisplayName: "Алексей Морозов", Status: UserStatusActive, LinkedEmployeeID: "EMP-TEST-002", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "MASTER-02", Email: "master@wrapper.local", Role: RoleMaster, DisplayName: "Михаил Смирнов", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "HR-01", Email: "hr@wrapper.local", Role: RoleHR, DisplayName: "Елена Соколова", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "ADMIN-01", Email: "admin@wrapper.local", Role: RoleAdmin, DisplayName: "Администратор", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 	}
-	items := make(map[string]UserAccount, len(seed))
-	for _, item := range seed {
-		items[item.ID] = item
-	}
-	return items
 }
 
 func (store *UserStore) ListUsers(filter UserListFilter) ([]UserAccount, error) {
@@ -173,9 +181,9 @@ func (store *UserStore) CreateUser(input UserCreateInput, actor ReviewActor, now
 		if linkedEmployeeID == "" {
 			return UserOperationResult{}, practiceError("validation_error", "Для сотрудника нужна связь с карточкой сотрудника.")
 		}
-	} else if linkedEmployeeID != "" && role != RoleMaster {
+	} else if linkedEmployeeID != "" && role != RoleMaster && role != RoleCurator {
 		return UserOperationResult{}, practiceError("validation_error", "Системные учётки HR и admin не связываются с сотрудником.")
-	} else if role == RoleHR || role == RoleAdmin {
+	} else if role == RoleHR || role == RoleAdmin || role == RoleStudent {
 		linkedEmployeeID = ""
 	}
 	timestamp := now.UTC().Format(time.RFC3339Nano)
@@ -233,7 +241,7 @@ func (store *UserStore) UpdateUser(id string, input UserUpdateInput, actor Revie
 		if linkedEmployeeID != "" {
 			item.LinkedEmployeeID = linkedEmployeeID
 		}
-	} else if item.Role == RoleMaster {
+	} else if item.Role == RoleMaster || item.Role == RoleCurator {
 		// Master may optionally link to an employee card; empty clears the link.
 		item.LinkedEmployeeID = linkedEmployeeID
 	} else {

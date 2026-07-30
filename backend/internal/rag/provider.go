@@ -10,10 +10,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"net/http"
 	"os"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -61,9 +63,10 @@ func NewProviderFromEnv() EmbeddingProvider {
 // --- Voyage AI ---
 
 type VoyageProvider struct {
-	apiKey     string
-	model      string
-	httpClient *http.Client
+	apiKey          string
+	model           string
+	httpClient      *http.Client
+	lastUsageTokens atomic.Int64
 }
 
 func (p *VoyageProvider) Name() string { return "voyage:" + p.model }
@@ -86,6 +89,16 @@ type voyageResponse struct {
 		Embedding []float32 `json:"embedding"`
 		Index     int       `json:"index"`
 	} `json:"data"`
+	Usage struct {
+		TotalTokens int `json:"total_tokens"`
+	} `json:"usage"`
+}
+
+// LastUsageTokens returns the token usage reported by the most recent
+// successful request. The offline indexer uses it to stay below free TPM
+// limits without adding latency to live query embedding.
+func (p *VoyageProvider) LastUsageTokens() int {
+	return int(p.lastUsageTokens.Load())
 }
 
 func (p *VoyageProvider) Embed(ctx context.Context, texts []string) ([][]float32, error) {
@@ -107,6 +120,7 @@ func (p *VoyageProvider) embed(ctx context.Context, texts []string, inputType st
 	if len(texts) == 0 {
 		return nil, nil
 	}
+	p.lastUsageTokens.Store(0)
 	payload, err := json.Marshal(voyageRequest{Input: texts, Model: p.model, InputType: inputType})
 	if err != nil {
 		return nil, fmt.Errorf("encode voyage request: %w", err)
@@ -123,6 +137,10 @@ func (p *VoyageProvider) embed(ctx context.Context, texts []string, inputType st
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusTooManyRequests {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		if detail := strings.TrimSpace(string(body)); detail != "" {
+			return nil, fmt.Errorf("%w: %s", ErrRateLimited, detail)
+		}
 		return nil, ErrRateLimited
 	}
 	if resp.StatusCode != http.StatusOK {
@@ -132,6 +150,7 @@ func (p *VoyageProvider) embed(ctx context.Context, texts []string, inputType st
 	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
 		return nil, fmt.Errorf("decode voyage response: %w", err)
 	}
+	p.lastUsageTokens.Store(int64(decoded.Usage.TotalTokens))
 	vectors := make([][]float32, len(texts))
 	for _, item := range decoded.Data {
 		if item.Index >= 0 && item.Index < len(vectors) {

@@ -2,9 +2,11 @@ package config
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -16,6 +18,7 @@ const (
 	defaultPracticalTasksFixture = "../data/fixtures/practical-tasks.json"
 	defaultAllowedOrigin         = "http://localhost:3000"
 	defaultAuthMode              = "dev_static"
+	defaultAuthSessionTTL        = 12 * time.Hour
 	defaultStorageMode           = "duckdb"
 	defaultDatabasePath          = "../data/wrapper.duckdb"
 	defaultTenantID              = "TENANT-DEMO"
@@ -39,6 +42,8 @@ const (
 	defaultDevCuratorID          = "CURATOR-01"
 	defaultDevCuratorName        = "Ольга Петрова"
 	defaultUploadDirectory       = "../data/uploads"
+	defaultBootstrapAdminID      = "ADMIN-01"
+	defaultBootstrapAdminName    = "Администратор"
 )
 
 // Config holds runtime settings loaded from environment variables.
@@ -51,6 +56,12 @@ type Config struct {
 	PracticalTasksFixturePath string
 	AllowedOrigin             string
 	AuthMode                  string
+	AuthSigningSecret         string
+	AuthSessionTTL            time.Duration
+	BootstrapAdminID          string
+	BootstrapAdminEmail       string
+	BootstrapAdminName        string
+	BootstrapAdminPassword    string
 	DevMasterToken            string
 	DevMasterID               string
 	DevMasterName             string
@@ -103,6 +114,12 @@ func load(getenv func(string) string) (Config, error) {
 		PracticalTasksFixturePath: valueOrDefault(getenv("PRACTICAL_TASKS_FIXTURE_PATH"), defaultPracticalTasksFixture),
 		AllowedOrigin:             valueOrDefault(getenv("ALLOWED_ORIGIN"), defaultAllowedOrigin),
 		AuthMode:                  valueOrDefault(getenv("AUTH_MODE"), defaultAuthMode),
+		AuthSigningSecret:         strings.TrimSpace(getenv("AUTH_SIGNING_SECRET")),
+		AuthSessionTTL:            defaultAuthSessionTTL,
+		BootstrapAdminID:          valueOrDefault(getenv("BOOTSTRAP_ADMIN_ID"), defaultBootstrapAdminID),
+		BootstrapAdminEmail:       strings.ToLower(strings.TrimSpace(getenv("BOOTSTRAP_ADMIN_EMAIL"))),
+		BootstrapAdminName:        valueOrDefault(getenv("BOOTSTRAP_ADMIN_NAME"), defaultBootstrapAdminName),
+		BootstrapAdminPassword:    getenv("BOOTSTRAP_ADMIN_PASSWORD"),
 		DevMasterToken:            valueOrDefault(getenv("DEV_MASTER_TOKEN"), defaultDevMasterToken),
 		DevMasterID:               valueOrDefault(getenv("DEV_MASTER_ID"), defaultDevMasterID),
 		DevMasterName:             valueOrDefault(getenv("DEV_MASTER_NAME"), defaultDevMasterName),
@@ -127,6 +144,13 @@ func load(getenv func(string) string) (Config, error) {
 		TenantID:                  valueOrDefault(getenv("TENANT_ID"), defaultTenantID),
 		SeedFixtures:              defaultSeedFixtures,
 	}
+	if raw := strings.TrimSpace(getenv("AUTH_SESSION_TTL")); raw != "" {
+		parsed, err := time.ParseDuration(raw)
+		if err != nil {
+			return Config{}, fmt.Errorf("invalid AUTH_SESSION_TTL %q: %w", raw, err)
+		}
+		cfg.AuthSessionTTL = parsed
+	}
 	if raw := getenv("SEED_FIXTURES"); raw != "" {
 		parsed, err := strconv.ParseBool(raw)
 		if err != nil {
@@ -141,6 +165,16 @@ func load(getenv func(string) string) (Config, error) {
 }
 
 func validate(cfg Config) error {
+	allowedOrigin, err := url.Parse(cfg.AllowedOrigin)
+	if err != nil ||
+		(allowedOrigin.Scheme != "http" && allowedOrigin.Scheme != "https") ||
+		allowedOrigin.Host == "" ||
+		allowedOrigin.User != nil ||
+		allowedOrigin.Path != "" ||
+		allowedOrigin.RawQuery != "" ||
+		allowedOrigin.Fragment != "" {
+		return fmt.Errorf("ALLOWED_ORIGIN must be one exact http(s) origin without path, query or wildcard")
+	}
 	if cfg.StorageMode != "duckdb" && cfg.StorageMode != "fixture" {
 		return fmt.Errorf("STORAGE_MODE %q is unsupported; expected duckdb or fixture", cfg.StorageMode)
 	}
@@ -150,15 +184,60 @@ func validate(cfg Config) error {
 	if strings.TrimSpace(cfg.TenantID) == "" {
 		return fmt.Errorf("TENANT_ID must not be empty")
 	}
-	if cfg.AuthMode != "dev_static" {
-		return fmt.Errorf("AUTH_MODE %q is unsupported; expected dev_static", cfg.AuthMode)
+	if cfg.AuthMode != "dev_static" && cfg.AuthMode != "local_accounts" {
+		return fmt.Errorf("AUTH_MODE %q is unsupported; expected dev_static or local_accounts", cfg.AuthMode)
+	}
+	if cfg.AuthMode == "local_accounts" {
+		if cfg.StorageMode != "duckdb" {
+			return fmt.Errorf("AUTH_MODE local_accounts requires STORAGE_MODE=duckdb")
+		}
+		if cfg.SeedFixtures {
+			return fmt.Errorf("SEED_FIXTURES must be false when AUTH_MODE=local_accounts")
+		}
+		if len(cfg.AuthSigningSecret) < 32 {
+			return fmt.Errorf("AUTH_SIGNING_SECRET must contain at least 32 characters when AUTH_MODE=local_accounts")
+		}
+		if cfg.AuthSessionTTL < 15*time.Minute || cfg.AuthSessionTTL > 7*24*time.Hour {
+			return fmt.Errorf("AUTH_SESSION_TTL must be between 15m and 168h")
+		}
+		if strings.TrimSpace(cfg.BootstrapAdminID) == "" ||
+			strings.TrimSpace(cfg.BootstrapAdminName) == "" ||
+			strings.TrimSpace(cfg.BootstrapAdminEmail) == "" {
+			return fmt.Errorf("BOOTSTRAP_ADMIN_ID, BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_NAME are required when AUTH_MODE=local_accounts")
+		}
+		if len(cfg.BootstrapAdminPassword) < 12 {
+			return fmt.Errorf("BOOTSTRAP_ADMIN_PASSWORD must contain at least 12 characters when AUTH_MODE=local_accounts")
+		}
 	}
 	if strings.EqualFold(cfg.Env, "production") {
-		return fmt.Errorf("AUTH_MODE dev_static is not allowed when ENV=production; configure a trusted identity provider first")
+		if cfg.AuthMode != "local_accounts" {
+			return fmt.Errorf("AUTH_MODE dev_static is not allowed when ENV=production")
+		}
+		if cfg.SeedFixtures {
+			return fmt.Errorf("SEED_FIXTURES must be false when ENV=production")
+		}
+		if cfg.TenantID == defaultTenantID {
+			return fmt.Errorf("TENANT_ID must not use the demo value when ENV=production")
+		}
+		if allowedOrigin.Scheme != "https" || strings.Contains(strings.ToLower(allowedOrigin.Hostname()), "localhost") {
+			return fmt.Errorf("ALLOWED_ORIGIN must use HTTPS and must not use localhost when ENV=production")
+		}
 	}
-	if len(cfg.DevMasterToken) < 16 {
+	if cfg.AuthMode == "dev_static" && len(cfg.DevMasterToken) < 16 {
 		return fmt.Errorf("DEV_MASTER_TOKEN must contain at least 16 characters")
 	}
+	if cfg.AuthMode == "dev_static" {
+		if err := validateDevelopmentActors(cfg); err != nil {
+			return err
+		}
+	}
+	if strings.TrimSpace(cfg.UploadDirectory) == "" {
+		return fmt.Errorf("UPLOAD_DIRECTORY must not be empty")
+	}
+	return nil
+}
+
+func validateDevelopmentActors(cfg Config) error {
 	if fields := strings.Fields(cfg.DevMasterToken); len(fields) != 1 || fields[0] != cfg.DevMasterToken {
 		return fmt.Errorf("DEV_MASTER_TOKEN must not contain whitespace")
 	}
@@ -224,9 +303,6 @@ func validate(cfg Config) error {
 	}
 	if strings.TrimSpace(cfg.DevCuratorID) == "" || strings.TrimSpace(cfg.DevCuratorName) == "" {
 		return fmt.Errorf("DEV_CURATOR_ID and DEV_CURATOR_NAME must not be empty")
-	}
-	if strings.TrimSpace(cfg.UploadDirectory) == "" {
-		return fmt.Errorf("UPLOAD_DIRECTORY must not be empty")
 	}
 	return nil
 }

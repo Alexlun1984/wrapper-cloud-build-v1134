@@ -38,6 +38,7 @@ const navigationByRole = Object.freeze({
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
     { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки, тесты и запросы на практику", icon: "book" },
+    { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.ADMIN]: [
     { href: "/admin", label: "Администрирование", description: "Обзор и управление платформой", icon: "shield", exact: true },
@@ -46,6 +47,7 @@ const navigationByRole = Object.freeze({
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
     { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки, тесты и запросы на практику", icon: "book" },
+    { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.STUDENT]: [
     { href: "/my-program", label: "Моя программа", description: "Этап, куратор и задания практикума", icon: "stage", exact: true },
@@ -149,10 +151,11 @@ export function AppShell({ children }) {
   const featureFlags = useFeatureFlags();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const [readNotificationHrefs, setReadNotificationHrefs] = useState(() => new Set());
   const [sentNotifications, setSentNotifications] = useState([]);
   const profileRef = useRef(null);
-  const isLogin = pathname.startsWith("/login");
+  const isLogin = pathname.startsWith("/login") || pathname.startsWith("/register");
   const notificationOwnerId = user?.id ?? user?.role;
   const navigation = useMemo(() => {
     const items = navigationByRole[user?.role] ?? [];
@@ -162,7 +165,7 @@ export function AppShell({ children }) {
       if (user.isMentor) {
         capabilityItems.push(
           { href: "/reviews", label: "Проверка работ", description: "Практические работы закреплённых сотрудников", icon: "check" },
-          { href: "/team", label: "Подопечные", description: "Закреплённые сотрудники и их прогресс", icon: "users" },
+          { href: "/team", label: "Моя команда", description: "Закреплённые сотрудники, их прогресс и запросы на практику", icon: "users" },
         );
       }
       if (user.isCurator) {
@@ -230,6 +233,10 @@ export function AppShell({ children }) {
   }, [isLogin, isReady, pathname, router, user]);
 
   useEffect(() => {
+    setMobileNavigationOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     function closeMenus(event) {
       if (!profileRef.current?.contains(event.target)) {
         setProfileOpen(false);
@@ -284,6 +291,20 @@ export function AppShell({ children }) {
           </nav>
           <SiteSearch />
           <div className="topbar-actions" ref={profileRef}>
+            <button
+              className="icon-button mobile-navigation-toggle"
+              type="button"
+              aria-label={mobileNavigationOpen ? "Закрыть меню" : "Открыть меню"}
+              aria-expanded={mobileNavigationOpen}
+              aria-controls="mobile-main-navigation"
+              onClick={() => {
+                setMobileNavigationOpen((value) => !value);
+                setNotificationsOpen(false);
+                setProfileOpen(false);
+              }}
+            >
+              <Icon name={mobileNavigationOpen ? "close" : "menu"} />
+            </button>
             <div className="topbar-popover-anchor">
               <button
                 className="icon-button notification-button"
@@ -346,6 +367,28 @@ export function AppShell({ children }) {
             </div>
           </div>
         </div>
+        {mobileNavigationOpen && (
+          <nav id="mobile-main-navigation" className="mobile-navigation" aria-label="Мобильная навигация">
+            {navigation.map((item) => {
+              const active = isNavigationActive(pathname, item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={active ? "is-active" : ""}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <Icon name={item.icon} size={18} />
+                  <span>
+                    <strong>{item.label}</strong>
+                    <small>{item.description}</small>
+                  </span>
+                  <Icon name="chevron" size={15} />
+                </Link>
+              );
+            })}
+          </nav>
+        )}
       </header>
 
       <div className="app-body">
