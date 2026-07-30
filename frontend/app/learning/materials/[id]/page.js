@@ -63,9 +63,24 @@ export default async function LearningMaterialPage({ params }) {
               <span>01</span>
               <h2>Содержание</h2>
             </div>
-            <ul className="learning-list">
-              {material.content.map((item) => <li key={item}>{item}</li>)}
-            </ul>
+            {material.documentSections ? (
+              <div className="learning-document">
+                {material.documentSections.map((section) => (
+                  <section key={section.heading}>
+                    <h3>{section.heading}</h3>
+                    {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  </section>
+                ))}
+              </div>
+            ) : material.materialType === "ocr_document" ? (
+              <div className="learning-document">
+                {material.content.map((item) => <p key={item}>{item}</p>)}
+              </div>
+            ) : (
+              <ul className="learning-list">
+                {material.content.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            )}
           </section>
         </article>
       </div>

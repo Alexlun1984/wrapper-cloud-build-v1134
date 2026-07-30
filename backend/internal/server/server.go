@@ -337,6 +337,23 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 	}))
 	if students != nil {
+		var registrationAudit fixture.AuditRecorder
+		if recorder, ok := tasks.(fixture.AuditRecorder); ok {
+			registrationAudit = recorder
+		}
+		registrations := fixture.NewRegistrationStore(students, registrationAudit)
+		mux.Handle("/api/v1/auth/register", withCORS(cfg.AllowedOrigin, &handler.RegistrationsHandler{
+			Service: registrations, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode, PublicCreate: true,
+		}))
+		mux.Handle("/api/v1/registrations", withCORS(cfg.AllowedOrigin, &handler.RegistrationsHandler{
+			Service: registrations, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/registrations/{id}/{action}", withCORS(cfg.AllowedOrigin, &handler.RegistrationDecisionHandler{
+			Service: registrations, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
 		mux.Handle("/api/v1/students", withCORS(cfg.AllowedOrigin, &handler.StudentsHandler{
 			Store: students, Workflow: students, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,

@@ -14,6 +14,7 @@ import {
   learningMaterials,
 } from "../lib/learningMaterials.js";
 import { unicraftCourses, unicraftMaterials } from "../lib/unicraftCatalog.js";
+import { unicraftDocumentContent } from "../lib/unicraftTranscriptContent.js";
 
 test("learning catalog has stable unique identifiers", () => {
   assert.equal(learningCourses.length, 14);
@@ -29,6 +30,24 @@ test("learning material catalog exposes synchronized Unicraft cards and local su
   assert.equal(getLearningMaterial("WRAP-SAFE-02")?.title, "Фен и нож без повреждения автомобиля");
   assert.equal(getLearningMaterialBySourceKey("wrapping-core:heat-gun-and-knife")?.id, "WRAP-SAFE-02");
   assert.match(getLearningMaterial("WRAP-GLOSSARY-01")?.content.join(" "), /K6/);
+  const sideWorkDocument = getLearningMaterial("UNICRAFT-51C5D74E-2F7B-4440-B823-10680A8621CB");
+  assert.equal(sideWorkDocument?.reviewStatus, "reviewed");
+  assert.match(sideWorkDocument?.content.join(" "), /Халтура — добровольное выполнение/);
+  assert.doesNotMatch(sideWorkDocument?.content.join(" "), /текст пока не расшифрован/i);
+  assert.equal(sideWorkDocument?.documentSections.length, 6);
+  assert.equal(sideWorkDocument?.sourceUrl, undefined);
+});
+
+test("every extracted Unicraft document is rendered without placeholder text", () => {
+  const extractedDocuments = Object.entries(unicraftDocumentContent);
+  assert.equal(extractedDocuments.length, 11);
+  for (const [sourceId, content] of extractedDocuments) {
+    const material = getLearningMaterial(`UNICRAFT-${sourceId.toUpperCase()}`);
+    assert.ok(material, `missing frontend material for ${sourceId}`);
+    assert.equal(material.reviewStatus, "reviewed");
+    assert.ok(content.length > 0);
+    assert.doesNotMatch(material.content.join(" "), /текст пока не расшифрован/i);
+  }
 });
 
 test("video lessons expose real media duration", () => {

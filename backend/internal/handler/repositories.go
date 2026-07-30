@@ -288,3 +288,11 @@ type StudentService interface {
 	StudentRepository
 	StudentWorkflow
 }
+
+type RegistrationService interface {
+	ListRegistrations(status string) ([]fixture.RegistrationRequest, error)
+	CreateRegistration(input fixture.RegistrationCreateInput, now time.Time) (fixture.RegistrationOperationResult, error)
+	ApproveRegistration(id string, input fixture.RegistrationDecisionInput, actor fixture.ReviewActor, now time.Time) (fixture.RegistrationOperationResult, error)
+	RejectRegistration(id string, input fixture.RegistrationDecisionInput, actor fixture.ReviewActor, now time.Time) (fixture.RegistrationOperationResult, error)
+	AllowRetry(id string, actor fixture.ReviewActor, now time.Time) (fixture.RegistrationOperationResult, error)
+}

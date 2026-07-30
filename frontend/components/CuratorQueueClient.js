@@ -97,6 +97,7 @@ function AssignTaskForm({ studentId, onDone }) {
 
 function StudentCard({ student, onRefresh }) {
   const [error, setError] = useState("");
+  const [recommendationComment, setRecommendationComment] = useState(student.recommendationComment ?? "");
   const pendingReview = student.tasks.filter((task) => task.status === "submitted").length;
 
   async function advanceStage() {
@@ -108,6 +109,18 @@ function StudentCard({ student, onRefresh }) {
       onRefresh();
     } catch (err) {
       setError(err.message ?? "Не удалось перевести на следующий этап.");
+    }
+  }
+
+  async function recommend(curatorRecommendation) {
+    setError("");
+    try {
+      await developmentRepository.updateStudent(student.id, {
+        curatorRecommendation, recommendationComment, expectedVersion: student.version,
+      }, "curator");
+      onRefresh();
+    } catch (err) {
+      setError(err.message ?? "Не удалось сохранить рекомендацию.");
     }
   }
 
@@ -128,10 +141,20 @@ function StudentCard({ student, onRefresh }) {
         </span>
       </summary>
       <div className="curator-queue-actions">
-        {nextStage[student.stage] && (
+        {student.status === "in_progress" && nextStage[student.stage] && (
           <button className="button button-secondary" type="button" onClick={advanceStage}>
             Перевести на этап «{stageLabels[nextStage[student.stage]]}»
           </button>
+        )}
+        {student.status === "in_progress" && student.stage === "decision" && (
+          <div className="stage-form">
+            <label className="stage-form-wide">Комментарий к рекомендации<textarea rows={2} value={recommendationComment} onChange={(event) => setRecommendationComment(event.target.value)} /></label>
+            <div className="page-header-actions">
+              <button className="button button-primary" type="button" onClick={() => recommend("recommend_hire")}>Рекомендовать найм</button>
+              <button className="button" type="button" onClick={() => recommend("recommend_reject")}>Рекомендовать отказ</button>
+            </div>
+            {student.curatorRecommendation && <p className="material-aside-copy">Текущая рекомендация: {student.curatorRecommendation === "recommend_hire" ? "нанять" : "отказать"}. Окончательное решение принимает HR.</p>}
+          </div>
         )}
         {error && <div className="error-banner">{error}</div>}
 
@@ -147,7 +170,7 @@ function StudentCard({ student, onRefresh }) {
                   <span>{taskStatusLabels[task.status] ?? task.status}</span>
                   {task.reviewResult && <span>{reviewResultLabels[task.reviewResult] ?? task.reviewResult}</span>}
                 </div>
-                {task.status === "submitted" && <ReviewForm task={task} onDone={onRefresh} />}
+                {student.status === "in_progress" && task.status === "submitted" && <ReviewForm task={task} onDone={onRefresh} />}
                 {task.status === "reviewed" && task.reviewComment && (
                   <p className="material-aside-copy">Ваш комментарий: {task.reviewComment}</p>
                 )}
@@ -156,7 +179,7 @@ function StudentCard({ student, onRefresh }) {
           ))}
         </ul>
 
-        <AssignTaskForm studentId={student.id} onDone={onRefresh} />
+        {student.status === "in_progress" && <AssignTaskForm studentId={student.id} onDone={onRefresh} />}
       </div>
     </details>
   );

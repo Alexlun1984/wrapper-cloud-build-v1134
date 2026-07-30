@@ -91,7 +91,7 @@ export function authenticateDemoAccount(email) {
  * @param {string} role
  */
 export function canAccessRoute(pathname, role, capabilities = {}) {
-  if (pathname === "/" || pathname.startsWith("/login")) return true;
+  if (pathname === "/" || pathname.startsWith("/login") || pathname.startsWith("/register")) return true;
   if (pathname === "/curator" || pathname.startsWith("/curator/")) {
     return [DemoRole.HR, DemoRole.ADMIN, DemoRole.CURATOR].includes(role)
       || (role === DemoRole.EMPLOYEE && capabilities.isCurator === true);

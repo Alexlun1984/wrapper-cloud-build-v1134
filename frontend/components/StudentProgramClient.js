@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
+import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
 const stages = [
@@ -29,7 +30,7 @@ const reviewResultLabels = {
   failed: "Не пройдено",
 };
 
-function TaskRow({ task, onSubmitted }) {
+function TaskRow({ task, onSubmitted, readOnly }) {
   const [comment, setComment] = useState("");
   const [message, setMessage] = useState("");
   const [isPending, setIsPending] = useState(false);
@@ -67,7 +68,7 @@ function TaskRow({ task, onSubmitted }) {
         {task.status === "submitted" && (
           <p className="material-aside-copy">Отправлено: {task.evidenceComment}</p>
         )}
-        {task.status === "assigned" && (
+        {task.status === "assigned" && !readOnly && (
           <form className="stage-form" onSubmit={submit}>
             <label className="stage-form-wide">
               Что сделано
@@ -90,20 +91,33 @@ function TaskRow({ task, onSubmitted }) {
   );
 }
 
-export function StudentProgramClient({ initialStudent, initialTasks }) {
+export function StudentProgramClient({ initialStudent = null, initialTasks = [] }) {
+  const { user } = useAuth();
   const [student, setStudent] = useState(initialStudent);
   const [tasks, setTasks] = useState(initialTasks);
+  const [loadError, setLoadError] = useState("");
 
   async function refresh() {
+    const studentId = student?.id ?? user?.id;
+    if (!studentId) return;
     const [studentResponse, tasksResponse] = await Promise.all([
-      developmentRepository.getStudent(student.id, "student"),
-      developmentRepository.getStudentTasks(student.id, "student"),
+      developmentRepository.getStudent(studentId, "student"),
+      developmentRepository.getStudentTasks(studentId, "student"),
     ]);
     setStudent(studentResponse.data);
     setTasks(tasksResponse.data.items);
   }
 
+  useEffect(() => {
+    if (student || !user?.id) return;
+    refresh().catch((error) => setLoadError(error.message ?? "Не удалось загрузить программу."));
+  }, [student, user?.id]);
+
+  if (loadError) return <div className="error-banner">{loadError}</div>;
+  if (!student) return <div className="auth-loading"><span className="state-spinner" />Загружаем программу…</div>;
+
   const currentStageIndex = stages.findIndex((item) => item.id === student.stage);
+  const readOnly = student.status !== "in_progress";
 
   return (
     <div className="learning-detail-layout">
@@ -127,6 +141,7 @@ export function StudentProgramClient({ initialStudent, initialTasks }) {
           <div className="material-detail-badges">
             <span>{statusLabels[student.status] ?? student.status}</span>
           </div>
+          {readOnly && <p className="material-aside-copy">Программа завершена. Кабинет сохранён в режиме просмотра.</p>}
         </section>
 
         <section className="learning-section panel">
@@ -136,7 +151,7 @@ export function StudentProgramClient({ initialStudent, initialTasks }) {
           </div>
           {tasks.length ? (
             <ul className="material-list">
-              {tasks.map((task) => <TaskRow key={task.id} task={task} onSubmitted={refresh} />)}
+              {tasks.map((task) => <TaskRow key={task.id} task={task} onSubmitted={refresh} readOnly={readOnly} />)}
             </ul>
           ) : (
             <p className="material-aside-copy">Куратор ещё не назначил заданий.</p>

@@ -188,7 +188,9 @@ func (h *AIStatusHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		},
 		Credentials: AICredentialStatus{
 			VoyageConfigured: strings.TrimSpace(os.Getenv("VOYAGE_API_KEY")) != "",
-			GeminiConfigured: strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "",
+			GeminiConfigured: strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != "" ||
+				strings.TrimSpace(os.Getenv("GOOGLE_CLOUD_PROJECT")) != "" ||
+				strings.TrimSpace(os.Getenv("GCP_PROJECT")) != "",
 		},
 		Index:         indexStatus,
 		Transcription: transcription,

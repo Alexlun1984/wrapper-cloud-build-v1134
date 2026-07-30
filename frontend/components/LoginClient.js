@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { canAccessRoute, demoAccounts, defaultRouteByRole, roleLabels, userInitials } from "@/lib/auth/demoAuth";
 import { repositoryAuthMode } from "@/lib/api/repository";
@@ -118,7 +119,7 @@ export function LoginClient() {
             <span>Email</span>
             <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Введите почту" required />
           </label>
-          {repositoryAuthMode === "api_session" && (
+          {(repositoryAuthMode === "api_session" || (repositoryAuthMode === "demo" && !demoAccounts.some((account) => account.email === email.trim().toLowerCase()))) && (
             <label className="onboarding-field">
               <span>Пароль</span>
               <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Введите пароль" required />
@@ -126,6 +127,7 @@ export function LoginClient() {
           )}
           {error && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={18} /><span>{error}</span></div>}
           <button className="button button-primary login-submit" type="submit">Продолжить <Icon name="arrow" size={17} /></button>
+          <p className="cell-subtitle">Впервые на платформе? <Link href="/register">Подать заявку на обучение</Link></p>
         </form>
       </section>
     </main>
