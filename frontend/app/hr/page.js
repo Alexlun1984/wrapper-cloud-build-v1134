@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HrListClient } from "@/components/HrListClient";
 import { HrTeamsPanel } from "@/components/HrTeamsPanel";
+import { EmployeesTabs } from "@/components/EmployeesTabs";
 import { developmentRepository } from "@/lib/api/repository";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default async function HrListPage() {
           <Link className="button button-primary" href="/hr/new">Добавить сотрудника</Link>
         </div>
       </header>
+      <EmployeesTabs />
       <section className="metric-strip">
         <div className="metric-card panel"><span>Сотрудники</span><strong>{summary.total}</strong><small>в команде</small></div>
         <div className="metric-card metric-risk panel"><span>Нужна помощь</span><strong>{summary.risk}</strong><small>требуют действия</small></div>

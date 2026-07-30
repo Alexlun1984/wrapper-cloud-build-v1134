@@ -32,8 +32,6 @@ const navigationByRole = Object.freeze({
     { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.HR]: [
-    { href: "/hr/registrations", label: "Регистрации", description: "Заявки будущих студентов", icon: "check" },
-    { href: "/hr/student-decisions", label: "Решения", description: "Рекомендации кураторов и итог HR", icon: "shield" },
     { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users", exact: true },
     { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
@@ -42,8 +40,6 @@ const navigationByRole = Object.freeze({
     { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.ADMIN]: [
-    { href: "/hr/registrations", label: "Регистрации", description: "Заявки будущих студентов", icon: "check" },
-    { href: "/hr/student-decisions", label: "Решения", description: "Рекомендации кураторов и итог HR", icon: "shield" },
     { href: "/admin", label: "Администрирование", description: "Обзор и управление платформой", icon: "shield", exact: true },
     { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users" },
     { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },

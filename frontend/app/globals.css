@@ -119,10 +119,8 @@ p { max-width: 72ch; }
 }
 
 /* Single-row top tab navigation, shares the topbar row with brand/search/actions */
-.tab-strip { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; min-width: 0; gap: var(--space-1); padding: 0 var(--space-4); overflow-x: auto; overflow-y: hidden; scrollbar-color: rgba(255,255,255,.22) transparent; scrollbar-width: thin; }
-.tab-strip::-webkit-scrollbar { height: 4px; }
-.tab-strip::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(255,255,255,.22); }
-.tab-link { position: relative; display: flex; flex: 0 0 auto; min-width: 0; align-items: center; gap: var(--space-2); min-height: 46px; padding: 0 var(--space-3); color: #c7c8cd; white-space: nowrap; font-size: var(--text-sm); font-weight: 650; transition: color .16s ease, background .16s ease; }
+.tab-strip { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; min-width: 0; gap: var(--space-1); padding: 0 var(--space-4); overflow: hidden; }
+.tab-link { position: relative; display: flex; flex: 1 1 auto; min-width: 0; align-items: center; justify-content: center; gap: var(--space-2); min-height: 46px; padding: 0 var(--space-3); color: #c7c8cd; white-space: nowrap; font-size: var(--text-sm); font-weight: 650; transition: color .16s ease, background .16s ease; }
 .tab-link::after { position: absolute; right: var(--space-3); bottom: 0; left: var(--space-3); height: 2px; content: ""; background: transparent; transition: background .16s ease; }
 .tab-link:hover { color: white; background: rgba(255,255,255,.05); }
 .tab-link-active { color: white; }
