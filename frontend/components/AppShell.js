@@ -37,6 +37,7 @@ const navigationByRole = Object.freeze({
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
     { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки, тесты и запросы на практику", icon: "book" },
+    { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.ADMIN]: [
     { href: "/admin", label: "Администрирование", description: "Обзор и управление платформой", icon: "shield", exact: true },
@@ -45,6 +46,7 @@ const navigationByRole = Object.freeze({
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
     { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки, тесты и запросы на практику", icon: "book" },
+    { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.STUDENT]: [
     { href: "/my-program", label: "Моя программа", description: "Этап, куратор и задания практикума", icon: "stage", exact: true },

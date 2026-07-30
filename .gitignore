@@ -1,6 +1,7 @@
 # Environment
 .env
 .env.local
+.env.pilot
 .env.*.local
 
 # Go
@@ -18,6 +19,7 @@ data/*.duckdb.wal
 backend/data/*.duckdb
 backend/data/*.duckdb.wal
 data/uploads/
+data/pilot/
 backend/data/uploads/
 data/embeddings/
 
@@ -33,6 +35,7 @@ frontend/*.tsbuildinfo
 frontend/next-env.d.ts
 
 # Logs and editors
+.cache/
 *.log
 .idea/
 .vscode/

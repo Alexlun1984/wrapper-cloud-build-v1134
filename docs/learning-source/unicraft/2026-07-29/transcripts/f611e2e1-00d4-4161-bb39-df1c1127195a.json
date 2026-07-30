@@ -1,0 +1,20 @@
+{
+  "model": "Xenova/whisper-small",
+  "materialId": "f611e2e1-00d4-4161-bb39-df1c1127195a",
+  "sourceFile": "046 - BYD Song Plus (монитор мультимедиа).mkv",
+  "sourceRelativePath": "10 - База знаний по оклейке различных авто/046 - BYD Song Plus (монитор мультимедиа).mkv",
+  "durationSeconds": 97,
+  "generatedAt": "2026-07-29T17:55:47.968Z",
+  "text": "(весёл пива) [музыка] (весёлая музыка) [музыка]",
+  "chunks": [
+    {
+      "timestamp": [
+        0,
+        99
+      ],
+      "text": "(весёл пива) [музыка] (весёлая музыка) [музыка]"
+    }
+  ],
+  "normalizationVersion": 1,
+  "normalizedAt": "2026-07-29T19:41:34.273Z"
+}

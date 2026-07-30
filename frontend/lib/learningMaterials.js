@@ -3,6 +3,7 @@ import { unicraftMaterials } from "./unicraftCatalog.js";
 import { unicraftMediaByMaterialId } from "./unicraftMediaCatalog.js";
 import { unicraftTranscriptContent } from "./unicraftTranscriptContent.js";
 import { wrappingLearningMaterials } from "./wrappingLearningMaterials.js";
+import { domainGlossaryLearningMaterial } from "./domainGlossaryLearningMaterial.js";
 
 const sourcePrefixes = {
   "COURSE-ORG": "02-work-organization",
@@ -214,6 +215,7 @@ const synchronizedUnicraftMaterials = unicraftMaterials.map((material) => {
 export const learningMaterials = [
   ...synchronizedUnicraftMaterials,
   ...wrappingLearningMaterials,
+  domainGlossaryLearningMaterial,
 ];
 
 export function getLearningMaterial(id) {

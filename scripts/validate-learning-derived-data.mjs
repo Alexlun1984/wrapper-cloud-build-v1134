@@ -183,6 +183,11 @@ assert(
 
 assert(dictionaries.vehicleBrands.length === 19, "Ожидалось 19 марок автомобилей");
 assert(dictionaries.vehicleModels.length === 39, "Ожидалось 39 моделей автомобилей");
+assert(dictionaries.glossarySourceVersion === "unicraft-live-glossary-2026-07-30", "Не подключена актуальная версия словаря");
+assert(dictionaries.materialDefects.length === 10, "Ожидалось 10 производственных дефектов плёнки");
+assert(dictionaries.kitCodes.filter((item) => item.confirmationStatus === "confirmed_in_live_learning_source").length === 8, "Ожидалось 8 подтверждённых базовых комплектов");
+assert(dictionaries.components.filter((item) => item.area === "exterior").length === 38, "Ожидалось 38 групп наружных элементов");
+assert(dictionaries.components.filter((item) => item.area === "interior").length === 11, "Ожидалось 11 групп элементов салона");
 assert(
   contentVersions.entries.every((entry) => entry.containsPersonalData === false),
   "В реестр версий не должны попадать персональные данные",

@@ -23,19 +23,20 @@ import (
 var migrationFiles embed.FS
 
 type Options struct {
-	DatabasePath string
-	TenantID     string
+	DatabasePath     string
+	TenantID         string
+	RequirePasswords bool
 }
 
 // Store is the single-process DuckDB operational store described by the pilot architecture.
 type Store struct {
-	db       *sql.DB
-	tenantID string
-	writeMu  sync.Mutex
-	users    *fixture.UserStore
-	news     *fixture.NewsStore
-	settings *fixture.SettingsStore
-	students *fixture.StudentStore
+	db               *sql.DB
+	tenantID         string
+	writeMu          sync.Mutex
+	requirePasswords bool
+	news             *fixture.NewsStore
+	settings         *fixture.SettingsStore
+	students         *fixture.StudentStore
 }
 
 func Open(ctx context.Context, options Options) (*Store, error) {
@@ -64,7 +65,10 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 		_ = db.Close()
 		return nil, fmt.Errorf("ping DuckDB: %w", err)
 	}
-	store := &Store{db: db, tenantID: options.TenantID}
+	store := &Store{
+		db: db, tenantID: options.TenantID,
+		requirePasswords: options.RequirePasswords,
+	}
 	if err := store.migrate(ctx); err != nil {
 		_ = db.Close()
 		return nil, err
@@ -97,7 +101,6 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
-	store.users = fixture.NewUserStore(store)
 	store.news = fixture.NewNewsStore(store)
 	store.settings = fixture.NewSettingsStore(options.TenantID, store)
 	store.students = fixture.NewStudentStore(store)

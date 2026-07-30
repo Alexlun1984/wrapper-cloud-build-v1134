@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"time"
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/config"
 	"github.com/wearminsk-collab/wrapper/backend/internal/duckdbstore"
@@ -26,14 +27,32 @@ func openDuckDBStorage(ctx context.Context, cfg config.Config) (
 	error,
 ) {
 	store, err := duckdbstore.Open(ctx, duckdbstore.Options{
-		DatabasePath: cfg.DatabasePath,
-		TenantID:     cfg.TenantID,
+		DatabasePath:     cfg.DatabasePath,
+		TenantID:         cfg.TenantID,
+		RequirePasswords: cfg.AuthMode == "local_accounts",
 	})
 	if err != nil {
 		return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, err
 	}
 	if cfg.SeedFixtures {
 		if err := store.SeedFixtures(ctx, cfg.EmployeesFixturePath, cfg.PracticalTasksFixturePath); err != nil {
+			_ = store.Close()
+			return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, err
+		}
+		if err := store.SeedDefaultUsers(ctx); err != nil {
+			_ = store.Close()
+			return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, err
+		}
+	}
+	if cfg.AuthMode == "local_accounts" {
+		if err := store.EnsureBootstrapAdmin(
+			ctx,
+			cfg.BootstrapAdminID,
+			cfg.BootstrapAdminEmail,
+			cfg.BootstrapAdminName,
+			cfg.BootstrapAdminPassword,
+			time.Now().UTC(),
+		); err != nil {
 			_ = store.Close()
 			return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, err
 		}

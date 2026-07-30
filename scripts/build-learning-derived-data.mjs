@@ -8,10 +8,18 @@ const repositoryRoot = path.resolve(scriptDirectory, "..");
 const sourceRoot = path.join(repositoryRoot, "docs", "learning-source", "unicraft", "2026-07-23");
 const manifestRoot = path.join(sourceRoot, "manifests");
 const outputRoot = path.join(sourceRoot, "derived");
+const glossaryAuditPath = path.join(
+  repositoryRoot,
+  "docs",
+  "learning-source",
+  "unicraft",
+  "2026-07-30",
+  "glossary-live-audit.json",
+);
 
 const SOURCE_VERSION = "unicraft-2026-07-23";
-const DERIVED_VERSION = "learning-derived-2026-07-24-v1";
-const GENERATED_AT = "2026-07-24T09:41:35+03:00";
+const DERIVED_VERSION = "learning-derived-2026-07-30-v2";
+const GENERATED_AT = "2026-07-30T09:47:23+03:00";
 
 async function readJson(filePath) {
   const payload = await fs.readFile(filePath, "utf8");
@@ -23,6 +31,7 @@ const documentRegister = await readJson(path.join(manifestRoot, "document-regist
 const liveCourseMetadata = await readJson(
   path.join(manifestRoot, "live-course-metadata-2026-07-24.json"),
 );
+const glossaryAudit = await readJson(glossaryAuditPath);
 
 await fs.mkdir(outputRoot, { recursive: true });
 
@@ -741,7 +750,10 @@ const tools = [
   ["turbo_dryer", "Турбосушка", "drying"],
   ["creeper", "Подкат", "access"],
   ["bench_vise", "Настольные тиски", "fixation"],
-].map(([code, title, category]) => ({ code, title, category, sourceVersion: SOURCE_VERSION }));
+].map(([code, title, category]) => {
+  const aliases = glossaryAudit.normalizationAliases.find((item) => item.canonical === title)?.aliases ?? [];
+  return { code, title, category, aliases, sourceVersion: SOURCE_VERSION };
+});
 
 const uniqueObjects = (items, key) => [
   ...new Map(items.filter((item) => item[key]).map((item) => [item[key], item])).values(),
@@ -750,6 +762,7 @@ const uniqueObjects = (items, key) => [
 const domainDictionaries = {
   version: DERIVED_VERSION,
   sourceVersion: SOURCE_VERSION,
+  glossarySourceVersion: glossaryAudit.version,
   generatedAt: GENERATED_AT,
   vehicleBrands: uniqueObjects(
     vehicleOperationCatalog.map((row) => ({ code: row.brand?.toLowerCase().replaceAll(" ", "_"), title: row.brand })),
@@ -765,25 +778,34 @@ const domainDictionaries = {
       })),
     "code",
   ),
-  components: uniqueObjects(
-    vehicleOperationCatalog.map((row) => ({ code: row.componentCode, title: row.component })),
-    "code",
-  ),
+  components: uniqueObjects([
+    ...vehicleOperationCatalog.map((row) => ({ code: row.componentCode, title: row.component })),
+    ...glossaryAudit.exteriorElements.map((title, index) => ({
+      code: `exterior_${String(index + 1).padStart(2, "0")}`,
+      title,
+      area: "exterior",
+      sourceVersion: glossaryAudit.version,
+    })),
+    ...glossaryAudit.interiorElements.map((title, index) => ({
+      code: `interior_${String(index + 1).padStart(2, "0")}`,
+      title,
+      area: "interior",
+      sourceVersion: glossaryAudit.version,
+    })),
+  ], "code"),
   operations: uniqueObjects(
     vehicleOperationCatalog.map((row) => ({ code: row.operationCode, title: row.operation })),
     "code",
   ),
   tools,
-  filmTypes: [
-    { code: "polyurethane", title: "Полиуретановая антигравийная плёнка" },
-    { code: "vinyl_pvc", title: "Виниловая ПВХ-плёнка" },
-    { code: "tinting", title: "Тонировочная плёнка" },
-  ],
+  filmTypes: glossaryAudit.filmTypes,
   kitCodes: [
-    { code: "K2.1", title: "Комплект К2.1", confirmationStatus: "requires_catalog_owner_review" },
-    { code: "K3.1", title: "Комплект К3.1", confirmationStatus: "confirmed_in_qualification_source" },
-    { code: "K4", title: "Комплект К4", confirmationStatus: "confirmed_in_learning_source" },
-    { code: "K6", title: "Комплект К6", confirmationStatus: "confirmed_in_qualification_source" },
+    ...glossaryAudit.baseKits.map((kit) => ({
+      code: kit.code,
+      title: `Комплект ${kit.code}`,
+      parts: kit.parts,
+      confirmationStatus: "confirmed_in_live_learning_source",
+    })),
     { code: "K6.1", title: "Комплект К6.1", confirmationStatus: "requires_catalog_owner_review" },
     { code: "FULL_VEHICLE", title: "Автомобиль целиком", confirmationStatus: "confirmed_in_qualification_source" },
   ],
@@ -803,6 +825,9 @@ const domainDictionaries = {
     { code: "safety_owner", title: "Ответственный за охрану труда", safetyApprovalAllowed: true },
   ],
   defects: defects.map(({ code, title }) => ({ code, title })),
+  materialDefects: glossaryAudit.materialDefects,
+  normalizationAliases: glossaryAudit.normalizationAliases,
+  glossarySources: glossaryAudit.sources,
   governanceStatuses: [
     { code: "metadata_only", title: "Доступны только метаданные" },
     { code: "requires_domain_review", title: "Требуется проверка эксперта предметной области" },
@@ -1101,6 +1126,15 @@ for (const fileName of sourceManifestNames) {
   sourceAssets.push({
     fileName,
     relativePath: `manifests/${fileName}`,
+    sizeBytes: payload.length,
+    sha256: sha256(payload),
+  });
+}
+{
+  const payload = await fs.readFile(glossaryAuditPath);
+  sourceAssets.push({
+    fileName: path.basename(glossaryAuditPath),
+    relativePath: "../2026-07-30/glossary-live-audit.json",
     sizeBytes: payload.length,
     sha256: sha256(payload),
   });

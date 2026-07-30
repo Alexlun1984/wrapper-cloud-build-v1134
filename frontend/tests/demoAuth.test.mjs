@@ -8,13 +8,13 @@ import {
 } from "../lib/auth/demoAuth.js";
 
 test("демонстрационная учётная запись возвращается без пароля", () => {
-  const user = authenticateDemoAccount(" HR@WRAPPER.LOCAL ", "Hr2026!");
+  const user = authenticateDemoAccount(" HR@WRAPPER.LOCAL ");
   assert.equal(user.id, "HR-01");
   assert.equal(user.role, "hr");
   assert.equal("password" in user, false);
-  assert.equal(authenticateDemoAccount("hr@wrapper.local", "wrong"), null);
-  assert.equal(authenticateDemoAccount("master@wrapper.local", "Master2026!"), null);
-  assert.equal(authenticateDemoAccount("curator@wrapper.local", "Curator2026!"), null);
+  assert.equal(authenticateDemoAccount("unknown@wrapper.local"), null);
+  assert.equal(authenticateDemoAccount("master@wrapper.local"), null);
+  assert.equal(authenticateDemoAccount("curator@wrapper.local"), null);
 });
 
 test("маршруты ограничены ролью", () => {

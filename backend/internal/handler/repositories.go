@@ -234,6 +234,10 @@ type UserService interface {
 	UserWorkflow
 }
 
+type CredentialRepository interface {
+	AuthenticateCredentials(email, password string) (fixture.UserAccount, bool, error)
+}
+
 type NewsRepository interface {
 	ListNews(includeArchived bool) ([]fixture.NewsItem, error)
 	GetNews(id string) (fixture.NewsItem, bool, error)

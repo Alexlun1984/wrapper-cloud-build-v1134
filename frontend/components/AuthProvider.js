@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { authenticateDemoAccount } from "@/lib/auth/demoAuth";
-import { developmentRepository } from "@/lib/api/repository";
+import { developmentRepository, repositoryAuthMode } from "@/lib/api/repository";
 
 const SESSION_KEY = "wrapper-demo-session-v1";
 const AuthContext = createContext(null);
@@ -15,6 +15,16 @@ export function AuthProvider({ children }) {
     let active = true;
     async function restore() {
       try {
+        if (repositoryAuthMode === "api_session") {
+          const session = await developmentRepository.getSession();
+          const restoredUser = await enrichSessionUser(session.data.user);
+          if (restoredUser.blocked) {
+            await developmentRepository.logout();
+          } else if (active) {
+            setUser(restoredUser);
+          }
+          return;
+        }
         const stored = window.localStorage.getItem(SESSION_KEY);
         if (stored) {
           const parsed = JSON.parse(stored);
@@ -52,7 +62,17 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login(email, password) {
-    const authenticatedUser = authenticateDemoAccount(email, password);
+    if (repositoryAuthMode === "api_session") {
+      const session = await developmentRepository.login(email, password);
+      const nextUser = await enrichSessionUser(session.data.user);
+      if (nextUser.blocked) {
+        await developmentRepository.logout();
+        return nextUser;
+      }
+      setUser(nextUser);
+      return nextUser;
+    }
+    const authenticatedUser = authenticateDemoAccount(email);
     if (!authenticatedUser) return null;
     let nextUser = authenticatedUser;
     if (authenticatedUser.role === "employee") {
@@ -73,13 +93,46 @@ export function AuthProvider({ children }) {
     return nextUser;
   }
 
-  function logout() {
+  async function logout() {
+    if (repositoryAuthMode === "api_session") {
+      try {
+        await developmentRepository.logout();
+      } catch {
+        // The local session is still cleared when the backend is unavailable.
+      }
+    }
     window.localStorage.removeItem(SESSION_KEY);
     setUser(null);
   }
 
   const value = useMemo(() => ({ user, isReady, login, logout }), [user, isReady]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+async function enrichSessionUser(account) {
+  const sessionUser = {
+    id: account.id,
+    email: account.email,
+    role: account.role,
+    displayName: account.displayName,
+    linkedEmployeeId: account.linkedEmployeeId ?? "",
+  };
+  const employeeID = account.linkedEmployeeId || (account.role === "employee" ? account.id : "");
+  if (!employeeID) return sessionUser;
+  const employee = (await developmentRepository.getEmployee(employeeID)).data;
+  if (employee.access?.blocked || employee.learningAccessBlocked) {
+    return {
+      blocked: true,
+      reason: employee.access?.reason || "Доступ сотрудника заблокирован HR.",
+    };
+  }
+  return {
+    ...sessionUser,
+    isMentor: Boolean(employee.isMentor),
+    isCurator: Boolean(employee.isCurator),
+    menteeIds: employee.menteeIds ?? [],
+    curatedStudentIds: employee.curatedStudentIds ?? [],
+  };
 }
 
 export function useAuth() {

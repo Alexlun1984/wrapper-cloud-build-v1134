@@ -8,13 +8,53 @@ info:
     learning materials, administrable courses and ordered lessons, durable employee
     lesson completion and progress with tests, manual practice assignment,
     local photo submission, attestation and coefficient writes. Each mutation and its immutable
-    audit event are committed in one DuckDB transaction. Mutations require a
-    role-specific development Bearer token whose actor is resolved by the backend.
-    The static token mode must be replaced by a trusted identity provider before
-    production.
+    audit event are committed in one DuckDB transaction. Development can use
+    role-specific Bearer tokens. Pilot and production deployments use persistent
+    local accounts and a signed HttpOnly application session.
 servers:
   - url: http://localhost:8080/api/v1
 paths:
+  /auth/login:
+    post:
+      operationId: login
+      summary: Start a signed application session for a persistent local account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 12, maxLength: 256 }
+      responses:
+        "200":
+          description: Session cookie issued; the token is never returned in JSON
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /auth/session:
+    get:
+      operationId: getSession
+      summary: Resolve the current signed application session
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Current active account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    delete:
+      operationId: logout
+      summary: Clear the current application session cookie
+      responses:
+        "204": { description: Session cookie cleared }
   /employees:
     get:
       operationId: listEmployees
@@ -812,7 +852,7 @@ paths:
           schema: { type: string, enum: [active, blocked] }
         - name: role
           in: query
-          schema: { type: string, enum: [employee, master, hr, admin] }
+          schema: { type: string, enum: [employee, master, hr, admin, student, curator] }
       responses:
         "200": { description: Users }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -820,6 +860,11 @@ paths:
       operationId: createUser
       summary: Create user account (admin only)
       security: [{ devBearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserCreateInput" }
       responses:
         "201": { description: Created }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1076,8 +1121,14 @@ components:
       scheme: bearer
       bearerFormat: opaque development token
       description: >-
-        Local integration only. The backend maps master, HR and employee tokens to configured
-        actors; production must use a trusted IdP-issued token.
+        Local integration only. The backend maps configured tokens to development actors.
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: wrapper_session
+      description: >-
+        HMAC-signed, short-lived application session issued by /auth/login.
+        The cookie is HttpOnly and Secure in production.
   parameters:
     EmployeeId:
       name: employeeId
@@ -1158,6 +1209,45 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    UserAccount:
+      type: object
+      required: [id, email, role, displayName, status, version]
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [employee, master, hr, admin, student, curator] }
+        displayName: { type: string }
+        status: { type: string, enum: [active, blocked] }
+        linkedEmployeeId: { type: string }
+        version: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    UserCreateInput:
+      type: object
+      required: [id, email, role, displayName, reason]
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [employee, master, hr, admin, student, curator] }
+        displayName: { type: string, maxLength: 120 }
+        linkedEmployeeId: { type: string }
+        temporaryPassword:
+          type: string
+          minLength: 12
+          maxLength: 256
+          description: Required when AUTH_MODE=local_accounts; never returned or audited.
+        reason: { type: string, minLength: 10, maxLength: 1000 }
+    SessionEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [user]
+          properties:
+            user: { $ref: "#/components/schemas/UserAccount" }
+            expiresAt: { type: string, format: date-time }
+        meta: { $ref: "#/components/schemas/Meta" }
     Meta:
       type: object
       required: [contractVersion, requestId, generatedAt, source]

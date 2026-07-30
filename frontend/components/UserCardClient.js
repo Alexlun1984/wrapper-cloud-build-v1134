@@ -10,7 +10,7 @@ import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 import { StatusPill } from "./StatusPill";
 
-const roleOptions = ["employee", "master", "hr", "admin"];
+const roleOptions = ["employee", "master", "hr", "admin", "student", "curator"];
 
 function statusTone(status) {
   return status === "blocked" ? "blocked" : "safe";
@@ -33,7 +33,7 @@ export function UserCardClient({ initialUser, linkedEmployee = null }) {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const needsLink = form.role === "employee";
-  const allowOptionalLink = form.role === "employee" || form.role === "master";
+  const allowOptionalLink = ["employee", "master", "curator"].includes(form.role);
   const isSelf = sessionUser?.id === user.id;
   const canToggleStatus = !isSelf || user.role !== DemoRole.ADMIN;
 

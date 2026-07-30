@@ -23,11 +23,12 @@ test("learning catalog has stable unique identifiers", () => {
 });
 
 test("learning material catalog exposes synchronized Unicraft cards and local supplements", () => {
-  assert.equal(learningMaterials.length, 295);
-  assert.equal(new Set(learningMaterials.map((material) => material.id)).size, 295);
+  assert.equal(learningMaterials.length, 296);
+  assert.equal(new Set(learningMaterials.map((material) => material.id)).size, 296);
   assert.ok(learningMaterials.every((material) => material.content.length > 0));
   assert.equal(getLearningMaterial("WRAP-SAFE-02")?.title, "Фен и нож без повреждения автомобиля");
   assert.equal(getLearningMaterialBySourceKey("wrapping-core:heat-gun-and-knife")?.id, "WRAP-SAFE-02");
+  assert.match(getLearningMaterial("WRAP-GLOSSARY-01")?.content.join(" "), /K6/);
 });
 
 test("video lessons expose real media duration", () => {
