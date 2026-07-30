@@ -2,6 +2,24 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MockDevelopmentRepository } from "../lib/api/mockRepository.js";
 
+test("student registration requires policy and HR approval assigns curator", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  await assert.rejects(
+    repository.registerStudent({ fullName: "Новый Студент", email: "new@example.com", password: "password" }),
+  );
+  const created = await repository.registerStudent({
+    fullName: "Новый Студент", email: "new@example.com", phone: "+375 29 000-00-00", password: "Student8",
+  });
+  const queue = await repository.getRegistrations("pending");
+  assert.equal(queue.data.total, 1);
+  await repository.approveRegistration(created.data.entityId, { curatorId: "CURATOR-01", curatorName: "Ольга Петрова" });
+  const students = await repository.getStudents({ query: "new@example.com" });
+  assert.equal(students.data.items[0].curatorId, "CURATOR-01");
+  assert.equal(students.data.items[0].status, "in_progress");
+  const account = await repository.loginRegisteredStudent("NEW@example.com", "Student8");
+  assert.equal(account.id, students.data.items[0].id);
+});
+
 const master2 = { id: "MASTER-02", role: "master", displayName: "Мастер-02" };
 const master3 = { id: "MASTER-03", role: "master", displayName: "Мастер-03" };
 const mentor = { id: "MENTOR-01", role: "mentor", displayName: "Наставник-01" };

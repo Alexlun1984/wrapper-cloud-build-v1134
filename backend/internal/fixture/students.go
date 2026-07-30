@@ -25,6 +25,11 @@ const (
 )
 
 const (
+	StudentRecommendationHire   = "recommend_hire"
+	StudentRecommendationReject = "recommend_reject"
+)
+
+const (
 	StudentTaskStatusAssigned  = "assigned"
 	StudentTaskStatusSubmitted = "submitted"
 	StudentTaskStatusReviewed  = "reviewed"
@@ -56,19 +61,23 @@ var allowedStudentTaskResults = map[string]bool{
 // StudentAccount is a candidate enrolled in the pre-hire theory and practicum
 // program; a product status distinct from Employee, per glossary "Студент".
 type StudentAccount struct {
-	ID          string `json:"id"`
-	FullName    string `json:"fullName"`
-	Email       string `json:"email"`
-	Phone       string `json:"phone,omitempty"`
-	CuratorID   string `json:"curatorId"`
-	CuratorName string `json:"curatorName"`
-	Stage       string `json:"stage"`
-	Status      string `json:"status"`
-	Notes       string `json:"notes,omitempty"`
-	EnrolledAt  string `json:"enrolledAt"`
-	Version     int    `json:"version"`
-	CreatedAt   string `json:"createdAt"`
-	UpdatedAt   string `json:"updatedAt"`
+	ID                    string `json:"id"`
+	FullName              string `json:"fullName"`
+	Email                 string `json:"email"`
+	Phone                 string `json:"phone,omitempty"`
+	CuratorID             string `json:"curatorId"`
+	CuratorName           string `json:"curatorName"`
+	Stage                 string `json:"stage"`
+	Status                string `json:"status"`
+	Notes                 string `json:"notes,omitempty"`
+	CuratorRecommendation string `json:"curatorRecommendation,omitempty"`
+	RecommendationComment string `json:"recommendationComment,omitempty"`
+	RecommendedBy         string `json:"recommendedBy,omitempty"`
+	RecommendedAt         string `json:"recommendedAt,omitempty"`
+	EnrolledAt            string `json:"enrolledAt"`
+	Version               int    `json:"version"`
+	CreatedAt             string `json:"createdAt"`
+	UpdatedAt             string `json:"updatedAt"`
 }
 
 // StudentTask is a curator-assigned practicum task, distinct from a
@@ -110,12 +119,14 @@ type StudentCreateInput struct {
 }
 
 type StudentUpdateInput struct {
-	Stage           string `json:"stage"`
-	Status          string `json:"status"`
-	CuratorID       string `json:"curatorId"`
-	CuratorName     string `json:"curatorName"`
-	Notes           string `json:"notes"`
-	ExpectedVersion int    `json:"expectedVersion"`
+	Stage                 string `json:"stage"`
+	Status                string `json:"status"`
+	CuratorID             string `json:"curatorId"`
+	CuratorName           string `json:"curatorName"`
+	Notes                 string `json:"notes"`
+	CuratorRecommendation string `json:"curatorRecommendation"`
+	RecommendationComment string `json:"recommendationComment"`
+	ExpectedVersion       int    `json:"expectedVersion"`
 }
 
 type StudentTaskCreateInput struct {
@@ -342,10 +353,17 @@ func (store *StudentStore) UpdateStudent(id string, input StudentUpdateInput, ac
 		return StudentOperationResult{}, practiceError("version_conflict", "Карточка студента уже изменена. Обновите данные и повторите действие.")
 	}
 	statusChanges := strings.TrimSpace(input.Status) != "" && strings.TrimSpace(input.Status) != item.Status
+	recommendationChanges := strings.TrimSpace(input.CuratorRecommendation) != ""
+	if item.Status != StudentStatusInProgress {
+		return StudentOperationResult{}, practiceError("validation_error", "Завершённая программа доступна только для просмотра.")
+	}
 	if statusChanges {
 		// Only HR/admin may decide the employment outcome of the program.
 		if !CanActAsHR(actor.Role) {
 			return StudentOperationResult{}, practiceError("forbidden", "Решение о найме, отказе или отчислении студента принимает только HR.")
+		}
+		if item.Stage != StudentStageDecision {
+			return StudentOperationResult{}, practiceError("validation_error", "Итоговое решение принимается только на этапе decision.")
 		}
 	} else if !CanActAsCurator(actor.Role) {
 		return StudentOperationResult{}, practiceError("forbidden", "Вести карточку студента может куратор, HR или администратор.")
@@ -376,6 +394,22 @@ func (store *StudentStore) UpdateStudent(id string, input StudentUpdateInput, ac
 		}
 		item.Notes = notes
 	}
+	if recommendationChanges {
+		recommendation := strings.TrimSpace(input.CuratorRecommendation)
+		if recommendation != StudentRecommendationHire && recommendation != StudentRecommendationReject {
+			return StudentOperationResult{}, practiceError("validation_error", "Рекомендация куратора должна быть recommend_hire или recommend_reject.")
+		}
+		if item.Stage != StudentStageDecision {
+			return StudentOperationResult{}, practiceError("validation_error", "Рекомендация доступна только на этапе decision.")
+		}
+		if actor.Role == RoleCurator && actor.ID != item.CuratorID {
+			return StudentOperationResult{}, practiceError("forbidden", "Рекомендацию может дать только назначенный куратор.")
+		}
+		item.CuratorRecommendation = recommendation
+		item.RecommendationComment = strings.TrimSpace(input.RecommendationComment)
+		item.RecommendedBy = actor.ID
+		item.RecommendedAt = now.UTC().Format(time.RFC3339Nano)
+	}
 	item.Version++
 	item.UpdatedAt = now.UTC().Format(time.RFC3339Nano)
 	store.students[id] = item
@@ -389,6 +423,8 @@ func (store *StudentStore) UpdateStudent(id string, input StudentUpdateInput, ac
 		case StudentStatusWithdrawn:
 			action = "student_withdrawn"
 		}
+	} else if before.CuratorRecommendation != item.CuratorRecommendation {
+		action = "student_employment_recommended"
 	} else if before.Stage != item.Stage {
 		action = "student_stage_advanced"
 	}
@@ -409,6 +445,9 @@ func (store *StudentStore) CreateStudentTask(studentID string, input StudentTask
 	student, exists := store.students[studentID]
 	if !exists {
 		return StudentTaskOperationResult{}, practiceError("not_found", "Студент не найден.")
+	}
+	if student.Status != StudentStatusInProgress {
+		return StudentTaskOperationResult{}, practiceError("validation_error", "После завершения программы нельзя назначать новые задания.")
 	}
 	title := strings.TrimSpace(input.Title)
 	if title == "" || utf8.RuneCountInString(title) > 200 {
@@ -442,6 +481,9 @@ func (store *StudentStore) SubmitStudentTask(id string, input StudentTaskSubmiss
 	task, exists := store.tasks[id]
 	if !exists {
 		return StudentTaskOperationResult{}, practiceError("not_found", "Задание не найдено.")
+	}
+	if student := store.students[task.StudentID]; student.Status != StudentStatusInProgress {
+		return StudentTaskOperationResult{}, practiceError("validation_error", "После завершения программы задания доступны только для просмотра.")
 	}
 	if actor.Role != RoleStudent || actor.ID != task.StudentID {
 		return StudentTaskOperationResult{}, practiceError("forbidden", "Отправить доказательство выполнения может только сам студент.")
@@ -480,6 +522,9 @@ func (store *StudentStore) ReviewStudentTask(id string, input StudentTaskReviewI
 	task, exists := store.tasks[id]
 	if !exists {
 		return StudentTaskOperationResult{}, practiceError("not_found", "Задание не найдено.")
+	}
+	if student := store.students[task.StudentID]; student.Status != StudentStatusInProgress {
+		return StudentTaskOperationResult{}, practiceError("validation_error", "После завершения программы задания доступны только для просмотра.")
 	}
 	if input.ExpectedVersion != task.Version {
 		return StudentTaskOperationResult{}, practiceError("version_conflict", "Задание уже изменено. Обновите данные и повторите действие.")

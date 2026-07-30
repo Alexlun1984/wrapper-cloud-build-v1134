@@ -594,6 +594,33 @@ export class HttpDevelopmentRepository {
     return this.request(`/students${suffix}`, { apiToken: this.hrApiToken });
   }
 
+  registerStudent(input) {
+    return this.request("/auth/register", { method: "POST", body: input });
+  }
+
+  getRegistrations(status = "pending") {
+    const suffix = status ? `?status=${encodeURIComponent(status)}` : "";
+    return this.request(`/registrations${suffix}`, { apiToken: this.hrApiToken });
+  }
+
+  approveRegistration(id, input) {
+    return this.request(`/registrations/${encodeURIComponent(id)}/approve`, {
+      method: "POST", body: input, apiToken: this.hrApiToken,
+    });
+  }
+
+  rejectRegistration(id, input) {
+    return this.request(`/registrations/${encodeURIComponent(id)}/reject`, {
+      method: "POST", body: input, apiToken: this.hrApiToken,
+    });
+  }
+
+  allowRegistrationRetry(id) {
+    return this.request(`/registrations/${encodeURIComponent(id)}/allow-retry`, {
+      method: "POST", body: {}, apiToken: this.hrApiToken,
+    });
+  }
+
   /** @param {string} id @param {"student" | "curator"=} audience */
   getStudent(id, audience = "curator") {
     const apiToken = audience === "student" ? this.studentApiToken : this.curatorApiToken;

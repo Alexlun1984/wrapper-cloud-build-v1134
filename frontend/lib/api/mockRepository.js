@@ -205,6 +205,12 @@ function validateLearningMaterialInput(input) {
   }
 }
 
+async function passwordDigest(password) {
+  const bytes = new TextEncoder().encode(password);
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
+}
+
 export class MockDevelopmentRepository {
   /** @param {{ latencyMs?: number }=} options */
   constructor(options = {}) {
@@ -270,6 +276,8 @@ export class MockDevelopmentRepository {
       },
     ];
     this.state.studentTaskSeq = 3;
+    this.state.registrations = [];
+    this.state.registrationSeq = 0;
     this.state.news = [
       { id: "NEWS-SEED-1", date: "24.07.2026", text: "Обновлён стандарт качества оклейки — добавлены примеры дефектов 4 и 5 категории.", important: true, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "NEWS-SEED-2", date: "21.07.2026", text: "В каталог этапов добавлено «Развитие наставничества» для коэффициента 1,15+.", important: false, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
@@ -1856,6 +1864,87 @@ export class MockDevelopmentRepository {
     return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: item.version });
   }
 
+  async registerStudent(input) {
+    await this.pause();
+    const email = input.email?.trim().toLowerCase();
+    if (!email || !input.fullName?.trim() || input.password?.length < 8
+      || !/[A-Za-zА-Яа-яЁё]/.test(input.password) || !/\d/.test(input.password)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Проверьте ФИО, email и пароль: не менее 8 символов, буквы и цифры.", 422);
+    }
+    const duplicate = this.state.registrations.find((item) => item.email === email && !(item.status === "rejected" && item.retryAllowed));
+    if (duplicate || this.state.users.some((item) => item.email === email)) {
+      throw new RepositoryError(ErrorCode.CONFLICT, "Заявка или учётная запись с таким email уже существует.", 409);
+    }
+    this.state.registrationSeq += 1;
+    const id = `REG-${String(this.state.registrationSeq).padStart(6, "0")}`;
+    this.state.registrations.push({
+      id, email, fullName: input.fullName.trim(), phone: input.phone?.trim() ?? "",
+      status: "pending", createdAt: now(), retryAllowed: false,
+      passwordDigest: await passwordDigest(input.password),
+    });
+    return envelope({ operationId: nextOperationId(), status: "pending", entityId: id });
+  }
+
+  async getRegistrations(status = "pending") {
+    await this.pause();
+    const items = this.state.registrations.filter((item) => !status || item.status === status);
+    return envelope({ items: clone(items), total: items.length });
+  }
+
+  async approveRegistration(id, input) {
+    await this.pause();
+    const item = this.state.registrations.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Заявка не найдена.", 404);
+    if (!input.curatorId?.trim() || !input.curatorName?.trim()) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "При одобрении обязательно назначьте куратора.", 422);
+    }
+    const studentId = `STUDENT-${id.replace("REG-", "")}`;
+    await this.createStudent({
+      id: studentId, fullName: item.fullName, email: item.email, phone: item.phone,
+      curatorId: input.curatorId.trim(), curatorName: input.curatorName.trim(),
+    });
+    Object.assign(item, {
+      status: "approved", curatorId: input.curatorId.trim(), curatorName: input.curatorName.trim(),
+      decidedAt: now(), decidedBy: "HR-01",
+    });
+    this.state.users.push({
+      id: studentId, email: item.email, role: UserRole.STUDENT, displayName: item.fullName,
+      status: "active", version: 1, createdAt: now(), updatedAt: now(),
+    });
+    return envelope({ operationId: nextOperationId(), status: "approved", entityId: id });
+  }
+
+  async rejectRegistration(id, input) {
+    await this.pause();
+    const item = this.state.registrations.find((entry) => entry.id === id);
+    if (!item) throw new RepositoryError(ErrorCode.NOT_FOUND, "Заявка не найдена.", 404);
+    if (!input.reason?.trim()) throw new RepositoryError(ErrorCode.VALIDATION, "Внутренняя причина отказа обязательна.", 422);
+    Object.assign(item, {
+      status: "rejected", rejectReason: input.reason.trim(),
+      studentMessage: input.studentMessage?.trim() ?? "", decidedAt: now(), decidedBy: "HR-01",
+    });
+    return envelope({ operationId: nextOperationId(), status: "rejected", entityId: id });
+  }
+
+  async allowRegistrationRetry(id) {
+    await this.pause();
+    const item = this.state.registrations.find((entry) => entry.id === id);
+    if (!item || item.status !== "rejected") {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Повторную регистрацию можно разрешить только после отказа.", 422);
+    }
+    item.retryAllowed = true;
+    return envelope({ operationId: nextOperationId(), status: "retry_allowed", entityId: id });
+  }
+
+  async loginRegisteredStudent(email, password) {
+    await this.pause();
+    const normalized = email?.trim().toLowerCase();
+    const registration = this.state.registrations.find((item) => item.email === normalized);
+    if (!registration || registration.status !== "approved" || registration.passwordDigest !== await passwordDigest(password)) return null;
+    const user = this.state.users.find((item) => item.email === normalized && item.role === UserRole.STUDENT);
+    return user ? clone(user) : null;
+  }
+
   async getStudents(filters = {}) {
     await this.pause();
     const query = filters.query?.trim().toLowerCase() ?? "";
@@ -1900,6 +1989,10 @@ export class MockDevelopmentRepository {
       curatorId: input.curatorId ?? item.curatorId,
       curatorName: input.curatorName ?? item.curatorName,
       notes: input.notes ?? item.notes,
+      curatorRecommendation: input.curatorRecommendation ?? item.curatorRecommendation,
+      recommendationComment: input.recommendationComment ?? item.recommendationComment,
+      recommendedBy: input.curatorRecommendation ? "CURATOR-01" : item.recommendedBy,
+      recommendedAt: input.curatorRecommendation ? now() : item.recommendedAt,
       version: item.version + 1,
       updatedAt: now(),
     });

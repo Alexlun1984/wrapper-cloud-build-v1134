@@ -72,7 +72,8 @@ export function AuthProvider({ children }) {
       setUser(nextUser);
       return nextUser;
     }
-    const authenticatedUser = authenticateDemoAccount(email);
+    const authenticatedUser = authenticateDemoAccount(email)
+      ?? await developmentRepository.loginRegisteredStudent?.(email, password);
     if (!authenticatedUser) return null;
     let nextUser = authenticatedUser;
     if (authenticatedUser.role === "employee") {
