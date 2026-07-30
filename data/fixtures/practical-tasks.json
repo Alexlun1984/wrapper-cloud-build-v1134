@@ -252,5 +252,72 @@
     "auditTrail": [],
     "currentReview": null,
     "version": 1
+  },
+  {
+    "id": "PT-2026-020",
+    "rootTaskId": "PT-2026-020",
+    "employee": {
+      "id": "EMP-TEST-004",
+      "displayName": "Илья Павлов"
+    },
+    "kitCode": "K3.1",
+    "title": "Оклейка целого капота",
+    "attemptNumber": 1,
+    "status": "awaiting_review",
+    "statusLabel": "На проверке",
+    "assignedAt": "2026-07-22",
+    "dueAt": "2026-07-27T18:00:00+03:00",
+    "criteriaVersion": "K3.1-v1",
+    "evidence": [
+      {
+        "id": "PT-2026-020-EVIDENCE-1",
+        "type": "image",
+        "label": "Общий вид",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "id": "PT-2026-020-EVIDENCE-2",
+        "type": "image",
+        "label": "Левая кромка",
+        "mimeType": "image/jpeg"
+      }
+    ],
+    "criteria": [
+      {
+        "id": "safe",
+        "label": "Безопасность и подготовка рабочего места соблюдены",
+        "required": true,
+        "passed": true
+      },
+      {
+        "id": "surface",
+        "label": "Поверхность подготовлена по стандарту",
+        "required": true,
+        "passed": true
+      },
+      {
+        "id": "folds",
+        "label": "На рабочей поверхности нет складок и заломов",
+        "required": true,
+        "passed": true
+      },
+      {
+        "id": "edges",
+        "label": "Кромки обработаны по критериям K3.1",
+        "required": true,
+        "passed": true
+      }
+    ],
+    "draftComment": "Работа выполнена, жду проверки наставника.",
+    "assignedReviewer": {
+      "id": "EMP-TEST-002",
+      "role": "employee",
+      "displayName": "Алексей Морозов"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
   }
 ]

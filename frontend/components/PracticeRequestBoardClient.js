@@ -38,6 +38,7 @@ export function PracticeRequestBoardClient() {
   const { user } = useAuth();
   const isHR = user?.role === DemoRole.HR;
   const isMaster = user?.role === DemoRole.MASTER;
+  const isTeamLead = isMaster || Boolean(user?.isMentor);
 
   const [requests, setRequests] = useState([]);
   const [summary, setSummary] = useState(emptySummary);
@@ -57,7 +58,7 @@ export function PracticeRequestBoardClient() {
     setLoadError("");
     try {
       const response = await developmentRepository.getPracticeRequests(
-        isMaster ? { scope: "master", requestedById: user.id } : { scope: "hr" },
+        isTeamLead ? { scope: "master", requestedById: user.id } : { scope: "hr" },
       );
       setRequests(response.data.items);
       setSummary(response.data.summary ?? emptySummary);
@@ -74,16 +75,17 @@ export function PracticeRequestBoardClient() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!isMaster || !user) return;
+    if (!isTeamLead || !user) return;
     let cancelled = false;
     developmentRepository.getEmployees().then((response) => {
       if (cancelled) return;
-      const own = response.data.items.filter((employee) => !employee.archived && employee.assignedMaster?.id === user.id);
+      const menteeIds = new Set(user.menteeIds ?? []);
+      const own = response.data.items.filter((employee) => !employee.archived && (isMaster ? employee.assignedMaster?.id === user.id : menteeIds.has(employee.id)));
       setEmployees(own);
       setCreateForm((current) => (current.employeeId ? current : { ...current, employeeId: own[0]?.id ?? "" }));
     }).catch(() => {});
     return () => { cancelled = true; };
-  }, [isMaster, user?.id]);
+  }, [isTeamLead, isMaster, user]);
 
   const columns = useMemo(
     () => columnDefinitions.map((column) => ({ ...column, items: requests.filter((item) => item.status === column.status) })),
@@ -96,7 +98,7 @@ export function PracticeRequestBoardClient() {
     try {
       await developmentRepository.createPracticeRequest(createForm.employeeId, {
         kitCode: createForm.kitCode.trim(), title: createForm.title.trim(), reason: createForm.reason.trim(),
-      });
+      }, user);
       setCreateForm((current) => ({ ...emptyCreateForm, employeeId: current.employeeId }));
       setCreateState({ pending: false, message: "Запрос отправлен HR.", error: "" });
       await loadRequests();
@@ -148,7 +150,7 @@ export function PracticeRequestBoardClient() {
 
   return (
     <div className="practice-request-board">
-      {isMaster && (
+      {isTeamLead && (
         <section className="panel practice-request-form">
           <div className="section-heading">
             <div>

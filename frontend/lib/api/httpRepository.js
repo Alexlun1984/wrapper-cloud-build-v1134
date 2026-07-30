@@ -341,11 +341,12 @@ export class HttpDevelopmentRepository {
    * @param {string} employeeId
    * @param {import("./contracts.js").PracticeRequestInput} input
    */
-  createPracticeRequest(employeeId, input) {
+  createPracticeRequest(employeeId, input, actor) {
+    const apiToken = actor?.role === "employee" ? this.employeeApiToken : this.apiToken;
     return this.request(`/employees/${encodeURIComponent(employeeId)}/practice-requests`, {
       method: "POST",
       body: input,
-      apiToken: this.apiToken,
+      apiToken,
     });
   }
 
@@ -355,7 +356,9 @@ export class HttpDevelopmentRepository {
     if (filters.status && filters.status !== "all") query.set("status", filters.status);
     if (filters.employeeId) query.set("employeeId", filters.employeeId);
     const suffix = query.size ? `?${query.toString()}` : "";
-    const apiToken = filters.scope === "master" ? this.apiToken : this.hrApiToken;
+    const apiToken = filters.scope === "master"
+      ? (filters.requestedById?.startsWith("MASTER") ? this.apiToken : this.employeeApiToken)
+      : this.hrApiToken;
     return this.request(`/practice-requests${suffix}`, { apiToken });
   }
 
@@ -422,7 +425,7 @@ export class HttpDevelopmentRepository {
     if (filters.reviewerId) query.set("reviewerId", filters.reviewerId);
     const suffix = query.size ? `?${query.toString()}` : "";
     const apiToken = filters.reviewerId
-      ? this.apiToken
+      ? (filters.reviewerId.startsWith("MASTER") ? this.apiToken : this.employeeApiToken)
       : filters.employeeId
         ? this.employeeApiToken
         : this.hrApiToken;
@@ -536,11 +539,12 @@ export class HttpDevelopmentRepository {
    * @param {import("./contracts.js").PracticeReviewInput} input
    * @param {import("./contracts.js").ReviewActor} actor
    */
-  submitPracticeReview(id, input, _actor) {
+  submitPracticeReview(id, input, actor) {
+    const apiToken = actor?.role === "employee" ? this.employeeApiToken : this.apiToken;
     return this.request(`/practical-tasks/${encodeURIComponent(id)}/reviews`, {
       method: "POST",
       body: input,
-      authenticated: true,
+      apiToken,
     });
   }
 

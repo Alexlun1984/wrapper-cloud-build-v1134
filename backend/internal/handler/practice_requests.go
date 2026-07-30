@@ -53,7 +53,7 @@ func (h *PracticeRequestsHandler) ServeHTTP(w http.ResponseWriter, r *http.Reque
 		EmployeeID: r.URL.Query().Get("employeeId"),
 	}
 	switch actor.Role {
-	case "master":
+	case "master", "employee":
 		filter.RequestedByID = actor.ID
 	case "hr", "admin":
 		// HR and admin review requests from every master on one shared board.

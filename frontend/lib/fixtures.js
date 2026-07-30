@@ -118,6 +118,19 @@ export const practicalTasks = {
     ],
     initialComment: "",
   },
+  "PT-2026-020": {
+    id: "PT-2026-020", employeeId: "EMP-TEST-004", employeeName: "Илья Павлов", kit: "K3.1", title: "Оклейка целого капота",
+    attempt: 1, status: "На проверке", assignedAt: "22.07.2026", dueAt: "27.07.2026, 18:00", criteriaVersion: "K3.1-v1",
+    reviewerId: "EMP-TEST-002", reviewerName: "Алексей Морозов",
+    evidence: [{ type: "image", label: "Общий вид" }, { type: "image", label: "Левая кромка" }],
+    criteria: [
+      { id: "safe", label: "Безопасность и подготовка рабочего места соблюдены", checked: true },
+      { id: "surface", label: "Поверхность подготовлена по стандарту", checked: true },
+      { id: "folds", label: "На рабочей поверхности нет складок и заломов", checked: true },
+      { id: "edges", label: "Кромки обработаны по критериям K3.1", checked: true },
+    ],
+    initialComment: "Работа выполнена, жду проверки наставника.",
+  },
 };
 
 export const currentEmployee = employees.find((employee) => employee.id === "EMP-TEST-002");

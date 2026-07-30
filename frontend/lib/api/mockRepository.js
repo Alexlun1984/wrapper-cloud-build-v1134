@@ -211,6 +211,15 @@ export class MockDevelopmentRepository {
     this.latencyMs = options.latencyMs ?? 120;
     this.state = createMockDataSet();
     const stageCreatedAt = "2026-07-24T00:00:00Z";
+    // Demo mentor: the standard "Сотрудник" login also curates a small team,
+    // so the "Моя команда" / "Проверка работ" tabs have something to show.
+    const demoMentor = this.state.employees.find((employee) => employee.id === "EMP-TEST-002");
+    if (demoMentor) {
+      demoMentor.isMentor = true;
+      demoMentor.menteeIds = ["EMP-TEST-004", "EMP-TEST-005"];
+      demoMentor.mentorAssignedBy = "HR-01";
+      demoMentor.mentorAssignedAt = stageCreatedAt;
+    }
     this.state.coefficients = createDefaultCoefficientLevels();
     this.state.learningMaterials = clone(learningMaterials);
     const learningCatalog = createDefaultLearningCatalog();
@@ -1383,7 +1392,7 @@ export class MockDevelopmentRepository {
    */
   async createPracticeRequest(employeeId, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Михаил Смирнов" }) {
     await this.pause();
-    if (actor.role !== UserRole.MASTER) {
+    if (actor.role !== UserRole.MASTER && !(actor.role === UserRole.EMPLOYEE && actor.isMentor)) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Запрос практики может создать только наставник.", 403);
     }
     const employee = this.state.employees.find((item) => item.id === employeeId);

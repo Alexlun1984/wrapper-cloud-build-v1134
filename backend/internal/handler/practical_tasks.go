@@ -43,8 +43,14 @@ func (h *PracticalTasksHandler) ServeHTTP(w http.ResponseWriter, r *http.Request
 	reviewerID := r.URL.Query().Get("reviewerId")
 	switch actor.Role {
 	case "employee":
-		employeeID = actor.ID
-		reviewerID = ""
+		// A mentor is still an "employee" actor, so let them query their own
+		// review queue (reviewerId=self) without exposing anyone else's.
+		if reviewerID != "" && reviewerID == actor.ID {
+			employeeID = ""
+		} else {
+			employeeID = actor.ID
+			reviewerID = ""
+		}
 	case "master":
 		employeeID = ""
 		reviewerID = actor.ID
