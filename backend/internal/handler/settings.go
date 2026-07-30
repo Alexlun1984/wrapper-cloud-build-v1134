@@ -67,3 +67,79 @@ func (h *SettingsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 	}
 }
+
+type featureFlagsResponse struct {
+	Data map[string]bool `json:"data"`
+	Meta responseMeta    `json:"meta"`
+}
+
+// FeatureFlagsHandler exposes read-only feature flags to any authenticated role.
+type FeatureFlagsHandler struct {
+	Store           SettingsRepository
+	Authenticator   auth.Authenticator
+	ContractVersion string
+	Source          string
+	Now             func() time.Time
+}
+
+func (h *FeatureFlagsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", http.MethodGet)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if _, err := authenticatedReviewActor(r, h.Authenticator); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	settings, err := h.Store.GetSettings()
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	flags := settings.FeatureFlags
+	if flags == nil {
+		flags = map[string]bool{}
+	}
+	writeJSON(w, http.StatusOK, featureFlagsResponse{Data: flags, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
+}
+
+type orgReferencesData struct {
+	Branches []fixture.SettingsBranch `json:"branches"`
+	Masters  []fixture.SettingsMaster `json:"masters"`
+}
+
+type orgReferencesResponse struct {
+	Data orgReferencesData `json:"data"`
+	Meta responseMeta      `json:"meta"`
+}
+
+// OrgReferencesHandler exposes branches/masters to authenticated roles for forms.
+type OrgReferencesHandler struct {
+	Store           SettingsRepository
+	Authenticator   auth.Authenticator
+	ContractVersion string
+	Source          string
+	Now             func() time.Time
+}
+
+func (h *OrgReferencesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", http.MethodGet)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if _, err := authenticatedReviewActor(r, h.Authenticator); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	settings, err := h.Store.GetSettings()
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, orgReferencesResponse{
+		Data: orgReferencesData{Branches: settings.Branches, Masters: settings.Masters},
+		Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+	})
+}

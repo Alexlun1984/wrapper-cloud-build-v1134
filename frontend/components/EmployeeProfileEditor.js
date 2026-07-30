@@ -34,6 +34,7 @@ export function EmployeeProfileEditor({ employee }) {
     reason: "",
   });
   const [teams, setTeams] = useState([]);
+  const [branches, setBranches] = useState(employeeProfileReferences.branches);
   const [deleteReason, setDeleteReason] = useState("");
   const [version, setVersion] = useState(employee.version ?? 1);
   const [archived, setArchived] = useState(Boolean(employee.archived));
@@ -50,6 +51,9 @@ export function EmployeeProfileEditor({ employee }) {
     }).catch(() => {
       if (active) setTeams([]);
     });
+    developmentRepository.getOrgReferences().then((response) => {
+      if (active && response.data?.branches?.length) setBranches(response.data.branches);
+    }).catch(() => {});
     return () => { active = false; };
   }, []);
 
@@ -141,7 +145,7 @@ export function EmployeeProfileEditor({ employee }) {
           <label>
             <span>Филиал</span>
             <select value={form.branchId} onChange={(event) => update("branchId", event.target.value)}>
-              {employeeProfileReferences.branches.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+              {branches.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
             </select>
           </label>
           <label>

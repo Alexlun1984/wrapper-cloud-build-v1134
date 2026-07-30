@@ -11,6 +11,7 @@ import {
   userInitials,
 } from "@/lib/auth/demoAuth";
 import { developmentRepository } from "@/lib/api/repository";
+import { useFeatureFlags } from "@/components/FeatureFlags";
 import { useAuth } from "./AuthProvider";
 import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icons";
@@ -40,7 +41,7 @@ const navigationByRole = Object.freeze({
   ],
   [DemoRole.ADMIN]: [
     { href: "/admin", label: "Администрирование", description: "Обзор и управление платформой", icon: "shield", exact: true },
-    { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users" },
+    { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users", exact: true },
     { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
@@ -108,7 +109,18 @@ function notificationKey(item) {
 }
 
 function isNavigationActive(pathname, item) {
-  if (item.exact) return pathname === item.href;
+  if (item.exact) {
+    if (pathname === item.href) return true;
+    // /hr stays active on employee cards (/hr/EMP-01) and /hr/new, but not on sibling sections.
+    if (item.href === "/hr") {
+      if (pathname === "/hr/new") return true;
+      const match = pathname.match(/^\/hr\/([^/]+)$/);
+      if (!match) return false;
+      const reserved = new Set(["stages", "coefficients", "learning", "materials", "skills", "registrations", "new"]);
+      return !reserved.has(match[1]);
+    }
+    return false;
+  }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
@@ -134,6 +146,7 @@ export function AppShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isReady, logout } = useAuth();
+  const featureFlags = useFeatureFlags();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [readNotificationHrefs, setReadNotificationHrefs] = useState(() => new Set());
@@ -143,6 +156,7 @@ export function AppShell({ children }) {
   const notificationOwnerId = user?.id ?? user?.role;
   const navigation = useMemo(() => {
     const items = navigationByRole[user?.role] ?? [];
+    let next = items;
     if (user?.role === DemoRole.EMPLOYEE) {
       const capabilityItems = [];
       if (user.isMentor) {
@@ -154,19 +168,25 @@ export function AppShell({ children }) {
       if (user.isCurator) {
         capabilityItems.push({ href: "/curator", label: "Мои студенты", description: "Поток, этапы и задания практикума", icon: "users", exact: true });
       }
-      return [...items, ...capabilityItems];
+      next = [...items, ...capabilityItems];
     }
-    return items;
-  }, [user?.isCurator, user?.isMentor, user?.role]);
+    return next.filter((item) => {
+      if (item.href === "/practice-requests" && !featureFlags.practiceRequestsBoard) return false;
+      if (item.href === "/admin/tests" && !featureFlags.learningTests) return false;
+      return true;
+    });
+  }, [featureFlags.learningTests, featureFlags.practiceRequestsBoard, user?.isCurator, user?.isMentor, user?.role]);
   const notifications = useMemo(() => {
     const roleNotifications = user?.role === DemoRole.CURATOR
       ? [...notificationsByRole[DemoRole.EMPLOYEE], ...notificationsByRole[DemoRole.CURATOR]]
       : (notificationsByRole[user?.role] ?? []);
     return [
       ...sentNotifications,
-      ...roleNotifications.map((item) => ({ ...item, id: `system:${item.href}` })),
+      ...roleNotifications
+        .filter((item) => !(item.href === "/admin/tests" && !featureFlags.learningTests))
+        .map((item) => ({ ...item, id: `system:${item.href}` })),
     ];
-  }, [sentNotifications, user?.role]);
+  }, [featureFlags.learningTests, sentNotifications, user?.role]);
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !readNotificationHrefs.has(notificationKey(item))),
     [notifications, readNotificationHrefs],

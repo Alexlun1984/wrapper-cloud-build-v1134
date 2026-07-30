@@ -518,6 +518,22 @@ export class HttpDevelopmentRepository {
     return this.request("/settings", { apiToken: this.adminApiToken });
   }
 
+  getFeatureFlags() {
+    return this.request("/feature-flags");
+  }
+
+  getOrgReferences() {
+    return this.request("/org-references");
+  }
+
+  getAdminMetrics(filters = {}) {
+    const params = new URLSearchParams();
+    if (filters.from) params.set("from", filters.from);
+    if (filters.to) params.set("to", filters.to);
+    const suffix = params.toString() ? `?${params}` : "";
+    return this.request(`/admin/metrics${suffix}`, { apiToken: this.adminApiToken });
+  }
+
   updateSettings(input) {
     return this.request("/settings", { method: "PATCH", body: input, apiToken: this.adminApiToken });
   }

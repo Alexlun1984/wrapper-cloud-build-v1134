@@ -41,6 +41,9 @@ Go API использует DuckDB как постоянное операцио�
 | `GET/POST` | `/api/v1/news` | Лента новостей (чтение для всех) и публикация от admin |
 | `GET/PATCH/DELETE` | `/api/v1/news/{id}` | Карточка новости и архивация от admin |
 | `GET/PATCH` | `/api/v1/settings` | Настройки tenant, филиалов и мастеров; только admin |
+| `GET` | `/api/v1/feature-flags` | Read-only feature flags для любой авторизованной роли |
+| `GET` | `/api/v1/org-references` | Филиалы и наставники для форм; любая авторизованная роль |
+| `GET` | `/api/v1/admin/metrics` | Агрегированная аналитика админа (`from`/`to`); только admin |
 | `POST` | `/api/v1/learning-materials/{id}/publish` | Публикация учебного материала; только admin |
 | `POST` | `/api/v1/learning-courses/{id}/publish` | Публикация курса; только admin |
 | `GET` | `/api/v1/evidence/{id}` | Получить локально сохранённую фотографию |

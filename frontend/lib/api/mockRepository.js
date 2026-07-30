@@ -2012,6 +2012,89 @@ export class MockDevelopmentRepository {
     return envelope(clone(this.state.settings));
   }
 
+  async getFeatureFlags() {
+    await this.pause();
+    return envelope(clone(this.state.settings.featureFlags || {}));
+  }
+
+  async getOrgReferences() {
+    await this.pause();
+    return envelope({
+      branches: clone(this.state.settings.branches || []),
+      masters: clone(this.state.settings.masters || []),
+    });
+  }
+
+  async getAdminMetrics(filters = {}) {
+    await this.pause();
+    const days = Number(filters.days) || 30;
+    const to = new Date();
+    const from = new Date(to);
+    from.setDate(from.getDate() - (days - 1));
+    const fromKey = filters.from || from.toISOString().slice(0, 10);
+    const toKey = filters.to || to.toISOString().slice(0, 10);
+    const usersByRole = {};
+    for (const user of this.state.users || []) {
+      if (user.status === "blocked") continue;
+      usersByRole[user.role] = (usersByRole[user.role] || 0) + 1;
+    }
+    const studentsByStage = {};
+    for (const student of this.state.students || []) {
+      studentsByStage[student.stage] = (studentsByStage[student.stage] || 0) + 1;
+    }
+    const materials = this.state.learningMaterials || [];
+    const materialsDraft = materials.filter((item) => item.status !== "archived" && item.reviewStatus === "draft").length;
+    const materialsReviewed = materials.filter((item) => item.status !== "archived" && item.reviewStatus === "reviewed").length;
+    const newsActive = (this.state.news || []).filter((item) => item.status !== "archived").length;
+    const practice = this.state.practicalTasks || [];
+    const practiceOpen = practice.filter((item) => item.status === "assigned" || item.status === "in_progress").length;
+    const practiceAwaiting = practice.filter((item) => item.status === "awaiting_review").length;
+    const practiceClosed = practice.filter((item) => item.status === "closed").length;
+    const activityByDay = [];
+    const cursor = new Date(`${fromKey}T12:00:00`);
+    const end = new Date(`${toKey}T12:00:00`);
+    while (cursor <= end) {
+      const date = cursor.toISOString().slice(0, 10);
+      activityByDay.push({ date, events: Math.max(0, Math.round(2 + Math.sin(cursor.getDate()) * 3)) });
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    const roleLabels = { employee: "Сотрудник", master: "Наставник", hr: "HR", admin: "Админ", student: "Студент", curator: "Куратор" };
+    const stageLabels = { theory: "Теория", practicum: "Практикум", decision: "Решение" };
+    return envelope({
+      period: { from: fromKey, to: toKey },
+      kpis: {
+        usersTotal: Object.values(usersByRole).reduce((sum, value) => sum + value, 0),
+        usersByRole,
+        studentsByStage,
+        materialsDraft,
+        materialsReviewed,
+        newsActive,
+        practiceOpen,
+        practiceAwaitingReview: practiceAwaiting,
+        employeesRisk: 2,
+        employeesOverdue: 1,
+      },
+      series: {
+        activityByDay,
+        actionsTop: [
+          { key: "news_created", label: "news_created", value: 4 },
+          { key: "settings_updated", label: "settings_updated", value: 2 },
+          { key: "learning_material_updated", label: "learning_material_updated", value: 3 },
+        ],
+        usersByRole: Object.entries(usersByRole).map(([key, value]) => ({ key, label: roleLabels[key] || key, value })),
+        studentsByStage: Object.entries(studentsByStage).map(([key, value]) => ({ key, label: stageLabels[key] || key, value })),
+        practiceByStatus: [
+          { key: "open", label: "Открыто", value: practiceOpen },
+          { key: "awaiting_review", label: "На проверке", value: practiceAwaiting },
+          { key: "closed", label: "Закрыто", value: practiceClosed },
+        ],
+        learningTests: (this.state.learningTests || []).slice(0, 8).map((test) => ({
+          key: test.id, label: test.title, attempts: 3, passed: 2, passRate: 2 / 3,
+        })),
+      },
+    });
+  }
+
   async updateSettings(input) {
     await this.pause();
     assertVersion(this.state.settings, input.expectedVersion);

@@ -11,6 +11,7 @@ export function AdminDashboardClient({ stats, recentAudit }) {
           <h1>Обзор платформы</h1>
           <p>Счётчики, черновики материалов и последние события аудита.</p>
         </div>
+        <Link className="button button-primary" href="/admin/analytics">Подробная аналитика</Link>
       </header>
       <div className="admin-stats">
         <div className="admin-stat-card"><span>Пользователи</span><strong>{stats.users}</strong></div>

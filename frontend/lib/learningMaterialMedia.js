@@ -1,4 +1,5 @@
 import { unicraftMediaByMaterialId } from "./unicraftMediaCatalog.js";
+import { getCachedFeatureFlags } from "./featureFlags.js";
 
 const apiBase = () => (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1").replace(/\/$/, "");
 
@@ -23,6 +24,7 @@ export function resolveMaterialMedia(material) {
       source: "upload",
     };
   }
+  if (getCachedFeatureFlags().unicraftCatalog === false) return null;
   const uuid = unicraftUuidFromMaterial(material);
   const media = uuid ? unicraftMediaByMaterialId.get(uuid) : null;
   if (!media) return null;

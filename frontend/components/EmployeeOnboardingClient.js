@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
 import { toErrorMessage } from "@/lib/api/errors";
 import { employeeProfileReferences } from "@/lib/api/statuses";
@@ -26,7 +26,22 @@ const initialForm = {
 export function EmployeeOnboardingClient({ stages = [] }) {
   const router = useRouter();
   const [form, setForm] = useState(initialForm);
+  const [branches, setBranches] = useState(employeeProfileReferences.branches);
   const [state, setState] = useState({ status: "idle", error: "", employeeId: "" });
+
+  useEffect(() => {
+    let active = true;
+    developmentRepository.getOrgReferences().then((response) => {
+      if (!active || !response.data?.branches?.length) return;
+      setBranches(response.data.branches);
+      setForm((current) => (
+        response.data.branches.some((item) => item.id === current.branchId)
+          ? current
+          : { ...current, branchId: response.data.branches[0].id }
+      ));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   function update(name, value) {
     setForm((current) => ({ ...current, [name]: value }));
@@ -75,7 +90,7 @@ export function EmployeeOnboardingClient({ stages = [] }) {
           </Field>
           <Field label="Филиал">
             <select value={form.branchId} onChange={(event) => update("branchId", event.target.value)}>
-              {employeeProfileReferences.branches.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+              {branches.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
             </select>
           </Field>
           <Field label="Статус">

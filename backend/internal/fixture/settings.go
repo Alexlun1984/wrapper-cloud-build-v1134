@@ -55,30 +55,41 @@ type SettingsStore struct {
 }
 
 func NewSettingsStore(tenantID string, audit AuditRecorder) *SettingsStore {
-	timestamp := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
 	return &SettingsStore{
-		value: TenantSettings{
-			TenantID:   tenantID,
-			TenantName: "VINYLSTUDIO Team",
-			Branches: []SettingsBranch{
-				{ID: "MSQ-01", Title: "Филиал №1", TeamID: "TEAM-MSQ-01", MasterID: "MASTER-01", MasterName: "Александр Петров"},
-				{ID: "MSQ-02", Title: "Филиал №2", TeamID: "TEAM-MSQ-02", MasterID: "MASTER-02", MasterName: "Михаил Смирнов"},
-			},
-			Masters: []SettingsMaster{
-				{ID: "MASTER-01", DisplayName: "Александр Петров"},
-				{ID: "MASTER-02", DisplayName: "Михаил Смирнов"},
-				{ID: "MASTER-03", DisplayName: "Евгений Ковалёв"},
-			},
-			FeatureFlags: map[string]bool{
-				"practiceRequestsBoard": true,
-				"learningTests":         true,
-				"unicraftCatalog":       true,
-			},
-			Version:   1,
-			UpdatedAt: timestamp,
-		},
+		value: DefaultTenantSettings(tenantID),
 		audit: audit,
 	}
+}
+
+func DefaultTenantSettings(tenantID string) TenantSettings {
+	timestamp := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
+	return TenantSettings{
+		TenantID:   tenantID,
+		TenantName: "VINYLSTUDIO Team",
+		Branches: []SettingsBranch{
+			{ID: "MSQ-01", Title: "Филиал №1", TeamID: "TEAM-MSQ-01", MasterID: "MASTER-01", MasterName: "Александр Петров"},
+			{ID: "MSQ-02", Title: "Филиал №2", TeamID: "TEAM-MSQ-02", MasterID: "MASTER-02", MasterName: "Михаил Смирнов"},
+		},
+		Masters: []SettingsMaster{
+			{ID: "MASTER-01", DisplayName: "Александр Петров"},
+			{ID: "MASTER-02", DisplayName: "Михаил Смирнов"},
+			{ID: "MASTER-03", DisplayName: "Евгений Ковалёв"},
+		},
+		FeatureFlags: map[string]bool{
+			"practiceRequestsBoard": true,
+			"learningTests":         true,
+			"unicraftCatalog":       true,
+		},
+		Version:   1,
+		UpdatedAt: timestamp,
+	}
+}
+
+// ReplaceSettings loads persisted settings into memory without an audit event.
+func (store *SettingsStore) ReplaceSettings(value TenantSettings) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	store.value = cloneSettings(value)
 }
 
 func (store *SettingsStore) GetSettings() (TenantSettings, error) {

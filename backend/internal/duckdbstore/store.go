@@ -100,6 +100,10 @@ func Open(ctx context.Context, options Options) (*Store, error) {
 	store.users = fixture.NewUserStore(store)
 	store.news = fixture.NewNewsStore(store)
 	store.settings = fixture.NewSettingsStore(options.TenantID, store)
+	if err := store.ensureTenantSettings(ctx); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	store.students = fixture.NewStudentStore(store)
 	return store, nil
 }

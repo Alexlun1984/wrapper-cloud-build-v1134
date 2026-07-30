@@ -81,14 +81,6 @@ func (store *Store) UpdateNews(id string, input fixture.NewsUpdateInput, actor f
 	return store.news.UpdateNews(id, input, actor, now)
 }
 
-func (store *Store) GetSettings() (fixture.TenantSettings, error) {
-	return store.settings.GetSettings()
-}
-
-func (store *Store) UpdateSettings(input fixture.SettingsUpdateInput, actor fixture.ReviewActor, now time.Time) (fixture.SettingsOperationResult, error) {
-	return store.settings.UpdateSettings(input, actor, now)
-}
-
 func (store *Store) ListStudents(filter fixture.StudentFilter) ([]fixture.StudentAccount, error) {
 	return store.students.ListStudents(filter)
 }

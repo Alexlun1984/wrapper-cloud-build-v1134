@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { canAccessRoute } from "@/lib/auth/demoAuth";
+import { useFeatureFlags } from "@/components/FeatureFlags";
 import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
@@ -11,8 +12,8 @@ const tabs = [
   { href: "/hr/learning", label: "Курсы", icon: "stage" },
   { href: "/hr/materials", label: "Материалы", icon: "book" },
   { href: "/hr/skills", label: "Навыки", icon: "spark" },
-  { href: "/admin/tests", label: "Тесты", icon: "check" },
-  { href: "/practice-requests", label: "Запросы на практику", icon: "clock" },
+  { href: "/admin/tests", label: "Тесты", icon: "check", flag: "learningTests" },
+  { href: "/practice-requests", label: "Запросы на практику", icon: "clock", flag: "practiceRequestsBoard" },
 ];
 
 function isActive(pathname, item) {
@@ -24,7 +25,10 @@ function isActive(pathname, item) {
 export function LearningHubTabs() {
   const { user } = useAuth();
   const pathname = usePathname();
-  const visible = user ? tabs.filter((tab) => canAccessRoute(tab.href, user.role)) : [];
+  const flags = useFeatureFlags();
+  const visible = user
+    ? tabs.filter((tab) => canAccessRoute(tab.href, user.role) && (!tab.flag || flags[tab.flag] !== false))
+    : [];
   if (visible.length < 2) return null;
 
   return (

@@ -72,16 +72,13 @@ const catalogByRole = Object.freeze({
   ],
   [DemoRole.ADMIN]: [
     { id: "admin-dashboard", label: "Администрирование", description: "Обзор платформы и счётчики", href: "/admin", icon: "shield", keywords: ["админ", "обзор", "дашборд"] },
+    { id: "admin-analytics", label: "Аналитика", description: "KPI и графики платформы", href: "/admin/analytics", icon: "chart", keywords: ["аналитика", "графики", "метрики", "kpi"] },
     { id: "admin-users", label: "Пользователи", description: "Учётные записи и роли", href: "/admin/users", icon: "users", keywords: ["пользователи", "учётки", "роли", "блокировка"] },
     { id: "admin-tests", label: "Тесты", description: "Учебные тесты и ключи ответов", href: "/admin/tests", icon: "check", keywords: ["тесты", "вопросы", "проверка знаний"] },
     { id: "admin-news", label: "Новости", description: "Лента объявлений", href: "/admin/news", icon: "spark", keywords: ["новости", "объявления", "лента"] },
     { id: "admin-catalog", label: "Материалы", description: "Создание и редактирование учебных материалов", href: "/admin/catalog", icon: "book", keywords: ["материалы", "каталог", "черновик", "публикация"] },
     { id: "admin-settings", label: "Настройки", description: "Филиалы, наставники и feature flags", href: "/admin/settings", icon: "profile", keywords: ["настройки", "филиалы", "tenant"] },
     ...hrCatalogEntries,
-  ],
-  [DemoRole.ADMIN]: [
-    { id: "admin-tests", label: "Тесты", description: "Создание, публикация и настройка учебных тестов", href: "/admin/tests", icon: "check", keywords: ["вопросы", "ответы", "проходной балл", "попытки", "pass", "fail"] },
-    profileEntry,
   ],
 });
 

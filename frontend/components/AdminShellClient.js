@@ -6,6 +6,7 @@ import { Icon } from "./Icons";
 
 const adminSections = [
   { href: "/admin", label: "Обзор", icon: "shield", exact: true },
+  { href: "/admin/analytics", label: "Аналитика", icon: "chart" },
   { href: "/admin/users", label: "Пользователи", icon: "users" },
   { href: "/admin/news", label: "Новости", icon: "spark" },
   { href: "/admin/payroll", label: "Зарплата", icon: "card" },

@@ -213,7 +213,19 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			Store: settings, Workflow: settings, Authenticator: authenticator,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
+		mux.Handle("/api/v1/feature-flags", withCORS(cfg.AllowedOrigin, &handler.FeatureFlagsHandler{
+			Store: settings, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/org-references", withCORS(cfg.AllowedOrigin, &handler.OrgReferencesHandler{
+			Store: settings, Authenticator: authenticator,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
 	}
+	mux.Handle("/api/v1/admin/metrics", withCORS(cfg.AllowedOrigin, &handler.AdminMetricsHandler{
+		Employees: employees, Tasks: tasks, Users: users, News: news, Students: students, Catalog: catalog,
+		Authenticator: authenticator, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+	}))
 	if catalog != nil {
 		mux.Handle("/api/v1/stages", withCORS(cfg.AllowedOrigin, &handler.StagesHandler{
 			Store: catalog, Workflow: catalog, Authenticator: authenticator,
