@@ -32,13 +32,15 @@ export function EmployeeLearningCard({ progress }) {
   const { summary, courses } = progress;
 
   return (
-    <section className="panel employee-learning-panel">
-      <div className="section-heading employee-learning-heading">
+    <details className="panel card-collapse employee-learning-panel">
+      <summary className="card-collapse-summary">
         <div>
           <span className="eyebrow">Учебная траектория</span>
-          <h2>Уроки и тесты</h2>
+          <strong>Уроки и тесты</strong>
         </div>
-      </div>
+        <span className="card-collapse-summary-meta">{summary.progressPercent}% · {summary.completedLessons}/{summary.totalLessons} уроков</span>
+      </summary>
+      <div className="card-collapse-body">
 
       <Progress value={summary.progressPercent} label="Завершение назначенных уроков" />
 
@@ -121,6 +123,7 @@ export function EmployeeLearningCard({ progress }) {
           </article>
         ))}
       </div>
-    </section>
+      </div>
+    </details>
   );
 }

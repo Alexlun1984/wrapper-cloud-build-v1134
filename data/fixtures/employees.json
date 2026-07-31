@@ -5333,7 +5333,11 @@
       "STUDENT-01",
       "STUDENT-02",
       "STUDENT-03"
-    ]
+    ],
+    "retentionRisk": {
+      "flagged": true,
+      "note": "Контракт продлил, но снова поднимает вопросы об уходе."
+    }
   },
   {
     "id": "EMP-037",
@@ -5599,7 +5603,11 @@
     "isMentor": false,
     "menteeIds": [],
     "isCurator": false,
-    "curatedStudentIds": []
+    "curatedStudentIds": [],
+    "retentionRisk": {
+      "flagged": true,
+      "note": "Работает один. Планируется перевод."
+    }
   },
   {
     "id": "EMP-039",

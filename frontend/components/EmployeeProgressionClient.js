@@ -82,12 +82,12 @@ export function EmployeeProgressionClient({ employee }) {
   }
 
   return (
-    <section className="panel progression-panel">
-      <div className="section-heading">
-        <div><span className="eyebrow">Решение по развитию</span><h2>Аттестация и коэффициент</h2></div>
-        <span className="coefficient-summary">Сейчас {formatCoefficient(currentCoefficient)}</span>
-      </div>
-
+    <details className="panel card-collapse progression-panel">
+      <summary className="card-collapse-summary">
+        <div><span className="eyebrow">Решение по развитию</span><strong>Аттестация и коэффициент</strong></div>
+        <span className="card-collapse-summary-meta">Сейчас {formatCoefficient(currentCoefficient)}</span>
+      </summary>
+      <div className="card-collapse-body">
       <div className="progression-steps">
         <form className="progression-step" onSubmit={saveAttestation}>
           <div className="progression-step-heading">
@@ -168,6 +168,7 @@ export function EmployeeProgressionClient({ employee }) {
       {operation.status === OperationStatus.COMPLETED && (
         <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{operation.message}</span></div>
       )}
-    </section>
+      </div>
+    </details>
   );
 }

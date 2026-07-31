@@ -1576,6 +1576,18 @@ input[type="checkbox"], input[type="radio"] {
 .capability-assignment-list label > span { display: grid; }
 .capability-assignment-list small { color: var(--muted); }
 .employee-card-tools .employee-notification-composer textarea { min-height: 64px; }
+/* Generic collapsible panel, used to keep the employee card's long sections
+   (progression, learning, skills, review history) out of the way until opened. */
+.card-collapse { padding: 0; overflow: hidden; }
+.card-collapse-summary { display: flex; min-height: 46px; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 12px; cursor: pointer; list-style: none; }
+.card-collapse-summary::-webkit-details-marker { display: none; }
+.card-collapse-summary > div:first-child { display: grid; gap: 1px; }
+.card-collapse-summary strong { font-size: var(--text-md); }
+.card-collapse-summary-meta { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--text-sm); font-weight: 750; white-space: nowrap; }
+.card-collapse-summary-meta::after { display: inline-block; content: "⌄"; transition: transform .16s ease; }
+.card-collapse[open] .card-collapse-summary-meta::after { transform: rotate(180deg); }
+.card-collapse-body { padding: 0 12px 12px; border-top: 1px solid var(--line); }
+.card-collapse-body > *:first-child { margin-top: 12px; }
 .employee-profile-editor { margin-top: 10px; padding: 0; overflow: hidden; }
 .employee-profile-editor-summary { display: flex; min-height: 50px; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; cursor: pointer; list-style: none; }
 .employee-profile-editor-summary::-webkit-details-marker { display: none; }

@@ -61,18 +61,26 @@ export default async function EmployeeCardPage({ params }) {
       {employee.access?.blocked && !employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
       {mentorOf && <div className="form-notice notice-pending employee-access-banner" role="status"><Icon name="spark" size={20} /><span>Закреплён за наставником: <strong>{mentorOf.displayName}</strong></span></div>}
 
-      <div className="employee-card-tools">
-        <section className="panel compact-panel">
-          <span className="eyebrow">Наставничество</span>
-          <p className="material-aside-copy">Дополнительные полномочия сотрудника для сопровождения коллег.</p>
-          <MentorToggleClient employee={employee} />
-          <div className="employee-capability-divider" />
-          <span className="eyebrow">Кураторство</span>
-          <p className="material-aside-copy">После назначения сотруднику станет доступна вкладка «Мои студенты» и доплата за кураторство.</p>
-          <CuratorToggleClient employee={employee} />
-        </section>
-        <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
-      </div>
+      <details className="panel card-collapse">
+        <summary className="card-collapse-summary">
+          <div><span className="eyebrow">Полномочия и связь</span><strong>Наставничество, кураторство, уведомление</strong></div>
+          <span className="card-collapse-summary-meta">{employee.isMentor ? "Наставник" : employee.isCurator ? "Куратор" : "Не назначено"}</span>
+        </summary>
+        <div className="card-collapse-body">
+        <div className="employee-card-tools">
+          <section className="panel compact-panel">
+            <span className="eyebrow">Наставничество</span>
+            <p className="material-aside-copy">Дополнительные полномочия сотрудника для сопровождения коллег.</p>
+            <MentorToggleClient employee={employee} />
+            <div className="employee-capability-divider" />
+            <span className="eyebrow">Кураторство</span>
+            <p className="material-aside-copy">После назначения сотруднику станет доступна вкладка «Мои студенты» и доплата за кураторство.</p>
+            <CuratorToggleClient employee={employee} />
+          </section>
+          <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
+        </div>
+        </div>
+      </details>
 
       <EmployeeProfileEditor employee={employee} />
 
@@ -95,15 +103,18 @@ export default async function EmployeeCardPage({ params }) {
 
           <EmployeeLearningCard progress={learningProgress} />
 
-          <section className="panel">
-            <div className="section-heading"><div><span className="eyebrow">Развитие сотрудника</span><h2>Навыки</h2></div><span className="muted-count">Навыков: {employee.skills.length}</span></div>
+          <details className="panel card-collapse">
+            <summary className="card-collapse-summary"><div><span className="eyebrow">Развитие сотрудника</span><strong>Навыки</strong></div><span className="card-collapse-summary-meta">{employee.skills.length}</span></summary>
+            <div className="card-collapse-body">
             <div className="skill-table">
               {employee.skills.map((skill, index) => <div key={skill.id}><span className="skill-index">{index + 1}</span><strong>{skill.name}</strong><span className="skill-state">{skill.statusLabel}</span></div>)}
             </div>
-          </section>
+            </div>
+          </details>
 
-          <section className="panel">
-            <div className="section-heading"><div><span className="eyebrow">История проверок</span><h2>Проверки практики</h2></div><span className="muted-count">{(employee.reviewHistory ?? []).length}</span></div>
+          <details className="panel card-collapse">
+            <summary className="card-collapse-summary"><div><span className="eyebrow">История проверок</span><strong>Проверки практики</strong></div><span className="card-collapse-summary-meta">{(employee.reviewHistory ?? []).length}</span></summary>
+            <div className="card-collapse-body">
             {(employee.reviewHistory ?? []).length ? (
               <div className="attempt-list">
                 {employee.reviewHistory.map((review) => (
@@ -126,7 +137,8 @@ export default async function EmployeeCardPage({ params }) {
             ) : (
               <div className="empty-inline"><strong>Проверок пока нет</strong><span>После проверки наставником запись появится здесь.</span></div>
             )}
-          </section>
+            </div>
+          </details>
         </div>
 
         <aside className="profile-aside">
