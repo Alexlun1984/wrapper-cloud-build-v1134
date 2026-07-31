@@ -121,14 +121,6 @@ export function EmployeeLearningCard({ progress }) {
           </article>
         ))}
       </div>
-
-      <div className="learning-notice employee-learning-policy" role="note">
-        <Icon name="alert" size={20} />
-        <div>
-          <strong>Что означает прогресс</strong>
-          <span>Результаты обучения показывают, как продвигается сотрудник. Допуск к работе определяет наставник.</span>
-        </div>
-      </div>
     </section>
   );
 }

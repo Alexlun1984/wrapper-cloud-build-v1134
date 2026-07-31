@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
 import { employeeProfileReferences } from "@/lib/api/statuses";
 import { toErrorMessage } from "@/lib/api/errors";
@@ -56,6 +56,13 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
   const [pickerQuery, setPickerQuery] = useState("");
   const [archiveReason, setArchiveReason] = useState({});
   const [state, setState] = useState({ pending: "", message: "", error: "" });
+  const noticeRef = useRef(null);
+
+  useEffect(() => {
+    if ((state.error || state.message) && noticeRef.current) {
+      noticeRef.current.scrollIntoView({ behavior: "auto", block: "center" });
+    }
+  }, [state.error, state.message]);
 
   const membersByTeam = useMemo(() => {
     /** @type {Record<string, typeof employees>} */
@@ -489,8 +496,8 @@ export function TeamCatalogClient({ initialTeams, initialEmployees }) {
         </div>
       )}
 
-      {state.error && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={19} /><span>{state.error}</span></div>}
-      {state.message && <div className="form-notice notice-success" role="status"><Icon name="check" size={19} /><span>{state.message}</span></div>}
+      {state.error && <div className="form-notice notice-error" role="alert" ref={noticeRef}><Icon name="alert" size={19} /><span>{state.error}</span></div>}
+      {state.message && <div className="form-notice notice-success" role="status" ref={noticeRef}><Icon name="check" size={19} /><span>{state.message}</span></div>}
     </div>
   );
 }

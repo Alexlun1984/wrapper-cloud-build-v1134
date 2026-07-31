@@ -96,12 +96,12 @@ p { max-width: 72ch; }
 .topbar-top { display: flex; height: 64px; align-items: center; padding: 0 var(--space-6); border-bottom: 1px solid rgba(255,255,255,.08); }
 .topbar-context { display: grid; margin-right: var(--space-3); color: #c7c8cd; font-size: var(--text-xs); line-height: 1.4; text-align: right; }
 .topbar-context strong { color: white; font-size: var(--text-sm); }
-.topbar-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+.topbar-actions { display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); margin-left: auto; }
 .stub-badge { padding: 6px 10px; color: var(--blue-700); border: 1px solid #efc8cc; background: #fff5f6; font-size: var(--text-xs); font-weight: 700; }
 .topbar .icon-button { border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #e5e5e7; }
 .topbar .icon-button:hover { color: white; border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.1); }
 .topbar .avatar { background: var(--brand-red); }
-.topbar-search-anchor { position: relative; flex: 0 1 320px; min-width: 160px; max-width: 320px; margin: 0 16px; }
+.topbar-search-anchor { position: relative; flex: 0 20 320px; min-width: 160px; max-width: 320px; margin: 0 16px; }
 .topbar-search { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 14px; border: 1px solid rgba(255,255,255,.16); border-radius: var(--radius-sm); background: rgba(255,255,255,.08); }
 .topbar-search:focus-within { border-color: rgba(255,255,255,.34); background: rgba(255,255,255,.14); }
 .topbar-search svg { flex: 0 0 auto; color: #b9bac0; }
@@ -119,8 +119,9 @@ p { max-width: 72ch; }
 }
 
 /* Single-row top tab navigation, shares the topbar row with brand/search/actions */
-.tab-strip { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; min-width: 0; gap: var(--space-1); padding: 0 var(--space-4); overflow: hidden; }
-.tab-link { position: relative; display: flex; flex: 1 1 auto; min-width: 0; align-items: center; justify-content: center; gap: var(--space-2); min-height: 46px; padding: 0 var(--space-3); color: #c7c8cd; white-space: nowrap; font-size: var(--text-sm); font-weight: 650; transition: color .16s ease, background .16s ease; }
+.tab-strip { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; min-width: 0; gap: var(--space-1); padding: 0 var(--space-4); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tab-strip::-webkit-scrollbar { display: none; }
+.tab-link { position: relative; display: flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: var(--space-2); min-height: 46px; padding: 0 var(--space-3); color: #c7c8cd; white-space: nowrap; font-size: var(--text-sm); font-weight: 650; transition: color .16s ease, background .16s ease; }
 .tab-link::after { position: absolute; right: var(--space-3); bottom: 0; left: var(--space-3); height: 2px; content: ""; background: transparent; transition: background .16s ease; }
 .tab-link:hover { color: white; background: rgba(255,255,255,.05); }
 .tab-link-active { color: white; }
@@ -129,6 +130,21 @@ p { max-width: 72ch; }
 .tab-link svg { flex: 0 0 auto; }
 .tab-link span { overflow: hidden; text-overflow: ellipsis; }
 .tab-link:focus-visible { z-index: 1; outline: 2px solid #ff6672; outline-offset: -3px; }
+
+/* Reclaim width so full tab labels never get clipped or need scrolling on laptop-width screens */
+@media (max-width: 1700px) {
+  .tab-strip { gap: 2px; padding: 0 var(--space-2); }
+  .tab-link { padding: 0 var(--space-2); }
+  .tab-link svg { display: none; }
+}
+
+/* Once the compact tab-strip's content reliably fits, stop letting it shrink so labels are always
+   shown in full without a scrollbar; the search box (which prioritizes shrinking, see .topbar-search-anchor)
+   and its own compaction above absorb the remaining width pressure down to this width. */
+@media (min-width: 1200px) {
+  .tab-strip { flex: 0 0 auto; overflow: visible; }
+  .topbar-actions { flex-shrink: 0; }
+}
 
 /* Left column: reserved exclusively for the company news feed */
 .app-body { display: flex; align-items: flex-start; }
