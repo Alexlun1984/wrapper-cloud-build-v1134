@@ -6269,5 +6269,2409 @@
     "menteeIds": [],
     "isCurator": false,
     "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-045",
+    "displayName": "Белявский Дмитрий Сергеевич",
+    "lastName": "Белявский",
+    "firstName": "Дмитрий",
+    "patronymic": "Сергеевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить целиковый капот на любой модели авто мас. маркета",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 6
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "passed",
+        "statusLabel": "Пройдена",
+        "score": null,
+        "comment": "работы слабые, ожидаемо 31.07",
+        "recordedBy": "Комиссия",
+        "version": 1
+      },
+      "eligibleAfterAttestation": true
+    },
+    "practice": {
+      "summary": "Оклеить целиковый капот на любой модели авто мас. маркета",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "—",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить целиковый капот на любой модели авто мас. маркета",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-045-SKILL-1",
+        "name": "Оклеить целиковый капот на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-045-SKILL-2",
+        "name": "Оклеить К3.1 на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-045-SKILL-3",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-045-SKILL-4",
+        "name": "Оклеить зеркала на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-045-SKILL-5",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-045-SKILL-6",
+        "name": "Оклеить К6 на авто мас. маркета",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-045-REVIEW-1",
+        "reviewedAt": "2025-07-09",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "работы слабые, ожидаемо 31.07"
+      },
+      {
+        "id": "EMP-045-REVIEW-2",
+        "reviewedAt": "2025-07-18",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "работы слабые, ожидаемо 31.07"
+      },
+      {
+        "id": "EMP-045-REVIEW-3",
+        "reviewedAt": "2025-07-18",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "работы слабые, ожидаемо 31.07"
+      }
+    ],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-046",
+    "displayName": "Борисов Егор Сергеевич",
+    "lastName": "Борисов",
+    "firstName": "Егор",
+    "patronymic": "Сергеевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-046-SKILL-1",
+        "name": "Оклеить К3.1 на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-046-SKILL-2",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-046-SKILL-3",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-046-SKILL-4",
+        "name": "Оклеить зеркала на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-046-SKILL-5",
+        "name": "Оклеить К6 на авто мас. маркета",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-047",
+    "displayName": "Братчук Евгений",
+    "lastName": "Братчук",
+    "firstName": "Евгений",
+    "patronymic": "",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К6 на любой модели авто премиум сегмента.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 2
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить К6 на любой модели авто премиум сегмента.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К6 на любой модели авто премиум сегмента.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-047-SKILL-1",
+        "name": "Оклеить К6 на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-047-SKILL-2",
+        "name": "Оклеить целиком два автомобиля любой модели мас. маркета.",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-048",
+    "displayName": "Дамуть Дмитрий Викторович",
+    "lastName": "Дамуть",
+    "firstName": "Дмитрий",
+    "patronymic": "Викторович",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить целиковый капот на любой модели авто мас. маркета",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 6
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "passed",
+        "statusLabel": "Пройдена",
+        "score": null,
+        "comment": "первая работа очень слабая, вторая норм + вопрос в подрезке, третья работа по сорности",
+        "recordedBy": "Комиссия",
+        "version": 1
+      },
+      "eligibleAfterAttestation": true
+    },
+    "practice": {
+      "summary": "Оклеить целиковый капот на любой модели авто мас. маркета",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "—",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить целиковый капот на любой модели авто мас. маркета",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-048-SKILL-1",
+        "name": "Оклеить целиковый капот на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-048-SKILL-2",
+        "name": "Оклеить К3.1 на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-048-SKILL-3",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-048-SKILL-4",
+        "name": "Оклеить зеркала на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-048-SKILL-5",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-048-SKILL-6",
+        "name": "Оклеить К6 на авто мас. маркета",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-048-REVIEW-1",
+        "reviewedAt": "2025-07-28",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "первая работа очень слабая, вторая норм + вопрос в подрезке, третья работа по сорности"
+      },
+      {
+        "id": "EMP-048-REVIEW-2",
+        "reviewedAt": "2025-07-29",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "первая работа очень слабая, вторая норм + вопрос в подрезке, третья работа по сорности"
+      },
+      {
+        "id": "EMP-048-REVIEW-3",
+        "reviewedAt": "2025-07-29",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "первая работа очень слабая, вторая норм + вопрос в подрезке, третья работа по сорности"
+      }
+    ],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-049",
+    "displayName": "Ешманский Евгений Юрьевич",
+    "lastName": "Ешманский",
+    "firstName": "Евгений",
+    "patronymic": "Юрьевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить тонировочой пленкой заднюю полусферу (с любым % затемнения) на а/м BG x50, x70; Geely Tugella",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 4
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить тонировочой пленкой заднюю полусферу (с любым % затемнения) на а/м BG x50, x70; Geely Tugella",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить тонировочой пленкой заднюю полусферу (с любым % затемнения) на а/м BG x50, x70; Geely Tugella",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-049-SKILL-1",
+        "name": "Оклеить тонировочой пленкой заднюю полусферу (с любым % затемнения) на а/м BG x50, x70; Geely Tugella",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-049-SKILL-2",
+        "name": "Оклеить тонировочой пленкой заднюю полусферу (с любым % затемнения) на а/м BG s50, Geely Emgrand, Lada Vesta (седан) или иной аналогичный",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-049-SKILL-3",
+        "name": "Оклеить тонировочой пленкой заднюю полусферу (с любым % затемнения) на а/м AUDI Q3-Q8, BMW X1-X5",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-049-SKILL-4",
+        "name": "Оклеить тонировочой пленкой заднюю полусферу (с любым % затемнения) на а/м AUDI A4-A8, BMW 3-7",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-050",
+    "displayName": "Жегуть Алексей Олегович",
+    "lastName": "Жегуть",
+    "firstName": "Алексей",
+    "patronymic": "Олегович",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 4
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-050-SKILL-1",
+        "name": "Оклеить К3.1 на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-050-SKILL-2",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-050-SKILL-3",
+        "name": "Оклеить зеркала на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-050-SKILL-4",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-051",
+    "displayName": "Курец Андрей Николаевич",
+    "lastName": "Курец",
+    "firstName": "Андрей",
+    "patronymic": "Николаевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К6 на любой модели авто премиум сегмента.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 2
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить К6 на любой модели авто премиум сегмента.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К6 на любой модели авто премиум сегмента.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-051-SKILL-1",
+        "name": "Оклеить К6 на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-051-SKILL-2",
+        "name": "Оклеить целиком 2 авто любой модели мас. маркета.",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-052",
+    "displayName": "Касач Сергей Дмитриевич",
+    "lastName": "Касач",
+    "firstName": "Сергей",
+    "patronymic": "Дмитриевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 4
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-052-SKILL-1",
+        "name": "Оклеить К3.1 на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-052-SKILL-2",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-052-SKILL-3",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-052-SKILL-4",
+        "name": "Оклеить зеркала на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-053",
+    "displayName": "Малинец Андрей Сергеевич",
+    "lastName": "Малинец",
+    "firstName": "Андрей",
+    "patronymic": "Сергеевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 12
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "passed",
+        "statusLabel": "Пройдена",
+        "score": null,
+        "comment": "молодец, оправдал ожидания",
+        "recordedBy": "Комиссия",
+        "version": 1
+      },
+      "eligibleAfterAttestation": true
+    },
+    "practice": {
+      "summary": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "—",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-053-SKILL-1",
+        "name": "Оклеить К3.1 на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-2",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-3",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-4",
+        "name": "Оклеить зеркала на любой модели авто",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-5",
+        "name": "Оклеить К6 на авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-6",
+        "name": "Оклеить передние крылья целиком на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-7",
+        "name": "Оклеить двери целиком со сложной нишей дверной ручки на любой модели мас.маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-8",
+        "name": "Оклеить зеркала на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-9",
+        "name": "Оклеить бампер целиком на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-10",
+        "name": "Оклеить задние крылья целиком на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-11",
+        "name": "Оклеить К6 на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-053-SKILL-12",
+        "name": "Оклеить целиком 2 авто любой модели мас. маркета.",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-053-REVIEW-1",
+        "reviewedAt": "2025-07-10",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "молодец, оправдал ожидания"
+      },
+      {
+        "id": "EMP-053-REVIEW-2",
+        "reviewedAt": "2025-07-14",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "молодец, оправдал ожидания"
+      }
+    ],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-054",
+    "displayName": "Новорай Евгений Владимирович",
+    "lastName": "Новорай",
+    "firstName": "Евгений",
+    "patronymic": "Владимирович",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-054-SKILL-1",
+        "name": "Оклеить К3.1 на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-054-SKILL-2",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-054-SKILL-3",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-054-SKILL-4",
+        "name": "Оклеить зеркала на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-054-SKILL-5",
+        "name": "Оклеить К6 на авто мас. маркета",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-055",
+    "displayName": "Подвысоцкий Сергей Сергеевич",
+    "lastName": "Подвысоцкий",
+    "firstName": "Сергей",
+    "patronymic": "Сергеевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К6 на любой модели авто премиум сегмента.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 2
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить К6 на любой модели авто премиум сегмента.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К6 на любой модели авто премиум сегмента.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-055-SKILL-1",
+        "name": "Оклеить К6 на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-055-SKILL-2",
+        "name": "Оклеить целиком 1 авто любой модели мас. маркета.",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-056",
+    "displayName": "Пинчук Сергей Николаевич",
+    "lastName": "Пинчук",
+    "firstName": "Сергей",
+    "patronymic": "Николаевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Провести мастер-класс на 5 человек по оклейке сложного элемента.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 2
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Провести мастер-класс на 5 человек по оклейке сложного элемента.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Провести мастер-класс на 5 человек по оклейке сложного элемента.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-056-SKILL-1",
+        "name": "Провести мастер-класс на 5 человек по оклейке сложного элемента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-056-SKILL-2",
+        "name": "Принять участие в 5 заседаниях комиссии по оценке соблюдения стандарта качества.",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-057",
+    "displayName": "Савко Сергей Викторович",
+    "lastName": "Савко",
+    "firstName": "Сергей",
+    "patronymic": "Викторович",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить передние крылья целиком на любой модели авто мас. маркет.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 4
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить передние крылья целиком на любой модели авто мас. маркет.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить передние крылья целиком на любой модели авто мас. маркет.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-057-SKILL-1",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркет.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-057-SKILL-2",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркет",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-057-SKILL-3",
+        "name": "Оклеить зеркала на любой модели авто мас. маркет",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-057-SKILL-4",
+        "name": "Оклеить К6 на любой модели авто мас. маркет",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-058",
+    "displayName": "Стецевич Алексей Петрович",
+    "lastName": "Стецевич",
+    "firstName": "Алексей",
+    "patronymic": "Петрович",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить целиком 2 авто любой модели мас. маркета.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 2
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить целиком 2 авто любой модели мас. маркета.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить целиком 2 авто любой модели мас. маркета.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-058-SKILL-1",
+        "name": "Оклеить целиком 2 авто любой модели мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-058-SKILL-2",
+        "name": "Оклеить К6 на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-059",
+    "displayName": "Сташкевич Роман Юрьевич",
+    "lastName": "Сташкевич",
+    "firstName": "Роман",
+    "patronymic": "Юрьевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить передние крылья целиком на любой модели авто премиум сегмента.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 7
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "passed",
+        "statusLabel": "Пройдена",
+        "score": null,
+        "comment": "вторая работа слабая(, остальные норм",
+        "recordedBy": "Комиссия",
+        "version": 1
+      },
+      "eligibleAfterAttestation": true
+    },
+    "practice": {
+      "summary": "Оклеить передние крылья целиком на любой модели авто премиум сегмента.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "—",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить передние крылья целиком на любой модели авто премиум сегмента.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-059-SKILL-1",
+        "name": "Оклеить передние крылья целиком на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-059-SKILL-2",
+        "name": "Оклеить двери целиком со сложной нишей дверной ручки на любой модели мас.маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-059-SKILL-3",
+        "name": "Оклеить зеркала на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-059-SKILL-4",
+        "name": "Оклеить бампер целиком на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-059-SKILL-5",
+        "name": "Оклеить задние крылья целиком на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-059-SKILL-6",
+        "name": "Оклеить К6 на любой модели авто премиум сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-059-SKILL-7",
+        "name": "Оклеить целиком 2 авто любой модели мас. маркета.",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-059-REVIEW-1",
+        "reviewedAt": "2025-07-14",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "вторая работа слабая(, остальные норм"
+      },
+      {
+        "id": "EMP-059-REVIEW-2",
+        "reviewedAt": "2025-07-18",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "вторая работа слабая(, остальные норм"
+      },
+      {
+        "id": "EMP-059-REVIEW-3",
+        "reviewedAt": "2025-07-30",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "вторая работа слабая(, остальные норм"
+      }
+    ],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-060",
+    "displayName": "Страмаус Александр Олегович",
+    "lastName": "Страмаус",
+    "firstName": "Александр",
+    "patronymic": "Олегович",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 4
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-060-SKILL-1",
+        "name": "Оклеить К3.1 на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-060-SKILL-2",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-060-SKILL-3",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-060-SKILL-4",
+        "name": "Оклеить зеркала на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-061",
+    "displayName": "Шалаш Сергей Васильевич",
+    "lastName": "Шалаш",
+    "firstName": "Сергей",
+    "patronymic": "Васильевич",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "passed",
+        "statusLabel": "Пройдена",
+        "score": null,
+        "comment": "позиционирование,",
+        "recordedBy": "Комиссия",
+        "version": 1
+      },
+      "eligibleAfterAttestation": true
+    },
+    "practice": {
+      "summary": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "—",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить К3.1 на любой модели авто мас. маркета.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-061-SKILL-1",
+        "name": "Оклеить К3.1 на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-061-SKILL-2",
+        "name": "Оклеить передние крылья целиком на любой модели авто мас. маркета.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-061-SKILL-3",
+        "name": "Оклеить бампер целиком на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-061-SKILL-4",
+        "name": "Оклеить зеркала на любой модели авто мас. маркета",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-061-SKILL-5",
+        "name": "Оклеить К6 на авто мас. маркета",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [
+      {
+        "id": "EMP-061-REVIEW-1",
+        "reviewedAt": "2025-07-25",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "позиционирование,"
+      },
+      {
+        "id": "EMP-061-REVIEW-2",
+        "reviewedAt": "2025-07-28",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "позиционирование,"
+      },
+      {
+        "id": "EMP-061-REVIEW-3",
+        "reviewedAt": "2025-07-30",
+        "taskTitle": "Аттестация",
+        "decision": "accepted",
+        "decisionLabel": "Пройдена",
+        "score": null,
+        "reviewerId": "Комиссия",
+        "comment": "позиционирование,"
+      }
+    ],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
+  },
+  {
+    "id": "EMP-062",
+    "displayName": "Юшкевич Владислав Станиславович",
+    "lastName": "Юшкевич",
+    "firstName": "Владислав",
+    "patronymic": "Станиславович",
+    "branchId": "MSQ-01",
+    "branchTitle": "Производство",
+    "teamId": "TEAM-PRODUCTION",
+    "assignedMaster": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "employmentStatus": "active",
+    "employmentStatusLabel": "Сотрудник",
+    "jobTitle": "wrapper",
+    "jobTitleLabel": "Оклейщик",
+    "access": {
+      "blocked": false,
+      "reason": "",
+      "updatedAt": "2026-07-31T00:00:00+03:00"
+    },
+    "learningAccessBlocked": false,
+    "version": 1,
+    "stage": {
+      "id": "STAGE-DEVELOPMENT",
+      "title": "Оклеить передние крылья целиком на любой модели авто среднего сегмента.",
+      "status": "in_progress",
+      "statusLabel": "В работе",
+      "progressPercent": 0,
+      "plannedEndDate": null,
+      "position": 1,
+      "total": 5
+    },
+    "coefficient": {
+      "current": 1,
+      "target": 1,
+      "version": 1,
+      "history": [],
+      "attestation": {
+        "status": "not_ready",
+        "statusLabel": "Не готов",
+        "score": null,
+        "comment": "",
+        "recordedBy": null,
+        "version": 1
+      },
+      "eligibleAfterAttestation": false
+    },
+    "practice": {
+      "summary": "Оклеить передние крылья целиком на любой модели авто среднего сегмента.",
+      "status": "assigned",
+      "statusLabel": "Назначено",
+      "decision": null,
+      "decisionLabel": null,
+      "failedChecks": 0
+    },
+    "shift": {
+      "statusLabel": "Не указана"
+    },
+    "risk": {
+      "status": "no_risk",
+      "statusLabel": "Без риска",
+      "severity": "safe",
+      "reason": "Нет записи в листе аттестаций",
+      "owner": "HR",
+      "isInRiskZone": false,
+      "source": "none"
+    },
+    "nextStep": {
+      "description": "Оклеить передние крылья целиком на любой модели авто среднего сегмента.",
+      "owner": "HR",
+      "scenario": "Персональный план"
+    },
+    "skills": [
+      {
+        "id": "EMP-062-SKILL-1",
+        "name": "Оклеить передние крылья целиком на любой модели авто среднего сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-062-SKILL-2",
+        "name": "Оклеить бампер целиком на любой модели авто среднего сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-062-SKILL-3",
+        "name": "Оклеить зеркала на любой модели авто среднего сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-062-SKILL-4",
+        "name": "Оклеить К6 на любой модели авто среднего сегмента.",
+        "statusLabel": "В плане"
+      },
+      {
+        "id": "EMP-062-SKILL-5",
+        "name": "Оклеить брендирование на любой модели авто.",
+        "statusLabel": "В плане"
+      }
+    ],
+    "reviewHistory": [],
+    "updatedAt": "2026-07-31T00:00:00+03:00",
+    "photo": null,
+    "teamTitle": "Производственная команда",
+    "qualification": "",
+    "development": "",
+    "sourceSheet": "Планы развития",
+    "sourceCoefficients": {
+      "polyurethane": "1",
+      "pvc": "1"
+    },
+    "ratings": {
+      "loyalty": "?",
+      "speed": "?",
+      "trainability": "?",
+      "quality": "?"
+    },
+    "managerComment": "",
+    "expertAssessment": "",
+    "workQualities": "",
+    "hrDevelopmentComment": "",
+    "isMentor": false,
+    "menteeIds": [],
+    "isCurator": false,
+    "curatedStudentIds": []
   }
 ]

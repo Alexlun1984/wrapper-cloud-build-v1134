@@ -1258,5 +1258,761 @@
     "auditTrail": [],
     "currentReview": null,
     "version": 1
+  },
+  {
+    "id": "PT-EMP-045-001",
+    "rootTaskId": "PT-EMP-045-001",
+    "employee": {
+      "id": "EMP-045",
+      "displayName": "Белявский Дмитрий Сергеевич"
+    },
+    "kitCode": "",
+    "title": "Оклеить целиковый капот на любой модели авто мас. маркета",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки капота целиком на основе пред. опыта. - Самостоятельно выполнить оклейку капота целиком на любом авто в работе.",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной капот, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "15.05 - нет 04.06 - да",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-046-001",
+    "rootTaskId": "PT-EMP-046-001",
+    "employee": {
+      "id": "EMP-046",
+      "displayName": "Борисов Егор Сергеевич"
+    },
+    "kitCode": "",
+    "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки К3.1 - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (не менее 3-х авто)",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой К3.1, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-047-001",
+    "rootTaskId": "PT-EMP-047-001",
+    "employee": {
+      "id": "EMP-047",
+      "displayName": "Братчук Евгений"
+    },
+    "kitCode": "",
+    "title": "Оклеить К6 на любой модели авто премиум сегмента.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки передних крыльев целиком, бампера, зеркал на основе обучения. - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (достаточно 2-х авто).",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой и стыковкой К6, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-048-001",
+    "rootTaskId": "PT-EMP-048-001",
+    "employee": {
+      "id": "EMP-048",
+      "displayName": "Дамуть Дмитрий Викторович"
+    },
+    "kitCode": "",
+    "title": "Оклеить целиковый капот на любой модели авто мас. маркета",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки капота целиком на основе пред. опыта. - Самостоятельно выполнить оклейку капота целиком на любом авто в работе.",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной капот, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "Проблемы с углами капота. Было 3 попытки неуданчные. 10.04, 17.04, 18.04, Сдал 02.05",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-049-001",
+    "rootTaskId": "PT-EMP-049-001",
+    "employee": {
+      "id": "EMP-049",
+      "displayName": "Ешманский Евгений Юрьевич"
+    },
+    "kitCode": "",
+    "title": "Оклеить тонировочой пленкой заднюю полусферу (с любым % затемнения) на а/м BG x50, x70; Geely Tugella",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Изучить методические материалы с технологией установки тонировочной пленки поэлементно на платформе UniCraft; - Проанализировать предыдущий опыт и основные позиции обучения от Дениса; - Самостоятельно выполнить установку тонировочной пленки на остекление задней полусферы (не менее 3-х авто).",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенное без типовых ошибок, с аккуратной подрезкой остекление задней полусферы авто, которое считаются пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "22.07 - да 23.07- да",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-050-001",
+    "rootTaskId": "PT-EMP-050-001",
+    "employee": {
+      "id": "EMP-050",
+      "displayName": "Жегуть Алексей Олегович"
+    },
+    "kitCode": "",
+    "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки К3.1 - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (не менее 1-ого авто)",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой К3.1, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "закрыт",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-051-001",
+    "rootTaskId": "PT-EMP-051-001",
+    "employee": {
+      "id": "EMP-051",
+      "displayName": "Курец Андрей Николаевич"
+    },
+    "kitCode": "",
+    "title": "Оклеить К6 на любой модели авто премиум сегмента.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки передних крыльев целиком, бампера, зеркал на основе обучения от Ильи. - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (достаточно 2-х авто).",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой и стыковкой К6, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "Отметка от 2024-11-18",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-052-001",
+    "rootTaskId": "PT-EMP-052-001",
+    "employee": {
+      "id": "EMP-052",
+      "displayName": "Касач Сергей Дмитриевич"
+    },
+    "kitCode": "",
+    "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки К3.1 - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (не менее 1-ого авто)",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой К3.1, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-053-001",
+    "rootTaskId": "PT-EMP-053-001",
+    "employee": {
+      "id": "EMP-053",
+      "displayName": "Малинец Андрей Сергеевич"
+    },
+    "kitCode": "",
+    "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки К3.1 - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (не менее 1-ого авто)",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой К3.1, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "Отметка от 2024-03-16",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-054-001",
+    "rootTaskId": "PT-EMP-054-001",
+    "employee": {
+      "id": "EMP-054",
+      "displayName": "Новорай Евгений Владимирович"
+    },
+    "kitCode": "",
+    "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки К3.1 - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (не менее 2-х авто)",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой К3.1, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "править план каждые 2 недели к концу сл. недели к3",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-055-001",
+    "rootTaskId": "PT-EMP-055-001",
+    "employee": {
+      "id": "EMP-055",
+      "displayName": "Подвысоцкий Сергей Сергеевич"
+    },
+    "kitCode": "",
+    "title": "Оклеить К6 на любой модели авто премиум сегмента.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки передних крыльев целиком, бампера, зеркал на основе обучения. - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (достаточно 2-х авто).",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой и стыковкой К6, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-056-001",
+    "rootTaskId": "PT-EMP-056-001",
+    "employee": {
+      "id": "EMP-056",
+      "displayName": "Пинчук Сергей Николаевич"
+    },
+    "kitCode": "",
+    "title": "Провести мастер-класс на 5 человек по оклейке сложного элемента.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки элемента для мастер-класса, вывести основные тезисы, сформировать программу мастер-класса. - Проанализировать собственный опыт и опыт коллег, определить типовые ошибки при оклейке данного элемента - Самостоятельно провести мастер-класс (не менее 2-х).",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Подготовленные к оклейке сложного элемента ученики, качество работы которых позволяет принять ее результат на дилере.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-057-001",
+    "rootTaskId": "PT-EMP-057-001",
+    "employee": {
+      "id": "EMP-057",
+      "displayName": "Савко Сергей Викторович"
+    },
+    "kitCode": "",
+    "title": "Оклеить передние крылья целиком на любой модели авто мас. маркет.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки передних крыльев целиком на основе обучения Дениса. - Самостоятельно выполнить оклейку передних крыльев на любом авто в работе.",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенные без типовых ошибок, с аккуратной подрезкой передние крылья, которые считаются пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-058-001",
+    "rootTaskId": "PT-EMP-058-001",
+    "employee": {
+      "id": "EMP-058",
+      "displayName": "Стецевич Алексей Петрович"
+    },
+    "kitCode": "",
+    "title": "Оклеить целиком 2 авто любой модели мас. маркета.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки элементов целиком на основе предыдущегоопыта и допущенных ошибок. - Самостоятельно выполнить оклейку авто целиком (достаточно 2-х авто).",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой и стыковкой автомобиль целиком, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-059-001",
+    "rootTaskId": "PT-EMP-059-001",
+    "employee": {
+      "id": "EMP-059",
+      "displayName": "Сташкевич Роман Юрьевич"
+    },
+    "kitCode": "",
+    "title": "Оклеить передние крылья целиком на любой модели авто премиум сегмента.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки передних крыльев целиком на примере выполнения данной работы Павлом, Никитой или Ильей. - Самостоятельно выполнить оклейку передних крыльев на любом авто в работе.",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенные без типовых ошибок, с аккуратной подрезкой передние крылья, которые считаются пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "10.10 - да 12.11 - да 50/50",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-060-001",
+    "rootTaskId": "PT-EMP-060-001",
+    "employee": {
+      "id": "EMP-060",
+      "displayName": "Страмаус Александр Олегович"
+    },
+    "kitCode": "",
+    "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки К3.1 - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (не менее 1-ого авто)",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой К3.1, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-061-001",
+    "rootTaskId": "PT-EMP-061-001",
+    "employee": {
+      "id": "EMP-061",
+      "displayName": "Шалаш Сергей Васильевич"
+    },
+    "kitCode": "",
+    "title": "Оклеить К3.1 на любой модели авто мас. маркета.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки К3.1 - Проанализировать предыдущий опыт и допущенные ошибки. - Самостоятельно выполнить оклейку комплекта (не менее 1-ого авто)",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенный без типовых ошибок, с аккуратной подрезкой К3.1, который считается пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "19.02 - нет 05.03 - нет 03.04 - да 16.04 - да",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
+  },
+  {
+    "id": "PT-EMP-062-001",
+    "rootTaskId": "PT-EMP-062-001",
+    "employee": {
+      "id": "EMP-062",
+      "displayName": "Юшкевич Владислав Станиславович"
+    },
+    "kitCode": "",
+    "title": "Оклеить передние крылья целиком на любой модели авто среднего сегмента.",
+    "attemptNumber": 1,
+    "status": "assigned",
+    "statusLabel": "Назначено",
+    "assignedAt": "2026-07-31",
+    "dueAt": "2026-12-31T18:00:00+03:00",
+    "criteriaVersion": "Персональный план",
+    "evidence": [],
+    "criteria": [
+      {
+        "id": "plan",
+        "label": "- Проанализировать технологию оклейки передних крыльев целиком на основе обучения Дениса. - Самостоятельно выполнить оклейку передних крыльев на любом авто в работе.",
+        "required": true,
+        "passed": false
+      },
+      {
+        "id": "result",
+        "label": "Оклеенные без типовых ошибок, с аккуратной подрезкой передние крылья, которые считаются пригодными к выдаче Клиенту.",
+        "required": true,
+        "passed": false
+      }
+    ],
+    "draftComment": "",
+    "assignedReviewer": {
+      "id": "EMP-040",
+      "role": "master",
+      "displayName": "Шабан Денис Александрович"
+    },
+    "assessments": [],
+    "reviewHistory": [],
+    "auditTrail": [],
+    "currentReview": null,
+    "version": 1
   }
 ]
