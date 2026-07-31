@@ -813,6 +813,18 @@ p { max-width: 72ch; }
 .audit-table td > strong, .audit-table td > a { font-size: 11px; }
 .audit-table td > a { color: var(--blue-700); font-weight: 800; }
 .audit-table td > span { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.coefficient-criteria-section { margin-top: 24px; }
+.coefficient-criteria-list { display: grid; gap: 12px; }
+.coefficient-criteria-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fbfaf9; }
+.coefficient-criteria-card header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.coefficient-criteria-card header strong { font-size: var(--text-md); }
+.coefficient-criteria-card header span { color: var(--muted); font-size: var(--text-sm); }
+.coefficient-criteria-tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.coefficient-criteria-tracks p { margin: 4px 0 0; font-size: var(--text-sm); line-height: 1.5; }
+.coefficient-criteria-assignment { color: var(--muted); font-size: var(--text-xs) !important; font-style: italic; }
+@media (max-width: 820px) {
+  .coefficient-criteria-tracks { grid-template-columns: 1fr; }
+}
 .coefficient-roadmap-section { margin-top: 24px; }
 .coefficient-roadmap-table th, .coefficient-roadmap-table td { white-space: normal; }
 .coefficient-roadmap-group { padding: 6px 0; font-size: var(--text-xs); }
