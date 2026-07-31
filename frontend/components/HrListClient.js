@@ -91,10 +91,10 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
       <div className="employee-table-wrap panel">
         <table className="employee-table">
           <thead>
-            <tr><th>Сотрудник</th><th>Квалификация</th><th>Коэффициенты</th><th>Оценки</th><th>Развитие</th><th>Состояние</th><th><span className="sr-only">Открыть</span></th></tr>
+            <tr><th className="employee-table-index-head">№</th><th>Сотрудник</th><th>Квалификация</th><th>Коэффициенты</th><th>Оценки</th><th>Развитие</th><th>Состояние</th><th><span className="sr-only">Открыть</span></th></tr>
           </thead>
           <tbody>
-            {visible.map((employee) => (
+            {visible.map((employee, index) => (
               <tr
                 key={employee.id}
                 className={`employee-row-clickable${employee.archived ? " employee-row-archived" : ""}`}
@@ -109,6 +109,7 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
                   }
                 }}
               >
+                <td className="employee-table-index">{index + 1}</td>
                 <td><div className="employee-identity">{employee.photo ? <img className="employee-avatar employee-photo" src={employee.photo} alt={`Фото: ${employee.displayName}`} /> : <span className="employee-avatar employee-photo-placeholder">{userInitials(employee.displayName)}</span>}<div><strong>{employee.displayName}{employee.isMentor && <span className="mentor-badge-inline" title="Наставник">Наставник</span>}</strong><span>{employee.branchTitle ?? "Филиал не указан"}{employee.archived ? " · в архиве" : ""}</span></div></div></td>
                 <td><span className="employee-qualification">{employee.qualification || "Не указана"}</span></td>
                 <td>
