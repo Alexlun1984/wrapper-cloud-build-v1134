@@ -23,7 +23,14 @@ export const demoAccounts = Object.freeze([
     id: "EMP-011",
     email: "employee@wrapper.local",
     role: DemoRole.EMPLOYEE,
-    displayName: "Барский Вячеслав Александрович",
+    displayName: "Смирнов Вячеслав Игоревич",
+    branchId: "MSQ-01",
+  },
+  {
+    id: "EMP-040",
+    email: "master@wrapper.local",
+    role: DemoRole.MASTER,
+    displayName: "Орлов Денис Сергеевич",
     branchId: "MSQ-01",
   },
   {
@@ -47,7 +54,17 @@ export const demoAccounts = Object.freeze([
     displayName: "Дмитрий Волков",
     branchId: "MSQ-01",
   },
+  {
+    id: "EMP-036",
+    email: "curator@wrapper.local",
+    role: DemoRole.CURATOR,
+    displayName: "Козлов Денис Васильевич",
+    branchId: "MSQ-01",
+  },
 ]);
+
+/** Roles available to invite-approved testers while the product is in feedback mode. */
+export const testModeAccounts = demoAccounts;
 
 const routeRules = Object.freeze([
   { prefix: "/news", roles: [DemoRole.EMPLOYEE, DemoRole.MASTER, DemoRole.HR, DemoRole.ADMIN, DemoRole.STUDENT, DemoRole.CURATOR] },
@@ -92,6 +109,14 @@ export function authenticateDemoAccount(email) {
  */
 export function canAccessRoute(pathname, role, capabilities = {}) {
   if (pathname === "/" || pathname.startsWith("/login") || pathname.startsWith("/register")) return true;
+  if (
+    pathname === "/approvals"
+    || pathname.startsWith("/approvals/")
+    || pathname === "/hr/registrations"
+    || pathname.startsWith("/hr/registrations/")
+  ) {
+    return canApproveRegistrations({ ...capabilities, role });
+  }
   if (pathname === "/curator" || pathname.startsWith("/curator/")) {
     return [DemoRole.HR, DemoRole.ADMIN, DemoRole.CURATOR].includes(role)
       || (role === DemoRole.EMPLOYEE && capabilities.isCurator === true);
@@ -101,6 +126,17 @@ export function canAccessRoute(pathname, role, capabilities = {}) {
   }
   const rule = routeRules.find((item) => pathname === item.prefix || pathname.startsWith(`${item.prefix}/`));
   return Boolean(rule?.roles.includes(role));
+}
+
+export function canApproveRegistrations(user) {
+  if (!user) return false;
+  const email = String(user.testerEmail || user.email || "").trim().toLowerCase();
+  if (!email) return false;
+  const configured = (process.env.NEXT_PUBLIC_REGISTRATION_APPROVER_EMAILS ?? "marsianinp6@gmail.com")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  return configured.includes(email);
 }
 
 /** @param {string} displayName */

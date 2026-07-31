@@ -120,7 +120,7 @@ export function toEmployeeDto(employee) {
     branchTitle: employee.branchTitle || branch.title,
     teamId: employee.teamId ?? "TEAM-PRODUCTION",
     teamTitle: employee.teamTitle ?? "Производственная команда",
-    assignedMaster: employee.assignedMaster ?? { id: "EMP-040", role: UserRole.MASTER, displayName: "Шабан Денис Александрович" },
+    assignedMaster: employee.assignedMaster ?? { id: "EMP-040", role: UserRole.MASTER, displayName: "Орлов Денис Сергеевич" },
     isMentor: Boolean(employee.isMentor),
     menteeIds: employee.menteeIds ?? [],
     isCurator: Boolean(employee.isCurator),
@@ -202,7 +202,7 @@ export function toEmployeeDto(employee) {
 export function toPracticalTaskDto(task) {
   const status = practiceStatusByLabel[task.status] ?? PracticeStatus.ASSIGNED;
   const reviewerId = task.reviewerId ?? "EMP-040";
-  const reviewerName = task.reviewerName ?? "Шабан Денис Александрович";
+  const reviewerName = task.reviewerName ?? "Орлов Денис Сергеевич";
   const assessment = task.review ? {
     id: task.review.id,
     reviewerId,
@@ -289,7 +289,7 @@ export function createMockDataSet() {
       { id: "KIT-K61", code: "K6.1", title: "Комплект К6.1", description: "Расширенный комплект К6 для сложных работ и взаимодействия в команде.", position: 5, skillIds: ["SKILL-WORKSPACE-SAFETY", "SKILL-SURFACE-PREP", "SKILL-EDGE-FINISH", "SKILL-DEFECT-CONTROL", "SKILL-HOOD-FULL", "SKILL-MIRROR", "SKILL-BUMPER", "SKILL-REAR-FENDER", "SKILL-TEAMWORK"], confirmationStatus: "requires_catalog_owner_review", sourceRef: "domain-dictionaries.json", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ],
     teams: [
-      { id: "TEAM-PRODUCTION", title: "Производственная команда", branchId: "MSQ-01", branchTitle: "Производство", masterId: "EMP-040", master: { id: "EMP-040", role: "master", displayName: "Шабан Денис Александрович" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "TEAM-PRODUCTION", title: "Производственная команда", branchId: "MSQ-01", branchTitle: "Производство", masterId: "EMP-040", master: { id: "EMP-040", role: "master", displayName: "Орлов Денис Сергеевич" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ],
   };
 }

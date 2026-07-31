@@ -7,6 +7,7 @@ import (
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
+	"github.com/wearminsk-collab/wrapper/backend/internal/ratelimit"
 )
 
 type loginInput struct {
@@ -28,6 +29,7 @@ type LoginHandler struct {
 	Credentials     CredentialRepository
 	Sessions        *auth.SessionManager
 	SecureCookie    bool
+	Limiter         *ratelimit.Limiter
 	ContractVersion string
 	Source          string
 	Now             func() time.Time
@@ -37,6 +39,13 @@ func (h *LoginHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	setNoStore(w)
+	if h.Limiter != nil && !h.Limiter.Allow(ratelimit.ClientIP(r)) {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
+			Code: "rate_limited", Message: "Слишком много попыток. Подождите минуту и повторите.",
+		})
 		return
 	}
 	var input loginInput
@@ -94,6 +103,7 @@ type SessionHandler struct {
 }
 
 func (h *SessionHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	setNoStore(w)
 	switch r.Method {
 	case http.MethodGet:
 		actor, err := authenticatedReviewActor(r, h.Authenticator)

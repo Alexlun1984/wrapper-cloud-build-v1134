@@ -3,7 +3,6 @@ package duckdbstore
 import (
 	"context"
 	"crypto/pbkdf2"
-	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"database/sql"
@@ -14,13 +13,12 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
 )
 
 const (
-	passwordIterations = 210_000
-	passwordSaltBytes  = 24
-	passwordHashBytes  = 32
+	passwordIterations = auth.PasswordIterations
 )
 
 func (store *Store) ListUsers(filter fixture.UserListFilter) ([]fixture.UserAccount, error) {
@@ -337,15 +335,7 @@ func insertCredential(ctx context.Context, tx *sql.Tx, tenantID, userID string, 
 }
 
 func hashPassword(password string) ([]byte, []byte, error) {
-	salt := make([]byte, passwordSaltBytes)
-	if _, err := rand.Read(salt); err != nil {
-		return nil, nil, fmt.Errorf("generate password salt: %w", err)
-	}
-	hash, err := pbkdf2.Key(sha256.New, password, salt, passwordIterations, passwordHashBytes)
-	if err != nil {
-		return nil, nil, fmt.Errorf("derive password hash: %w", err)
-	}
-	return salt, hash, nil
+	return auth.HashPassword(password)
 }
 
 func validatePassword(password string) error {

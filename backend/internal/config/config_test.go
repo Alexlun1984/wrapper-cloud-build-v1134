@@ -16,13 +16,13 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.PracticalTasksFixturePath != "../data/fixtures/practical-tasks.json" {
 		t.Fatalf("task fixture path = %q", cfg.PracticalTasksFixturePath)
 	}
-	if cfg.AuthMode != "dev_static" || cfg.DevMasterID != "MASTER-02" || cfg.DevMasterToken == "" {
+	if cfg.AuthMode != "dev_static" || cfg.DevMasterID != "EMP-040" || cfg.DevMasterToken == "" {
 		t.Fatalf("unexpected auth defaults: %+v", cfg)
 	}
 	if cfg.DevHRID != "HR-01" || cfg.DevHRToken == "" || cfg.DevHRToken == cfg.DevMasterToken {
 		t.Fatalf("unexpected HR auth defaults: %+v", cfg)
 	}
-	if cfg.DevEmployeeID != "EMP-TEST-002" || cfg.DevEmployeeToken == "" || cfg.DevEmployeeToken == cfg.DevMasterToken || cfg.UploadDirectory != "../data/uploads" {
+	if cfg.DevEmployeeID != "EMP-011" || cfg.DevEmployeeToken == "" || cfg.DevEmployeeToken == cfg.DevMasterToken || cfg.UploadDirectory != "../data/uploads" {
 		t.Fatalf("unexpected employee/media defaults: %+v", cfg)
 	}
 	if cfg.StorageMode != "duckdb" || cfg.DatabasePath != "../data/wrapper.duckdb" || !cfg.SeedFixtures || cfg.TenantID != "TENANT-DEMO" {
@@ -143,6 +143,7 @@ func TestLoadAcceptsHardenedProductionConfiguration(t *testing.T) {
 		"SEED_FIXTURES":            "false",
 		"TENANT_ID":                "TENANT-PROD",
 		"ALLOWED_ORIGIN":           "https://team.example.com",
+		"REGISTRATION_INVITE_CODE": "pilot-invite-secret",
 	}
 	if _, err := load(func(key string) string { return values[key] }); err != nil {
 		t.Fatalf("load production config: %v", err)
@@ -162,6 +163,7 @@ func TestLoadRejectsHTTPOriginInProduction(t *testing.T) {
 		"SEED_FIXTURES":            "false",
 		"TENANT_ID":                "TENANT-PROD",
 		"ALLOWED_ORIGIN":           "http://team.example.com",
+		"REGISTRATION_INVITE_CODE": "pilot-invite-secret",
 	}
 	if _, err := load(func(key string) string { return values[key] }); err == nil {
 		t.Fatal("production HTTP origin must fail")

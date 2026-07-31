@@ -1,8 +1,8 @@
 export const employees = [
   {
     "id": "EMP-010",
-    "name": "Альшевский Кирилл Андреевич",
-    "lastName": "Альшевский",
+    "name": "Иванов Кирилл Андреевич",
+    "lastName": "Иванов",
     "firstName": "Кирилл",
     "patronymic": "Андреевич",
     "photo": null,
@@ -12,7 +12,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -76,8 +76,8 @@ export const employees = [
   },
   {
     "id": "EMP-011",
-    "name": "Барский Вячеслав Александрович",
-    "lastName": "Барский",
+    "name": "Смирнов Вячеслав Игоревич",
+    "lastName": "Смирнов",
     "firstName": "Вячеслав",
     "patronymic": "Александрович",
     "photo": "/employees/EMP-011.png",
@@ -87,7 +87,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -217,7 +217,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -324,7 +324,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -392,8 +392,8 @@ export const employees = [
   },
   {
     "id": "EMP-013",
-    "name": "Бобрович Дмитрий Петрович",
-    "lastName": "Бобрович",
+    "name": "Морозов Дмитрий Петрович",
+    "lastName": "Морозов",
     "firstName": "Дмитрий",
     "patronymic": "Петрович",
     "photo": null,
@@ -403,7 +403,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -468,7 +468,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -526,7 +526,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -650,7 +650,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -770,7 +770,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -884,7 +884,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -942,7 +942,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1019,7 +1019,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1117,7 +1117,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1209,7 +1209,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1321,7 +1321,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1396,7 +1396,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1526,7 +1526,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1646,7 +1646,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1704,7 +1704,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1762,7 +1762,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1852,7 +1852,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -1964,7 +1964,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2062,7 +2062,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2120,7 +2120,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2222,7 +2222,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2305,7 +2305,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2376,7 +2376,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2459,7 +2459,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2549,7 +2549,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2628,7 +2628,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2686,7 +2686,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2744,7 +2744,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2830,7 +2830,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2914,7 +2914,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -2993,7 +2993,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -3058,7 +3058,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -3116,7 +3116,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -3227,8 +3227,8 @@ export const employees = [
   },
   {
     "id": "EMP-036",
-    "name": "Трачум Денис Васильевич",
-    "lastName": "Трачум",
+    "name": "Козлов Денис Васильевич",
+    "lastName": "Козлов",
     "firstName": "Денис",
     "patronymic": "Васильевич",
     "photo": null,
@@ -3238,7 +3238,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -3300,7 +3300,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -3402,7 +3402,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -3460,7 +3460,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -3549,8 +3549,8 @@ export const employees = [
   },
   {
     "id": "EMP-040",
-    "name": "Шабан Денис Александрович",
-    "lastName": "Шабан",
+    "name": "Орлов Денис Сергеевич",
+    "lastName": "Орлов",
     "firstName": "Денис",
     "patronymic": "Александрович",
     "photo": "/employees/EMP-040.png",
@@ -3560,7 +3560,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": true,
     "menteeIds": [
@@ -3694,7 +3694,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -3777,7 +3777,7 @@ export const employees = [
     "assignedMaster": {
       "id": "EMP-040",
       "role": "master",
-      "displayName": "Шабан Денис Александрович"
+      "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": false,
     "menteeIds": [],
@@ -3888,7 +3888,7 @@ export const practicalTasks = {
   "PT-EMP-010-001": {
     "id": "PT-EMP-010-001",
     "employeeId": "EMP-010",
-    "employeeName": "Альшевский Кирилл Андреевич",
+    "employeeName": "Иванов Кирилл Андреевич",
     "kit": "Тонировка BG, Geely, другие простые модели",
     "title": "Оклеить тонировочой пленкой заднюю полусферу (с любым % затемнения) на а/м BG x50, x70; Geely Tugella",
     "attempt": 1,
@@ -3897,7 +3897,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -3916,7 +3916,7 @@ export const practicalTasks = {
   "PT-EMP-011-001": {
     "id": "PT-EMP-011-001",
     "employeeId": "EMP-011",
-    "employeeName": "Барский Вячеслав Александрович",
+    "employeeName": "Смирнов Вячеслав Игоревич",
     "kit": "К6 низкого уровня",
     "title": "Оклеить целиковый капот на любой модели авто мас. маркета",
     "attempt": 1,
@@ -3925,7 +3925,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -3953,7 +3953,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -3981,7 +3981,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4009,7 +4009,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4037,7 +4037,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4065,7 +4065,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4093,7 +4093,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4121,7 +4121,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4149,7 +4149,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4177,7 +4177,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4205,7 +4205,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4233,7 +4233,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4261,7 +4261,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4289,7 +4289,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4317,7 +4317,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4345,7 +4345,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4373,7 +4373,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4401,7 +4401,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4429,7 +4429,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4457,7 +4457,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4485,7 +4485,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4513,7 +4513,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4541,7 +4541,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4569,7 +4569,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4597,7 +4597,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4625,7 +4625,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4644,7 +4644,7 @@ export const practicalTasks = {
   "PT-EMP-040-001": {
     "id": "PT-EMP-040-001",
     "employeeId": "EMP-040",
-    "employeeName": "Шабан Денис Александрович",
+    "employeeName": "Орлов Денис Сергеевич",
     "kit": "Целиковые авто высокого уровня",
     "title": "Провести мастер-класс на 5 человек по оклейке сложного элемента.",
     "attempt": 1,
@@ -4653,7 +4653,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4681,7 +4681,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {
@@ -4709,7 +4709,7 @@ export const practicalTasks = {
     "dueAt": "31.12.2026, 18:00",
     "criteriaVersion": "Персональный план",
     "reviewerId": "EMP-040",
-    "reviewerName": "Шабан Денис Александрович",
+    "reviewerName": "Орлов Денис Сергеевич",
     "evidence": [],
     "criteria": [
       {

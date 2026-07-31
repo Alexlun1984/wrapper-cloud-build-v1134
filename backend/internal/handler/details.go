@@ -42,13 +42,23 @@ func (h *EmployeeHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case http.MethodDelete:
 		h.archiveEmployee(w, r)
 	case http.MethodGet:
-		employee, ok, err := h.Store.GetEmployee(r.PathValue("id"))
+		actor, err := authenticatedReviewActor(r, h.Authenticator)
+		if err != nil {
+			writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+			return
+		}
+		employeeID := r.PathValue("id")
+		employee, ok, err := h.Store.GetEmployee(employeeID)
 		if err != nil {
 			h.writeInternalError(w, r)
 			return
 		}
 		if !ok {
-			h.writeNotFound(w, r, "employee", r.PathValue("id"))
+			h.writeNotFound(w, r, "employee", employeeID)
+			return
+		}
+		if err := authorizeEmployeeRead(actor, employeeID, employee); err != nil {
+			writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 			return
 		}
 		writeJSON(w, http.StatusOK, rawResponse{Data: employee, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
@@ -124,6 +134,7 @@ func (h *EmployeeHandler) writeNotFound(w http.ResponseWriter, r *http.Request, 
 type CurrentStageHandler struct {
 	Employees       EmployeeRepository
 	Tasks           PracticalTaskRepository
+	Authenticator   auth.Authenticator
 	ContractVersion string
 	Source          string
 	Now             func() time.Time
@@ -131,6 +142,11 @@ type CurrentStageHandler struct {
 
 func (h *CurrentStageHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !allowGet(w, r) {
+		return
+	}
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 		return
 	}
 	id := r.PathValue("id")
@@ -147,6 +163,10 @@ func (h *CurrentStageHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 			Error: errorBody{Code: "not_found", Message: fmt.Sprintf("employee %q not found", id)},
 			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
 		})
+		return
+	}
+	if err := authorizeEmployeeRead(actor, id, employee); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 		return
 	}
 	task, ok, err := h.Tasks.NextPracticalTaskForEmployee(id)
@@ -169,6 +189,7 @@ func (h *CurrentStageHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 // AssessmentHistoryHandler serves the immutable review history shown in the HR card.
 type AssessmentHistoryHandler struct {
 	Store           EmployeeRepository
+	Authenticator   auth.Authenticator
 	ContractVersion string
 	Source          string
 	Now             func() time.Time
@@ -178,7 +199,31 @@ func (h *AssessmentHistoryHandler) ServeHTTP(w http.ResponseWriter, r *http.Requ
 	if !allowGet(w, r) {
 		return
 	}
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
 	id := r.PathValue("id")
+	employee, ok, err := h.Store.GetEmployee(id)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, errorResponse{
+			Error: errorBody{Code: "internal_error", Message: "cannot load assessment history"},
+			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+		})
+		return
+	}
+	if !ok {
+		writeJSON(w, http.StatusNotFound, errorResponse{
+			Error: errorBody{Code: "not_found", Message: fmt.Sprintf("employee %q not found", id)},
+			Meta:  newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r),
+		})
+		return
+	}
+	if err := authorizeEmployeeRead(actor, id, employee); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
 	history, ok, err := h.Store.EmployeeAssessmentHistory(id)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, errorResponse{

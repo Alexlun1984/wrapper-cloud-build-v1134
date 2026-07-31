@@ -177,7 +177,7 @@ func NewStudentStore(audit AuditRecorder) *StudentStore {
 
 func defaultStudentSeed() (map[string]StudentAccount, map[string]StudentTask, int) {
 	timestamp := time.Date(2026, 7, 28, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
-	curatorID, curatorName := "EMP-036", "Трачум Денис Васильевич"
+	curatorID, curatorName := "EMP-036", "Козлов Денис Васильевич"
 	students := map[string]StudentAccount{
 		"STUDENT-01": {
 			ID: "STUDENT-01", FullName: "Дмитрий Волков", Email: "student@wrapper.local",
@@ -300,8 +300,8 @@ func (store *StudentStore) CreateStudent(input StudentCreateInput, actor ReviewA
 	if actor.ID == "" || actor.Role == "" {
 		return StudentOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if !CanActAsHR(actor.Role) {
-		return StudentOperationResult{}, practiceError("forbidden", "Зачислять студентов может только HR или администратор обучения.")
+	if !CanActAsHR(actor.Role) && actor.Role != RoleApprover {
+		return StudentOperationResult{}, practiceError("forbidden", "Зачислять студентов может только HR, администратор или апрувер доступа.")
 	}
 	id := strings.TrimSpace(input.ID)
 	email := strings.ToLower(strings.TrimSpace(input.Email))

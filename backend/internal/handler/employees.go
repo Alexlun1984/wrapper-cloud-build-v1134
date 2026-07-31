@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
@@ -61,6 +62,16 @@ func (h *EmployeesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	actor, err := authenticatedReviewActor(r, h.Authenticator)
+	if err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	if err := authorizeEmployeeDirectory(actor); err != nil {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+
 	meta := h.meta(r)
 	includeArchived, _ := strconv.ParseBool(r.URL.Query().Get("includeArchived"))
 	employees, summary, err := h.Store.ListEmployees(fixture.EmployeeFilter{
@@ -83,6 +94,11 @@ func (h *EmployeesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	employees = filterEmployeesForActor(actor, employees)
+	if !fixture.CanActAsHR(actor.Role) {
+		summary = fixture.EmployeeSummary{Total: len(employees)}
+	}
+
 	writeJSON(w, http.StatusOK, employeesResponse{
 		Data: employeeListData{
 			Items:   employees,
@@ -91,6 +107,35 @@ func (h *EmployeesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		},
 		Meta: meta,
 	})
+}
+
+func filterEmployeesForActor(actor fixture.ReviewActor, employees []json.RawMessage) []json.RawMessage {
+	if fixture.CanActAsHR(actor.Role) {
+		return employees
+	}
+	filtered := make([]json.RawMessage, 0, len(employees))
+	for _, item := range employees {
+		var document struct {
+			ID             string `json:"id"`
+			AssignedMaster struct {
+				ID string `json:"id"`
+			} `json:"assignedMaster"`
+		}
+		if err := json.Unmarshal(item, &document); err != nil {
+			continue
+		}
+		switch actor.Role {
+		case fixture.RoleEmployee:
+			if document.ID == actor.ID {
+				filtered = append(filtered, item)
+			}
+		case fixture.RoleMaster:
+			if strings.TrimSpace(document.AssignedMaster.ID) == actor.ID {
+				filtered = append(filtered, item)
+			}
+		}
+	}
+	return filtered
 }
 
 func (h *EmployeesHandler) createEmployee(w http.ResponseWriter, r *http.Request) {

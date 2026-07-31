@@ -8,7 +8,7 @@ import { AttestationStatus, OperationStatus } from "@/lib/api/statuses";
 import { formatCoefficient } from "@/lib/formatters";
 import { Icon } from "./Icons";
 
-const masterActor = { id: "EMP-040", role: "master", displayName: "Шабан Денис Александрович" };
+const masterActor = { id: "EMP-040", role: "master", displayName: "Орлов Денис Сергеевич" };
 const hrActor = { id: "HR-01", role: "hr", displayName: "HR-01" };
 
 export function EmployeeProgressionClient({ employee }) {

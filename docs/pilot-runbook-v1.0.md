@@ -81,6 +81,12 @@ Copy-Item -LiteralPath '.\data\pilot\uploads' -Destination ".\backups\uploads-$s
 - включить `ENV=production`;
 - использовать HTTPS и внешний reverse proxy;
 - установить `ALLOWED_ORIGIN` в точный HTTPS-адрес frontend;
+- задать `REGISTRATION_INVITE_CODE` (обязателен для `pilot`/`production`) и раздавать его только целевым пользователям; ротация — смена env + рестарт API;
+- для Google-входа: OAuth 2.0 Client ID (Web) в Google Cloud Console, Authorized JavaScript origins = HTTPS URL фронта; один ID в `GOOGLE_OAUTH_CLIENT_ID` и `NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID`. Первый вход через Google создаёт заявку `pending`; кабинет — только после approve назначенным апрувером;
+- апрув заявок только у фиксированного списка email (`REGISTRATION_APPROVER_EMAILS` / `NEXT_PUBLIC_REGISTRATION_APPROVER_EMAILS`, по умолчанию `marsianinp6@gmail.com`). Роль HR и тестовое переключение ролей апрув не дают. Окно апрувера: `/approvals`. Апрувер при первом Google-входе получает доступ сразу и токен для API очереди;
+- не публиковать `DEV_*_TOKEN` и `NEXT_PUBLIC_*_API_TOKEN`;
+- `SEED_FIXTURES=true` только с анонимизированным `data/fixtures/employees.json`, иначе `false` и пустая БД;
+- в `STORAGE_MODE=fixture` заявки на регистрацию не переживают рестарт — для пилота `duckdb` + `local_accounts`;
 - хранить `.env.pilot` и резервные копии вне Git;
 - настроить автоматические бэкапы и контроль восстановления;
 - ограничить сетевой доступ к backend и файлу DuckDB.

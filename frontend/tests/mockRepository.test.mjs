@@ -5,10 +5,13 @@ import { MockDevelopmentRepository } from "../lib/api/mockRepository.js";
 test("student registration requires policy and HR approval assigns curator", async () => {
   const repository = new MockDevelopmentRepository({ latencyMs: 0 });
   await assert.rejects(
-    repository.registerStudent({ fullName: "Новый Студент", email: "new@example.com", password: "password" }),
+    repository.registerStudent({ fullName: "Новый Студент", email: "new@example.com", password: "password", inviteCode: "dev-invite-local" }),
+  );
+  await assert.rejects(
+    repository.registerStudent({ fullName: "Новый Студент", email: "new@example.com", password: "Student8", inviteCode: "wrong" }),
   );
   const created = await repository.registerStudent({
-    fullName: "Новый Студент", email: "new@example.com", phone: "+375 29 000-00-00", password: "Student8",
+    fullName: "Новый Студент", email: "new@example.com", phone: "+375 29 000-00-00", password: "Student8", inviteCode: "dev-invite-local",
   });
   const queue = await repository.getRegistrations("pending");
   assert.equal(queue.data.total, 1);
@@ -18,6 +21,7 @@ test("student registration requires policy and HR approval assigns curator", asy
   assert.equal(students.data.items[0].status, "in_progress");
   const account = await repository.loginRegisteredStudent("NEW@example.com", "Student8");
   assert.equal(account.id, students.data.items[0].id);
+  assert.equal(account.testMode, true);
 });
 
 const master2 = { id: "MASTER-02", role: "master", displayName: "Мастер-02" };

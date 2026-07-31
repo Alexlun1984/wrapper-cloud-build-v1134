@@ -50,11 +50,11 @@ type EmployeeReferenceItem struct {
 var employeeBranches = map[string]EmployeeBranch{
 	"MSQ-01": {
 		ID: "MSQ-01", Title: "Производство", TeamID: "TEAM-PRODUCTION", DisplayRank: 1,
-		Master: ReviewActor{ID: "EMP-040", Role: "master", DisplayName: "Шабан Денис Александрович"},
+		Master: ReviewActor{ID: "EMP-040", Role: "master", DisplayName: "Орлов Денис Сергеевич"},
 	},
 	"MSQ-02": {
 		ID: "MSQ-02", Title: "Филиал №2", TeamID: "TEAM-MSQ-02", DisplayRank: 2,
-		Master: ReviewActor{ID: "EMP-036", Role: "master", DisplayName: "Трачум Денис Васильевич"},
+		Master: ReviewActor{ID: "EMP-036", Role: "master", DisplayName: "Козлов Денис Васильевич"},
 	},
 }
 

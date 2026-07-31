@@ -29,6 +29,7 @@ type Actor struct {
 	ID          string
 	Role        string
 	DisplayName string
+	Email       string
 }
 
 // Authenticator verifies an opaque bearer token and resolves its actor.
@@ -43,6 +44,7 @@ type sessionClaims struct {
 	ActorID     string `json:"actorId"`
 	Role        string `json:"role"`
 	DisplayName string `json:"displayName"`
+	Email       string `json:"email,omitempty"`
 	IssuedAt    int64  `json:"issuedAt"`
 	ExpiresAt   int64  `json:"expiresAt"`
 }
@@ -87,6 +89,7 @@ func (m *SessionManager) Issue(actor Actor) (string, time.Time, error) {
 		Version: 1, TenantID: m.tenantID,
 		SessionID: base64.RawURLEncoding.EncodeToString(nonce),
 		ActorID:   actor.ID, Role: actor.Role, DisplayName: actor.DisplayName,
+		Email: strings.ToLower(strings.TrimSpace(actor.Email)),
 		IssuedAt: now.Unix(), ExpiresAt: expiresAt.Unix(),
 	}
 	payload, err := json.Marshal(claims)
@@ -128,7 +131,10 @@ func (m *SessionManager) Authenticate(token string) (Actor, bool) {
 		claims.ExpiresAt <= now {
 		return Actor{}, false
 	}
-	return Actor{ID: claims.ActorID, Role: claims.Role, DisplayName: claims.DisplayName}, true
+	return Actor{
+		ID: claims.ActorID, Role: claims.Role, DisplayName: claims.DisplayName,
+		Email: strings.ToLower(strings.TrimSpace(claims.Email)),
+	}, true
 }
 
 func (m *SessionManager) sign(payload string) []byte {

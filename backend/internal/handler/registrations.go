@@ -1,12 +1,14 @@
 package handler
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/wearminsk-collab/wrapper/backend/internal/auth"
 	"github.com/wearminsk-collab/wrapper/backend/internal/fixture"
+	"github.com/wearminsk-collab/wrapper/backend/internal/ratelimit"
 )
 
 type registrationListData struct {
@@ -27,6 +29,10 @@ type registrationOperationResponse struct {
 type RegistrationsHandler struct {
 	Service         RegistrationService
 	Authenticator   auth.Authenticator
+	ApproverEmails  []string
+	InviteCode      string
+	Env             string
+	Limiter         *ratelimit.Limiter
 	ContractVersion string
 	Source          string
 	Now             func() time.Time
@@ -39,11 +45,23 @@ func (h *RegistrationsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request)
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
+		setNoStore(w)
+		if h.Limiter != nil && !h.Limiter.Allow(ratelimit.ClientIP(r)) {
+			writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
+				Code: "rate_limited", Message: "Слишком много попыток. Подождите минуту и повторите.",
+			})
+			return
+		}
 		var input fixture.RegistrationCreateInput
 		if err := decodeWriteBody(w, r, &input); err != nil {
 			writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{Code: "validation_error", Message: err.Error()})
 			return
 		}
+		if err := validateRegistrationInvite(input.InviteCode, h.InviteCode, h.Env); err != nil {
+			writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+			return
+		}
+		input.InviteCode = ""
 		result, err := h.Service.CreateRegistration(input, currentTime(h.Now))
 		if err != nil {
 			writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
@@ -62,8 +80,10 @@ func (h *RegistrationsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request)
 		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
 		return
 	}
-	if !fixture.CanActAsHR(actor.Role) {
-		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{Code: "forbidden", Message: "Очередь регистраций доступна только HR и администратору."})
+	if !fixture.CanApproveRegistrations(actor, h.ApproverEmails) {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
+			Code: "forbidden", Message: "Очередь регистраций доступна только email из фиксированного списка апруверов.",
+		})
 		return
 	}
 	items, err := h.Service.ListRegistrations(strings.TrimSpace(r.URL.Query().Get("status")))
@@ -74,9 +94,26 @@ func (h *RegistrationsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, registrationListResponse{Data: registrationListData{Items: items, Total: len(items)}, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
 }
 
+func validateRegistrationInvite(provided, expected, env string) error {
+	expected = strings.TrimSpace(expected)
+	provided = strings.TrimSpace(provided)
+	restricted := strings.EqualFold(env, "production") || strings.EqualFold(env, "pilot")
+	if restricted && expected == "" {
+		return &fixture.PracticeError{Code: "forbidden", Message: "Регистрация временно недоступна."}
+	}
+	if expected == "" {
+		return nil
+	}
+	if !auth.InviteCodesEqual(provided, expected) {
+		return &fixture.PracticeError{Code: "forbidden", Message: "Неверный код приглашения."}
+	}
+	return nil
+}
+
 type RegistrationDecisionHandler struct {
 	Service         RegistrationService
 	Authenticator   auth.Authenticator
+	ApproverEmails  []string
 	ContractVersion string
 	Source          string
 	Now             func() time.Time
@@ -91,6 +128,12 @@ func (h *RegistrationDecisionHandler) ServeHTTP(w http.ResponseWriter, r *http.R
 	actor, err := authenticatedReviewActor(r, h.Authenticator)
 	if err != nil {
 		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, err)
+		return
+	}
+	if !fixture.CanApproveRegistrations(actor, h.ApproverEmails) {
+		writePracticeError(w, r, h.ContractVersion, h.Source, h.Now, &fixture.PracticeError{
+			Code: "forbidden", Message: "Одобрять заявки могут только email из фиксированного списка апруверов.",
+		})
 		return
 	}
 	var input fixture.RegistrationDecisionInput
@@ -115,4 +158,43 @@ func (h *RegistrationDecisionHandler) ServeHTTP(w http.ResponseWriter, r *http.R
 		return
 	}
 	writeJSON(w, http.StatusOK, registrationOperationResponse{Data: result, Meta: newResponseMetaWithSource(h.ContractVersion, h.Source, h.Now, r)})
+}
+
+func setNoStore(w http.ResponseWriter) {
+	w.Header().Set("Cache-Control", "no-store")
+}
+
+// assignedMasterID extracts assignedMaster.id from a raw employee document.
+func assignedMasterID(employee json.RawMessage) string {
+	var document struct {
+		AssignedMaster struct {
+			ID string `json:"id"`
+		} `json:"assignedMaster"`
+	}
+	if err := json.Unmarshal(employee, &document); err != nil {
+		return ""
+	}
+	return strings.TrimSpace(document.AssignedMaster.ID)
+}
+
+func authorizeEmployeeRead(actor fixture.ReviewActor, employeeID string, employee json.RawMessage) error {
+	if fixture.CanActAsHR(actor.Role) {
+		return nil
+	}
+	if actor.Role == fixture.RoleEmployee && actor.ID == employeeID {
+		return nil
+	}
+	if actor.Role == fixture.RoleMaster && assignedMasterID(employee) == actor.ID {
+		return nil
+	}
+	return &fixture.PracticeError{Code: "forbidden", Message: "Недостаточно прав для просмотра карточки сотрудника."}
+}
+
+func authorizeEmployeeDirectory(actor fixture.ReviewActor) error {
+	switch actor.Role {
+	case fixture.RoleHR, fixture.RoleAdmin, fixture.RoleMaster, fixture.RoleEmployee:
+		return nil
+	default:
+		return &fixture.PracticeError{Code: "forbidden", Message: "Справочник сотрудников недоступен для вашей роли."}
+	}
 }

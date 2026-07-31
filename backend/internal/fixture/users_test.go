@@ -37,7 +37,7 @@ func TestUserStoreListFilters(t *testing.T) {
 	store := NewUserStore(nil)
 
 	byEmail, err := store.ListUsers(UserListFilter{Query: "employee@"})
-	if err != nil || len(byEmail) != 1 || byEmail[0].ID != "EMP-TEST-002" {
+	if err != nil || len(byEmail) != 1 || byEmail[0].ID != "EMP-011" {
 		t.Fatalf("query by email: %+v err=%v", byEmail, err)
 	}
 
@@ -52,8 +52,25 @@ func TestUserStoreListFilters(t *testing.T) {
 	}
 
 	all, err := store.ListUsers(UserListFilter{})
-	if err != nil || len(all) != 4 {
+	if err != nil || len(all) != 6 {
 		t.Fatalf("unfiltered list: %d err=%v", len(all), err)
+	}
+}
+
+func TestCanApproveRegistrationsIsIndependentFromHRRole(t *testing.T) {
+	hr := ReviewActor{ID: "HR-01", Role: RoleHR, DisplayName: "HR", Email: "hr@wrapper.local"}
+	owner := ReviewActor{
+		ID: "STUDENT-OWNER", Role: RoleApprover, DisplayName: "Owner",
+		Email: DefaultRegistrationApproverEmail,
+	}
+	if CanApproveRegistrations(hr, []string{DefaultRegistrationApproverEmail}) {
+		t.Fatal("HR role alone must not approve")
+	}
+	if !CanApproveRegistrations(owner, []string{DefaultRegistrationApproverEmail}) {
+		t.Fatal("allowlisted email must approve")
+	}
+	if CanApproveRegistrations(owner, []string{"other@example.com"}) {
+		t.Fatal("non-listed email must not approve")
 	}
 }
 

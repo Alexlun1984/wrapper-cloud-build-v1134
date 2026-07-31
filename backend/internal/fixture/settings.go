@@ -67,13 +67,13 @@ func DefaultTenantSettings(tenantID string) TenantSettings {
 		TenantID:   tenantID,
 		TenantName: "VINYLSTUDIO Team",
 		Branches: []SettingsBranch{
-			{ID: "MSQ-01", Title: "Производство", TeamID: "TEAM-PRODUCTION", MasterID: "EMP-040", MasterName: "Шабан Денис Александрович"},
-			{ID: "MSQ-02", Title: "Дополнительная площадка", TeamID: "TEAM-MSQ-02", MasterID: "EMP-036", MasterName: "Трачум Денис Васильевич"},
+			{ID: "MSQ-01", Title: "Производство", TeamID: "TEAM-PRODUCTION", MasterID: "EMP-040", MasterName: "Орлов Денис Сергеевич"},
+			{ID: "MSQ-02", Title: "Дополнительная площадка", TeamID: "TEAM-MSQ-02", MasterID: "EMP-036", MasterName: "Козлов Денис Васильевич"},
 		},
 		Masters: []SettingsMaster{
-			{ID: "EMP-040", DisplayName: "Шабан Денис Александрович"},
-			{ID: "EMP-036", DisplayName: "Трачум Денис Васильевич"},
-			{ID: "EMP-013", DisplayName: "Бобрович Дмитрий Петрович"},
+			{ID: "EMP-040", DisplayName: "Орлов Денис Сергеевич"},
+			{ID: "EMP-036", DisplayName: "Козлов Денис Васильевич"},
+			{ID: "EMP-013", DisplayName: "Морозов Дмитрий Петрович"},
 		},
 		FeatureFlags: map[string]bool{
 			"practiceRequestsBoard": true,

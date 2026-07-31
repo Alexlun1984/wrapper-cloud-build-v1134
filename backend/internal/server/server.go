@@ -13,6 +13,7 @@ import (
 	"github.com/wearminsk-collab/wrapper/backend/internal/handler"
 	"github.com/wearminsk-collab/wrapper/backend/internal/localmedia"
 	"github.com/wearminsk-collab/wrapper/backend/internal/rag"
+	"github.com/wearminsk-collab/wrapper/backend/internal/ratelimit"
 )
 
 // New builds the HTTP server with current public routes.
@@ -22,9 +23,11 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		return nil, err
 	}
 	mux := http.NewServeMux()
+	authTrafficLimiter := ratelimit.New(time.Minute, 10)
 	var baseAuthenticator auth.Authenticator
 	var sessions *auth.SessionManager
 	var credentials handler.CredentialRepository
+	approverTokens := auth.NewMemoryTokenStore()
 	switch cfg.AuthMode {
 	case "local_accounts":
 		var ok bool
@@ -36,7 +39,10 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		if err != nil {
 			return nil, err
 		}
-		baseAuthenticator = userStatusAuthenticator{next: sessions, users: users}
+		baseAuthenticator = auth.MultiAuthenticator{
+			userStatusAuthenticator{next: sessions, users: users},
+			approverTokens,
+		}
 	default:
 		baseAuthenticator = auth.MultiAuthenticator{
 			auth.NewStaticTokenAuthenticator(cfg.DevMasterToken, auth.Actor{
@@ -57,6 +63,7 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 			auth.NewStaticTokenAuthenticator(cfg.DevCuratorToken, auth.Actor{
 				ID: cfg.DevCuratorID, Role: "curator", DisplayName: cfg.DevCuratorName,
 			}),
+			approverTokens,
 		}
 	}
 	authenticator := employeeStatusAuthenticator{next: baseAuthenticator, employees: employees}
@@ -82,7 +89,7 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		secureCookie := strings.EqualFold(cfg.Env, "production")
 		mux.Handle("/api/v1/auth/login", withCORS(cfg.AllowedOrigin, &handler.LoginHandler{
 			Credentials: credentials, Sessions: sessions, SecureCookie: secureCookie,
-			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+			Limiter: authTrafficLimiter, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 		mux.Handle("/api/v1/auth/session", withCORS(cfg.AllowedOrigin, &handler.SessionHandler{
 			Users: users, Authenticator: authenticator, SecureCookie: secureCookie,
@@ -106,11 +113,13 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 	mux.Handle("/api/v1/employees/{id}/current-stage", withCORS(cfg.AllowedOrigin, &handler.CurrentStageHandler{
 		Employees:       employees,
 		Tasks:           tasks,
+		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
 	mux.Handle("/api/v1/employees/{id}/assessment-history", withCORS(cfg.AllowedOrigin, &handler.AssessmentHistoryHandler{
 		Store:           employees,
+		Authenticator:   authenticator,
 		ContractVersion: cfg.ContractVersion,
 		Source:          cfg.StorageMode,
 	}))
@@ -360,14 +369,27 @@ func New(cfg config.Config, employees handler.EmployeeRepository, tasks handler.
 		registrations := fixture.NewRegistrationStore(students, registrationAudit)
 		mux.Handle("/api/v1/auth/register", withCORS(cfg.AllowedOrigin, &handler.RegistrationsHandler{
 			Service: registrations, Authenticator: authenticator,
+			InviteCode: cfg.RegistrationInviteCode, Env: cfg.Env, Limiter: authTrafficLimiter,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode, PublicCreate: true,
+		}))
+		mux.Handle("/api/v1/auth/tester-login", withCORS(cfg.AllowedOrigin, &handler.TesterLoginHandler{
+			Registrations: registrations, Limiter: authTrafficLimiter,
+			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
+		}))
+		mux.Handle("/api/v1/auth/google", withCORS(cfg.AllowedOrigin, &handler.GoogleAuthHandler{
+			Registrations: registrations, ApproverEmails: cfg.RegistrationApproverEmails,
+			Tokens: approverTokens, ClientID: cfg.GoogleOAuthClientID, Env: cfg.Env,
+			Limiter: authTrafficLimiter, ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 		mux.Handle("/api/v1/registrations", withCORS(cfg.AllowedOrigin, &handler.RegistrationsHandler{
 			Service: registrations, Authenticator: authenticator,
+			ApproverEmails: cfg.RegistrationApproverEmails,
+			InviteCode: cfg.RegistrationInviteCode, Env: cfg.Env,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 		mux.Handle("/api/v1/registrations/{id}/{action}", withCORS(cfg.AllowedOrigin, &handler.RegistrationDecisionHandler{
 			Service: registrations, Authenticator: authenticator,
+			ApproverEmails: cfg.RegistrationApproverEmails,
 			ContractVersion: cfg.ContractVersion, Source: cfg.StorageMode,
 		}))
 		mux.Handle("/api/v1/students", withCORS(cfg.AllowedOrigin, &handler.StudentsHandler{

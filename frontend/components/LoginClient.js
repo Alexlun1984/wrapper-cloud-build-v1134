@@ -7,16 +7,18 @@ import { canAccessRoute, demoAccounts, defaultRouteByRole, roleLabels, userIniti
 import { repositoryAuthMode } from "@/lib/api/repository";
 import { useAuth } from "./AuthProvider";
 import { BrandMark } from "./BrandMark";
+import { GoogleSignInButton } from "./GoogleSignInButton";
 import { Icon } from "./Icons";
 
 export function LoginClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, isReady, login } = useAuth();
+  const { user, isReady, login, loginWithGoogle } = useAuth();
   const submitInProgress = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
 
   useEffect(() => {
     if (isReady && user && !submitInProgress.current) {
@@ -54,9 +56,56 @@ export function LoginClient() {
       : defaultRouteByRole[authenticatedUser.role]);
   }
 
+  async function handleGoogle(credential) {
+    setError("");
+    setInfo("");
+    submitInProgress.current = true;
+    try {
+      const result = await loginWithGoogle(credential);
+      if (result?.status === "approved" && result.user) {
+        router.replace(result.user.isApprover ? "/approvals" : (defaultRouteByRole[result.user.role] ?? "/profile"));
+        return;
+      }
+      submitInProgress.current = false;
+      if (result?.status === "pending") {
+        setInfo(result.message || "Заявка отправлена. Дождитесь одобрения.");
+        return;
+      }
+      setError(result?.message || "Не удалось войти через Google.");
+    } catch (err) {
+      submitInProgress.current = false;
+      setError(err.message ?? "Не удалось войти через Google.");
+    }
+  }
+
+  async function handleLocalApproverLogin() {
+    const approverEmail = (process.env.NEXT_PUBLIC_REGISTRATION_APPROVER_EMAILS ?? "marsianinp6@gmail.com")
+      .split(",")[0]
+      ?.trim()
+      .toLowerCase() || "marsianinp6@gmail.com";
+    setError("");
+    setInfo("");
+    submitInProgress.current = true;
+    try {
+      const result = await loginWithGoogle({
+        devProfile: { email: approverEmail, fullName: "Апрувер доступа", subject: `dev-google:${approverEmail}` },
+      });
+      if (result?.status === "approved" && result.user) {
+        router.replace("/approvals");
+        return;
+      }
+      submitInProgress.current = false;
+      setError(result?.message || "Не удалось войти как апрувер.");
+    } catch (err) {
+      submitInProgress.current = false;
+      setError(err.message ?? "Не удалось войти как апрувер.");
+    }
+  }
+
   function chooseAccount(account) {
     setEmail(account.email);
     setError("");
+    setInfo("");
   }
 
   if (!isReady || user) {
@@ -112,7 +161,7 @@ export function LoginClient() {
               </div>
             </div>
           ) : (
-            <p className="cell-subtitle">Используйте учётную запись, созданную администратором платформы.</p>
+            <p className="cell-subtitle">Используйте учётную запись администратора или email/пароль после одобрения заявки по приглашению (тестовый режим с переключением ролей).</p>
           )}
 
           <label className="onboarding-field">
@@ -126,7 +175,14 @@ export function LoginClient() {
             </label>
           )}
           {error && <div className="form-notice notice-error" role="alert"><Icon name="alert" size={18} /><span>{error}</span></div>}
+          {info && <div className="form-notice" role="status"><Icon name="check" size={18} /><span>{info}</span></div>}
           <button className="button button-primary login-submit" type="submit">Продолжить <Icon name="arrow" size={17} /></button>
+          <GoogleSignInButton onCredential={handleGoogle} />
+          {!(process.env.NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID ?? "").trim() && (
+            <button className="button" type="button" onClick={handleLocalApproverLogin}>
+              Войти как апрувер (локально)
+            </button>
+          )}
           <p className="cell-subtitle">Впервые на платформе? <Link href="/register">Подать заявку на обучение</Link></p>
         </form>
       </section>

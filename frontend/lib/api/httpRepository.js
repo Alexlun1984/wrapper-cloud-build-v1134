@@ -21,10 +21,16 @@ export class HttpDevelopmentRepository {
     this.studentApiToken = options.studentApiToken ?? "";
     this.curatorApiToken = options.curatorApiToken ?? this.hrApiToken;
     this.cookieProvider = options.cookieProvider;
+    this.sessionAccessToken = options.sessionAccessToken ?? "";
     this.isReadOnly = false;
     this.usesDevelopmentBearerToken = Boolean(
       this.apiToken || this.hrApiToken || this.employeeApiToken || this.adminApiToken || this.studentApiToken || this.curatorApiToken,
     );
+  }
+
+  /** @param {string} token */
+  setSessionAccessToken(token) {
+    this.sessionAccessToken = String(token ?? "").trim();
   }
 
   listEmployeeIds() {
@@ -94,12 +100,14 @@ export class HttpDevelopmentRepository {
     if (filters.scope && filters.scope !== "all") query.set("scope", filters.scope);
     if (filters.includeArchived) query.set("includeArchived", "true");
     const suffix = query.size ? `?${query.toString()}` : "";
-    return this.request(`/employees${suffix}`);
+    return this.request(`/employees${suffix}`, { apiToken: this.hrApiToken || this.apiToken });
   }
 
   /** @param {string} id */
   getEmployee(id) {
-    return this.request(`/employees/${encodeURIComponent(id)}`);
+    return this.request(`/employees/${encodeURIComponent(id)}`, {
+      apiToken: this.hrApiToken || this.employeeApiToken || this.apiToken,
+    });
   }
 
   /** @param {{ includeArchived?: boolean }=} filters */
@@ -408,12 +416,16 @@ export class HttpDevelopmentRepository {
 
   /** @param {string=} employeeId */
   getMyDevelopment(employeeId = "EMP-011") {
-    return this.request(`/employees/${encodeURIComponent(employeeId)}/current-stage`);
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/current-stage`, {
+      apiToken: this.hrApiToken || this.employeeApiToken || this.apiToken,
+    });
   }
 
   /** @param {string} employeeId */
   getAssessmentHistory(employeeId) {
-    return this.request(`/employees/${encodeURIComponent(employeeId)}/assessment-history`);
+    return this.request(`/employees/${encodeURIComponent(employeeId)}/assessment-history`, {
+      apiToken: this.hrApiToken || this.employeeApiToken || this.apiToken,
+    });
   }
 
   /** @param {string} employeeId */
@@ -642,26 +654,57 @@ export class HttpDevelopmentRepository {
     return this.request("/auth/register", { method: "POST", body: input });
   }
 
+  async loginRegisteredStudent(email, password) {
+    try {
+      const response = await this.request("/auth/tester-login", {
+        method: "POST",
+        body: { email, password },
+      });
+      const user = response?.data?.user;
+      if (!user?.id) return null;
+      return {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        displayName: user.displayName,
+        testMode: Boolean(user.testMode),
+        testerEmail: user.email,
+        testerName: user.displayName,
+      };
+    } catch (error) {
+      if (error?.status === 401 || error?.code === "unauthorized") return null;
+      throw error;
+    }
+  }
+
+  async loginWithGoogle(input) {
+    const response = await this.request("/auth/google", {
+      method: "POST",
+      body: input,
+    });
+    return response?.data ?? null;
+  }
+
   getRegistrations(status = "pending") {
     const suffix = status ? `?status=${encodeURIComponent(status)}` : "";
-    return this.request(`/registrations${suffix}`, { apiToken: this.hrApiToken });
+    return this.request(`/registrations${suffix}`, { apiToken: this.sessionAccessToken });
   }
 
   approveRegistration(id, input) {
     return this.request(`/registrations/${encodeURIComponent(id)}/approve`, {
-      method: "POST", body: input, apiToken: this.hrApiToken,
+      method: "POST", body: input, apiToken: this.sessionAccessToken,
     });
   }
 
   rejectRegistration(id, input) {
     return this.request(`/registrations/${encodeURIComponent(id)}/reject`, {
-      method: "POST", body: input, apiToken: this.hrApiToken,
+      method: "POST", body: input, apiToken: this.sessionAccessToken,
     });
   }
 
   allowRegistrationRetry(id) {
     return this.request(`/registrations/${encodeURIComponent(id)}/allow-retry`, {
-      method: "POST", body: {}, apiToken: this.hrApiToken,
+      method: "POST", body: {}, apiToken: this.sessionAccessToken,
     });
   }
 

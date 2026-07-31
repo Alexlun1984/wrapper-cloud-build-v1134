@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { canApproveRegistrations } from "@/lib/auth/demoAuth";
 import { developmentRepository } from "@/lib/api/repository";
+import { useAuth } from "./AuthProvider";
 
 function RegistrationCard({ item, onDone }) {
   const [curatorId, setCuratorId] = useState("EMP-036");
-  const [curatorName, setCuratorName] = useState("Трачум Денис Васильевич");
+  const [curatorName, setCuratorName] = useState("Козлов Денис Васильевич");
   const [reason, setReason] = useState("");
   const [studentMessage, setStudentMessage] = useState("");
   const [error, setError] = useState("");
@@ -29,7 +31,7 @@ function RegistrationCard({ item, onDone }) {
     <article className="panel compact-panel">
       <span className="eyebrow">{item.createdAt?.slice(0, 10)}</span>
       <h2>{item.fullName}</h2>
-      <p>{item.email}{item.phone ? ` · ${item.phone}` : ""}</p>
+      <p>{item.email}{item.phone ? ` · ${item.phone}` : ""}{item.provider === "google" ? " · Google" : ""}</p>
       <div className="stage-form-grid">
         <label>Куратор ID<input value={curatorId} onChange={(event) => setCuratorId(event.target.value)} /></label>
         <label>Имя куратора<input value={curatorName} onChange={(event) => setCuratorName(event.target.value)} /></label>
@@ -46,6 +48,7 @@ function RegistrationCard({ item, onDone }) {
 }
 
 export function RegistrationQueueClient() {
+  const { user } = useAuth();
   const [items, setItems] = useState([]);
   const [state, setState] = useState({ loading: true, error: "" });
 
@@ -60,7 +63,23 @@ export function RegistrationQueueClient() {
     }
   }
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => {
+    if (canApproveRegistrations(user)) refresh();
+    else setState({ loading: false, error: "" });
+  }, [user]);
+
+  if (!canApproveRegistrations(user)) {
+    return (
+      <section className="panel compact-panel">
+        <h2>Нет права апрува</h2>
+        <p>
+          Очередь доступна только фиксированному списку email-апруверов
+          (сейчас: marsianinp6@gmail.com). Роль HR на платформе и тестовое
+          переключение ролей сами по себе апрув не дают.
+        </p>
+      </section>
+    );
+  }
   if (state.loading) return <div className="auth-loading"><span className="state-spinner" />Загружаем заявки…</div>;
   if (state.error) return <div className="error-banner">{state.error}</div>;
   if (!items.length) return <section className="panel compact-panel"><h2>Новых заявок нет</h2><p>Очередь ожидающих регистраций пуста.</p></section>;

@@ -25,25 +25,26 @@ const (
 	defaultSeedFixtures          = true
 	defaultDevMasterToken        = "local-master-02-token"
 	defaultDevMasterID           = "EMP-040"
-	defaultDevMasterName         = "Шабан Денис Александрович"
+	defaultDevMasterName         = "Орлов Денис Сергеевич"
 	defaultDevHRToken            = "local-hr-01-token"
 	defaultDevHRID               = "HR-01"
 	defaultDevHRName             = "HR-01"
 	defaultDevEmployeeToken      = "local-employee-02-token"
 	defaultDevEmployeeID         = "EMP-011"
-	defaultDevEmployeeName       = "Барский Вячеслав Александрович"
+	defaultDevEmployeeName       = "Смирнов Вячеслав Игоревич"
 	defaultDevAdminToken         = "local-admin-01-token"
 	defaultDevAdminID            = "ADMIN-01"
 	defaultDevAdminName          = "Администратор"
 	defaultDevStudentToken       = "local-student-01-token"
 	defaultDevStudentID          = "STUDENT-01"
-	defaultDevStudentName        = "Дмитрий Волков"
+	defaultDevStudentName        = "Волков Дмитрий Алексеевич"
 	defaultDevCuratorToken       = "local-curator-01-token"
 	defaultDevCuratorID          = "EMP-036"
-	defaultDevCuratorName        = "Трачум Денис Васильевич"
+	defaultDevCuratorName        = "Козлов Денис Васильевич"
 	defaultUploadDirectory       = "../data/uploads"
 	defaultBootstrapAdminID      = "ADMIN-01"
 	defaultBootstrapAdminName    = "Администратор"
+	defaultRegistrationApprover  = "marsianinp6@gmail.com"
 )
 
 // Config holds runtime settings loaded from environment variables.
@@ -85,6 +86,9 @@ type Config struct {
 	UploadDirectory           string
 	TenantID                  string
 	SeedFixtures              bool
+	RegistrationInviteCode    string
+	RegistrationApproverEmails []string
+	GoogleOAuthClientID       string
 }
 
 // Load reads configuration from the process environment.
@@ -143,6 +147,12 @@ func load(getenv func(string) string) (Config, error) {
 		UploadDirectory:           valueOrDefault(getenv("UPLOAD_DIRECTORY"), defaultUploadDirectory),
 		TenantID:                  valueOrDefault(getenv("TENANT_ID"), defaultTenantID),
 		SeedFixtures:              defaultSeedFixtures,
+		RegistrationInviteCode:    strings.TrimSpace(getenv("REGISTRATION_INVITE_CODE")),
+		RegistrationApproverEmails: splitCSV(getenv("REGISTRATION_APPROVER_EMAILS")),
+		GoogleOAuthClientID:       strings.TrimSpace(getenv("GOOGLE_OAUTH_CLIENT_ID")),
+	}
+	if len(cfg.RegistrationApproverEmails) == 0 {
+		cfg.RegistrationApproverEmails = []string{defaultRegistrationApprover}
 	}
 	if raw := strings.TrimSpace(getenv("AUTH_SESSION_TTL")); raw != "" {
 		parsed, err := time.ParseDuration(raw)
@@ -234,7 +244,19 @@ func validate(cfg Config) error {
 	if strings.TrimSpace(cfg.UploadDirectory) == "" {
 		return fmt.Errorf("UPLOAD_DIRECTORY must not be empty")
 	}
+	if registrationInviteRequired(cfg.Env) && cfg.RegistrationInviteCode == "" {
+		return fmt.Errorf("REGISTRATION_INVITE_CODE is required when ENV=%s", cfg.Env)
+	}
 	return nil
+}
+
+func registrationInviteRequired(env string) bool {
+	switch strings.ToLower(strings.TrimSpace(env)) {
+	case "production", "pilot":
+		return true
+	default:
+		return false
+	}
 }
 
 func validateDevelopmentActors(cfg Config) error {
@@ -312,4 +334,16 @@ func valueOrDefault(value, fallback string) string {
 		return fallback
 	}
 	return value
+}
+
+func splitCSV(raw string) []string {
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, part := range parts {
+		part = strings.TrimSpace(part)
+		if part != "" {
+			out = append(out, part)
+		}
+	}
+	return out
 }

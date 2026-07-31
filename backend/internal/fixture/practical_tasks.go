@@ -54,6 +54,7 @@ type ReviewActor struct {
 	ID          string `json:"id"`
 	Role        string `json:"role"`
 	DisplayName string `json:"displayName"`
+	Email       string `json:"email,omitempty"`
 }
 
 type PracticeEvidence struct {

@@ -70,9 +70,9 @@ type TeamStore struct {
 }
 
 var knownMasters = map[string]ReviewActor{
-	"EMP-040": {ID: "EMP-040", Role: "master", DisplayName: "Шабан Денис Александрович"},
-	"EMP-036": {ID: "EMP-036", Role: "master", DisplayName: "Трачум Денис Васильевич"},
-	"EMP-013": {ID: "EMP-013", Role: "master", DisplayName: "Бобрович Дмитрий Петрович"},
+	"EMP-040": {ID: "EMP-040", Role: "master", DisplayName: "Орлов Денис Сергеевич"},
+	"EMP-036": {ID: "EMP-036", Role: "master", DisplayName: "Козлов Денис Васильевич"},
+	"EMP-013": {ID: "EMP-013", Role: "master", DisplayName: "Морозов Дмитрий Петрович"},
 }
 
 func KnownMasters() []ReviewActor {

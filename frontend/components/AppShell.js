@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DemoRole,
   canAccessRoute,
+  canApproveRegistrations,
   defaultRouteByRole,
   roleLabels,
   userInitials,
@@ -173,12 +174,18 @@ export function AppShell({ children }) {
       }
       next = [...items, ...capabilityItems];
     }
+    if (canApproveRegistrations(user)) {
+      next = [
+        { href: "/approvals", label: "Одобрение доступа", description: "Заявки на вход на сайт", icon: "check", exact: true },
+        ...next,
+      ];
+    }
     return next.filter((item) => {
       if (item.href === "/practice-requests" && !featureFlags.practiceRequestsBoard) return false;
       if (item.href === "/admin/tests" && !featureFlags.learningTests) return false;
       return true;
     });
-  }, [featureFlags.learningTests, featureFlags.practiceRequestsBoard, user?.isCurator, user?.isMentor, user?.role]);
+  }, [featureFlags.learningTests, featureFlags.practiceRequestsBoard, user]);
   const notifications = useMemo(() => {
     const roleNotifications = user?.role === DemoRole.CURATOR
       ? [...notificationsByRole[DemoRole.EMPLOYEE], ...notificationsByRole[DemoRole.CURATOR]]
@@ -364,9 +371,12 @@ export function AppShell({ children }) {
                 <div className="topbar-popover profile-popover">
                   <div className="profile-popover-user">
                     <span className="avatar">{userInitials(roleLabels[user.role])}</span>
-                    <span><strong>{roleLabels[user.role]}</strong></span>
+                    <span>
+                      <strong>{roleLabels[user.role]}</strong>
+                      {user.testMode && <small>Тестовый режим</small>}
+                    </span>
                   </div>
-                  <Link href="/profile" onClick={() => setProfileOpen(false)}><Icon name="profile" size={17} /> Профиль</Link>
+                  <Link href="/profile" onClick={() => setProfileOpen(false)}><Icon name="profile" size={17} /> Профиль{user.testMode ? " и роли" : ""}</Link>
                   <button type="button" onClick={signOut}><Icon name="logout" size={17} /> Выйти</button>
                 </div>
               )}

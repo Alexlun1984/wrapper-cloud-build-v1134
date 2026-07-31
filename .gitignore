@@ -22,6 +22,7 @@ data/uploads/
 data/pilot/
 backend/data/uploads/
 data/embeddings/
+data/fixtures/employees.real.json
 
 # Node / Next.js
 node_modules/

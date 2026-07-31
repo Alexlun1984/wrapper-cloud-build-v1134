@@ -228,9 +228,9 @@ export class MockDevelopmentRepository {
     this.state.practiceRequests = [];
     this.state.notifications = [];
     this.state.users = [
-      { id: "EMP-011", email: "employee@wrapper.local", role: UserRole.EMPLOYEE, displayName: "Барский Вячеслав Александрович", status: "active", linkedEmployeeId: "EMP-011", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
-      { id: "EMP-040", email: "master@wrapper.local", role: UserRole.MASTER, displayName: "Шабан Денис Александрович", status: "active", linkedEmployeeId: "EMP-040", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
-      { id: "EMP-036", email: "curator@wrapper.local", role: UserRole.CURATOR, displayName: "Трачум Денис Васильевич", status: "active", linkedEmployeeId: "EMP-036", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "EMP-011", email: "employee@wrapper.local", role: UserRole.EMPLOYEE, displayName: "Смирнов Вячеслав Игоревич", status: "active", linkedEmployeeId: "EMP-011", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "EMP-040", email: "master@wrapper.local", role: UserRole.MASTER, displayName: "Орлов Денис Сергеевич", status: "active", linkedEmployeeId: "EMP-040", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "EMP-036", email: "curator@wrapper.local", role: UserRole.CURATOR, displayName: "Козлов Денис Васильевич", status: "active", linkedEmployeeId: "EMP-036", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "HR-01", email: "hr@wrapper.local", role: UserRole.HR, displayName: "Елена Соколова", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "ADMIN-01", email: "admin@wrapper.local", role: UserRole.ADMIN, displayName: "Администратор", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "STUDENT-01", email: "student@wrapper.local", role: UserRole.STUDENT, displayName: "Дмитрий Волков", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
@@ -238,17 +238,17 @@ export class MockDevelopmentRepository {
     this.state.students = [
       {
         id: "STUDENT-01", fullName: "Дмитрий Волков", email: "student@wrapper.local", phone: "",
-        curatorId: "EMP-036", curatorName: "Трачум Денис Васильевич", stage: "theory", status: "in_progress",
+        curatorId: "EMP-036", curatorName: "Козлов Денис Васильевич", stage: "theory", status: "in_progress",
         notes: "", enrolledAt: stageCreatedAt, version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
       },
       {
         id: "STUDENT-02", fullName: "Анна Кузнецова", email: "student2@wrapper.local", phone: "",
-        curatorId: "EMP-036", curatorName: "Трачум Денис Васильевич", stage: "theory", status: "in_progress",
+        curatorId: "EMP-036", curatorName: "Козлов Денис Васильевич", stage: "theory", status: "in_progress",
         notes: "", enrolledAt: stageCreatedAt, version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
       },
       {
         id: "STUDENT-03", fullName: "Игорь Соловьёв", email: "student3@wrapper.local", phone: "",
-        curatorId: "EMP-036", curatorName: "Трачум Денис Васильевич", stage: "practicum", status: "in_progress",
+        curatorId: "EMP-036", curatorName: "Козлов Денис Васильевич", stage: "practicum", status: "in_progress",
         notes: "", enrolledAt: stageCreatedAt, version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
       },
     ];
@@ -1325,7 +1325,7 @@ export class MockDevelopmentRepository {
    * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
-  async assignPracticalTask(employeeId, input, actor = { id: "EMP-040", role: UserRole.MASTER, displayName: "Шабан Денис Александрович" }) {
+  async assignPracticalTask(employeeId, input, actor = { id: "EMP-040", role: UserRole.MASTER, displayName: "Орлов Денис Сергеевич" }) {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
@@ -1389,7 +1389,7 @@ export class MockDevelopmentRepository {
    * @param {{ kitCode: string, title: string, reason: string }} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
-  async createPracticeRequest(employeeId, input, actor = { id: "EMP-040", role: UserRole.MASTER, displayName: "Шабан Денис Александрович" }) {
+  async createPracticeRequest(employeeId, input, actor = { id: "EMP-040", role: UserRole.MASTER, displayName: "Орлов Денис Сергеевич" }) {
     await this.pause();
     if (actor.role !== UserRole.MASTER && !(actor.role === UserRole.EMPLOYEE && actor.isMentor)) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Запрос практики может создать только наставник.", 403);
@@ -1431,7 +1431,7 @@ export class MockDevelopmentRepository {
    * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
-  async fulfillPracticeRequest(id, input, actor = { id: "EMP-040", role: UserRole.MASTER, displayName: "Шабан Денис Александрович" }) {
+  async fulfillPracticeRequest(id, input, actor = { id: "EMP-040", role: UserRole.MASTER, displayName: "Орлов Денис Сергеевич" }) {
     const request = this.state.practiceRequests.find((item) => item.id === id);
     if (!request) throw new RepositoryError(ErrorCode.NOT_FOUND, "Запрос практики не найден.", 404, { id });
     if (request.status !== "open") {
@@ -1882,6 +1882,11 @@ export class MockDevelopmentRepository {
 
   async registerStudent(input) {
     await this.pause();
+    const expectedInvite = (typeof process !== "undefined" && process.env?.NEXT_PUBLIC_REGISTRATION_INVITE_CODE)
+      || "dev-invite-local";
+    if ((input.inviteCode ?? "").trim() !== expectedInvite) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Неверный код приглашения.", 403);
+    }
     const email = input.email?.trim().toLowerCase();
     if (!email || !input.fullName?.trim() || input.password?.length < 8
       || !/[A-Za-zА-Яа-яЁё]/.test(input.password) || !/\d/.test(input.password)) {
@@ -1958,7 +1963,72 @@ export class MockDevelopmentRepository {
     const registration = this.state.registrations.find((item) => item.email === normalized);
     if (!registration || registration.status !== "approved" || registration.passwordDigest !== await passwordDigest(password)) return null;
     const user = this.state.users.find((item) => item.email === normalized && item.role === UserRole.STUDENT);
-    return user ? clone(user) : null;
+    if (!user) return null;
+    return {
+      ...clone(user),
+      testMode: true,
+      testerEmail: user.email,
+      testerName: user.displayName,
+    };
+  }
+
+  async loginWithGoogle(input) {
+    await this.pause();
+    const email = input?.devProfile?.email?.trim().toLowerCase()
+      || (input?.credential?.startsWith("dev:") ? input.credential.slice(4).trim().toLowerCase() : "");
+    const fullName = input?.devProfile?.fullName?.trim() || email;
+    if (!email) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Для mock Google укажите email.", 422);
+    }
+    const approverEmails = (process.env.NEXT_PUBLIC_REGISTRATION_APPROVER_EMAILS ?? "marsianinp6@gmail.com")
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+    const isApprover = approverEmails.includes(email);
+
+    let item = this.state.registrations.find((entry) => entry.email === email);
+    if (!item) {
+      this.state.registrationSeq += 1;
+      const id = `REG-${String(this.state.registrationSeq).padStart(6, "0")}`;
+      item = {
+        id, email, fullName, phone: "", status: "pending", createdAt: now(), retryAllowed: false,
+        provider: "google",
+      };
+      this.state.registrations.push(item);
+      if (!isApprover) {
+        return { status: "pending", registrationId: id, message: "Заявка создана. Доступ откроется после одобрения апрувером." };
+      }
+    }
+    if (isApprover && item.status === "pending") {
+      await this.approveRegistration(item.id, {
+        curatorId: "EMP-036", curatorName: "Козлов Денис Васильевич",
+      });
+    }
+    if (item.status === "approved") {
+      const user = this.state.users.find((entry) => entry.email === email && entry.role === UserRole.STUDENT);
+      return {
+        status: "approved",
+        registrationId: item.id,
+        message: isApprover
+          ? "Вы апрувер доступа. Можно одобрять заявки других пользователей."
+          : "Доступ открыт. Можно пользоваться тестовым контуром.",
+        accessToken: isApprover ? `mock-approver:${email}` : "",
+        user: user ? {
+          ...clone(user), testMode: true, isApprover, testerEmail: user.email, testerName: user.displayName,
+        } : null,
+      };
+    }
+    if (item.status === "rejected" && !item.retryAllowed) {
+      return { status: "rejected", registrationId: item.id, message: "Заявка отклонена. Обратитесь к апруверу за повторным доступом." };
+    }
+    if (item.status === "rejected" && item.retryAllowed) {
+      Object.assign(item, { status: "pending", rejectReason: "", retryAllowed: false, provider: "google" });
+    }
+    return { status: "pending", registrationId: item.id, message: "Заявка уже отправлена. Доступ откроется после одобрения апрувером." };
+  }
+
+  setSessionAccessToken() {
+    // no-op for mock; approval UI is gated by email on the client
   }
 
   async getStudents(filters = {}) {

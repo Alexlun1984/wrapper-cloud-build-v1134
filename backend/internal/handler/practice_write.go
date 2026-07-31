@@ -98,7 +98,9 @@ func authenticatedReviewActor(r *http.Request, authenticator auth.Authenticator)
 			Code: "unauthorized", Message: "Нужен действующий Bearer-токен.",
 		}
 	}
-	return fixture.ReviewActor{ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName}, nil
+	return fixture.ReviewActor{
+		ID: actor.ID, Role: actor.Role, DisplayName: actor.DisplayName, Email: actor.Email,
+	}, nil
 }
 
 func currentTime(nowOverride func() time.Time) time.Time {
@@ -145,6 +147,8 @@ func writePracticeError(w http.ResponseWriter, r *http.Request, contractVersion,
 		case "version_conflict", "already_exists", "stage_in_use", "skill_in_use", "team_in_use", "employee_archived":
 
 			status = http.StatusConflict
+		case "rate_limited":
+			status = http.StatusTooManyRequests
 		}
 	}
 	writeJSON(w, status, errorResponse{
