@@ -20,10 +20,10 @@ export const roleLabels = Object.freeze({
 
 export const demoAccounts = Object.freeze([
   {
-    id: "EMP-TEST-002",
+    id: "EMP-011",
     email: "employee@wrapper.local",
     role: DemoRole.EMPLOYEE,
-    displayName: "Алексей Морозов",
+    displayName: "Барский Вячеслав Александрович",
     branchId: "MSQ-01",
   },
   {

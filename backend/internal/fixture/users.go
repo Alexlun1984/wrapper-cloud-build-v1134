@@ -91,10 +91,12 @@ func NewUserStoreWithAccounts(accounts []UserAccount, audit AuditRecorder) *User
 func DefaultUserAccounts() []UserAccount {
 	timestamp := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
 	return []UserAccount{
-		{ID: "EMP-TEST-002", Email: "employee@wrapper.local", Role: RoleEmployee, DisplayName: "Алексей Морозов", Status: UserStatusActive, LinkedEmployeeID: "EMP-TEST-002", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
-		{ID: "MASTER-02", Email: "master@wrapper.local", Role: RoleMaster, DisplayName: "Михаил Смирнов", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+		{ID: "EMP-011", Email: "employee@wrapper.local", Role: RoleEmployee, DisplayName: "Барский Вячеслав Александрович", Status: UserStatusActive, LinkedEmployeeID: "EMP-011", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+		{ID: "EMP-040", Email: "master@wrapper.local", Role: RoleMaster, DisplayName: "Шабан Денис Александрович", Status: UserStatusActive, LinkedEmployeeID: "EMP-040", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+		{ID: "EMP-036", Email: "curator@wrapper.local", Role: RoleCurator, DisplayName: "Трачум Денис Васильевич", Status: UserStatusActive, LinkedEmployeeID: "EMP-036", Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "HR-01", Email: "hr@wrapper.local", Role: RoleHR, DisplayName: "Елена Соколова", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 		{ID: "ADMIN-01", Email: "admin@wrapper.local", Role: RoleAdmin, DisplayName: "Администратор", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
+		{ID: "STUDENT-01", Email: "student@wrapper.local", Role: RoleStudent, DisplayName: "Дмитрий Волков", Status: UserStatusActive, Version: 1, CreatedAt: timestamp, UpdatedAt: timestamp},
 	}
 }
 

@@ -51,6 +51,8 @@ func main() {
 	var chatHistory handler.ChatHistoryRepository
 	var closeStorage func() error
 
+	notifications := fixture.NewNotificationStore()
+
 	switch cfg.StorageMode {
 	case "duckdb":
 		employees, tasks, workflow, employeeWorkflow, catalog, teams, users, news, settings, students, chatHistory, closeStorage, err = openDuckDBStorage(context.Background(), cfg)
@@ -72,7 +74,9 @@ func main() {
 		employeeWorkflow = fixtureWorkflow
 		catalog = fixture.NewCatalogStore(employeeFixtures, taskFixtures)
 		teams = fixture.NewTeamStore(employeeFixtures, taskFixtures)
-		practiceRequests = fixture.NewPracticeRequestWorkflow(fixture.NewEmptyPracticeRequestStore(), fixtureWorkflow)
+		fixtureRequests := fixture.NewPracticeRequestWorkflow(fixture.NewEmptyPracticeRequestStore(), fixtureWorkflow)
+		fixtureRequests.Notifications = notifications
+		practiceRequests = fixtureRequests
 		users = fixture.NewUserStore(taskFixtures)
 		news = fixture.NewNewsStore(taskFixtures)
 		settings = fixture.NewSettingsStore(cfg.TenantID, taskFixtures)
@@ -88,7 +92,6 @@ func main() {
 		}
 	}()
 
-	notifications := fixture.NewNotificationStore()
 	materialIndex := loadMaterialIndex()
 	chat := rag.NewChatServiceFromEnv(materialIndex)
 	srv, err := server.New(cfg, employees, tasks, workflow, employeeWorkflow, catalog, teams, practiceRequests, users, news, settings, students, notifications, materialIndex, chat, chatHistory)

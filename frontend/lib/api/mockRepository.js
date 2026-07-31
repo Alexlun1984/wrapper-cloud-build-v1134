@@ -116,7 +116,7 @@ function assertEmployeeAccess(employee) {
 }
 
 function assertHR(actor, message = "Операция доступна только HR.") {
-  if (actor.role !== UserRole.HR) {
+  if (![UserRole.HR, UserRole.ADMIN].includes(actor.role)) {
     throw new RepositoryError(ErrorCode.FORBIDDEN, message, 403);
   }
 }
@@ -217,15 +217,6 @@ export class MockDevelopmentRepository {
     this.latencyMs = options.latencyMs ?? 120;
     this.state = createMockDataSet();
     const stageCreatedAt = "2026-07-24T00:00:00Z";
-    // Demo mentor: the standard "Сотрудник" login also curates a small team,
-    // so the "Моя команда" / "Проверка работ" tabs have something to show.
-    const demoMentor = this.state.employees.find((employee) => employee.id === "EMP-TEST-002");
-    if (demoMentor) {
-      demoMentor.isMentor = true;
-      demoMentor.menteeIds = ["EMP-TEST-004", "EMP-TEST-005"];
-      demoMentor.mentorAssignedBy = "HR-01";
-      demoMentor.mentorAssignedAt = stageCreatedAt;
-    }
     this.state.coefficients = createDefaultCoefficientLevels();
     this.state.learningMaterials = clone(learningMaterials);
     const learningCatalog = createDefaultLearningCatalog();
@@ -237,47 +228,47 @@ export class MockDevelopmentRepository {
     this.state.practiceRequests = [];
     this.state.notifications = [];
     this.state.users = [
-      { id: "EMP-TEST-002", email: "employee@wrapper.local", role: UserRole.EMPLOYEE, displayName: "Алексей Морозов", status: "active", linkedEmployeeId: "EMP-TEST-002", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
-      { id: "MASTER-02", email: "master@wrapper.local", role: UserRole.MASTER, displayName: "Михаил Смирнов", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "EMP-011", email: "employee@wrapper.local", role: UserRole.EMPLOYEE, displayName: "Барский Вячеслав Александрович", status: "active", linkedEmployeeId: "EMP-011", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "EMP-040", email: "master@wrapper.local", role: UserRole.MASTER, displayName: "Шабан Денис Александрович", status: "active", linkedEmployeeId: "EMP-040", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "EMP-036", email: "curator@wrapper.local", role: UserRole.CURATOR, displayName: "Трачум Денис Васильевич", status: "active", linkedEmployeeId: "EMP-036", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "HR-01", email: "hr@wrapper.local", role: UserRole.HR, displayName: "Елена Соколова", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "ADMIN-01", email: "admin@wrapper.local", role: UserRole.ADMIN, displayName: "Администратор", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
       { id: "STUDENT-01", email: "student@wrapper.local", role: UserRole.STUDENT, displayName: "Дмитрий Волков", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
-      { id: "CURATOR-01", email: "curator@wrapper.local", role: UserRole.CURATOR, displayName: "Ольга Петрова", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ];
     this.state.students = [
       {
         id: "STUDENT-01", fullName: "Дмитрий Волков", email: "student@wrapper.local", phone: "",
-        curatorId: "CURATOR-01", curatorName: "Ольга Петрова", stage: "theory", status: "in_progress",
+        curatorId: "EMP-036", curatorName: "Трачум Денис Васильевич", stage: "theory", status: "in_progress",
         notes: "", enrolledAt: stageCreatedAt, version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
       },
       {
         id: "STUDENT-02", fullName: "Анна Кузнецова", email: "student2@wrapper.local", phone: "",
-        curatorId: "CURATOR-01", curatorName: "Ольга Петрова", stage: "theory", status: "in_progress",
+        curatorId: "EMP-036", curatorName: "Трачум Денис Васильевич", stage: "theory", status: "in_progress",
         notes: "", enrolledAt: stageCreatedAt, version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
       },
       {
         id: "STUDENT-03", fullName: "Игорь Соловьёв", email: "student3@wrapper.local", phone: "",
-        curatorId: "CURATOR-01", curatorName: "Ольга Петрова", stage: "practicum", status: "in_progress",
+        curatorId: "EMP-036", curatorName: "Трачум Денис Васильевич", stage: "practicum", status: "in_progress",
         notes: "", enrolledAt: stageCreatedAt, version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
       },
     ];
     this.state.studentTasks = [
       {
-        id: "STUDENT-TASK-1", studentId: "STUDENT-01", curatorId: "CURATOR-01",
+        id: "STUDENT-TASK-1", studentId: "STUDENT-01", curatorId: "EMP-036",
         title: "Повторить технику безопасности перед практикумом", skillTag: "safety", dueAt: "",
         status: "assigned", attempt: 1, evidenceComment: "", evidenceSubmittedAt: "",
         reviewResult: "", reviewComment: "", reviewedBy: "", reviewedAt: "",
         version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
       },
       {
-        id: "STUDENT-TASK-2", studentId: "STUDENT-02", curatorId: "CURATOR-01",
+        id: "STUDENT-TASK-2", studentId: "STUDENT-02", curatorId: "EMP-036",
         title: "Изучить материалы по теории плёнок", skillTag: "theory", dueAt: "",
         status: "assigned", attempt: 1, evidenceComment: "", evidenceSubmittedAt: "",
         reviewResult: "", reviewComment: "", reviewedBy: "", reviewedAt: "",
         version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt,
       },
       {
-        id: "STUDENT-TASK-3", studentId: "STUDENT-03", curatorId: "CURATOR-01",
+        id: "STUDENT-TASK-3", studentId: "STUDENT-03", curatorId: "EMP-036",
         title: "Отработать прямой рез на учебном стенде", skillTag: "cutting", dueAt: "",
         status: "submitted", attempt: 1, evidenceComment: "Отработал 20 резов, границу с ЛКП не задевал.", evidenceSubmittedAt: stageCreatedAt,
         reviewResult: "", reviewComment: "", reviewedBy: "", reviewedAt: "",
@@ -337,7 +328,7 @@ export class MockDevelopmentRepository {
         || (scope === "risk" && employee.risk.isInRiskZone)
         || (scope === "ready" && employee.coefficient.eligibleAfterAttestation);
       return matchesQuery && matchesScope;
-    });
+    }).sort((left, right) => left.displayName.localeCompare(right.displayName, "ru"));
 
     return envelope({
       items,
@@ -1033,8 +1024,8 @@ export class MockDevelopmentRepository {
    */
   async createEmployee(input, actor = { id: "HR-01", role: UserRole.HR, displayName: "HR-01" }) {
     await this.pause();
-    if (actor.role !== UserRole.HR) {
-      throw new RepositoryError(ErrorCode.FORBIDDEN, "Создавать карточки сотрудников может только HR.", 403);
+    if (![UserRole.HR, UserRole.ADMIN].includes(actor.role)) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Создавать карточки сотрудников могут только HR и администратор.", 403);
     }
     const id = input.id.trim();
     if (!/^[A-Z0-9][A-Z0-9_-]{2,31}$/.test(id)) {
@@ -1101,8 +1092,8 @@ export class MockDevelopmentRepository {
     if (employee.archived) {
       throw new RepositoryError("employee_archived", "Карточка сотрудника удалена и недоступна для изменений.", 409);
     }
-    if (actor.role !== businessRules.employeeProfile.changedByRole) {
-      throw new RepositoryError(ErrorCode.FORBIDDEN, "Редактировать анкету сотрудника может только HR.", 403);
+    if (![UserRole.HR, UserRole.ADMIN].includes(actor.role)) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Редактировать анкету сотрудника могут только HR и администратор.", 403);
     }
     employee.version ??= 1;
     assertVersion(employee, input.expectedVersion);
@@ -1278,8 +1269,8 @@ export class MockDevelopmentRepository {
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
     assertEmployeeAccess(employee);
-    if (actor.role !== UserRole.HR) {
-      throw new RepositoryError(ErrorCode.FORBIDDEN, "Назначать программу развития может только HR.", 403);
+    if (![UserRole.HR, UserRole.ADMIN].includes(actor.role)) {
+      throw new RepositoryError(ErrorCode.FORBIDDEN, "Назначать программу развития могут только HR и администратор.", 403);
     }
     employee.version ??= 1;
     assertVersion(employee, input.expectedVersion);
@@ -1334,7 +1325,7 @@ export class MockDevelopmentRepository {
    * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
-  async assignPracticalTask(employeeId, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Михаил Смирнов" }) {
+  async assignPracticalTask(employeeId, input, actor = { id: "EMP-040", role: UserRole.MASTER, displayName: "Шабан Денис Александрович" }) {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
@@ -1398,7 +1389,7 @@ export class MockDevelopmentRepository {
    * @param {{ kitCode: string, title: string, reason: string }} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
-  async createPracticeRequest(employeeId, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Михаил Смирнов" }) {
+  async createPracticeRequest(employeeId, input, actor = { id: "EMP-040", role: UserRole.MASTER, displayName: "Шабан Денис Александрович" }) {
     await this.pause();
     if (actor.role !== UserRole.MASTER && !(actor.role === UserRole.EMPLOYEE && actor.isMentor)) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Запрос практики может создать только наставник.", 403);
@@ -1440,7 +1431,7 @@ export class MockDevelopmentRepository {
    * @param {import("./contracts.js").PracticalTaskAssignmentInput} input
    * @param {import("./contracts.js").ReviewActor=} actor
    */
-  async fulfillPracticeRequest(id, input, actor = { id: "MASTER-02", role: UserRole.MASTER, displayName: "Михаил Смирнов" }) {
+  async fulfillPracticeRequest(id, input, actor = { id: "EMP-040", role: UserRole.MASTER, displayName: "Шабан Денис Александрович" }) {
     const request = this.state.practiceRequests.find((item) => item.id === id);
     if (!request) throw new RepositoryError(ErrorCode.NOT_FOUND, "Запрос практики не найден.", 404, { id });
     if (request.status !== "open") {
@@ -1454,6 +1445,14 @@ export class MockDevelopmentRepository {
     request.fulfilledTaskId = result.data.entityId;
     request.updatedAt = request.resolvedAt;
     request.version += 1;
+    this.state.notifications.push({
+      id: `NOTIFICATION-${String(this.state.notifications.length + 1).padStart(6, "0")}`,
+      employeeId: request.requestedBy.id,
+      text: `HR назначил практику по запросу «${request.title}» для ${request.employee.displayName}.`,
+      href: "/team",
+      author: clone(actor),
+      createdAt: request.resolvedAt,
+    });
     return result;
   }
 
@@ -1482,11 +1481,19 @@ export class MockDevelopmentRepository {
     request.resolvedBy = clone(actor);
     request.updatedAt = request.resolvedAt;
     request.version += 1;
+    this.state.notifications.push({
+      id: `NOTIFICATION-${String(this.state.notifications.length + 1).padStart(6, "0")}`,
+      employeeId: request.requestedBy.id,
+      text: `HR отклонил запрос практики «${request.title}» для ${request.employee.displayName}: ${request.resolutionNote}`,
+      href: "/team",
+      author: clone(actor),
+      createdAt: request.resolvedAt,
+    });
     return envelope({ operationId: nextOperationId(), status: "completed", entityId: id, version: request.version });
   }
 
   /** @param {string=} employeeId */
-  async getMyDevelopment(employeeId = "EMP-TEST-002") {
+  async getMyDevelopment(employeeId = "EMP-011") {
     await this.pause();
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Траектория сотрудника не найдена.", 404, { employeeId });
@@ -2000,7 +2007,7 @@ export class MockDevelopmentRepository {
       notes: input.notes ?? item.notes,
       curatorRecommendation: input.curatorRecommendation ?? item.curatorRecommendation,
       recommendationComment: input.recommendationComment ?? item.recommendationComment,
-      recommendedBy: input.curatorRecommendation ? "CURATOR-01" : item.recommendedBy,
+      recommendedBy: input.curatorRecommendation ? "EMP-036" : item.recommendedBy,
       recommendedAt: input.curatorRecommendation ? now() : item.recommendedAt,
       version: item.version + 1,
       updatedAt: now(),
@@ -2061,7 +2068,7 @@ export class MockDevelopmentRepository {
     }
     item.reviewResult = input.result;
     item.reviewComment = input.comment?.trim() ?? "";
-    item.reviewedBy = "CURATOR-01";
+    item.reviewedBy = "EMP-036";
     item.reviewedAt = now();
     if (input.result === "needs_rework" && item.attempt < 3) {
       item.status = "assigned";
@@ -2296,9 +2303,9 @@ export class MockDevelopmentRepository {
     });
   }
 
-  async getNotifications() {
+  async getNotifications(audience = "employee", employeeId = "EMP-011") {
     await this.pause();
-    const items = this.state.notifications.filter((item) => item.employeeId === "EMP-TEST-002");
+    const items = this.state.notifications.filter((item) => item.employeeId === employeeId);
     return envelope({ items: clone(items).reverse(), total: items.length });
   }
 

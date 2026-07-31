@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -295,9 +296,12 @@ func (store *EmployeeStore) List(filter EmployeeFilter) ([]json.RawMessage, erro
 		return nil, ErrInvalidScope
 	}
 
+	sorted := append([]employeeRecord(nil), store.employees...)
+	sort.Slice(sorted, func(i, j int) bool { return sorted[i].projection.DisplayName < sorted[j].projection.DisplayName })
+
 	query := strings.ToLower(strings.TrimSpace(filter.Query))
-	result := make([]json.RawMessage, 0, len(store.employees))
-	for _, employee := range store.employees {
+	result := make([]json.RawMessage, 0, len(sorted))
+	for _, employee := range sorted {
 		if employee.projection.Archived && !filter.IncludeArchived {
 			continue
 		}

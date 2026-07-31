@@ -1,7 +1,7 @@
 "use client";
 
 import { PracticeRequestBoardClient } from "@/components/PracticeRequestBoardClient";
-import { LearningHubTabs } from "@/components/LearningHubTabs";
+import { EmployeesTabs } from "@/components/EmployeesTabs";
 import { FeatureDisabledNotice, useFeatureFlags } from "@/components/FeatureFlags";
 
 export default function PracticeRequestsPage() {
@@ -11,7 +11,7 @@ export default function PracticeRequestsPage() {
   }
   return (
     <main className="page">
-      <LearningHubTabs />
+      <EmployeesTabs />
       <header className="page-header">
         <div>
           <span className="eyebrow">Практика команды</span>

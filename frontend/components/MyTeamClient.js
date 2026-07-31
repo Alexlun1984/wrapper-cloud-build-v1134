@@ -17,18 +17,7 @@ async function loadTeam(user) {
       user.role === "master" ? employee.assignedMaster?.id === user.id : menteeIds.has(employee.id)
     )
   ));
-  const byId = new Map(assignedEmployees.map((employee) => [employee.id, employee]));
-  for (const task of tasksResponse.data.items) {
-    if (!byId.has(task.employee.id)) {
-      try {
-        const card = (await developmentRepository.getEmployee(task.employee.id)).data;
-        if (!card.archived) byId.set(card.id, card);
-      } catch {
-        // Ignore missing cards while building the mentor's workspace.
-      }
-    }
-  }
-  const employees = [...byId.values()].sort((a, b) => (
+  const employees = [...assignedEmployees].sort((a, b) => (
     String(a.displayName).localeCompare(String(b.displayName), "ru")
   ));
   const tasksByEmployeeId = {};

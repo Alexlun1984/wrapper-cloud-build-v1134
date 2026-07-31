@@ -142,49 +142,10 @@ var learningCourseSeeds = []learningCourseSeed{
 }
 
 var learningProfiles = map[string][]learningCourseProfile{
-	"EMP-TEST-001": {
-		{courseID: "COURSE-ORG"},
-		{courseID: "COURSE-SAFETY"},
-	},
-	"EMP-TEST-002": {
+	"EMP-011": {
 		{courseID: "COURSE-ORG", completedLessons: 3, testStatus: "reviewed", scorePercent: 82},
 		{courseID: "COURSE-PROBATION", completedLessons: 2, viewedNext: true, testStatus: "submitted"},
 		{courseID: "COURSE-SAFETY", completedLessons: 1},
-	},
-	"EMP-TEST-003": {
-		{courseID: "COURSE-ORG", completedLessons: 2, viewedNext: true},
-		{courseID: "COURSE-PROBATION", completedLessons: 1},
-	},
-	"EMP-TEST-004": {
-		{courseID: "COURSE-PROBATION", completedLessons: 2, viewedNext: true, testStatus: "submitted"},
-		{courseID: "COURSE-TOOLS", completedLessons: 1},
-		{courseID: "COURSE-SAFETY", completedLessons: 1},
-	},
-	"EMP-TEST-005": {
-		{courseID: "COURSE-SAFETY", completedLessons: 2, viewedNext: true, testStatus: "reviewed", scorePercent: 54},
-		{courseID: "COURSE-TOOLS", completedLessons: 1},
-	},
-	"EMP-TEST-006": {
-		{courseID: "COURSE-SAFETY", completedLessons: 3, testStatus: "reviewed", scorePercent: 91},
-		{courseID: "COURSE-QUALITY", completedLessons: 2, viewedNext: true, testStatus: "submitted"},
-		{courseID: "COURSE-QUALIFICATION", completedLessons: 1},
-	},
-	"EMP-TEST-007": {
-		{courseID: "COURSE-ORG", completedLessons: 3, testStatus: "reviewed", scorePercent: 88},
-		{courseID: "COURSE-QUALITY", completedLessons: 1},
-	},
-	"EMP-TEST-008": {
-		{courseID: "COURSE-SAFETY", completedLessons: 3, testStatus: "reviewed", scorePercent: 95},
-		{courseID: "COURSE-QUALITY", completedLessons: 3, testStatus: "reviewed", scorePercent: 92},
-		{courseID: "COURSE-QUALIFICATION", completedLessons: 3, testStatus: "reviewed", scorePercent: 86},
-	},
-	"EMP-TEST-009": {
-		{courseID: "COURSE-SAFETY", completedLessons: 3, testStatus: "reviewed", scorePercent: 80},
-		{courseID: "COURSE-QUALITY", completedLessons: 2, viewedNext: true, testStatus: "submitted"},
-	},
-	"EMP-TEST-010": {
-		{courseID: "COURSE-ORG", completedLessons: 3, testStatus: "reviewed", scorePercent: 88},
-		{courseID: "COURSE-QUALIFICATION", completedLessons: 2, viewedNext: true},
 	},
 }
 

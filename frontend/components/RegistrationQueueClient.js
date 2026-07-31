@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
 
 function RegistrationCard({ item, onDone }) {
-  const [curatorId, setCuratorId] = useState("CURATOR-01");
-  const [curatorName, setCuratorName] = useState("Ольга Петрова");
+  const [curatorId, setCuratorId] = useState("EMP-036");
+  const [curatorName, setCuratorName] = useState("Трачум Денис Васильевич");
   const [reason, setReason] = useState("");
   const [studentMessage, setStudentMessage] = useState("");
   const [error, setError] = useState("");

@@ -70,13 +70,13 @@ type TeamStore struct {
 }
 
 var knownMasters = map[string]ReviewActor{
-	"MASTER-01": {ID: "MASTER-01", Role: "master", DisplayName: "Александр Петров"},
-	"MASTER-02": {ID: "MASTER-02", Role: "master", DisplayName: "Михаил Смирнов"},
-	"MASTER-03": {ID: "MASTER-03", Role: "master", DisplayName: "Евгений Ковалёв"},
+	"EMP-040": {ID: "EMP-040", Role: "master", DisplayName: "Шабан Денис Александрович"},
+	"EMP-036": {ID: "EMP-036", Role: "master", DisplayName: "Трачум Денис Васильевич"},
+	"EMP-013": {ID: "EMP-013", Role: "master", DisplayName: "Бобрович Дмитрий Петрович"},
 }
 
 func KnownMasters() []ReviewActor {
-	order := []string{"MASTER-01", "MASTER-02", "MASTER-03"}
+	order := []string{"EMP-040", "EMP-036", "EMP-013"}
 	items := make([]ReviewActor, 0, len(order))
 	for _, id := range order {
 		items = append(items, knownMasters[id])
@@ -92,8 +92,7 @@ func MasterByID(id string) (ReviewActor, bool) {
 func NewTeamStore(employees *EmployeeStore, audit *PracticalTaskStore) *TeamStore {
 	now := time.Date(2026, 7, 24, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
 	items := []Team{
-		defaultTeam("TEAM-MSQ-01", "Команда филиала №1", "MSQ-01", "MASTER-01", now),
-		defaultTeam("TEAM-MSQ-02", "Команда филиала №2", "MSQ-02", "MASTER-02", now),
+		defaultTeam("TEAM-PRODUCTION", "Производственная команда", "MSQ-01", "EMP-040", now),
 	}
 	teams := make(map[string]Team, len(items))
 	for _, item := range items {

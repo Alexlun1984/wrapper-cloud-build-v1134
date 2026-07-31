@@ -12,9 +12,10 @@ import (
 // assignment workflow so fulfilling a request reuses the same validated
 // assignment path a master would use directly.
 type PracticeRequestWorkflow struct {
-	mu       sync.Mutex
-	Requests *PracticeRequestStore
-	Practice *PracticeWorkflow
+	mu            sync.Mutex
+	Requests      *PracticeRequestStore
+	Practice      *PracticeWorkflow
+	Notifications *NotificationStore
 }
 
 // NewPracticeRequestWorkflow wires a request board to the shared practice workflow.
@@ -107,6 +108,7 @@ func (workflow *PracticeRequestWorkflow) FulfillPracticeRequest(id string, input
 		OccurredAt: now.UTC().Format(time.RFC3339Nano),
 		Metadata:   map[string]any{"taskId": result.EntityID},
 	})
+	workflow.notifyRequester(request.RequestedBy.ID, fmt.Sprintf("HR назначил практику по запросу «%s» для %s.", request.Title, request.Employee.DisplayName), actor, now)
 	return result, nil
 }
 
@@ -139,6 +141,7 @@ func (workflow *PracticeRequestWorkflow) DeclinePracticeRequest(id string, input
 		OccurredAt: item.UpdatedAt,
 		Metadata:   map[string]any{"reason": reason},
 	})
+	workflow.notifyRequester(item.RequestedBy.ID, fmt.Sprintf("HR отклонил запрос практики «%s» для %s: %s", item.Title, item.Employee.DisplayName, reason), actor, now)
 	return PracticeRequestOperationResult{
 		OperationID: fmt.Sprintf("practice-request-decline-%d", now.UnixNano()),
 		Status:      "completed", EntityID: item.ID, Version: item.Version,
@@ -163,4 +166,14 @@ func (workflow *PracticeRequestWorkflow) isMentorEmployee(actor ReviewActor) boo
 		return false
 	}
 	return record.IsMentor
+}
+
+// notifyRequester lets the employee who asked for the practice slot see HR's
+// decision on their notification bell. CreateNotification only accepts HR/admin
+// authors, so a master resolving their own request (self-service) stays silent.
+func (workflow *PracticeRequestWorkflow) notifyRequester(requesterID, text string, actor ReviewActor, now time.Time) {
+	if workflow.Notifications == nil || requesterID == "" || (actor.Role != "hr" && actor.Role != "admin") {
+		return
+	}
+	_, _ = workflow.Notifications.CreateNotification(requesterID, NotificationCreateInput{Text: text}, actor, now)
 }

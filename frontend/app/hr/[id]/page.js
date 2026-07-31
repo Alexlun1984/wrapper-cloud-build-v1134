@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EmployeeCommentsEditor } from "@/components/EmployeeCommentsEditor";
 import { EmployeeLearningCard } from "@/components/EmployeeLearningCard";
 import { EmployeeNotificationComposer } from "@/components/EmployeeNotificationComposer";
 import { EmployeeProgressionClient } from "@/components/EmployeeProgressionClient";
@@ -12,12 +13,10 @@ import { Progress } from "@/components/Progress";
 import { StatusPill } from "@/components/StatusPill";
 import { ErrorCode, RepositoryError } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
-import { formatCoefficient, formatCurrency, formatDate, formatDateTime } from "@/lib/formatters";
+import { formatCoefficient, formatDate, formatDateTime } from "@/lib/formatters";
 import { userInitials } from "@/lib/auth/demoAuth";
 
 export const dynamic = "force-dynamic";
-
-const DEMO_EARNED_TO_DATE = 4800;
 
 export function generateStaticParams() {
   return developmentRepository.listEmployeeIds().map((id) => ({ id }));
@@ -55,7 +54,7 @@ export default async function EmployeeCardPage({ params }) {
     <main className="page">
       <div className="breadcrumb"><Link href="/hr">Сотрудники</Link><Icon name="chevron" size={14} /><span>{employee.displayName}</span></div>
       <header className="profile-header panel">
-        <div className="profile-identity"><span className="profile-avatar">{userInitials(employee.displayName)}</span><div><span className="eyebrow">{employee.branchTitle ?? "Филиал не указан"}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? "не назначена"} · Наставник: {employee.assignedMaster?.displayName ?? "не назначен"}</p></div></div>
+        <div className="profile-identity">{employee.photo ? <img className="profile-avatar profile-photo" src={employee.photo} alt={`Фото: ${employee.displayName}`} /> : <span className="profile-avatar profile-photo-placeholder">{userInitials(employee.displayName)}</span>}<div><span className="eyebrow">{employee.branchTitle ?? "Филиал не указан"}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? "не назначена"} · Наставник: {employee.assignedMaster?.displayName ?? "не назначен"}</p></div></div>
         <div className="profile-status"><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill><span>Обновлено {formatDateTime(employee.updatedAt)}</span></div>
       </header>
 
@@ -63,20 +62,30 @@ export default async function EmployeeCardPage({ params }) {
       {employee.access?.blocked && !employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
       {mentorOf && <div className="form-notice notice-pending employee-access-banner" role="status"><Icon name="spark" size={20} /><span>Закреплён за наставником: <strong>{mentorOf.displayName}</strong></span></div>}
 
-      <div className="employee-card-tools">
-        <section className="panel compact-panel">
-          <span className="eyebrow">Наставничество</span>
-          <p className="material-aside-copy">Дополнительные полномочия сотрудника для сопровождения коллег.</p>
-          <MentorToggleClient employee={employee} />
-          <div className="employee-capability-divider" />
-          <span className="eyebrow">Кураторство</span>
-          <p className="material-aside-copy">После назначения сотруднику станет доступна вкладка «Мои студенты» и доплата за кураторство.</p>
-          <CuratorToggleClient employee={employee} />
-        </section>
-        <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
-      </div>
+      <details className="panel card-collapse">
+        <summary className="card-collapse-summary">
+          <div><span className="eyebrow">Полномочия и связь</span><strong>Наставничество, кураторство, уведомление</strong></div>
+          <span className="card-collapse-summary-meta">{employee.isMentor ? "Наставник" : employee.isCurator ? "Куратор" : "Не назначено"}</span>
+        </summary>
+        <div className="card-collapse-body">
+        <div className="employee-card-tools">
+          <section className="panel compact-panel">
+            <span className="eyebrow">Наставничество</span>
+            <p className="material-aside-copy">Дополнительные полномочия сотрудника для сопровождения коллег.</p>
+            <MentorToggleClient employee={employee} />
+            <div className="employee-capability-divider" />
+            <span className="eyebrow">Кураторство</span>
+            <p className="material-aside-copy">После назначения сотруднику станет доступна вкладка «Мои студенты» и доплата за кураторство.</p>
+            <CuratorToggleClient employee={employee} />
+          </section>
+          <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
+        </div>
+        </div>
+      </details>
 
       <EmployeeProfileEditor employee={employee} />
+
+      <EmployeeCommentsEditor employee={employee} />
 
       <div className="profile-grid">
         <div className="profile-main">
@@ -85,7 +94,6 @@ export default async function EmployeeCardPage({ params }) {
               <div><span className="eyebrow">Текущий этап</span><h2>{employee.stage.title}</h2></div>
               <div className="profile-stage-status-group">
                 <span className="stage-status">{employee.stage.statusLabel}</span>
-                <span className="earnings-badge earnings-badge-sm"><Icon name="card" size={14} /> Заработано: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></span>
               </div>
             </div>
             <Progress value={employee.stage.progressPercent} label="Прогресс этапа" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} />
@@ -98,15 +106,18 @@ export default async function EmployeeCardPage({ params }) {
 
           <EmployeeLearningCard progress={learningProgress} />
 
-          <section className="panel">
-            <div className="section-heading"><div><span className="eyebrow">Развитие сотрудника</span><h2>Навыки</h2></div><span className="muted-count">Навыков: {employee.skills.length}</span></div>
+          <details className="panel card-collapse">
+            <summary className="card-collapse-summary"><div><span className="eyebrow">Развитие сотрудника</span><strong>Навыки</strong></div><span className="card-collapse-summary-meta">{employee.skills.length}</span></summary>
+            <div className="card-collapse-body">
             <div className="skill-table">
-              {employee.skills.map((skill, index) => <div key={skill.id}><span className="skill-index">{index + 1}</span><strong>{skill.name}</strong><span className="skill-state">{skill.statusLabel}</span></div>)}
+              {employee.skills.map((skill, index) => <div key={skill.id}><span className="skill-index">{index + 1}</span><strong>{skill.name}</strong>{skill.dueDate && <span className="skill-due">до {skill.dueDate}</span>}<span className="skill-state">{skill.statusLabel}</span></div>)}
             </div>
-          </section>
+            </div>
+          </details>
 
-          <section className="panel">
-            <div className="section-heading"><div><span className="eyebrow">История проверок</span><h2>Проверки практики</h2></div><span className="muted-count">{(employee.reviewHistory ?? []).length}</span></div>
+          <details className="panel card-collapse">
+            <summary className="card-collapse-summary"><div><span className="eyebrow">История проверок</span><strong>Проверки практики</strong></div><span className="card-collapse-summary-meta">{(employee.reviewHistory ?? []).length}</span></summary>
+            <div className="card-collapse-body">
             {(employee.reviewHistory ?? []).length ? (
               <div className="attempt-list">
                 {employee.reviewHistory.map((review) => (
@@ -129,11 +140,12 @@ export default async function EmployeeCardPage({ params }) {
             ) : (
               <div className="empty-inline"><strong>Проверок пока нет</strong><span>После проверки наставником запись появится здесь.</span></div>
             )}
-          </section>
+            </div>
+          </details>
         </div>
 
         <aside className="profile-aside">
-          {employee.risk.isInRiskZone ? <section className={`risk-card risk-${employee.risk.severity}`}><div className="risk-card-icon"><Icon name="alert" /></div><span className="eyebrow">Причина сигнала</span><h2>{employee.risk.reason}</h2><dl><div><dt>Владелец</dt><dd>{employee.risk.owner}</dd></div><div><dt>Срок реакции</dt><dd>22.07.2026</dd></div></dl></section> : <section className="panel compact-panel no-risk-card"><Icon name="check" /><h2>Открытых рисков нет</h2><p>Карточка развивается по согласованному плану.</p></section>}
+          {employee.risk.isInRiskZone ? <section className={`risk-card risk-${employee.risk.severity}`}><div className="risk-card-icon"><Icon name="alert" /></div><span className="eyebrow">Причина сигнала</span><h2>{employee.risk.reason}</h2><dl><div><dt>Владелец</dt><dd>{employee.risk.owner}</dd></div></dl></section> : <section className="panel compact-panel no-risk-card"><Icon name="check" /><h2>Открытых рисков нет</h2><p>Карточка развивается по согласованному плану.</p></section>}
           <section className="panel compact-panel action-card"><span className="eyebrow">Следующее действие</span><h2>{employee.nextStep.description}</h2><p>Контекст: {employee.nextStep.scenario}. Ответственный: {employee.nextStep.owner}.</p></section>
           {employee.coefficient.eligibleAfterAttestation && <section className="ready-note"><Icon name="spark" /><div><strong>Аттестация пройдена</strong><span>Теперь HR может назначить следующий коэффициент.</span></div></section>}
         </aside>
