@@ -143,7 +143,7 @@ export function EmployeeProfileEditor({ employee }) {
   }
 
   return (
-    <details className="panel employee-profile-editor" open>
+    <details className="panel employee-profile-editor">
       <summary className="employee-profile-editor-summary">
         <span><span className="eyebrow">Личная карточка</span><strong>Оценка и данные сотрудника</strong></span>
         <span className="employee-profile-editor-summary-action">Редактировать</span>
