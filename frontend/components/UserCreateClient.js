@@ -93,7 +93,7 @@ export function UserCreateClient() {
             value={form.linkedEmployeeId}
             onChange={(event) => updateField("linkedEmployeeId", event.target.value)}
             required={needsLink}
-            placeholder="EMP-TEST-002"
+            placeholder="EMP-011"
           />
         </label>
       )}

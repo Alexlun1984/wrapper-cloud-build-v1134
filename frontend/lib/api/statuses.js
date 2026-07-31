@@ -69,13 +69,13 @@ export const EmployeeStatus = Object.freeze({
 
 export const employeeProfileReferences = Object.freeze({
   branches: Object.freeze([
-    Object.freeze({ id: "MSQ-01", title: "Филиал №1", teamId: "TEAM-MSQ-01", masterId: "MASTER-01", masterName: "Александр Петров" }),
-    Object.freeze({ id: "MSQ-02", title: "Филиал №2", teamId: "TEAM-MSQ-02", masterId: "MASTER-02", masterName: "Михаил Смирнов" }),
+    Object.freeze({ id: "MSQ-01", title: "Производство", teamId: "TEAM-PRODUCTION", masterId: "EMP-040", masterName: "Шабан Денис Александрович" }),
+    Object.freeze({ id: "MSQ-02", title: "Дополнительная площадка", teamId: "TEAM-MSQ-02", masterId: "EMP-036", masterName: "Трачум Денис Васильевич" }),
   ]),
   masters: Object.freeze([
-    Object.freeze({ id: "MASTER-01", displayName: "Александр Петров" }),
-    Object.freeze({ id: "MASTER-02", displayName: "Михаил Смирнов" }),
-    Object.freeze({ id: "MASTER-03", displayName: "Евгений Ковалёв" }),
+    Object.freeze({ id: "EMP-040", displayName: "Шабан Денис Александрович" }),
+    Object.freeze({ id: "EMP-036", displayName: "Трачум Денис Васильевич" }),
+    Object.freeze({ id: "EMP-013", displayName: "Бобрович Дмитрий Петрович" }),
   ]),
   statuses: Object.freeze([
     Object.freeze({ code: EmployeeStatus.NEW, title: "Новый" }),

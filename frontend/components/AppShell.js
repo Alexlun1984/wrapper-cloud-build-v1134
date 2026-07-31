@@ -32,20 +32,20 @@ const navigationByRole = Object.freeze({
     { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.HR]: [
-    { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users", exact: true },
+    { href: "/hr", label: "Сотрудники", description: "Команда, развитие и запросы на практику", icon: "users", exact: true },
     { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
-    { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки, тесты и запросы на практику", icon: "book" },
+    { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки и тесты", icon: "book" },
     { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.ADMIN]: [
     { href: "/admin", label: "Администрирование", description: "Обзор и управление платформой", icon: "shield", exact: true },
-    { href: "/hr", label: "Сотрудники", description: "Команда и развитие сотрудников", icon: "users" },
+    { href: "/hr", label: "Сотрудники", description: "Команда, развитие и запросы на практику", icon: "users" },
     { href: "/hr/stages", label: "Этапы", description: "Этапы развития и их порядок", icon: "stage" },
     { href: "/hr/coefficients", label: "Коэффициенты", description: "Шкала и названия коэффициентов", icon: "history" },
     { href: "/audit", label: "Аудит", description: "История действий и изменений", icon: "history" },
-    { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки, тесты и запросы на практику", icon: "book" },
+    { href: "/learning", label: "Обучение", description: "Каталог, курсы, материалы, навыки и тесты", icon: "book" },
     { href: "/assistant", label: "AI-наставник", description: "Вопросы по учебным материалам", icon: "spark" },
   ],
   [DemoRole.STUDENT]: [
@@ -183,11 +183,11 @@ export function AppShell({ children }) {
       return;
     }
     let active = true;
-    developmentRepository.getNotifications("employee")
+    developmentRepository.getNotifications("employee", user.id)
       .then((response) => { if (active) setSentNotifications(response.data.items ?? []); })
       .catch(() => { if (active) setSentNotifications([]); });
     return () => { active = false; };
-  }, [notificationOwnerId, user?.role]);
+  }, [notificationOwnerId, user?.role, user?.id]);
 
   function markNotificationsRead(hrefs) {
     if (!notificationOwnerId || hrefs.length === 0) return;

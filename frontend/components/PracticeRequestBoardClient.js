@@ -30,8 +30,8 @@ function statusTone(status) {
   return "ready";
 }
 
-function fulfillFormFor(request) {
-  return { title: request.title, kitCode: request.kitCode, dueAt: "", criteriaVersion: `${request.kitCode}-v1` };
+function fulfillFormFor(request, employeeVersion) {
+  return { title: request.title, kitCode: request.kitCode, dueAt: "", criteriaVersion: `${request.kitCode}-v1`, employeeVersion };
 }
 
 export function PracticeRequestBoardClient() {
@@ -107,10 +107,16 @@ export function PracticeRequestBoardClient() {
     }
   }
 
-  function beginFulfill(request) {
+  async function beginFulfill(request) {
     setFulfillTargetId(request.id);
-    setFulfillForm(fulfillFormFor(request));
+    setFulfillForm(fulfillFormFor(request, undefined));
     setRowState((current) => ({ ...current, [request.id]: { pending: "", error: "" } }));
+    try {
+      const employee = (await developmentRepository.getEmployee(request.employee.id)).data;
+      setFulfillForm((current) => (current ? { ...current, employeeVersion: employee.version } : current));
+    } catch (error) {
+      setRowState((current) => ({ ...current, [request.id]: { pending: "", error: toErrorMessage(error) } }));
+    }
   }
 
   async function submitFulfill(event, request) {
@@ -123,7 +129,7 @@ export function PracticeRequestBoardClient() {
         dueAt: new Date(fulfillForm.dueAt).toISOString(),
         criteriaVersion: fulfillForm.criteriaVersion.trim(),
         criteria: defaultCriteria,
-        expectedVersion: 1,
+        expectedVersion: fulfillForm.employeeVersion,
       });
       setFulfillTargetId("");
       setFulfillForm(null);
@@ -203,24 +209,25 @@ export function PracticeRequestBoardClient() {
           {columns.map((column) => (
             <div className="master-board-column panel" key={column.key}>
               <div className="master-board-column-header">
-                <div><h2>{column.label}</h2></div>
+                <div><span className="eyebrow">Статус</span><h2>{column.label}</h2></div>
                 <span className="muted-count">{column.items.length}</span>
               </div>
               <div className="master-board-column-list">
                 {column.items.length > 0 ? column.items.map((request) => (
                   <article className="master-board-card" key={request.id}>
                     <div className="master-board-card-top">
-                      <div><span className="eyebrow">{request.employee.displayName} · {request.kitCode}</span><h3>{request.title}</h3></div>
+                      <div><span className="eyebrow">Запрос практики · {request.kitCode}</span><h3>{request.title}</h3></div>
                       <StatusPill tone={statusTone(request.status)}>{request.statusLabel}</StatusPill>
                     </div>
-                    <p className="master-board-employee">{request.reason}</p>
+                    <p className="master-board-employee">{request.employee.displayName}</p>
+                    <p className="journal-comment"><strong>Причина:</strong> {request.reason}</p>
                     <div className="master-board-facts">
                       <div><span>Запросил</span><strong>{request.requestedBy.displayName}</strong></div>
                       <div><span>Создан</span><strong>{formatDateTime(request.createdAt)}</strong></div>
                       {request.status !== "open" && <div><span>Решение</span><strong>{request.resolvedBy?.displayName ?? "—"}</strong></div>}
                       {request.status !== "open" && <div><span>Когда</span><strong>{formatDateTime(request.resolvedAt)}</strong></div>}
                     </div>
-                    {request.resolutionNote && <p className="master-board-employee"><strong>Комментарий:</strong> {request.resolutionNote}</p>}
+                    {request.resolutionNote && <p className="journal-comment"><strong>Комментарий:</strong> {request.resolutionNote}</p>}
 
                     {isHR && request.status === "open" && (
                       fulfillTargetId === request.id ? (
@@ -232,7 +239,7 @@ export function PracticeRequestBoardClient() {
                             <label>Версия критериев<input value={fulfillForm.criteriaVersion} onChange={(event) => setFulfillForm((current) => ({ ...current, criteriaVersion: event.target.value }))} required /></label>
                           </div>
                           <div className="form-actions">
-                            <button className="button button-primary" type="submit" disabled={rowState[request.id]?.pending === "fulfill"}>{rowState[request.id]?.pending === "fulfill" ? "Назначаем…" : "Назначить практику"}</button>
+                            <button className="button button-primary" type="submit" disabled={rowState[request.id]?.pending === "fulfill" || !fulfillForm.employeeVersion}>{rowState[request.id]?.pending === "fulfill" ? "Назначаем…" : "Назначить практику"}</button>
                             <button className="button button-secondary" type="button" onClick={() => { setFulfillTargetId(""); setFulfillForm(null); }}>Отменить</button>
                           </div>
                         </form>

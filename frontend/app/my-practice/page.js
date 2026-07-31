@@ -4,7 +4,7 @@ import { developmentRepository } from "@/lib/api/repository";
 export const dynamic = "force-dynamic";
 
 export default async function MyPracticePage() {
-  const response = await developmentRepository.getPracticalTasks({ employeeId: "EMP-TEST-002" });
+  const response = await developmentRepository.getPracticalTasks({ employeeId: "EMP-011" });
   return (
     <main className="page">
       <header className="page-header">

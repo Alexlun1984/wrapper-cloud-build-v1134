@@ -40,16 +40,7 @@ const courseSeeds = [
 ];
 
 const profiles = {
-  "EMP-TEST-001": [["COURSE-ORG", 0, false], ["COURSE-SAFETY", 0, false]],
-  "EMP-TEST-002": [["COURSE-ORG", 3, false, "reviewed", 82], ["COURSE-PROBATION", 2, true, "submitted"], ["COURSE-SAFETY", 1, false]],
-  "EMP-TEST-003": [["COURSE-ORG", 2, true], ["COURSE-PROBATION", 1, false]],
-  "EMP-TEST-004": [["COURSE-PROBATION", 2, true, "submitted"], ["COURSE-TOOLS", 1, false], ["COURSE-SAFETY", 1, false]],
-  "EMP-TEST-005": [["COURSE-SAFETY", 2, true, "reviewed", 54], ["COURSE-TOOLS", 1, false]],
-  "EMP-TEST-006": [["COURSE-SAFETY", 3, false, "reviewed", 91], ["COURSE-QUALITY", 2, true, "submitted"], ["COURSE-QUALIFICATION", 1, false]],
-  "EMP-TEST-007": [["COURSE-ORG", 3, false, "reviewed", 88], ["COURSE-QUALITY", 1, false]],
-  "EMP-TEST-008": [["COURSE-SAFETY", 3, false, "reviewed", 95], ["COURSE-QUALITY", 3, false, "reviewed", 92], ["COURSE-QUALIFICATION", 3, false, "reviewed", 86]],
-  "EMP-TEST-009": [["COURSE-SAFETY", 3, false, "reviewed", 80], ["COURSE-QUALITY", 2, true, "submitted"]],
-  "EMP-TEST-010": [["COURSE-ORG", 3, false, "reviewed", 88], ["COURSE-QUALIFICATION", 2, true]],
+  "EMP-011": [["COURSE-ORG", 3, false, "reviewed", 82], ["COURSE-PROBATION", 2, true, "submitted"], ["COURSE-SAFETY", 1, false]],
 };
 
 function buildCourse([courseId, completedCount, viewedNext, testStatus = "not_started", scorePercent]) {

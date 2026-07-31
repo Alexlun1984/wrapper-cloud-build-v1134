@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { canAccessRoute } from "@/lib/auth/demoAuth";
+import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
 const tabs = [
   { href: "/hr", label: "Сотрудники", icon: "users", exact: true },
   { href: "/hr/registrations", label: "Регистрации", icon: "check" },
   { href: "/hr/student-decisions", label: "Решения", icon: "shield" },
+  { href: "/practice-requests", label: "Запросы на практику", icon: "clock" },
 ];
 
 function isActive(pathname, tab) {
@@ -16,14 +19,17 @@ function isActive(pathname, tab) {
 }
 
 export function EmployeesTabs() {
+  const { user } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
-  const activeTab = tabs.find((tab) => isActive(pathname, tab)) ?? tabs[0];
+  const visible = user ? tabs.filter((tab) => canAccessRoute(tab.href, user.role, user)) : [];
+  if (visible.length < 2) return null;
+  const activeTab = visible.find((tab) => isActive(pathname, tab)) ?? visible[0];
 
   return (
     <>
       <nav className="learning-hub-tabs" aria-label="Разделы сотрудников">
-        {tabs.map((tab) => (
+        {visible.map((tab) => (
           <Link
             key={tab.href}
             href={tab.href}
@@ -37,7 +43,7 @@ export function EmployeesTabs() {
       <label className="learning-hub-select">
         <span>Раздел сотрудников</span>
         <select value={activeTab.href} onChange={(event) => router.push(event.target.value)}>
-          {tabs.map((tab) => <option key={tab.href} value={tab.href}>{tab.label}</option>)}
+          {visible.map((tab) => <option key={tab.href} value={tab.href}>{tab.label}</option>)}
         </select>
       </label>
     </>

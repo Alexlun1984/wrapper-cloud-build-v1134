@@ -6,7 +6,7 @@ import { employeeProfileReferences } from "@/lib/api/statuses";
 import { toErrorMessage } from "@/lib/api/errors";
 import { Icon } from "./Icons";
 
-const emptyCreate = { id: "", title: "", branchId: "MSQ-01", masterId: "MASTER-01", reason: "" };
+const emptyCreate = { id: "", title: "", branchId: "MSQ-01", masterId: "EMP-040", reason: "" };
 
 function profilePatch(employee, overrides, reason) {
   return {

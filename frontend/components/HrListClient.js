@@ -7,10 +7,20 @@ import { requestState } from "@/lib/api/requestState";
 import { OperationStatus } from "@/lib/api/statuses";
 import { toErrorMessage } from "@/lib/api/errors";
 import { userInitials } from "@/lib/auth/demoAuth";
-import { formatCurrency } from "@/lib/formatters";
 import { Icon } from "./Icons";
 import { Progress } from "./Progress";
 import { StatusPill } from "./StatusPill";
+
+const ratingItems = [
+  { key: "loyalty", short: "Л", label: "Лояльность" },
+  { key: "speed", short: "С", label: "Скорость" },
+  { key: "trainability", short: "О", label: "Обучаемость" },
+  { key: "quality", short: "К", label: "Качество" },
+];
+
+function metricValue(value) {
+  return value === null || value === undefined || value === "" ? "—" : value;
+}
 
 const filters = [
   { value: "all", label: "Все" },
@@ -23,21 +33,6 @@ function riskLabel(employee) {
   if (employee.risk.severity === "medium") return "Средний риск";
   if (employee.risk.severity === "watch") return "Наблюдение";
   return employee.risk.statusLabel;
-}
-
-function demoEarnedAmount(employeeId) {
-  let hash = 2166136261;
-  for (let index = 0; index < employeeId.length; index += 1) {
-    hash ^= employeeId.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  hash ^= hash >>> 15;
-  hash = Math.imul(hash, 2246822519);
-  hash ^= hash >>> 13;
-  hash = Math.imul(hash, 3266489917);
-  hash ^= hash >>> 16;
-  hash = hash >>> 0;
-  return 4000 + (hash % 2001);
 }
 
 export function HrListClient({ initialEmployees, initialFilter = "all", lockScope = false }) {
@@ -96,7 +91,7 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
       <div className="employee-table-wrap panel">
         <table className="employee-table">
           <thead>
-            <tr><th>Сотрудник</th><th>Текущий этап</th><th>Прогресс</th><th>Состояние</th><th>ЗП</th><th>Следующий шаг</th><th><span className="sr-only">Открыть</span></th></tr>
+            <tr><th>Сотрудник</th><th>Квалификация</th><th>Коэффициенты</th><th>Оценки</th><th>Развитие</th><th>Состояние</th><th><span className="sr-only">Открыть</span></th></tr>
           </thead>
           <tbody>
             {visible.map((employee) => (
@@ -114,12 +109,29 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
                   }
                 }}
               >
-                <td><div className="employee-identity"><span className="employee-avatar">{userInitials(employee.displayName)}</span><div><strong>{employee.displayName}{employee.isMentor && <span className="mentor-badge-inline" title="Наставник">Наставник</span>}</strong><span>{employee.branchTitle ?? "Филиал не указан"}{employee.archived ? " · в архиве" : ""}</span></div></div></td>
-                <td><strong className="cell-title">{employee.stage.title}</strong><span className="cell-subtitle">{employee.nextStep.scenario}</span></td>
-                <td className="progress-cell"><Progress value={employee.stage.progressPercent} label="" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} /></td>
+                <td><div className="employee-identity">{employee.photo ? <img className="employee-avatar employee-photo" src={employee.photo} alt={`Фото: ${employee.displayName}`} /> : <span className="employee-avatar employee-photo-placeholder">{userInitials(employee.displayName)}</span>}<div><strong>{employee.displayName}{employee.isMentor && <span className="mentor-badge-inline" title="Наставник">Наставник</span>}</strong><span>{employee.branchTitle ?? "Филиал не указан"}{employee.archived ? " · в архиве" : ""}</span></div></div></td>
+                <td><span className="employee-qualification">{employee.qualification || "Не указана"}</span></td>
+                <td>
+                  <div className="employee-coefficients" aria-label="Коэффициенты">
+                    <span title="Полиуретан"><small>ПУ</small><strong>{metricValue(employee.sourceCoefficients?.polyurethane)}</strong></span>
+                    <span title="ПВХ"><small>ПВХ</small><strong>{metricValue(employee.sourceCoefficients?.pvc)}</strong></span>
+                  </div>
+                </td>
+                <td>
+                  <div className="employee-ratings" aria-label="Оценки">
+                    {ratingItems.map((item) => (
+                      <span key={item.key} title={`${item.label}: ${metricValue(employee.ratings?.[item.key])}`}>
+                        <small>{item.short}</small><strong>{metricValue(employee.ratings?.[item.key])}</strong>
+                      </span>
+                    ))}
+                  </div>
+                </td>
+                <td className="employee-development-cell">
+                  <strong className="cell-title">{employee.stage.title}</strong>
+                  <span className="cell-subtitle">{employee.nextStep.description}</span>
+                  <div className="progress-cell"><Progress value={employee.stage.progressPercent} label="" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} /></div>
+                </td>
                 <td>{employee.archived ? <StatusPill tone="watch">Удалён</StatusPill> : <StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill>}</td>
-                <td><span className="employee-salary-cell">{formatCurrency(demoEarnedAmount(employee.id))}</span></td>
-                <td><span className="next-step-cell">{employee.nextStep.description}</span></td>
                 <td><span className="row-link" aria-hidden="true"><Icon name="chevron" size={18} /></span></td>
               </tr>
             ))}

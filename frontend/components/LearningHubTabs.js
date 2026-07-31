@@ -13,7 +13,6 @@ const tabs = [
   { href: "/hr/materials", label: "Управление материалами", icon: "book" },
   { href: "/hr/skills", label: "Навыки", icon: "spark" },
   { href: "/admin/tests", label: "Тесты", icon: "check" },
-  { href: "/practice-requests", label: "Запросы на практику", icon: "clock" },
 ];
 
 function isActive(pathname, item) {

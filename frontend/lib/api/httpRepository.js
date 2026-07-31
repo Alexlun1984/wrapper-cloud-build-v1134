@@ -387,7 +387,7 @@ export class HttpDevelopmentRepository {
   }
 
   /** @param {string=} employeeId */
-  getMyDevelopment(employeeId = "EMP-TEST-002") {
+  getMyDevelopment(employeeId = "EMP-011") {
     return this.request(`/employees/${encodeURIComponent(employeeId)}/current-stage`);
   }
 

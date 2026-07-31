@@ -6,8 +6,7 @@ import { developmentRepository } from "@/lib/api/repository";
 import { employeeProfileReferences, OperationStatus } from "@/lib/api/statuses";
 import { toErrorMessage } from "@/lib/api/errors";
 import { Icon } from "./Icons";
-
-const hrActor = { id: "HR-01", role: "hr", displayName: "HR-01" };
+import { useAuth } from "./AuthProvider";
 
 function fallbackName(employee) {
   const parts = String(employee.displayName ?? "").trim().split(/\s+/);
@@ -20,17 +19,28 @@ function fallbackName(employee) {
 
 export function EmployeeProfileEditor({ employee }) {
   const router = useRouter();
+  const { user } = useAuth();
+  const editorActor = {
+    id: user?.id || "HR-01",
+    role: user?.role || "hr",
+    displayName: user?.displayName || "HR",
+  };
   const names = useMemo(() => fallbackName(employee), [employee]);
   const defaultBranch = employee.branchId ?? "MSQ-01";
   const defaultTeam = employee.teamId
     ?? employeeProfileReferences.branches.find((item) => item.id === defaultBranch)?.teamId
-    ?? "TEAM-MSQ-01";
+    ?? "TEAM-PRODUCTION";
   const [form, setForm] = useState({
     ...names,
     branchId: defaultBranch,
     teamId: defaultTeam,
     employmentStatus: employee.employmentStatus ?? "active",
     jobTitle: employee.jobTitle ?? "wrapper",
+    managerComment: employee.managerComment ?? "",
+    expertAssessment: employee.expertAssessment ?? "",
+    workQualities: employee.workQualities ?? "",
+    plannedEndDate: employee.stage?.plannedEndDate?.slice?.(0, 10) ?? "",
+    hrDevelopmentComment: employee.hrDevelopmentComment ?? "",
     reason: "",
   });
   const [teams, setTeams] = useState([]);
@@ -77,9 +87,14 @@ export function EmployeeProfileEditor({ employee }) {
         teamId: selectedTeam?.id ?? form.teamId,
         employmentStatus: form.employmentStatus,
         jobTitle: form.jobTitle,
+        managerComment: form.managerComment.trim(),
+        expertAssessment: form.expertAssessment.trim(),
+        workQualities: form.workQualities.trim(),
+        plannedEndDate: form.plannedEndDate,
+        hrDevelopmentComment: form.hrDevelopmentComment.trim(),
         reason: form.reason.trim(),
         expectedVersion: version,
-      }, hrActor);
+      }, editorActor);
       setVersion(response.data.version);
       setForm((current) => ({ ...current, reason: "" }));
       setOperation({
@@ -101,7 +116,7 @@ export function EmployeeProfileEditor({ employee }) {
       const response = await developmentRepository.deleteEmployee(employee.id, {
         reason: deleteReason.trim(),
         expectedVersion: version,
-      }, hrActor);
+      }, editorActor);
       setVersion(response.data.version);
       setArchived(true);
       setDeleteReason("");
@@ -128,9 +143,9 @@ export function EmployeeProfileEditor({ employee }) {
   }
 
   return (
-    <details className="panel employee-profile-editor">
+    <details className="panel employee-profile-editor" open>
       <summary className="employee-profile-editor-summary">
-        <span><span className="eyebrow">Анкета</span><strong>Данные сотрудника</strong></span>
+        <span><span className="eyebrow">Личная карточка</span><strong>Оценка и данные сотрудника</strong></span>
         <span className="employee-profile-editor-summary-action">Редактировать</span>
       </summary>
       <form onSubmit={submit}>
@@ -161,6 +176,33 @@ export function EmployeeProfileEditor({ employee }) {
             <select value={form.jobTitle} onChange={(event) => update("jobTitle", event.target.value)}>
               {employeeProfileReferences.jobTitles.map((item) => <option key={item.code} value={item.code}>{item.title}</option>)}
             </select>
+          </label>
+        </div>
+        <div className="employee-review-fields">
+          <label>
+            <span>Комментарий руководителя</span>
+            <textarea maxLength="3000" rows="4" value={form.managerComment} onChange={(event) => update("managerComment", event.target.value)} placeholder="Наблюдения руководителя, сильные стороны и зоны внимания" />
+          </label>
+          <label>
+            <span>Экспертная оценка</span>
+            <textarea maxLength="3000" rows="4" value={form.expertAssessment} onChange={(event) => update("expertAssessment", event.target.value)} placeholder="Оценка уровня навыков и качества выполнения работ" />
+          </label>
+          <label className="employee-review-wide">
+            <span>Рабочие качества</span>
+            <textarea maxLength="3000" rows="3" value={form.workQualities} onChange={(event) => update("workQualities", event.target.value)} placeholder="Ответственность, скорость, аккуратность, командная работа" />
+          </label>
+        </div>
+        <div className="employee-development-editor">
+          <div className="section-heading">
+            <div><span className="eyebrow">План развития</span><h2>Сроки и комментарий HR</h2></div>
+          </div>
+          <label>
+            <span>Срок выполнения</span>
+            <input type="date" value={form.plannedEndDate} onChange={(event) => update("plannedEndDate", event.target.value)} />
+          </label>
+          <label className="employee-review-wide">
+            <span>Комментарий HR</span>
+            <textarea maxLength="3000" rows="3" value={form.hrDevelopmentComment} onChange={(event) => update("hrDevelopmentComment", event.target.value)} placeholder="Контрольные точки, договорённости и ожидаемый результат" />
           </label>
         </div>
         <div className="employee-profile-impact">

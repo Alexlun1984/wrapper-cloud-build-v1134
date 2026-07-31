@@ -11,15 +11,20 @@ import (
 const employeeProfileReasonMinLength = 10
 
 type EmployeeProfileUpdateInput struct {
-	LastName         string `json:"lastName"`
-	FirstName        string `json:"firstName"`
-	Patronymic       string `json:"patronymic"`
-	BranchID         string `json:"branchId"`
-	TeamID           string `json:"teamId"`
-	EmploymentStatus string `json:"employmentStatus"`
-	JobTitle         string `json:"jobTitle"`
-	Reason           string `json:"reason"`
-	ExpectedVersion  int    `json:"expectedVersion"`
+	LastName             string `json:"lastName"`
+	FirstName            string `json:"firstName"`
+	Patronymic           string `json:"patronymic"`
+	BranchID             string `json:"branchId"`
+	TeamID               string `json:"teamId"`
+	EmploymentStatus     string `json:"employmentStatus"`
+	JobTitle             string `json:"jobTitle"`
+	ManagerComment       string `json:"managerComment"`
+	ExpertAssessment     string `json:"expertAssessment"`
+	WorkQualities        string `json:"workQualities"`
+	PlannedEndDate       string `json:"plannedEndDate"`
+	HRDevelopmentComment string `json:"hrDevelopmentComment"`
+	Reason               string `json:"reason"`
+	ExpectedVersion      int    `json:"expectedVersion"`
 }
 
 // EmployeeArchiveInput soft-deletes an employee card (archive) without hard delete.
@@ -43,12 +48,12 @@ type EmployeeReferenceItem struct {
 
 var employeeBranches = map[string]EmployeeBranch{
 	"MSQ-01": {
-		ID: "MSQ-01", Title: "Филиал №1", TeamID: "TEAM-MSQ-01", DisplayRank: 1,
-		Master: ReviewActor{ID: "MASTER-01", Role: "master", DisplayName: "Александр Петров"},
+		ID: "MSQ-01", Title: "Производство", TeamID: "TEAM-PRODUCTION", DisplayRank: 1,
+		Master: ReviewActor{ID: "EMP-040", Role: "master", DisplayName: "Шабан Денис Александрович"},
 	},
 	"MSQ-02": {
 		ID: "MSQ-02", Title: "Филиал №2", TeamID: "TEAM-MSQ-02", DisplayRank: 2,
-		Master: ReviewActor{ID: "MASTER-02", Role: "master", DisplayName: "Михаил Смирнов"},
+		Master: ReviewActor{ID: "EMP-036", Role: "master", DisplayName: "Трачум Денис Васильевич"},
 	},
 }
 
@@ -168,6 +173,11 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 	lastName := strings.TrimSpace(input.LastName)
 	firstName := strings.TrimSpace(input.FirstName)
 	patronymic := strings.TrimSpace(input.Patronymic)
+	managerComment := strings.TrimSpace(input.ManagerComment)
+	expertAssessment := strings.TrimSpace(input.ExpertAssessment)
+	workQualities := strings.TrimSpace(input.WorkQualities)
+	plannedEndDate := strings.TrimSpace(input.PlannedEndDate)
+	hrDevelopmentComment := strings.TrimSpace(input.HRDevelopmentComment)
 	reason := strings.TrimSpace(input.Reason)
 	if err := validateEmployeeNamePart("Фамилия", lastName, true); err != nil {
 		return EmployeeOperationResult{}, err
@@ -203,6 +213,21 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 	}
 	if utf8.RuneCountInString(reason) > 1000 {
 		return EmployeeOperationResult{}, practiceError("validation_error", "Основание изменения не должно превышать 1000 символов.")
+	}
+	for label, value := range map[string]string{
+		"Комментарий руководителя": managerComment,
+		"Экспертная оценка":        expertAssessment,
+		"Рабочие качества":         workQualities,
+		"Комментарий HR":           hrDevelopmentComment,
+	} {
+		if utf8.RuneCountInString(value) > 3000 {
+			return EmployeeOperationResult{}, practiceError("validation_error", label+" не должен превышать 3000 символов.")
+		}
+	}
+	if plannedEndDate != "" {
+		if _, err := time.Parse("2006-01-02", plannedEndDate); err != nil {
+			return EmployeeOperationResult{}, practiceError("validation_error", "Срок плана развития должен быть датой.")
+		}
 	}
 
 	store.mu.Lock()
@@ -242,6 +267,16 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 	changed = assignIfChanged(document, "employmentStatusLabel", statusTitle) || changed
 	changed = assignIfChanged(document, "jobTitle", input.JobTitle) || changed
 	changed = assignIfChanged(document, "jobTitleLabel", jobTitle) || changed
+	changed = assignIfChanged(document, "managerComment", managerComment) || changed
+	changed = assignIfChanged(document, "expertAssessment", expertAssessment) || changed
+	changed = assignIfChanged(document, "workQualities", workQualities) || changed
+	changed = assignIfChanged(document, "hrDevelopmentComment", hrDevelopmentComment) || changed
+	stage := ensureObject(document, "stage")
+	if plannedEndDate == "" {
+		changed = assignIfChanged(stage, "plannedEndDate", nil) || changed
+	} else {
+		changed = assignIfChanged(stage, "plannedEndDate", plannedEndDate) || changed
+	}
 
 	assignedMaster := map[string]any{
 		"id": team.Master.ID, "role": team.Master.Role, "displayName": team.Master.DisplayName,

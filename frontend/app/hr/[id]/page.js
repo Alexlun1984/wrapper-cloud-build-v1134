@@ -12,12 +12,10 @@ import { Progress } from "@/components/Progress";
 import { StatusPill } from "@/components/StatusPill";
 import { ErrorCode, RepositoryError } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
-import { formatCoefficient, formatCurrency, formatDate, formatDateTime } from "@/lib/formatters";
+import { formatCoefficient, formatDate, formatDateTime } from "@/lib/formatters";
 import { userInitials } from "@/lib/auth/demoAuth";
 
 export const dynamic = "force-dynamic";
-
-const DEMO_EARNED_TO_DATE = 4800;
 
 export function generateStaticParams() {
   return developmentRepository.listEmployeeIds().map((id) => ({ id }));
@@ -55,7 +53,7 @@ export default async function EmployeeCardPage({ params }) {
     <main className="page">
       <div className="breadcrumb"><Link href="/hr">Сотрудники</Link><Icon name="chevron" size={14} /><span>{employee.displayName}</span></div>
       <header className="profile-header panel">
-        <div className="profile-identity"><span className="profile-avatar">{userInitials(employee.displayName)}</span><div><span className="eyebrow">{employee.branchTitle ?? "Филиал не указан"}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? "не назначена"} · Наставник: {employee.assignedMaster?.displayName ?? "не назначен"}</p></div></div>
+        <div className="profile-identity">{employee.photo ? <img className="profile-avatar profile-photo" src={employee.photo} alt={`Фото: ${employee.displayName}`} /> : <span className="profile-avatar profile-photo-placeholder">{userInitials(employee.displayName)}</span>}<div><span className="eyebrow">{employee.branchTitle ?? "Филиал не указан"}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? "не назначена"} · Наставник: {employee.assignedMaster?.displayName ?? "не назначен"}</p></div></div>
         <div className="profile-status"><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill><span>Обновлено {formatDateTime(employee.updatedAt)}</span></div>
       </header>
 
@@ -85,7 +83,6 @@ export default async function EmployeeCardPage({ params }) {
               <div><span className="eyebrow">Текущий этап</span><h2>{employee.stage.title}</h2></div>
               <div className="profile-stage-status-group">
                 <span className="stage-status">{employee.stage.statusLabel}</span>
-                <span className="earnings-badge earnings-badge-sm"><Icon name="card" size={14} /> Заработано: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></span>
               </div>
             </div>
             <Progress value={employee.stage.progressPercent} label="Прогресс этапа" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} />
@@ -133,7 +130,7 @@ export default async function EmployeeCardPage({ params }) {
         </div>
 
         <aside className="profile-aside">
-          {employee.risk.isInRiskZone ? <section className={`risk-card risk-${employee.risk.severity}`}><div className="risk-card-icon"><Icon name="alert" /></div><span className="eyebrow">Причина сигнала</span><h2>{employee.risk.reason}</h2><dl><div><dt>Владелец</dt><dd>{employee.risk.owner}</dd></div><div><dt>Срок реакции</dt><dd>22.07.2026</dd></div></dl></section> : <section className="panel compact-panel no-risk-card"><Icon name="check" /><h2>Открытых рисков нет</h2><p>Карточка развивается по согласованному плану.</p></section>}
+          {employee.risk.isInRiskZone ? <section className={`risk-card risk-${employee.risk.severity}`}><div className="risk-card-icon"><Icon name="alert" /></div><span className="eyebrow">Причина сигнала</span><h2>{employee.risk.reason}</h2><dl><div><dt>Владелец</dt><dd>{employee.risk.owner}</dd></div></dl></section> : <section className="panel compact-panel no-risk-card"><Icon name="check" /><h2>Открытых рисков нет</h2><p>Карточка развивается по согласованному плану.</p></section>}
           <section className="panel compact-panel action-card"><span className="eyebrow">Следующее действие</span><h2>{employee.nextStep.description}</h2><p>Контекст: {employee.nextStep.scenario}. Ответственный: {employee.nextStep.owner}.</p></section>
           {employee.coefficient.eligibleAfterAttestation && <section className="ready-note"><Icon name="spark" /><div><strong>Аттестация пройдена</strong><span>Теперь HR может назначить следующий коэффициент.</span></div></section>}
         </aside>

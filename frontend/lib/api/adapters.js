@@ -90,10 +90,9 @@ export function toEmployeeDto(employee) {
     : employee.risk === "safe"
       ? RiskStatus.NO_RISK
       : RiskStatus.ATTENTION_REQUIRED;
-  const suffix = employee.id.match(/\d+$/)?.[0] ?? "01";
   const branch = employeeProfileReferences.branches.find((item) => item.id === employee.studio)
     ?? employeeProfileReferences.branches[0];
-  const employmentStatus = employee.personStatus === "стажёр" ? "probation" : (employee.id === "EMP-TEST-001" ? "new" : "active");
+  const employmentStatus = employee.personStatus === "стажёр" ? "probation" : "active";
   const jobTitle = employee.role.includes("наставник") ? "master" : "wrapper";
   const statusLabel = employeeProfileReferences.statuses.find((item) => item.code === employmentStatus)?.title ?? employmentStatus;
   const jobTitleLabel = employeeProfileReferences.jobTitles.find((item) => item.code === jobTitle)?.title ?? jobTitle;
@@ -101,13 +100,31 @@ export function toEmployeeDto(employee) {
   return {
     id: employee.id,
     displayName: employee.name,
-    lastName: "Сотрудник",
-    firstName: suffix,
-    patronymic: "",
+    lastName: employee.lastName,
+    firstName: employee.firstName,
+    patronymic: employee.patronymic,
+    photo: employee.photo,
+    qualification: employee.qualification,
+    development: employee.development,
+    sourceSheet: employee.sourceSheet,
+    sourceCoefficients: employee.sourceCoefficients ?? {
+      polyurethane: employee.coefficient ?? null,
+      pvc: null,
+    },
+    ratings: employee.ratings ?? {},
+    managerComment: employee.managerComment ?? "",
+    expertAssessment: employee.expertAssessment ?? "",
+    workQualities: employee.workQualities ?? "",
+    hrDevelopmentComment: employee.hrDevelopmentComment ?? "",
     branchId: branch.id,
-    branchTitle: branch.title,
-    teamId: branch.teamId,
-    assignedMaster: { id: branch.masterId, role: UserRole.MASTER, displayName: branch.masterName },
+    branchTitle: employee.branchTitle || branch.title,
+    teamId: employee.teamId ?? "TEAM-PRODUCTION",
+    teamTitle: employee.teamTitle ?? "Производственная команда",
+    assignedMaster: employee.assignedMaster ?? { id: "EMP-040", role: UserRole.MASTER, displayName: "Шабан Денис Александрович" },
+    isMentor: Boolean(employee.isMentor),
+    menteeIds: employee.menteeIds ?? [],
+    isCurator: Boolean(employee.isCurator),
+    curatedStudentIds: employee.curatedStudentIds ?? [],
     employmentStatus,
     employmentStatusLabel: statusLabel,
     jobTitle,
@@ -122,8 +139,8 @@ export function toEmployeeDto(employee) {
       statusLabel: statusLabels.stage[stageStatus],
       progressPercent: employee.progress,
       plannedEndDate: toIsoDate(employee.plannedEnd),
-      position: employee.id === "EMP-TEST-001" ? 1 : 2,
-      total: 5,
+      position: employee.skills.length ? 1 : 0,
+      total: Math.max(employee.skills.length, 1),
     },
     coefficient: {
       current: toCoefficient(employee.coefficient),
@@ -134,8 +151,8 @@ export function toEmployeeDto(employee) {
         status: attestationStatus,
         statusLabel: statusLabels.attestation[attestationStatus],
         score: employee.readiness ? 100 : null,
-        comment: employee.readiness ? "Синтетическая аттестация пройдена" : "",
-        recordedBy: employee.readiness ? "MASTER-03" : null,
+        comment: "",
+        recordedBy: employee.readiness ? "Комиссия" : null,
         version: 1,
       },
       eligibleAfterAttestation: attestationStatus === businessRules.coefficient.requiredAttestationStatus,
@@ -184,8 +201,8 @@ export function toEmployeeDto(employee) {
 /** @param {(typeof practicalTasks)[keyof typeof practicalTasks]} task */
 export function toPracticalTaskDto(task) {
   const status = practiceStatusByLabel[task.status] ?? PracticeStatus.ASSIGNED;
-  const reviewerId = task.reviewerId ?? "MASTER-02";
-  const reviewerName = task.reviewerName ?? "Михаил Смирнов";
+  const reviewerId = task.reviewerId ?? "EMP-040";
+  const reviewerName = task.reviewerName ?? "Шабан Денис Александрович";
   const assessment = task.review ? {
     id: task.review.id,
     reviewerId,
@@ -272,8 +289,7 @@ export function createMockDataSet() {
       { id: "KIT-K61", code: "K6.1", title: "Комплект К6.1", description: "Расширенный комплект К6 для сложных работ и взаимодействия в команде.", position: 5, skillIds: ["SKILL-WORKSPACE-SAFETY", "SKILL-SURFACE-PREP", "SKILL-EDGE-FINISH", "SKILL-DEFECT-CONTROL", "SKILL-HOOD-FULL", "SKILL-MIRROR", "SKILL-BUMPER", "SKILL-REAR-FENDER", "SKILL-TEAMWORK"], confirmationStatus: "requires_catalog_owner_review", sourceRef: "domain-dictionaries.json", status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ],
     teams: [
-      { id: "TEAM-MSQ-01", title: "Команда филиала №1", branchId: "MSQ-01", branchTitle: "Филиал №1", masterId: "MASTER-01", master: { id: "MASTER-01", role: "master", displayName: "Александр Петров" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
-      { id: "TEAM-MSQ-02", title: "Команда филиала №2", branchId: "MSQ-02", branchTitle: "Филиал №2", masterId: "MASTER-02", master: { id: "MASTER-02", role: "master", displayName: "Михаил Смирнов" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
+      { id: "TEAM-PRODUCTION", title: "Производственная команда", branchId: "MSQ-01", branchTitle: "Производство", masterId: "EMP-040", master: { id: "EMP-040", role: "master", displayName: "Шабан Денис Александрович" }, status: "active", version: 1, createdAt: stageCreatedAt, updatedAt: stageCreatedAt },
     ],
   };
 }

@@ -177,7 +177,7 @@ func NewStudentStore(audit AuditRecorder) *StudentStore {
 
 func defaultStudentSeed() (map[string]StudentAccount, map[string]StudentTask, int) {
 	timestamp := time.Date(2026, 7, 28, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano)
-	curatorID, curatorName := "CURATOR-01", "Ольга Петрова"
+	curatorID, curatorName := "EMP-036", "Трачум Денис Васильевич"
 	students := map[string]StudentAccount{
 		"STUDENT-01": {
 			ID: "STUDENT-01", FullName: "Дмитрий Волков", Email: "student@wrapper.local",

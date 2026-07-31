@@ -10,10 +10,10 @@ import (
 )
 
 type SettingsBranch struct {
-	ID        string `json:"id"`
-	Title     string `json:"title"`
-	TeamID    string `json:"teamId"`
-	MasterID  string `json:"masterId"`
+	ID         string `json:"id"`
+	Title      string `json:"title"`
+	TeamID     string `json:"teamId"`
+	MasterID   string `json:"masterId"`
 	MasterName string `json:"masterName"`
 }
 
@@ -23,22 +23,22 @@ type SettingsMaster struct {
 }
 
 type TenantSettings struct {
-	TenantID     string            `json:"tenantId"`
-	TenantName   string            `json:"tenantName"`
-	Branches     []SettingsBranch  `json:"branches"`
-	Masters      []SettingsMaster  `json:"masters"`
-	FeatureFlags map[string]bool   `json:"featureFlags"`
-	Version      int               `json:"version"`
-	UpdatedAt    string            `json:"updatedAt"`
+	TenantID     string           `json:"tenantId"`
+	TenantName   string           `json:"tenantName"`
+	Branches     []SettingsBranch `json:"branches"`
+	Masters      []SettingsMaster `json:"masters"`
+	FeatureFlags map[string]bool  `json:"featureFlags"`
+	Version      int              `json:"version"`
+	UpdatedAt    string           `json:"updatedAt"`
 }
 
 type SettingsUpdateInput struct {
-	TenantName   string            `json:"tenantName"`
-	Branches     []SettingsBranch  `json:"branches"`
-	Masters      []SettingsMaster  `json:"masters"`
-	FeatureFlags map[string]bool   `json:"featureFlags"`
-	Reason       string            `json:"reason"`
-	ExpectedVersion int            `json:"expectedVersion"`
+	TenantName      string           `json:"tenantName"`
+	Branches        []SettingsBranch `json:"branches"`
+	Masters         []SettingsMaster `json:"masters"`
+	FeatureFlags    map[string]bool  `json:"featureFlags"`
+	Reason          string           `json:"reason"`
+	ExpectedVersion int              `json:"expectedVersion"`
 }
 
 type SettingsOperationResult struct {
@@ -49,9 +49,9 @@ type SettingsOperationResult struct {
 }
 
 type SettingsStore struct {
-	mu     sync.RWMutex
-	value  TenantSettings
-	audit  AuditRecorder
+	mu    sync.RWMutex
+	value TenantSettings
+	audit AuditRecorder
 }
 
 func NewSettingsStore(tenantID string, audit AuditRecorder) *SettingsStore {
@@ -61,13 +61,13 @@ func NewSettingsStore(tenantID string, audit AuditRecorder) *SettingsStore {
 			TenantID:   tenantID,
 			TenantName: "VINYLSTUDIO Team",
 			Branches: []SettingsBranch{
-				{ID: "MSQ-01", Title: "Филиал №1", TeamID: "TEAM-MSQ-01", MasterID: "MASTER-01", MasterName: "Александр Петров"},
-				{ID: "MSQ-02", Title: "Филиал №2", TeamID: "TEAM-MSQ-02", MasterID: "MASTER-02", MasterName: "Михаил Смирнов"},
+				{ID: "MSQ-01", Title: "Производство", TeamID: "TEAM-PRODUCTION", MasterID: "EMP-040", MasterName: "Шабан Денис Александрович"},
+				{ID: "MSQ-02", Title: "Дополнительная площадка", TeamID: "TEAM-MSQ-02", MasterID: "EMP-036", MasterName: "Трачум Денис Васильевич"},
 			},
 			Masters: []SettingsMaster{
-				{ID: "MASTER-01", DisplayName: "Александр Петров"},
-				{ID: "MASTER-02", DisplayName: "Михаил Смирнов"},
-				{ID: "MASTER-03", DisplayName: "Евгений Ковалёв"},
+				{ID: "EMP-040", DisplayName: "Шабан Денис Александрович"},
+				{ID: "EMP-036", DisplayName: "Трачум Денис Васильевич"},
+				{ID: "EMP-013", DisplayName: "Бобрович Дмитрий Петрович"},
 			},
 			FeatureFlags: map[string]bool{
 				"practiceRequestsBoard": true,
