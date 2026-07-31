@@ -1,7 +1,7 @@
 "use client";
 
 import { DemoRole } from "@/lib/auth/demoAuth";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatSalary } from "@/lib/formatters";
 import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
@@ -16,8 +16,8 @@ export function StageEarnings({ amount }) {
     <div className="stage-visual-earnings">
       <div className="stage-visual-earning-row">
         <Icon name="card" size={14} />
-        <span>Заработано:</span>
-        <strong>{formatCurrency(amount)}</strong>
+        <span>Заработная плата:</span>
+        <strong>{formatSalary(amount)}</strong>
       </div>
       {isMentor && (
         <div className="stage-visual-earning-row stage-visual-curator-supplement">

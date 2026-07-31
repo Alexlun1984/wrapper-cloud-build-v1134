@@ -7,6 +7,7 @@ import { requestState } from "@/lib/api/requestState";
 import { OperationStatus } from "@/lib/api/statuses";
 import { toErrorMessage } from "@/lib/api/errors";
 import { userInitials } from "@/lib/auth/demoAuth";
+import { formatSalary } from "@/lib/formatters";
 import { Icon } from "./Icons";
 import { Progress } from "./Progress";
 import { StatusPill } from "./StatusPill";
@@ -91,7 +92,7 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
       <div className="employee-table-wrap panel">
         <table className="employee-table">
           <thead>
-            <tr><th className="employee-table-index-head">№</th><th>Сотрудник</th><th>Квалификация</th><th>Коэффициенты</th><th>Оценки</th><th>Развитие</th><th>Состояние</th><th><span className="sr-only">Открыть</span></th></tr>
+            <tr><th className="employee-table-index-head">№</th><th>Сотрудник</th><th>Квалификация</th><th>Коэффициенты</th><th>Оценки</th><th>Развитие</th><th>Состояние</th><th>Заработная плата</th><th><span className="sr-only">Открыть</span></th></tr>
           </thead>
           <tbody>
             {visible.map((employee, index) => (
@@ -133,6 +134,7 @@ export function HrListClient({ initialEmployees, initialFilter = "all", lockScop
                   <div className="progress-cell"><Progress value={employee.stage.progressPercent} label="" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} /></div>
                 </td>
                 <td>{employee.archived ? <StatusPill tone="watch">Удалён</StatusPill> : <StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill>}</td>
+                <td className="employee-salary">{formatSalary(employee.salaryByn)}</td>
                 <td><span className="row-link" aria-hidden="true"><Icon name="chevron" size={18} /></span></td>
               </tr>
             ))}

@@ -183,10 +183,16 @@ export function AppShell({ children }) {
       return;
     }
     let active = true;
-    developmentRepository.getNotifications("employee", user.id)
-      .then((response) => { if (active) setSentNotifications(response.data.items ?? []); })
-      .catch(() => { if (active) setSentNotifications([]); });
-    return () => { active = false; };
+    function refresh() {
+      developmentRepository.getNotifications("employee", user.id)
+        .then((response) => { if (active) setSentNotifications(response.data.items ?? []); })
+        .catch(() => { if (active) setSentNotifications([]); });
+    }
+    // The layout mounts once per login and never remounts on navigation, so without
+    // polling a notification an HR sends mid-session would never reach an already-open tab.
+    refresh();
+    const interval = setInterval(refresh, 30000);
+    return () => { active = false; clearInterval(interval); };
   }, [notificationOwnerId, user?.role, user?.id]);
 
   function markNotificationsRead(hrefs) {

@@ -92,6 +92,7 @@ export function EmployeeProfileEditor({ employee }) {
         workQualities: form.workQualities.trim(),
         plannedEndDate: form.plannedEndDate,
         hrDevelopmentComment: form.hrDevelopmentComment.trim(),
+        comments: employee.comments ?? "",
         reason: form.reason.trim(),
         expectedVersion: version,
       }, editorActor);

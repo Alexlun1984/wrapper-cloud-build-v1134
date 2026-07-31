@@ -482,18 +482,20 @@ p { max-width: 72ch; }
 .segment-control .segment-active { color: var(--blue-700); background: var(--surface-raised); box-shadow: 0 1px 4px rgba(37,29,28,.08); }
 .result-count { color: var(--muted); white-space: nowrap; font-size: var(--text-xs); }
 .employee-table-wrap { overflow-x: auto; }
-.employee-table { width: 100%; min-width: 920px; border-collapse: collapse; table-layout: fixed; }
+.employee-table { width: 100%; min-width: 1020px; border-collapse: collapse; table-layout: fixed; }
 .employee-table th { padding: 7px 9px; color: var(--muted); border-bottom: 1px solid var(--line); background: #f8f7f6; font-size: 10px; letter-spacing: .035em; text-align: left; text-transform: uppercase; }
 .employee-table td { padding: 7px 9px; font-size: 12px; border-bottom: 1px solid #efedec; vertical-align: middle; }
 .employee-table th:nth-child(1) { width: 3%; }
-.employee-table th:nth-child(2) { width: 19%; }
-.employee-table th:nth-child(3) { width: 11%; }
-.employee-table th:nth-child(4) { width: 11%; }
-.employee-table th:nth-child(5) { width: 15%; }
-.employee-table th:nth-child(6) { width: 26%; }
-.employee-table th:nth-child(7) { width: 11%; }
-.employee-table th:nth-child(8) { width: 4%; }
+.employee-table th:nth-child(2) { width: 17%; }
+.employee-table th:nth-child(3) { width: 10%; }
+.employee-table th:nth-child(4) { width: 10%; }
+.employee-table th:nth-child(5) { width: 13%; }
+.employee-table th:nth-child(6) { width: 22%; }
+.employee-table th:nth-child(7) { width: 10%; }
+.employee-table th:nth-child(8) { width: 11%; }
+.employee-table th:nth-child(9) { width: 4%; }
 .employee-table-index-head, .employee-table-index { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.employee-salary { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .employee-table tbody tr:last-child td { border-bottom: 0; }
 .employee-table tbody tr:hover { background: #fbfdfd; }
 .employee-table tbody tr.employee-row-clickable { cursor: pointer; }
@@ -524,6 +526,10 @@ p { max-width: 72ch; }
 .employee-review-wide { grid-column: 1 / -1; }
 .employee-development-editor { display: grid; grid-template-columns: minmax(180px, .35fr) minmax(0, 1fr); gap: 10px; align-items: end; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); background: #fbfaf9; }
 .employee-development-editor .section-heading { grid-column: 1 / -1; margin-bottom: 0; }
+.employee-comments-panel { margin-top: 10px; }
+.employee-comments-panel form { display: grid; gap: 10px; }
+.employee-comments-panel textarea { white-space: pre-wrap; }
+.employee-comments-panel .button { justify-self: start; }
 .next-step-cell { display: block; max-width: 260px; color: #555156; font-size: 13px; }
 .employee-salary-cell { display: block; white-space: nowrap; color: var(--green); font-size: 13px; font-weight: 800; }
 .row-link { display: grid; width: 26px; height: 26px; place-items: center; color: var(--blue-700); border: 1px solid var(--line); border-radius: 7px; }
@@ -583,9 +589,10 @@ p { max-width: 72ch; }
 .profile-facts span { color: var(--muted); font-size: var(--text-xs); }
 .profile-facts strong { font-size: var(--text-xs); }
 .skill-table { display: grid; }
-.skill-table > div { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; min-height: 34px; border-top: 1px solid #efedec; }
+.skill-table > div { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 8px; align-items: center; min-height: 34px; border-top: 1px solid #efedec; }
 .skill-table > div:first-child { border-top: 0; }
 .skill-state { color: var(--muted); font-size: 11px; }
+.skill-due { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .attempt-list { display: grid; }
 .attempt-list > div { display: grid; grid-template-columns: 15px 1fr auto; gap: 8px; align-items: center; min-height: 42px; border-top: 1px solid #efedec; }
 .attempt-list > div:first-child { border-top: 0; }
@@ -2082,11 +2089,12 @@ input[type="checkbox"], input[type="radio"] {
   .employee-table td, .audit-table td { display: grid; grid-template-columns: minmax(92px, .4fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 0; border: 0; font-size: var(--text-xs); }
   .employee-table td::before, .audit-table td::before { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
   .employee-table td:nth-child(2)::before { content: "Сотрудник"; }
-  .employee-table td:nth-child(3)::before { content: "Этап"; }
-  .employee-table td:nth-child(4)::before { content: "Прогресс"; }
-  .employee-table td:nth-child(5)::before { content: "Состояние"; }
-  .employee-table td:nth-child(6)::before { content: "Зарплата"; }
-  .employee-table td:nth-child(7)::before { content: "Следующий шаг"; }
+  .employee-table td:nth-child(3)::before { content: "Квалификация"; }
+  .employee-table td:nth-child(4)::before { content: "Коэффициенты"; }
+  .employee-table td:nth-child(5)::before { content: "Оценки"; }
+  .employee-table td:nth-child(6)::before { content: "Развитие"; }
+  .employee-table td:nth-child(7)::before { content: "Состояние"; }
+  .employee-table td:nth-child(8)::before { content: "Зарплата"; }
   .employee-table td:first-child, .employee-table td:last-child { display: none; }
   .user-table td:nth-child(1)::before { content: "Пользователь"; }
   .user-table td:nth-child(2)::before { content: "Роль"; }

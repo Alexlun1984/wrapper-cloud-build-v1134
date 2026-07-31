@@ -1,13 +1,13 @@
 "use client";
 
 import { DemoRole, roleLabels, userInitials } from "@/lib/auth/demoAuth";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatSalary } from "@/lib/formatters";
 import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
 const DEMO_EARNED_TO_DATE = 2380;
 
-export function ProfileClient() {
+export function ProfileClient({ salaryByn }) {
   const { user } = useAuth();
   if (!user) return null;
 
@@ -21,6 +21,7 @@ export function ProfileClient() {
         <div><h2>{roleLabels[user.role]}</h2></div>
         <dl className="detail-list">
           <div><dt>Email</dt><dd>{user.email}</dd></div>
+          {user.role === DemoRole.EMPLOYEE && salaryByn != null && <div><dt>Заработная плата</dt><dd>{formatSalary(salaryByn)}</dd></div>}
         </dl>
         {user.role === DemoRole.EMPLOYEE && <span className="earnings-badge"><Icon name="card" size={15} /> Заработано на текущий момент: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></span>}
       </section>

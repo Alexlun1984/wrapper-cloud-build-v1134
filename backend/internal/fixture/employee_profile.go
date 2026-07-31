@@ -23,6 +23,7 @@ type EmployeeProfileUpdateInput struct {
 	WorkQualities        string `json:"workQualities"`
 	PlannedEndDate       string `json:"plannedEndDate"`
 	HRDevelopmentComment string `json:"hrDevelopmentComment"`
+	Comments             string `json:"comments"`
 	Reason               string `json:"reason"`
 	ExpectedVersion      int    `json:"expectedVersion"`
 }
@@ -178,6 +179,7 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 	workQualities := strings.TrimSpace(input.WorkQualities)
 	plannedEndDate := strings.TrimSpace(input.PlannedEndDate)
 	hrDevelopmentComment := strings.TrimSpace(input.HRDevelopmentComment)
+	comments := strings.TrimSpace(input.Comments)
 	reason := strings.TrimSpace(input.Reason)
 	if err := validateEmployeeNamePart("Фамилия", lastName, true); err != nil {
 		return EmployeeOperationResult{}, err
@@ -223,6 +225,12 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 		if utf8.RuneCountInString(value) > 3000 {
 			return EmployeeOperationResult{}, practiceError("validation_error", label+" не должен превышать 3000 символов.")
 		}
+	}
+	// Комментарии hold a running log of dated meeting notes (imported from source
+	// plans), which can legitimately run well past the 3000-char cap used for the
+	// other single-purpose assessment fields above.
+	if utf8.RuneCountInString(comments) > 10000 {
+		return EmployeeOperationResult{}, practiceError("validation_error", "Комментарии не должны превышать 10000 символов.")
 	}
 	if plannedEndDate != "" {
 		if _, err := time.Parse("2006-01-02", plannedEndDate); err != nil {
@@ -271,6 +279,7 @@ func (store *EmployeeStore) UpdateEmployeeProfile(id string, input EmployeeProfi
 	changed = assignIfChanged(document, "expertAssessment", expertAssessment) || changed
 	changed = assignIfChanged(document, "workQualities", workQualities) || changed
 	changed = assignIfChanged(document, "hrDevelopmentComment", hrDevelopmentComment) || changed
+	changed = assignIfChanged(document, "comments", comments) || changed
 	stage := ensureObject(document, "stage")
 	if plannedEndDate == "" {
 		changed = assignIfChanged(stage, "plannedEndDate", nil) || changed

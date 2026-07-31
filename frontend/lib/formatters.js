@@ -24,3 +24,8 @@ export function formatCoefficient(value) {
 export function formatCurrency(value) {
   return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(value)} руб.`;
 }
+
+export function formatSalary(value) {
+  if (value === null || value === undefined) return "—";
+  return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(value)} BYN`;
+}

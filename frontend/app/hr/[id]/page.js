@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EmployeeCommentsEditor } from "@/components/EmployeeCommentsEditor";
 import { EmployeeLearningCard } from "@/components/EmployeeLearningCard";
 import { EmployeeNotificationComposer } from "@/components/EmployeeNotificationComposer";
 import { EmployeeProgressionClient } from "@/components/EmployeeProgressionClient";
@@ -84,6 +85,8 @@ export default async function EmployeeCardPage({ params }) {
 
       <EmployeeProfileEditor employee={employee} />
 
+      <EmployeeCommentsEditor employee={employee} />
+
       <div className="profile-grid">
         <div className="profile-main">
           <section className="panel profile-stage">
@@ -107,7 +110,7 @@ export default async function EmployeeCardPage({ params }) {
             <summary className="card-collapse-summary"><div><span className="eyebrow">Развитие сотрудника</span><strong>Навыки</strong></div><span className="card-collapse-summary-meta">{employee.skills.length}</span></summary>
             <div className="card-collapse-body">
             <div className="skill-table">
-              {employee.skills.map((skill, index) => <div key={skill.id}><span className="skill-index">{index + 1}</span><strong>{skill.name}</strong><span className="skill-state">{skill.statusLabel}</span></div>)}
+              {employee.skills.map((skill, index) => <div key={skill.id}><span className="skill-index">{index + 1}</span><strong>{skill.name}</strong>{skill.dueDate && <span className="skill-due">до {skill.dueDate}</span>}<span className="skill-state">{skill.statusLabel}</span></div>)}
             </div>
             </div>
           </details>
