@@ -40,6 +40,52 @@ function reviewInput(task, overrides = {}) {
   };
 }
 
+test("HR назначает сотрудника наставником вместе с доплатой и рабочими полномочиями", async () => {
+  const repository = new MockDevelopmentRepository({ latencyMs: 0 });
+  const beforeMentor = (await repository.getEmployee("EMP-040")).data;
+  await repository.setMentorStatus("EMP-040", {
+    isMentor: true,
+    menteeIds: ["EMP-013"],
+    reason: "Обновление закрепления наставника",
+    expectedVersion: beforeMentor.version,
+  }, hr);
+
+  const mentorEmployee = (await repository.getEmployee("EMP-040")).data;
+  const mentee = (await repository.getEmployee("EMP-013")).data;
+  assert.equal(mentorEmployee.isMentor, true);
+  assert.equal(mentorEmployee.mentorSupplementByn, 720);
+  assert.deepEqual(mentorEmployee.menteeIds, ["EMP-013"]);
+  assert.equal(mentee.assignedMaster.id, mentorEmployee.id);
+  assert.equal(mentee.assignedMaster.role, "employee");
+
+  const actor = {
+    id: mentorEmployee.id,
+    role: "employee",
+    displayName: mentorEmployee.displayName,
+    isMentor: true,
+    menteeIds: mentorEmployee.menteeIds,
+  };
+  const attestation = await repository.recordAttestation(mentee.id, {
+    status: "passed",
+    score: 90,
+    comment: "Аттестация пройдена",
+    expectedVersion: mentee.coefficient.attestation.version,
+  }, actor);
+  assert.equal(attestation.data.attestationStatus, "passed");
+
+  const assignment = await repository.assignPracticalTask(mentee.id, {
+    title: "Проверка наставником",
+    kitCode: "MENTOR-TEST",
+    dueAt: "2099-12-31T18:00:00Z",
+    criteriaVersion: "v1",
+    criteria: [{ id: "quality", label: "Качество", required: true }],
+    expectedVersion: mentee.version,
+  }, actor);
+  const task = (await repository.getPracticalTask(assignment.data.entityId)).data;
+  assert.equal(task.assignedReviewer.id, mentorEmployee.id);
+  assert.equal(task.assignedReviewer.role, "employee");
+});
+
 test("практику оценивает только назначенный проверяющий", async () => {
   const repository = new MockDevelopmentRepository({ latencyMs: 0 });
   const task = (await repository.getPracticalTask("PT-2026-019")).data;

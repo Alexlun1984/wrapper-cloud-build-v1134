@@ -42,59 +42,43 @@ export function CoefficientCatalogClient({ initialCoefficients }) {
   }
 
   return (
-    <div className="coefficient-catalog-layout">
-      <section className="panel coefficient-rules">
-        <div className="section-heading">
-          <div><span className="eyebrow">Как устроена шкала</span><h2>Правила коэффициентов</h2></div>
-        </div>
-        <div className="coefficient-rule-grid">
-          <div><Icon name="shield" /><span><strong>Значения заданы заранее</strong><small>Шкала от 0 до 1,2 едина для всей команды.</small></span></div>
+    <section className="panel coefficient-scale-panel">
+      <div className="coefficient-scale-heading">
+        <div><span className="eyebrow">Рабочая шкала</span><h2>Названия коэффициентов</h2><p>Значения фиксированы; HR может уточнять понятные сотрудникам названия.</p></div>
+        <span className="employee-section-count">{coefficients.length} уровней</span>
+      </div>
+
+      <details className="coefficient-rules-disclosure">
+        <summary><Icon name="shield" size={17} /><span><strong>Как устроена шкала</strong><small>Правила и журналирование изменений</small></span><span>Показать</span></summary>
+        <div className="coefficient-rule-grid coefficient-rule-grid-compact">
+          <div><Icon name="shield" /><span><strong>Значения заданы заранее</strong><small>Единая шкала от 0 до 1,2 для всей команды.</small></span></div>
           <div><Icon name="profile" /><span><strong>Названия можно уточнять</strong><small>Используйте понятные сотрудникам формулировки.</small></span></div>
           <div><Icon name="history" /><span><strong>Изменения сохраняются</strong><small>При редактировании укажите короткую причину.</small></span></div>
         </div>
-      </section>
+      </details>
 
-      {state.error && <div className="notice notice-error" role="alert">{state.error}</div>}
-      {state.message && <div className="notice notice-success" role="status">{state.message}</div>}
+      {state.error ? <div className="form-notice notice-error" role="alert">{state.error}</div> : null}
+      {state.message ? <div className="form-notice notice-success" role="status">{state.message}</div> : null}
 
-      <section className="panel">
-        <div className="section-heading">
-          <div><span className="eyebrow">Уровни</span><h2>Названия коэффициентов</h2></div>
-          <span className="coefficient-count">{coefficients.length} уровней</span>
-        </div>
-        <div className="coefficient-catalog-grid">
-          {coefficients.map((coefficient) => (
-            <article className="coefficient-card" key={coefficient.id}>
-              <div className="coefficient-card-head">
-                <span className="coefficient-value">{formatCatalogCoefficient(coefficient.value)}</span>
-              </div>
-              {editingId === coefficient.id ? (
-                <form className="coefficient-edit-form" onSubmit={saveLabel}>
-                  <label>
-                    <span>Название</span>
-                    <input required maxLength="120" value={edit.label} onChange={(event) => setEdit({ ...edit, label: event.target.value })} />
-                  </label>
-                  <label>
-                    <span>Причина изменения</span>
-                    <textarea required minLength="10" maxLength="1000" rows="3" value={edit.reason} onChange={(event) => setEdit({ ...edit, reason: event.target.value })} placeholder="Не менее 10 символов" />
-                  </label>
-                  <div className="coefficient-actions">
-                    <button className="button button-primary" type="submit" disabled={state.pending === coefficient.id}>{state.pending === coefficient.id ? "Сохраняем…" : "Сохранить изменения"}</button>
-                    <button className="button button-secondary" type="button" onClick={() => { setEditingId(""); setEdit(null); }}>Отменить</button>
-                  </div>
-                </form>
-              ) : (
-                <>
-                  <div className="coefficient-label"><span>Название уровня</span><strong>{coefficient.label}</strong></div>
-                  <div className="coefficient-card-foot">
-                    <button className="button button-secondary" type="button" onClick={() => beginEdit(coefficient)}><Icon name="spark" size={16} /> Изменить название</button>
-                  </div>
-                </>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
-    </div>
+      <div className="coefficient-compact-list">
+        {coefficients.map((coefficient) => (
+          <article className={`coefficient-compact-row ${editingId === coefficient.id ? "is-editing" : ""}`} key={coefficient.id}>
+            <span className="coefficient-compact-value">{formatCatalogCoefficient(coefficient.value)}</span>
+            {editingId === coefficient.id ? (
+              <form className="coefficient-compact-edit" onSubmit={saveLabel}>
+                <label><span>Название</span><input required maxLength="120" value={edit.label} onChange={(event) => setEdit({ ...edit, label: event.target.value })} /></label>
+                <label><span>Причина изменения</span><input required minLength="10" maxLength="1000" value={edit.reason} onChange={(event) => setEdit({ ...edit, reason: event.target.value })} placeholder="Не менее 10 символов" /></label>
+                <div className="coefficient-actions"><button className="button button-primary" type="submit" disabled={state.pending === coefficient.id}>{state.pending === coefficient.id ? "Сохраняем…" : "Сохранить"}</button><button className="button button-secondary" type="button" onClick={() => { setEditingId(""); setEdit(null); }}>Отмена</button></div>
+              </form>
+            ) : (
+              <>
+                <span className="coefficient-compact-label"><small>Название уровня</small><strong>{coefficient.label}</strong></span>
+                <button className="button button-secondary coefficient-compact-action" type="button" onClick={() => beginEdit(coefficient)}><Icon name="spark" size={15} /> Изменить</button>
+              </>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

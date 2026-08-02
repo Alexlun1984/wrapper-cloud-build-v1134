@@ -181,8 +181,10 @@ func authorizeEmployeeRead(actor fixture.ReviewActor, employeeID string, employe
 	if fixture.CanActAsHR(actor.Role) {
 		return nil
 	}
-	if actor.Role == fixture.RoleEmployee && actor.ID == employeeID {
-		return nil
+	if actor.Role == fixture.RoleEmployee {
+		if actor.ID == employeeID || assignedMasterID(employee) == actor.ID {
+			return nil
+		}
 	}
 	if actor.Role == fixture.RoleMaster && assignedMasterID(employee) == actor.ID {
 		return nil

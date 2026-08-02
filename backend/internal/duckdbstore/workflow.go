@@ -95,6 +95,17 @@ func (store *Store) AssignTask(employeeID string, input fixture.PracticalTaskAss
 	if fixture.EmployeeAccessBlocked(beforeEmployee) {
 		return fixture.PracticeOperationResult{}, &fixture.PracticeError{Code: "access_blocked", Message: "Практика сотрудника заблокирована его кадровым статусом."}
 	}
+	if actor.Role == fixture.RoleEmployee {
+		assigned, err := store.employeeMentorOwns(ctx, tx, actor.ID, employeeID)
+		if err != nil {
+			return fixture.PracticeOperationResult{}, err
+		}
+		if !assigned {
+			return fixture.PracticeOperationResult{}, &fixture.PracticeError{Code: "forbidden", Message: "Назначать практику можно только закреплённому за наставником сотруднику."}
+		}
+	} else if actor.Role != fixture.RoleMaster {
+		return fixture.PracticeOperationResult{}, &fixture.PracticeError{Code: "forbidden", Message: "Назначать практическое задание может только наставник."}
+	}
 	var employee fixture.TaskEmployee
 	if err := json.Unmarshal(beforeEmployee, &employee); err != nil {
 		return fixture.PracticeOperationResult{}, fmt.Errorf("decode assignment employee: %w", err)
@@ -158,6 +169,35 @@ func (store *Store) AssignTask(employeeID string, input fixture.PracticalTaskAss
 		return fixture.PracticeOperationResult{}, fmt.Errorf("commit practice assignment: %w", err)
 	}
 	return result, nil
+}
+
+func (store *Store) employeeMentorOwns(ctx context.Context, tx *sql.Tx, mentorID, employeeID string) (bool, error) {
+	var payload string
+	if err := tx.QueryRowContext(ctx, `
+		SELECT payload::VARCHAR FROM employees
+		WHERE tenant_id = ? AND id = ?`, store.tenantID, mentorID).Scan(&payload); err != nil {
+		if err == sql.ErrNoRows {
+			return false, nil
+		}
+		return false, fmt.Errorf("load mentor assignment: %w", err)
+	}
+	var mentor struct {
+		IsMentor  bool     `json:"isMentor"`
+		Archived  bool     `json:"archived"`
+		MenteeIDs []string `json:"menteeIds"`
+	}
+	if err := json.Unmarshal([]byte(payload), &mentor); err != nil {
+		return false, fmt.Errorf("decode mentor assignment: %w", err)
+	}
+	if !mentor.IsMentor || mentor.Archived {
+		return false, nil
+	}
+	for _, menteeID := range mentor.MenteeIDs {
+		if menteeID == employeeID {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 type taskMutation func(*fixture.PracticalTaskStore) (fixture.PracticeOperationResult, error)

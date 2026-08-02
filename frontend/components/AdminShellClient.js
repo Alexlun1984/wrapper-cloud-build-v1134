@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon } from "./Icons";
+import { WorkspaceTabs } from "./WorkspaceTabs";
 
 const adminSections = [
   { href: "/admin", label: "Обзор", icon: "shield", exact: true },
@@ -24,20 +23,14 @@ function isActive(pathname, item) {
 export function AdminShellClient({ children }) {
   const pathname = usePathname();
   const learningAdministration = pathname === "/admin/tests";
+  const activeSection = adminSections.find((item) => isActive(pathname, item)) ?? adminSections[0];
   return (
     <div className={`admin-shell ${learningAdministration ? "admin-shell-learning" : ""}`}>
-      {!learningAdministration && (
+      {!learningAdministration ? (
         <aside className="admin-sidebar">
-          <nav aria-label="Разделы администрирования">
-            {adminSections.map((item) => (
-              <Link key={item.href} href={item.href} className={`admin-nav-link ${isActive(pathname, item) ? "admin-nav-link-active" : ""}`}>
-                <Icon name={item.icon} size={17} />
-                <span>{item.label}</span>
-              </Link>
-            ))}
-          </nav>
+          <WorkspaceTabs items={adminSections} activeHref={activeSection.href} ariaLabel="Разделы администрирования" selectLabel="Раздел администрирования" className="workspace-tabs-admin" />
         </aside>
-      )}
+      ) : null}
       <div className="admin-content">{children}</div>
     </div>
   );

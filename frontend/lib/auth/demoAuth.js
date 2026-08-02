@@ -27,13 +27,6 @@ export const demoAccounts = Object.freeze([
     branchId: "MSQ-01",
   },
   {
-    id: "EMP-040",
-    email: "master@wrapper.local",
-    role: DemoRole.MASTER,
-    displayName: "Орлов Денис Сергеевич",
-    branchId: "MSQ-01",
-  },
-  {
     id: "HR-01",
     email: "hr@wrapper.local",
     role: DemoRole.HR,
@@ -52,13 +45,6 @@ export const demoAccounts = Object.freeze([
     email: "student@wrapper.local",
     role: DemoRole.STUDENT,
     displayName: "Дмитрий Волков",
-    branchId: "MSQ-01",
-  },
-  {
-    id: "EMP-036",
-    email: "curator@wrapper.local",
-    role: DemoRole.CURATOR,
-    displayName: "Козлов Денис Васильевич",
     branchId: "MSQ-01",
   },
 ]);

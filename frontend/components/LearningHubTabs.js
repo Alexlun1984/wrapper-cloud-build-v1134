@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { canAccessRoute } from "@/lib/auth/demoAuth";
 import { useFeatureFlags } from "@/components/FeatureFlags";
 import { useAuth } from "./AuthProvider";
-import { Icon } from "./Icons";
+import { WorkspaceTabs } from "./WorkspaceTabs";
 
 const tabs = [
   { href: "/learning", label: "Каталог", icon: "book", exact: true },
@@ -26,34 +25,9 @@ function isActive(pathname, item) {
 export function LearningHubTabs() {
   const { user } = useAuth();
   const pathname = usePathname();
-  const router = useRouter();
   const flags = useFeatureFlags();
-  const visible = user
-    ? tabs.filter((tab) => canAccessRoute(tab.href, user.role) && (!tab.flag || flags[tab.flag] !== false))
-    : [];
+  const visible = user ? tabs.filter((tab) => canAccessRoute(tab.href, user.role) && (!tab.flag || flags[tab.flag] !== false)) : [];
   if (visible.length < 2) return null;
   const activeTab = visible.find((tab) => isActive(pathname, tab)) ?? visible[0];
-
-  return (
-    <>
-      <nav className="learning-hub-tabs" aria-label="Разделы обучения">
-        {visible.map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            className={`learning-hub-tab ${isActive(pathname, tab) ? "learning-hub-tab-active" : ""}`}
-          >
-            <Icon name={tab.icon} size={16} />
-            <span>{tab.label}</span>
-          </Link>
-        ))}
-      </nav>
-      <label className="learning-hub-select">
-        <span>Раздел обучения</span>
-        <select value={activeTab.href} onChange={(event) => router.push(event.target.value)}>
-          {visible.map((tab) => <option key={tab.href} value={tab.href}>{tab.label}</option>)}
-        </select>
-      </label>
-    </>
-  );
+  return <WorkspaceTabs items={visible} activeHref={activeTab.href} ariaLabel="Разделы обучения" selectLabel="Раздел обучения" />;
 }

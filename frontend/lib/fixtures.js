@@ -3563,6 +3563,7 @@ export const employees = [
       "displayName": "Орлов Денис Сергеевич"
     },
     "isMentor": true,
+    "mentorSupplementByn": 720,
     "menteeIds": [
       "EMP-010",
       "EMP-011",

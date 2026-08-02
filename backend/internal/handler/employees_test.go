@@ -102,6 +102,43 @@ func TestEmployeesHandlerScopesMasterAssignments(t *testing.T) {
 	}
 }
 
+func TestEmployeesHandlerScopesEmployeeMentorAssignments(t *testing.T) {
+	store, err := fixture.NewEmployeeStore([]byte(`[
+	  {"id":"EMP-MENTOR","displayName":"Наставник","isMentor":true,"menteeIds":["EMP-1"],"risk":{"isInRiskZone":false},"coefficient":{"eligibleAfterAttestation":false}},
+	  {"id":"EMP-1","displayName":"Сотрудник-01","assignedMaster":{"id":"EMP-MENTOR"},"risk":{"isInRiskZone":false},"coefficient":{"eligibleAfterAttestation":false}},
+	  {"id":"EMP-2","displayName":"Сотрудник-02","assignedMaster":{"id":"OTHER"},"risk":{"isInRiskZone":false},"coefficient":{"eligibleAfterAttestation":false}}
+	]`))
+	if err != nil {
+		t.Fatalf("new store: %v", err)
+	}
+	h := &EmployeesHandler{
+		Store: store,
+		Authenticator: auth.NewStaticTokenAuthenticator("mentor-token", auth.Actor{
+			ID: "EMP-MENTOR", Role: fixture.RoleEmployee, DisplayName: "Наставник",
+		}),
+		ContractVersion: "contract-test",
+	}
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/employees", nil)
+	req.Header.Set("Authorization", "Bearer mentor-token")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body=%s", rec.Code, rec.Body.String())
+	}
+	var body struct {
+		Data struct {
+			Items []map[string]any `json:"items"`
+			Total int              `json:"total"`
+		} `json:"data"`
+	}
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if body.Data.Total != 2 {
+		t.Fatalf("mentor scoped total = %d, want self plus one mentee", body.Data.Total)
+	}
+}
+
 func TestEmployeesHandlerRejectsUnknownScope(t *testing.T) {
 	h := newEmployeesHandler(t)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/employees?scope=unknown", nil)

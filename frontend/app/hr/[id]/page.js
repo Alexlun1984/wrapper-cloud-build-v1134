@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EmployeeCardTabs } from "@/components/EmployeeCardTabs";
 import { EmployeeCommentsEditor } from "@/components/EmployeeCommentsEditor";
 import { EmployeeLearningCard } from "@/components/EmployeeLearningCard";
 import { EmployeeNotificationComposer } from "@/components/EmployeeNotificationComposer";
@@ -26,6 +27,13 @@ function riskLabel(employee) {
   return { high: "Высокий риск", medium: "Средний риск", watch: "Наблюдение", safe: "Без риска" }[employee.risk.severity] ?? employee.risk.statusLabel;
 }
 
+function capabilityLabel(employee) {
+  const roles = [];
+  if (employee.isMentor) roles.push("Наставник");
+  if (employee.isCurator) roles.push("Куратор");
+  return roles.length ? roles.join(" · ") : "Без доп. ролей";
+}
+
 export default async function EmployeeCardPage({ params }) {
   const { id } = await params;
   let employee;
@@ -50,106 +58,166 @@ export default async function EmployeeCardPage({ params }) {
     mentorOf = null;
   }
 
+  const reviews = employee.reviewHistory ?? [];
+  const learningPercent = learningProgress.summary?.progressPercent ?? 0;
+  const roles = capabilityLabel(employee);
+
+  const overview = (
+    <div className="employee-overview-tab">
+    <div className="employee-overview-layout">
+      <section className="employee-overview-stage">
+        <div className="employee-section-heading">
+          <div><span className="eyebrow">Текущий этап</span><h2>{employee.stage.title}</h2></div>
+          <span className="stage-status">{employee.stage.statusLabel}</span>
+        </div>
+        <Progress value={employee.stage.progressPercent} label="Прогресс этапа" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} />
+        <dl className="employee-overview-facts">
+          <div><dt>Плановая дата</dt><dd>{formatDate(employee.stage.plannedEndDate)}</dd></div>
+          <div><dt>Текущий коэффициент</dt><dd>{formatCoefficient(employee.coefficient.current)}</dd></div>
+          <div><dt>Целевой</dt><dd>{formatCoefficient(employee.coefficient.target)}</dd></div>
+          <div><dt>Практика</dt><dd>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</dd></div>
+        </dl>
+      </section>
+
+      <aside className="employee-overview-signals">
+        {employee.risk.isInRiskZone ? (
+          <section className={`employee-signal employee-signal-risk risk-${employee.risk.severity}`}>
+            <Icon name="alert" size={18} />
+            <div><span className="eyebrow">Причина сигнала</span><strong>{employee.risk.reason}</strong><small>Владелец: {employee.risk.owner}</small></div>
+          </section>
+        ) : (
+          <section className="employee-signal employee-signal-safe">
+            <Icon name="check" size={18} />
+            <div><span className="eyebrow">Статус</span><strong>Открытых рисков нет</strong><small>Развитие идёт по согласованному плану.</small></div>
+          </section>
+        )}
+        <section className="employee-signal employee-signal-action">
+          <Icon name="arrow" size={18} />
+          <div><span className="eyebrow">Следующее действие</span><strong>{employee.nextStep.description}</strong><small>{employee.nextStep.scenario} · {employee.nextStep.owner}</small></div>
+        </section>
+        {employee.coefficient.eligibleAfterAttestation ? (
+          <section className="employee-signal employee-signal-ready">
+            <Icon name="spark" size={18} />
+            <div><span className="eyebrow">Готово к изменению</span><strong>Аттестация пройдена</strong><small>HR может назначить следующий коэффициент.</small></div>
+          </section>
+        ) : null}
+      </aside>
+    </div>
+    <EmployeeCommentsEditor employee={employee} />
+    </div>
+  );
+
+  const profile = <EmployeeProfileEditor employee={employee} />;
+
+  const development = (
+    <div className="employee-tab-stack employee-development-tab">
+      <PracticeAssignmentClient employee={employee} />
+      <EmployeeProgressionClient employee={employee} />
+      <EmployeeLearningCard progress={learningProgress} />
+      <section className="panel employee-skills-panel">
+        <div className="employee-section-heading">
+          <div><span className="eyebrow">Развитие сотрудника</span><h2>Навыки</h2></div>
+          <span className="employee-section-count">{employee.skills.length}</span>
+        </div>
+        <div className="skill-table">
+          {employee.skills.map((skill, index) => (
+            <div key={skill.id}>
+              <span className="skill-index">{index + 1}</span>
+              <strong>{skill.name}</strong>
+              {skill.dueDate ? <span className="skill-due">до {skill.dueDate}</span> : null}
+              <span className="skill-state">{skill.statusLabel}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+
+  const access = (
+    <div className="employee-access-layout">
+      <section className="panel employee-capabilities-panel">
+        <div className="employee-section-heading">
+          <div><span className="eyebrow">Полномочия</span><h2>Дополнительные роли</h2></div>
+          <span className="employee-section-count">{roles}</span>
+        </div>
+        <div className="employee-capability-block">
+          <div><strong>Наставничество</strong><p>Сопровождение коллег, проверка практики и дополнительная выплата.</p></div>
+          <MentorToggleClient employee={employee} />
+        </div>
+        <div className="employee-capability-block">
+          <div><strong>Кураторство</strong><p>Работа со студентами и доплата за кураторство.</p></div>
+          <CuratorToggleClient employee={employee} />
+        </div>
+      </section>
+      <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
+    </div>
+  );
+
+  const history = (
+    <section className="panel employee-history-panel">
+      <div className="employee-section-heading">
+        <div><span className="eyebrow">История проверок</span><h2>Проверки практики</h2></div>
+        <span className="employee-section-count">{reviews.length}</span>
+      </div>
+      {reviews.length ? (
+        <div className="attempt-list">
+          {reviews.map((review) => (
+            <div key={review.id}>
+              <span className="attempt-marker" />
+              <div>
+                <strong>{review.taskTitle}</strong>
+                <span>{formatDate(review.reviewedAt)} · оценка {review.score}/10{review.comment ? ` · ${review.comment}` : ""}</span>
+                {review.taskId ? <Link className="inline-task-link" href={`/practice/${review.taskId}`}>Открыть задание</Link> : null}
+              </div>
+              <StatusPill tone={review.decision === "accepted" ? "safe" : review.decision === "not_accepted" ? "high" : "watch"}>{review.decisionLabel}</StatusPill>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="empty-inline"><strong>Проверок пока нет</strong><span>После проверки наставником запись появится здесь.</span></div>
+      )}
+    </section>
+  );
+
   return (
-    <main className="page">
+    <main className="page employee-card-page">
       <div className="breadcrumb"><Link href="/hr">Сотрудники</Link><Icon name="chevron" size={14} /><span>{employee.displayName}</span></div>
-      <header className="profile-header panel">
-        <div className="profile-identity">{employee.photo ? <img className="profile-avatar profile-photo" src={employee.photo} alt={`Фото: ${employee.displayName}`} /> : <span className="profile-avatar profile-photo-placeholder">{userInitials(employee.displayName)}</span>}<div><span className="eyebrow">{employee.branchTitle ?? "Филиал не указан"}</span><h1>{employee.displayName}</h1><p>{employee.employmentStatusLabel ?? employee.employmentStatus} · {employee.jobTitleLabel ?? employee.jobTitle}</p><p className="profile-team-line">Команда: {employee.teamTitle ?? "не назначена"} · Наставник: {employee.assignedMaster?.displayName ?? "не назначен"}</p></div></div>
-        <div className="profile-status"><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill><span>Обновлено {formatDateTime(employee.updatedAt)}</span></div>
+
+      <header className="panel employee-card-hero">
+        <div className="employee-card-person">
+          {employee.photo ? <img className="profile-avatar profile-photo" src={employee.photo} alt={`Фото: ${employee.displayName}`} /> : <span className="profile-avatar profile-photo-placeholder">{userInitials(employee.displayName)}</span>}
+          <div className="employee-card-person-copy">
+            <span className="eyebrow">{employee.branchTitle ?? "Филиал не указан"}</span>
+            <div className="employee-card-title-row"><h1>{employee.displayName}</h1><StatusPill tone={employee.risk.severity}>{riskLabel(employee)}</StatusPill></div>
+            <p>{employee.jobTitleLabel ?? employee.jobTitle} · {employee.employmentStatusLabel ?? employee.employmentStatus}</p>
+            <div className="employee-card-meta"><span>Команда: <strong>{employee.teamTitle ?? "не назначена"}</strong></span><span>Наставник: <strong>{employee.assignedMaster?.displayName ?? "не назначен"}</strong></span></div>
+          </div>
+        </div>
+        <div className="employee-card-hero-side"><span className="employee-role-chip">{roles}</span><small>Обновлено {formatDateTime(employee.updatedAt)}</small></div>
       </header>
 
-      {employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Сотрудник удалён.</strong> Карточка в архиве; новые назначения недоступны.</span></div>}
-      {employee.access?.blocked && !employee.archived && <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div>}
-      {mentorOf && <div className="form-notice notice-pending employee-access-banner" role="status"><Icon name="spark" size={20} /><span>Закреплён за наставником: <strong>{mentorOf.displayName}</strong></span></div>}
+      <section className="panel employee-summary-strip" aria-label="Краткая сводка по сотруднику">
+        <div><span>Этап</span><strong>{employee.stage.title}</strong><small>{employee.stage.progressPercent}% выполнено</small></div>
+        <div><span>Коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong><small>цель {formatCoefficient(employee.coefficient.target)}</small></div>
+        <div><span>Обучение</span><strong>{learningPercent}%</strong><small>{learningProgress.summary.completedLessons}/{learningProgress.summary.totalLessons} уроков</small></div>
+        <div><span>Практика</span><strong>{employee.practice.statusLabel}</strong><small>{employee.practice.decisionLabel ?? "решение не принято"}</small></div>
+        <div><span>Роли</span><strong>{roles}</strong><small>{mentorOf ? `Наставник: ${mentorOf.displayName}` : "назначения сотрудника"}</small></div>
+      </section>
 
-      <details className="panel card-collapse">
-        <summary className="card-collapse-summary">
-          <div><span className="eyebrow">Полномочия и связь</span><strong>Наставничество, кураторство, уведомление</strong></div>
-          <span className="card-collapse-summary-meta">{employee.isMentor ? "Наставник" : employee.isCurator ? "Куратор" : "Не назначено"}</span>
-        </summary>
-        <div className="card-collapse-body">
-        <div className="employee-card-tools">
-          <section className="panel compact-panel">
-            <span className="eyebrow">Наставничество</span>
-            <p className="material-aside-copy">Дополнительные полномочия сотрудника для сопровождения коллег.</p>
-            <MentorToggleClient employee={employee} />
-            <div className="employee-capability-divider" />
-            <span className="eyebrow">Кураторство</span>
-            <p className="material-aside-copy">После назначения сотруднику станет доступна вкладка «Мои студенты» и доплата за кураторство.</p>
-            <CuratorToggleClient employee={employee} />
-          </section>
-          <EmployeeNotificationComposer employeeId={employee.id} employeeName={employee.displayName} />
-        </div>
-        </div>
-      </details>
-
-      <EmployeeProfileEditor employee={employee} />
-
-      <EmployeeCommentsEditor employee={employee} />
-
-      <div className="profile-grid">
-        <div className="profile-main">
-          <section className="panel profile-stage">
-            <div className="section-heading">
-              <div><span className="eyebrow">Текущий этап</span><h2>{employee.stage.title}</h2></div>
-              <div className="profile-stage-status-group">
-                <span className="stage-status">{employee.stage.statusLabel}</span>
-              </div>
-            </div>
-            <Progress value={employee.stage.progressPercent} label="Прогресс этапа" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} />
-            <div className="profile-facts"><div><span>Плановая дата</span><strong>{formatDate(employee.stage.plannedEndDate)}</strong></div><div><span>Текущий коэффициент</span><strong>{formatCoefficient(employee.coefficient.current)}</strong></div><div><span>Целевой</span><strong>{formatCoefficient(employee.coefficient.target)}</strong></div><div><span>Практика</span><strong>{employee.practice.statusLabel}{employee.practice.decisionLabel ? ` · ${employee.practice.decisionLabel}` : ""}</strong></div></div>
-          </section>
-
-          <PracticeAssignmentClient employee={employee} />
-
-          <EmployeeProgressionClient employee={employee} />
-
-          <EmployeeLearningCard progress={learningProgress} />
-
-          <details className="panel card-collapse">
-            <summary className="card-collapse-summary"><div><span className="eyebrow">Развитие сотрудника</span><strong>Навыки</strong></div><span className="card-collapse-summary-meta">{employee.skills.length}</span></summary>
-            <div className="card-collapse-body">
-            <div className="skill-table">
-              {employee.skills.map((skill, index) => <div key={skill.id}><span className="skill-index">{index + 1}</span><strong>{skill.name}</strong>{skill.dueDate && <span className="skill-due">до {skill.dueDate}</span>}<span className="skill-state">{skill.statusLabel}</span></div>)}
-            </div>
-            </div>
-          </details>
-
-          <details className="panel card-collapse">
-            <summary className="card-collapse-summary"><div><span className="eyebrow">История проверок</span><strong>Проверки практики</strong></div><span className="card-collapse-summary-meta">{(employee.reviewHistory ?? []).length}</span></summary>
-            <div className="card-collapse-body">
-            {(employee.reviewHistory ?? []).length ? (
-              <div className="attempt-list">
-                {employee.reviewHistory.map((review) => (
-                  <div key={review.id}>
-                    <span className="attempt-marker" />
-                    <div>
-                      <strong>{review.taskTitle}</strong>
-                      <span>
-                        {formatDate(review.reviewedAt)} · оценка {review.score}/10
-                        {review.comment ? ` · ${review.comment}` : ""}
-                      </span>
-                      {review.taskId ? <Link className="inline-task-link" href={`/practice/${review.taskId}`}>Открыть задание</Link> : null}
-                    </div>
-                    <StatusPill tone={review.decision === "accepted" ? "safe" : review.decision === "not_accepted" ? "high" : "watch"}>
-                      {review.decisionLabel}
-                    </StatusPill>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="empty-inline"><strong>Проверок пока нет</strong><span>После проверки наставником запись появится здесь.</span></div>
-            )}
-            </div>
-          </details>
-        </div>
-
-        <aside className="profile-aside">
-          {employee.risk.isInRiskZone ? <section className={`risk-card risk-${employee.risk.severity}`}><div className="risk-card-icon"><Icon name="alert" /></div><span className="eyebrow">Причина сигнала</span><h2>{employee.risk.reason}</h2><dl><div><dt>Владелец</dt><dd>{employee.risk.owner}</dd></div></dl></section> : <section className="panel compact-panel no-risk-card"><Icon name="check" /><h2>Открытых рисков нет</h2><p>Карточка развивается по согласованному плану.</p></section>}
-          <section className="panel compact-panel action-card"><span className="eyebrow">Следующее действие</span><h2>{employee.nextStep.description}</h2><p>Контекст: {employee.nextStep.scenario}. Ответственный: {employee.nextStep.owner}.</p></section>
-          {employee.coefficient.eligibleAfterAttestation && <section className="ready-note"><Icon name="spark" /><div><strong>Аттестация пройдена</strong><span>Теперь HR может назначить следующий коэффициент.</span></div></section>}
-        </aside>
+      <div className="employee-card-notices">
+        {employee.archived ? <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Сотрудник удалён.</strong> Карточка в архиве; новые назначения недоступны.</span></div> : null}
+        {employee.access?.blocked && !employee.archived ? <div className="form-notice notice-error employee-access-banner" role="status"><Icon name="alert" size={20} /><span><strong>Доступ сотрудника заблокирован.</strong> {employee.access.reason}</span></div> : null}
+        {mentorOf ? <div className="form-notice notice-pending employee-access-banner" role="status"><Icon name="spark" size={20} /><span>Закреплён за наставником: <strong>{mentorOf.displayName}</strong></span></div> : null}
       </div>
+
+      <EmployeeCardTabs
+        overview={overview}
+        profile={profile}
+        development={development}
+        access={access}
+        history={history}
+        historyCount={reviews.length}
+      />
     </main>
   );
 }

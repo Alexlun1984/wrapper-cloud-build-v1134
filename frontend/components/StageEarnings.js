@@ -1,16 +1,8 @@
-"use client";
-
-import { DemoRole } from "@/lib/auth/demoAuth";
 import { formatCurrency, formatSalary } from "@/lib/formatters";
-import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
-const ROLE_SUPPLEMENT = 720;
-
-export function StageEarnings({ amount }) {
-  const { user } = useAuth();
-  const isCurator = user?.role === DemoRole.CURATOR || Boolean(user?.isCurator);
-  const isMentor = user?.role === DemoRole.MASTER || Boolean(user?.isMentor);
+export function StageEarnings({ amount, isMentor = false, mentorSupplementByn = 0, isCurator = false, curatorSupplementByn = 0 }) {
+  const supplementTotal = Number(mentorSupplementByn || 0) + Number(curatorSupplementByn || 0);
 
   return (
     <div className="stage-visual-earnings">
@@ -22,13 +14,19 @@ export function StageEarnings({ amount }) {
       {isMentor && (
         <div className="stage-visual-earning-row stage-visual-curator-supplement">
           <span>Доплата за наставничество:</span>
-          <strong>{formatCurrency(ROLE_SUPPLEMENT)}</strong>
+          <strong>{formatCurrency(mentorSupplementByn)}</strong>
         </div>
       )}
       {isCurator && (
         <div className="stage-visual-earning-row stage-visual-curator-supplement">
           <span>Доплата за кураторство:</span>
-          <strong>{formatCurrency(ROLE_SUPPLEMENT)}</strong>
+          <strong>{formatCurrency(curatorSupplementByn)}</strong>
+        </div>
+      )}
+      {supplementTotal > 0 && (
+        <div className="stage-visual-earning-row">
+          <span>Итого с доплатами:</span>
+          <strong>{formatSalary(Number(amount || 0) + supplementTotal)}</strong>
         </div>
       )}
     </div>

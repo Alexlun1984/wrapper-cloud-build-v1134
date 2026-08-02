@@ -155,7 +155,7 @@ func (workflow *PracticeWorkflow) AssignTask(employeeID string, input PracticalT
 	if err := json.Unmarshal(raw, &employeeDocument); err != nil {
 		return PracticeOperationResult{}, fmt.Errorf("decode employee version for task assignment: %w", err)
 	}
-	if actor.Role != "master" {
+	if actor.Role != "master" && !(actor.Role == "employee" && workflow.Employees.IsMentorOf(actor.ID, employeeID)) {
 		return PracticeOperationResult{}, practiceError("forbidden", "Назначать практическое задание может только наставник.")
 	}
 	version := jsonInteger(employeeDocument["version"])

@@ -11,7 +11,7 @@ export default async function AdminCatalogPage() {
         initialMaterials={materials.data.items}
         eyebrow="Администрирование"
         title="Материалы"
-        description="Создавайте, редактируйте и публикуйте все учебные материалы платформы. Откройте карточку для превью, полного редактирования и загрузки видео."
+        description="Управляйте учебным каталогом: находите, проверяйте и публикуйте материалы."
         showPublish
         detailBasePath="/admin/catalog"
       />

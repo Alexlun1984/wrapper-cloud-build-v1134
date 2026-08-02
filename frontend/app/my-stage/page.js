@@ -38,7 +38,13 @@ export default async function MyStagePage() {
           <div className="stage-visual-progress" aria-hidden="true">
             <span className="stage-ring"><strong>{employee.stage.progressPercent}</strong><small>%</small></span>
           </div>
-          <StageEarnings amount={employee.salaryByn} />
+          <StageEarnings
+            amount={employee.salaryByn}
+            isMentor={employee.isMentor}
+            mentorSupplementByn={employee.mentorSupplementByn}
+            isCurator={employee.isCurator}
+            curatorSupplementByn={employee.curatorSupplementByn}
+          />
           <div className="stage-grid-lines" aria-hidden="true" />
         </div>
       </section>

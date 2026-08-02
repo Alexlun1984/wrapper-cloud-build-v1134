@@ -57,7 +57,7 @@ export function MentorToggleClient({ employee }) {
     <div className="mentor-toggle">
       <div className="mentor-toggle-row">
         {employee.isMentor ? (
-          <span className="learning-ready mentor-badge">Наставник</span>
+          <span className="learning-ready mentor-badge">Наставник · {employee.menteeIds?.length ?? 0} сотрудников · доплата {employee.mentorSupplementByn ?? 720} BYN</span>
         ) : (
           <span className="muted-count">Не наставник</span>
         )}

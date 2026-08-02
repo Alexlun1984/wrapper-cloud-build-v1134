@@ -113,6 +113,22 @@ func filterEmployeesForActor(actor fixture.ReviewActor, employees []json.RawMess
 	if fixture.CanActAsHR(actor.Role) {
 		return employees
 	}
+	mentorEmployeeIDs := make(map[string]struct{})
+	if actor.Role == fixture.RoleEmployee {
+		for _, item := range employees {
+			var ownDocument struct {
+				ID        string   `json:"id"`
+				IsMentor  bool     `json:"isMentor"`
+				MenteeIDs []string `json:"menteeIds"`
+			}
+			if json.Unmarshal(item, &ownDocument) == nil && ownDocument.ID == actor.ID && ownDocument.IsMentor {
+				for _, menteeID := range ownDocument.MenteeIDs {
+					mentorEmployeeIDs[menteeID] = struct{}{}
+				}
+				break
+			}
+		}
+	}
 	filtered := make([]json.RawMessage, 0, len(employees))
 	for _, item := range employees {
 		var document struct {
@@ -126,7 +142,8 @@ func filterEmployeesForActor(actor fixture.ReviewActor, employees []json.RawMess
 		}
 		switch actor.Role {
 		case fixture.RoleEmployee:
-			if document.ID == actor.ID {
+			_, isMentee := mentorEmployeeIDs[document.ID]
+			if document.ID == actor.ID || isMentee {
 				filtered = append(filtered, item)
 			}
 		case fixture.RoleMaster:

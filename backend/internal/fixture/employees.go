@@ -34,6 +34,9 @@ const (
 	AttestationStatusPassed = "passed"
 	AttestationStatusFailed = "failed"
 	minimumReasonLength     = 10
+	// MentorSupplementByn is the fixed monthly supplement granted while an
+	// employee has the mentor capability.
+	MentorSupplementByn = 720
 )
 
 var employeeIDPattern = regexp.MustCompile(`^[A-Z0-9][A-Z0-9_-]{2,31}$`)
@@ -96,7 +99,7 @@ func (store *EmployeeStore) ApplyPracticeAssignment(id string, input PracticalTa
 	if !exists {
 		return practiceError("not_found", fmt.Sprintf("employee %q not found", id))
 	}
-	if actor.Role != "master" {
+	if actor.Role != "master" && actor.Role != "employee" {
 		return practiceError("forbidden", "Назначать практическое задание может только наставник.")
 	}
 	document, err := decodeEmployeeDocument(store.employees[index].raw)
@@ -195,6 +198,22 @@ type EmployeeStore struct {
 	byID      map[string]int
 	learning  map[string]EmployeeLearningProgress
 	teams     *TeamStore
+}
+
+// IsMentorOf reports whether an active employee has the mentor capability and
+// the target employee is explicitly assigned to them.
+func (store *EmployeeStore) IsMentorOf(mentorID, employeeID string) bool {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
+	index, exists := store.byID[mentorID]
+	if !exists {
+		return false
+	}
+	document, err := decodeEmployeeDocument(store.employees[index].raw)
+	if err != nil || !jsonBool(document["isMentor"]) || employeeDocumentArchived(document) {
+		return false
+	}
+	return containsString(jsonStringSlice(document["menteeIds"]), employeeID)
 }
 
 // LoadEmployees reads and validates employee fixtures from disk.
@@ -625,7 +644,14 @@ func (store *EmployeeStore) RecordAttestation(id string, input AttestationInput,
 	if actor.ID == "" || actor.Role == "" {
 		return EmployeeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "master" {
+	isAssignedMentor := false
+	if actor.Role == "employee" {
+		if mentorIndex, ok := store.byID[actor.ID]; ok {
+			mentorDocument, decodeErr := decodeEmployeeDocument(store.employees[mentorIndex].raw)
+			isAssignedMentor = decodeErr == nil && jsonBool(mentorDocument["isMentor"]) && containsString(jsonStringSlice(mentorDocument["menteeIds"]), id)
+		}
+	}
+	if actor.Role != "master" && !isAssignedMentor {
 		return EmployeeOperationResult{}, practiceError("forbidden", "Результат аттестации может фиксировать только наставник.")
 	}
 	if input.Status != AttestationStatusPassed && input.Status != AttestationStatusFailed {
@@ -782,14 +808,112 @@ func (store *EmployeeStore) SetMentorStatus(id string, input MentorAssignmentInp
 	if input.ExpectedVersion != version {
 		return EmployeeOperationResult{}, practiceError("version_conflict", "Карточка сотрудника была изменена. Обновите данные и повторите действие.")
 	}
+
+	mentorName := strings.TrimSpace(jsonString(document["displayName"]))
+	previousMenteeIDs := jsonStringSlice(document["menteeIds"])
+	normalizedMenteeIDs := make([]string, 0, len(input.MenteeIDs))
+	seenMenteeIDs := make(map[string]struct{}, len(input.MenteeIDs))
+	if input.IsMentor {
+		for _, rawMenteeID := range input.MenteeIDs {
+			menteeID := strings.TrimSpace(rawMenteeID)
+			if menteeID == "" {
+				continue
+			}
+			if menteeID == id {
+				return EmployeeOperationResult{}, practiceError("validation_error", "Сотрудник не может быть закреплён сам за собой.")
+			}
+			if _, duplicate := seenMenteeIDs[menteeID]; duplicate {
+				continue
+			}
+			menteeIndex, exists := store.byID[menteeID]
+			if !exists {
+				return EmployeeOperationResult{}, practiceError("validation_error", fmt.Sprintf("Сотрудник %q не найден.", menteeID))
+			}
+			menteeDocument, err := decodeEmployeeDocument(store.employees[menteeIndex].raw)
+			if err != nil {
+				return EmployeeOperationResult{}, err
+			}
+			if employeeDocumentArchived(menteeDocument) {
+				return EmployeeOperationResult{}, practiceError("validation_error", fmt.Sprintf("Сотрудник %q архивирован.", menteeID))
+			}
+			for otherIndex := range store.employees {
+				otherDocument, err := decodeEmployeeDocument(store.employees[otherIndex].raw)
+				if err != nil {
+					return EmployeeOperationResult{}, err
+				}
+				otherID := strings.TrimSpace(jsonString(otherDocument["id"]))
+				if otherID == id || !jsonBool(otherDocument["isMentor"]) {
+					continue
+				}
+				if containsString(jsonStringSlice(otherDocument["menteeIds"]), menteeID) {
+					return EmployeeOperationResult{}, practiceError("mentee_already_assigned", fmt.Sprintf("Сотрудник %q уже закреплён за другим наставником.", menteeID))
+				}
+			}
+			seenMenteeIDs[menteeID] = struct{}{}
+			normalizedMenteeIDs = append(normalizedMenteeIDs, menteeID)
+		}
+	}
+
 	document["isMentor"] = input.IsMentor
-	document["menteeIds"] = input.MenteeIDs
+	document["menteeIds"] = normalizedMenteeIDs
+	if input.IsMentor {
+		document["mentorSupplementByn"] = MentorSupplementByn
+	} else {
+		document["mentorSupplementByn"] = 0
+	}
 	document["mentorAssignedBy"] = actor.ID
 	document["mentorAssignedAt"] = now.UTC().Format(time.RFC3339Nano)
 	document["version"] = version + 1
 	document["updatedAt"] = now.UTC().Format(time.RFC3339Nano)
 	if err := store.replaceEmployeeLocked(index, document); err != nil {
 		return EmployeeOperationResult{}, err
+	}
+
+	selected := make(map[string]struct{}, len(normalizedMenteeIDs))
+	for _, menteeID := range normalizedMenteeIDs {
+		selected[menteeID] = struct{}{}
+	}
+	affectedMenteeIDs := make(map[string]struct{}, len(previousMenteeIDs)+len(normalizedMenteeIDs))
+	for _, menteeID := range previousMenteeIDs {
+		affectedMenteeIDs[menteeID] = struct{}{}
+	}
+	for _, menteeID := range normalizedMenteeIDs {
+		affectedMenteeIDs[menteeID] = struct{}{}
+	}
+	for menteeID := range affectedMenteeIDs {
+		menteeIndex, exists := store.byID[menteeID]
+		if !exists {
+			continue
+		}
+		menteeDocument, err := decodeEmployeeDocument(store.employees[menteeIndex].raw)
+		if err != nil {
+			return EmployeeOperationResult{}, err
+		}
+		assignedMaster := ensureObject(menteeDocument, "assignedMaster")
+		changed := false
+		if _, keep := selected[menteeID]; keep {
+			changed = strings.TrimSpace(jsonString(assignedMaster["id"])) != id ||
+				strings.TrimSpace(jsonString(assignedMaster["role"])) != RoleEmployee ||
+				strings.TrimSpace(jsonString(assignedMaster["displayName"])) != mentorName
+			assignedMaster["id"] = id
+			assignedMaster["role"] = RoleEmployee
+			assignedMaster["displayName"] = mentorName
+		} else if strings.TrimSpace(jsonString(assignedMaster["id"])) == id {
+			menteeDocument["assignedMaster"] = map[string]any{}
+			changed = true
+		}
+		if !changed {
+			continue
+		}
+		menteeVersion := jsonInteger(menteeDocument["version"])
+		if menteeVersion < 1 {
+			menteeVersion = 1
+		}
+		menteeDocument["version"] = menteeVersion + 1
+		menteeDocument["updatedAt"] = now.UTC().Format(time.RFC3339Nano)
+		if err := store.replaceEmployeeLocked(menteeIndex, menteeDocument); err != nil {
+			return EmployeeOperationResult{}, err
+		}
 	}
 	return EmployeeOperationResult{
 		OperationID: fmt.Sprintf("mentor-assignment-%d", now.UnixNano()),
@@ -879,6 +1003,42 @@ func jsonInteger(value any) int {
 	default:
 		return 0
 	}
+}
+
+func jsonString(value any) string {
+	text, _ := value.(string)
+	return text
+}
+
+func jsonBool(value any) bool {
+	flag, _ := value.(bool)
+	return flag
+}
+
+func jsonStringSlice(value any) []string {
+	items, ok := value.([]any)
+	if !ok {
+		if strings, ok := value.([]string); ok {
+			return append([]string(nil), strings...)
+		}
+		return nil
+	}
+	result := make([]string, 0, len(items))
+	for _, item := range items {
+		if text := strings.TrimSpace(jsonString(item)); text != "" {
+			result = append(result, text)
+		}
+	}
+	return result
+}
+
+func containsString(items []string, target string) bool {
+	for _, item := range items {
+		if item == target {
+			return true
+		}
+	}
+	return false
 }
 
 func (store *EmployeeStore) replaceEmployeeLocked(index int, document map[string]any) error {

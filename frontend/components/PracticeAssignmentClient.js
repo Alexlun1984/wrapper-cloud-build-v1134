@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toErrorMessage } from "@/lib/api/errors";
 import { developmentRepository } from "@/lib/api/repository";
 import { OperationStatus, PracticeStatus } from "@/lib/api/statuses";
+import { useAuth } from "./AuthProvider";
 import { Icon } from "./Icons";
 
 const defaultCriteria = [
@@ -16,6 +17,7 @@ const defaultCriteria = [
 
 export function PracticeAssignmentClient({ employee }) {
   const router = useRouter();
+  const { user, isReady } = useAuth();
   const [title, setTitle] = useState("Оклейка элемента автомобиля");
   const [kitCode, setKitCode] = useState("K2.1");
   const [dueAt, setDueAt] = useState("");
@@ -24,6 +26,8 @@ export function PracticeAssignmentClient({ employee }) {
   const isPending = operation.status === OperationStatus.PENDING;
   const hasOpenPractice = [PracticeStatus.ASSIGNED, PracticeStatus.IN_PROGRESS, PracticeStatus.AWAITING_REVIEW].includes(employee.practice.status);
   const accessBlocked = Boolean(employee.access?.blocked || employee.practice.operationsBlocked);
+  const canAssign = user?.role === "master"
+    || (user?.role === "employee" && user.isMentor && user.menteeIds?.includes(employee.id));
 
   async function assign(event) {
     event.preventDefault();
@@ -37,7 +41,7 @@ export function PracticeAssignmentClient({ employee }) {
         criteriaVersion: criteriaVersion.trim(),
         criteria: defaultCriteria,
         expectedVersion: employee.version ?? 1,
-      });
+      }, user);
       setOperation({
         status: OperationStatus.COMPLETED,
         message: "Практическое задание назначено сотруднику.",
@@ -48,6 +52,8 @@ export function PracticeAssignmentClient({ employee }) {
       setOperation({ status: OperationStatus.FAILED, message: toErrorMessage(error), taskId: "" });
     }
   }
+
+  if (!isReady || !canAssign) return null;
 
   return (
     <section className="panel practice-assignment">

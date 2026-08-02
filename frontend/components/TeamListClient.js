@@ -128,6 +128,7 @@ export function TeamListClient({ initialEmployees, tasksByEmployeeId }) {
                 <div><span className="eyebrow">Текущий этап</span><strong>{employee.stage.title}</strong></div>
                 <Progress value={employee.stage.progressPercent} label="Прогресс" tone={employee.risk.isInRiskZone ? "risk" : "onTrack"} />
                 <p>{employee.nextStep.description}</p>
+                <Link className="button button-primary" href={`/team/${employee.id}`}>Открыть сотрудника <Icon name="arrow" size={16} /></Link>
                 {task && (
                   <Link className="button button-secondary" href={`/practice/${task.id}`}>Открыть практику <Icon name="arrow" size={16} /></Link>
                 )}

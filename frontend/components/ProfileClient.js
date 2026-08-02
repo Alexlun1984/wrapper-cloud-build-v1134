@@ -8,10 +8,14 @@ import { Icon } from "./Icons";
 
 const DEMO_EARNED_TO_DATE = 2380;
 
-export function ProfileClient({ salaryByn }) {
+export function ProfileClient({ employee }) {
   const router = useRouter();
   const { user, switchTestRole } = useAuth();
   if (!user) return null;
+  const salaryByn = employee?.salaryByn ?? null;
+  const mentorSupplementByn = Number(employee?.mentorSupplementByn ?? (employee?.isMentor ? 720 : 0));
+  const curatorSupplementByn = Number(employee?.curatorSupplementByn ?? (employee?.isCurator ? 720 : 0));
+  const totalCompensation = salaryByn == null ? null : Number(salaryByn) + mentorSupplementByn + curatorSupplementByn;
 
   async function onSwitchRole(role) {
     if (!switchTestRole || role === user.role) return;
@@ -28,11 +32,16 @@ export function ProfileClient({ salaryByn }) {
         <span className="profile-account-avatar">{userInitials(roleLabels[user.role])}</span>
         <div>
           <h2>{roleLabels[user.role]}</h2>
+          {employee?.isMentor && <span className="learning-ready mentor-badge">Наставник</span>}
+          {employee?.isCurator && <span className="learning-ready mentor-badge">Куратор</span>}
           {user.testMode && <p className="cell-subtitle">Тестовый доступ по приглашению{user.testerEmail ? ` · ${user.testerEmail}` : ""}</p>}
         </div>
         <dl className="detail-list">
           <div><dt>Email</dt><dd>{user.testerEmail || user.email}</dd></div>
           {user.role === DemoRole.EMPLOYEE && salaryByn != null && <div><dt>Заработная плата</dt><dd>{formatSalary(salaryByn)}</dd></div>}
+          {employee?.isMentor && <div><dt>Доплата за наставничество</dt><dd>{formatCurrency(mentorSupplementByn)}</dd></div>}
+          {employee?.isMentor && <div><dt>Закреплено сотрудников</dt><dd>{employee.menteeIds?.length ?? 0}</dd></div>}
+          {totalCompensation != null && (mentorSupplementByn > 0 || curatorSupplementByn > 0) && <div><dt>Итого с доплатами</dt><dd>{formatSalary(totalCompensation)}</dd></div>}
         </dl>
         {user.role === DemoRole.EMPLOYEE && <span className="earnings-badge"><Icon name="card" size={15} /> Заработано на текущий момент: <strong>{formatCurrency(DEMO_EARNED_TO_DATE)}</strong></span>}
       </section>

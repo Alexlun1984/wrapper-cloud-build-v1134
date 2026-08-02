@@ -392,7 +392,7 @@ func (store *PracticalTaskStore) AssignTask(employee TaskEmployee, input Practic
 	if actor.ID == "" || actor.Role == "" {
 		return PracticeOperationResult{}, practiceError("unauthorized", "Для операции нужен аутентифицированный пользователь.")
 	}
-	if actor.Role != "master" {
+	if actor.Role != "master" && actor.Role != "employee" {
 		return PracticeOperationResult{}, practiceError("forbidden", "Назначать практическое задание может только наставник.")
 	}
 	if strings.TrimSpace(employee.ID) == "" {
@@ -632,9 +632,6 @@ func validateReviewActor(task *PracticalTask, actor ReviewActor) error {
 	}
 	if actor.ID != task.AssignedReviewer.ID {
 		return practiceError("forbidden", fmt.Sprintf("Практику может оценить только назначенный проверяющий %s.", task.AssignedReviewer.DisplayName))
-	}
-	if task.AssignedReviewer.Role != "" && actor.Role != task.AssignedReviewer.Role {
-		return practiceError("forbidden", "Роль пользователя не совпадает с ролью назначенного проверяющего.")
 	}
 	return nil
 }

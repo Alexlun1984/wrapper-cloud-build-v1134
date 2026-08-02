@@ -154,6 +154,18 @@ export function AuditListClient({ initialEvents = [] }) {
     });
   }, [action, events, query]);
 
+  const auditSummary = useMemo(() => {
+    const today = new Date().toDateString();
+    return {
+      total: events.length,
+      visible: visible.length,
+      today: events.filter((event) => new Date(event.occurredAt).toDateString() === today).length,
+      actors: new Set(events.map((event) => event.actor?.role).filter(Boolean)).size,
+      entities: new Set(events.map((event) => event.entityType).filter(Boolean)).size,
+    };
+  }, [events, visible]);
+  const activeAdminFilterCount = [actorRole, fromLocal, toLocal].filter(Boolean).length;
+
   async function applyAdminFilters() {
     setMessage("");
     setLoading(true);
@@ -168,6 +180,22 @@ export function AuditListClient({ initialEvents = [] }) {
       setEvents(response.data.items);
     } catch (error) {
       setMessage(error.message ?? "Не удалось применить фильтры.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function resetAdminFilters() {
+    setActorRole("");
+    setFromLocal("");
+    setToLocal("");
+    setMessage("");
+    setLoading(true);
+    try {
+      const response = await developmentRepository.getAuditEvents({ limit: 200, asAdmin: true });
+      setEvents(response.data.items);
+    } catch (error) {
+      setMessage(error.message ?? "Не удалось сбросить фильтры.");
     } finally {
       setLoading(false);
     }
@@ -206,8 +234,17 @@ export function AuditListClient({ initialEvents = [] }) {
 
   return (
     <>
+      <section className="panel audit-overview-strip" aria-label="Сводка журнала аудита">
+        <div><span>В журнале</span><strong>{auditSummary.total}</strong><small>событий загружено</small></div>
+        <div><span>Показано</span><strong>{auditSummary.visible}</strong><small>после быстрых фильтров</small></div>
+        <div><span>Сегодня</span><strong>{auditSummary.today}</strong><small>новых событий</small></div>
+        <div><span>Роли</span><strong>{auditSummary.actors}</strong><small>типов авторов</small></div>
+        <div><span>Объекты</span><strong>{auditSummary.entities}</strong><small>типов записей</small></div>
+      </section>
       {isAdmin && (
-        <section className="panel onboarding-form audit-admin-filters">
+        <details className="panel audit-filter-drawer">
+          <summary><span><Icon name="filter" size={17} /><span><strong>Расширенные фильтры</strong><small>Роль автора и диапазон дат</small></span></span>{activeAdminFilterCount ? <span className="audit-filter-count">{activeAdminFilterCount}</span> : <span>Не применены</span>}</summary>
+          <div className="onboarding-form audit-admin-filters">
           <div className="audit-filter-title"><Icon name="filter" size={17} /><strong>Расширенные фильтры</strong></div>
           <label>
             Роль актора
@@ -231,11 +268,15 @@ export function AuditListClient({ initialEvents = [] }) {
             <button type="button" className="button" onClick={applyAdminFilters} disabled={loading}>
               Применить
             </button>
+            <button type="button" className="button button-secondary" onClick={resetAdminFilters} disabled={loading || !activeAdminFilterCount}>
+              Сбросить
+            </button>
             <button type="button" className="button button-primary" onClick={exportFullJson}>
               <Icon name="download" size={16} /> Экспорт JSON
             </button>
           </div>
-        </section>
+          </div>
+        </details>
       )}
 
       {message && <div className="form-notice">{message}</div>}

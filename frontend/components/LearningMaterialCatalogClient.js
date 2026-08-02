@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { developmentRepository } from "@/lib/api/repository";
 import { toErrorMessage } from "@/lib/api/errors";
 import { learningCourses, learningContentVersion } from "@/lib/learningContent";
+import { Icon } from "./Icons";
 
 const typeLabels = {
   text: "Текст", video_summary: "Конспект видео", ocr_document: "Документ",
@@ -138,12 +139,30 @@ export function LearningMaterialCatalogClient({
   const [includeArchived, setIncludeArchived] = useState(false);
   const [archiveReasons, setArchiveReasons] = useState({});
   const [query, setQuery] = useState("");
+  const [courseFilter, setCourseFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [showCreate, setShowCreate] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState("");
   const [state, setState] = useState({ pending: "", message: "", error: "" });
 
   const visibleMaterials = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return materials.filter((item) => matchesQuery(item, normalized));
-  }, [materials, query]);
+    return materials.filter((item) => {
+      const matchesCourse = courseFilter === "all" || item.courseId === courseFilter;
+      const itemStatus = item.status === "archived" ? "archived" : item.reviewStatus;
+      const matchesStatus = statusFilter === "all" || itemStatus === statusFilter;
+      return matchesCourse && matchesStatus && matchesQuery(item, normalized);
+    });
+  }, [courseFilter, materials, query, statusFilter]);
+
+  const catalogSummary = useMemo(() => ({
+    total: materials.length,
+    published: materials.filter((item) => item.status !== "archived" && item.reviewStatus === "reviewed").length,
+    drafts: materials.filter((item) => item.status !== "archived" && item.reviewStatus === "draft").length,
+    courses: new Set(materials.map((item) => item.courseId).filter(Boolean)).size,
+  }), [materials]);
+
+  const activeFilterCount = Number(Boolean(query.trim())) + Number(courseFilter !== "all") + Number(statusFilter !== "all") + Number(includeArchived);
 
   async function reload(showArchived = includeArchived) {
     const response = await developmentRepository.getLearningMaterials({ includeArchived: showArchived });
@@ -162,6 +181,7 @@ export function LearningMaterialCatalogClient({
         sourceMaterialKey: `material-${suffix}`,
       }));
       setCreate(emptyForm());
+      setShowCreate(false);
       await reload();
       setState({ pending: "", message: "Материал добавлен.", error: "" });
     } catch (error) {
@@ -202,6 +222,8 @@ export function LearningMaterialCatalogClient({
         expectedVersion: item.version,
       });
       await reload();
+      setArchiveTarget("");
+      setArchiveReasons((current) => ({ ...current, [item.id]: "" }));
       setState({ pending: "", message: "Материал перемещён в архив.", error: "" });
     } catch (error) {
       setState({ pending: "", message: "", error: toErrorMessage(error) });
@@ -225,6 +247,7 @@ export function LearningMaterialCatalogClient({
   async function toggleArchive(event) {
     const checked = event.target.checked;
     setIncludeArchived(checked);
+    if (!checked && statusFilter === "archived") setStatusFilter("all");
     try {
       await reload(checked);
     } catch (error) {
@@ -232,22 +255,43 @@ export function LearningMaterialCatalogClient({
     }
   }
 
+  function resetFilters() {
+    setQuery("");
+    setCourseFilter("all");
+    setStatusFilter("all");
+    if (includeArchived) {
+      setIncludeArchived(false);
+      reload(false).catch((error) => setState({ pending: "", message: "", error: toErrorMessage(error) }));
+    }
+  }
+
   return (
-    <>
+    <div className={`material-catalog-workspace ${detailBasePath ? "is-admin-catalog" : "is-inline-catalog"}`}>
       {showPageHeader && (
-        <header className="page-header">
+        <header className="page-header material-catalog-header">
           <div>
             <span className="eyebrow">{eyebrow}</span>
             <h1>{title}</h1>
             <p>{description}</p>
           </div>
+          <button className="button button-primary material-create-toggle" type="button" aria-expanded={showCreate} onClick={() => setShowCreate((current) => !current)}>
+            <Icon name={showCreate ? "close" : "book"} size={16} />
+            {showCreate ? "Закрыть форму" : "Новый материал"}
+          </button>
         </header>
       )}
-      <div className="material-admin-layout">
-        <section className="panel material-panel material-create-panel">
+      <section className="material-catalog-summary" aria-label="Сводка каталога">
+        <div><span>Всего</span><strong>{catalogSummary.total}</strong></div>
+        <div><span>Опубликовано</span><strong>{catalogSummary.published}</strong></div>
+        <div><span>Черновики</span><strong>{catalogSummary.drafts}</strong></div>
+        <div><span>Курсы</span><strong>{catalogSummary.courses}</strong></div>
+      </section>
+
+      {showCreate && (
+        <section className="panel material-panel material-create-panel is-expanded">
           <div className="material-editor-panel-head">
-            <h2>Добавить материал</h2>
-            <span className="material-editor-panel-hint">Новая карточка в каталоге</span>
+            <div><span className="eyebrow">Новая запись</span><h2>Добавить материал</h2></div>
+            <span className="material-editor-panel-hint">Заполните обязательные поля</span>
           </div>
           <form className="material-editor-form" onSubmit={submitCreate}>
             <MaterialFields value={create} setValue={setCreate} />
@@ -255,89 +299,119 @@ export function LearningMaterialCatalogClient({
               <button className="button button-primary" disabled={state.pending === "create"}>
                 {state.pending === "create" ? "Добавляем…" : "Добавить материал"}
               </button>
+              <button type="button" className="button button-ghost" onClick={() => setShowCreate(false)}>Отменить</button>
             </div>
           </form>
         </section>
-        <section className="panel list-panel">
-          <div className="section-heading">
-            <div><h2>Все материалы</h2><p className="material-admin-count">{visibleMaterials.length} из {materials.length}</p></div>
-            <label className="checkbox-row"><input type="checkbox" checked={includeArchived} onChange={toggleArchive} /> Показать архивные</label>
+      )}
+
+      <section className="panel list-panel material-register-panel">
+        <div className="material-register-heading">
+          <div>
+            <span className="eyebrow">Реестр</span>
+            <h2>Все материалы</h2>
           </div>
+          <p><strong>{visibleMaterials.length}</strong> из {materials.length}</p>
+        </div>
+
+        <div className="material-admin-toolbar" aria-label="Фильтры материалов">
           <label className="material-admin-search">
             <span className="sr-only">Поиск материалов</span>
+            <Icon name="search" size={16} />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Поиск по названию, курсу, темам…"
+              placeholder="Название, курс или тема"
             />
           </label>
-          {state.message && <div className="success-banner">{state.message}</div>}
-          {state.error && <div className="error-banner">{state.error}</div>}
-          <div className="material-admin-list">
-            {visibleMaterials.length === 0 ? (
-              <div className="material-admin-empty">Ничего не найдено</div>
-            ) : visibleMaterials.map((item) => (
-              <article className={`material-admin-card ${item.status === "archived" ? "is-archived" : ""} ${edit?.id === item.id ? "is-editing" : ""}`} key={item.id}>
-                <div className="material-admin-heading">
-                  <div>
-                    <span className="eyebrow">{item.courseTitle}</span>
-                    <h3>{item.title}</h3>
-                  </div>
-                  <div className="material-admin-badges">
-                    {item.status === "archived" ? (
-                      <span className="status-badge">В архиве</span>
-                    ) : (
-                      <span className={`status-badge material-status-${item.reviewStatus}`}>
-                        {reviewStatusLabels[item.reviewStatus] ?? item.reviewStatus}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <p>{item.summary}</p>
-                <small>{typeLabels[item.materialType] ?? item.materialType} · {item.estimatedMinutes} мин.</small>
-                {edit?.id === item.id && !detailBasePath ? (
-                  <form className="material-editor-form material-edit-form" onSubmit={submitEdit}>
-                    <MaterialFields value={edit} setValue={setEdit} editing />
-                    <div className="material-form-footer">
-                      <button className="button button-primary" disabled={state.pending === `edit-${edit.id}`}>
-                        {state.pending === `edit-${edit.id}` ? "Сохраняем…" : "Сохранить изменения"}
-                      </button>
-                      <button type="button" className="button button-ghost" onClick={() => setEdit(null)}>Отменить</button>
-                    </div>
-                  </form>
-                ) : item.status !== "archived" && (
-                  <div className="material-admin-actions">
-                    {detailBasePath ? (
-                      <Link className="button button-secondary" href={`${detailBasePath}/${encodeURIComponent(item.id)}`}>Открыть карточку</Link>
-                    ) : (
-                      <button className="button button-secondary" type="button" onClick={() => beginEdit(item)}>Изменить</button>
-                    )}
-                    {showPublish && item.reviewStatus === "draft" && (
-                      <button
-                        className="button button-primary"
-                        type="button"
-                        disabled={state.pending === `publish-${item.id}`}
-                        onClick={() => publish(item)}
-                      >
-                        {state.pending === `publish-${item.id}` ? "Публикуем…" : "Опубликовать"}
-                      </button>
-                    )}
-                    <input
-                      minLength="10"
-                      value={archiveReasons[item.id] ?? ""}
-                      onChange={(e) => setArchiveReasons((current) => ({ ...current, [item.id]: e.target.value }))}
-                      placeholder="Почему материал больше не нужен"
-                    />
-                    <button className="button button-danger" type="button" disabled={state.pending === `archive-${item.id}`} onClick={() => archive(item)}>
-                      {state.pending === `archive-${item.id}` ? "Архивируем…" : "Архивировать"}
-                    </button>
-                  </div>
-                )}
-              </article>
-            ))}
+          <label className="material-filter-field">
+            <span className="sr-only">Курс</span>
+            <select value={courseFilter} onChange={(event) => setCourseFilter(event.target.value)}>
+              <option value="all">Все курсы</option>
+              {learningCourses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+            </select>
+          </label>
+          <label className="material-filter-field material-status-filter">
+            <span className="sr-only">Статус</span>
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+              <option value="all">Все статусы</option>
+              <option value="draft">Черновики</option>
+              <option value="reviewed">Опубликованные</option>
+              {includeArchived && <option value="archived">Архивные</option>}
+            </select>
+          </label>
+          <label className="material-archive-toggle"><input type="checkbox" checked={includeArchived} onChange={toggleArchive} /> <span>Архив</span></label>
+          {activeFilterCount > 0 && <button className="button button-ghost material-filter-reset" type="button" onClick={resetFilters}>Сбросить <span>{activeFilterCount}</span></button>}
+        </div>
+
+        {state.message && <div className="success-banner material-catalog-notice">{state.message}</div>}
+        {state.error && <div className="error-banner material-catalog-notice">{state.error}</div>}
+
+        {visibleMaterials.length === 0 ? (
+          <div className="material-admin-empty">
+            <Icon name="search" size={22} />
+            <strong>Материалы не найдены</strong>
+            <span>Измените запрос или сбросьте фильтры.</span>
+            {activeFilterCount > 0 && <button className="button button-secondary" type="button" onClick={resetFilters}>Сбросить фильтры</button>}
           </div>
-        </section>
-      </div>
-    </>
+        ) : (
+          <div className="material-register-scroll">
+            <table className="material-register-table">
+              <thead><tr><th>Материал</th><th>Тип</th><th>Темы</th><th>Статус</th><th><span className="sr-only">Действия</span></th></tr></thead>
+              <tbody>
+                {visibleMaterials.map((item) => (
+                  <Fragment key={item.id}>
+                    <tr className={`${item.status === "archived" ? "is-archived" : ""} ${edit?.id === item.id ? "is-editing" : ""}`}>
+                      <td className="material-register-title">
+                        <strong title={item.title}>{item.title}</strong>
+                        <span title={item.courseTitle}>{item.courseTitle}</span>
+                        {item.summary && <small>{item.summary}</small>}
+                      </td>
+                      <td><span className="material-register-type">{typeLabels[item.materialType] ?? item.materialType}</span><small>{item.estimatedMinutes} мин.</small></td>
+                      <td>
+                        <div className="material-register-tags">
+                          {(item.tags ?? []).slice(0, 2).map((tag) => <span key={tag}>{tag}</span>)}
+                          {(item.tags ?? []).length > 2 && <span>+{item.tags.length - 2}</span>}
+                          {item.required && <span className="is-required">Обязательный</span>}
+                        </div>
+                      </td>
+                      <td>
+                        {item.status === "archived" ? <span className="status-badge">В архиве</span> : <span className={`status-badge material-status-${item.reviewStatus}`}>{reviewStatusLabels[item.reviewStatus] ?? item.reviewStatus}</span>}
+                      </td>
+                      <td className="material-register-actions">
+                        {item.status !== "archived" && (detailBasePath ? (
+                          <Link className="button button-secondary" href={`${detailBasePath}/${encodeURIComponent(item.id)}`}>Открыть</Link>
+                        ) : (
+                          <button className="button button-secondary" type="button" onClick={() => beginEdit(item)}>Изменить</button>
+                        ))}
+                        {item.status !== "archived" && showPublish && item.reviewStatus === "draft" && (
+                          <button className="button button-primary" type="button" disabled={state.pending === `publish-${item.id}`} onClick={() => publish(item)}>
+                            {state.pending === `publish-${item.id}` ? "Публикуем…" : "Опубликовать"}
+                          </button>
+                        )}
+                        {item.status !== "archived" && <button className="button button-ghost" type="button" aria-expanded={archiveTarget === item.id} onClick={() => setArchiveTarget((current) => current === item.id ? "" : item.id)}>В архив</button>}
+                      </td>
+                    </tr>
+                    {edit?.id === item.id && !detailBasePath && (
+                      <tr className="material-register-edit-row"><td colSpan="5"><form className="material-editor-form material-edit-form" onSubmit={submitEdit}><MaterialFields value={edit} setValue={setEdit} editing /><div className="material-form-footer"><button className="button button-primary" disabled={state.pending === `edit-${edit.id}`}>{state.pending === `edit-${edit.id}` ? "Сохраняем…" : "Сохранить изменения"}</button><button type="button" className="button button-ghost" onClick={() => setEdit(null)}>Отменить</button></div></form></td></tr>
+                    )}
+                    {archiveTarget === item.id && item.status !== "archived" && (
+                      <tr className="material-register-archive-row">
+                        <td colSpan="5">
+                          <div><strong>Переместить «{item.title}» в архив?</strong><span>Укажите причину — она сохранится в аудите.</span></div>
+                          <input minLength="10" value={archiveReasons[item.id] ?? ""} onChange={(event) => setArchiveReasons((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="Причина, не менее 10 символов" autoFocus />
+                          <button className="button button-danger" type="button" disabled={state.pending === `archive-${item.id}` || String(archiveReasons[item.id] ?? "").trim().length < 10} onClick={() => archive(item)}>{state.pending === `archive-${item.id}` ? "Архивируем…" : "Подтвердить"}</button>
+                          <button className="button button-ghost" type="button" onClick={() => setArchiveTarget("")}>Отмена</button>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

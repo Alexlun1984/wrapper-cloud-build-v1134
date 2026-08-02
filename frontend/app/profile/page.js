@@ -4,12 +4,12 @@ import { developmentRepository } from "@/lib/api/repository";
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
-  let salaryByn = null;
+  let employee = null;
   try {
     const response = await developmentRepository.getMyDevelopment();
-    salaryByn = response.data.employee.salaryByn ?? null;
+    employee = response.data.employee;
   } catch {
-    salaryByn = null;
+    employee = null;
   }
-  return <ProfileClient salaryByn={salaryByn} />;
+  return <ProfileClient employee={employee} />;
 }

@@ -72,6 +72,30 @@ func TestEmployeeHandlerRequiresAuth(t *testing.T) {
 	}
 }
 
+func TestEmployeeMentorCanReadAssignedEmployee(t *testing.T) {
+	employees, _ := newDetailStores(t)
+	authenticator := auth.NewStaticTokenAuthenticator("mentor-token", auth.Actor{
+		ID: "MASTER-1", Role: fixture.RoleEmployee, DisplayName: "Наставник-01",
+	})
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/employees/EMP-1", nil)
+	request.SetPathValue("id", "EMP-1")
+	request.Header.Set("Authorization", "Bearer mentor-token")
+	recorder := httptest.NewRecorder()
+	(&EmployeeHandler{Store: employees, Authenticator: authenticator, ContractVersion: "contract-test"}).ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status = %d body=%s", recorder.Code, recorder.Body.String())
+	}
+
+	denied := httptest.NewRequest(http.MethodGet, "/api/v1/employees/EMP-2", nil)
+	denied.SetPathValue("id", "EMP-2")
+	denied.Header.Set("Authorization", "Bearer mentor-token")
+	deniedRecorder := httptest.NewRecorder()
+	(&EmployeeHandler{Store: employees, Authenticator: authenticator, ContractVersion: "contract-test"}).ServeHTTP(deniedRecorder, denied)
+	if deniedRecorder.Code != http.StatusForbidden {
+		t.Fatalf("unassigned employee status = %d, want %d", deniedRecorder.Code, http.StatusForbidden)
+	}
+}
+
 func TestCurrentStageAndPracticalTaskHandlers(t *testing.T) {
 	employees, tasks := newDetailStores(t)
 	request := httptest.NewRequest(http.MethodGet, "/api/v1/employees/EMP-1/current-stage", nil)

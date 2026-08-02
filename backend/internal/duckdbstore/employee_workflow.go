@@ -323,9 +323,85 @@ func (store *Store) RecordAttestation(id string, input fixture.AttestationInput,
 
 // SetMentorStatus persists the "Наставник" attribute toggle on an employee's own card.
 func (store *Store) SetMentorStatus(id string, input fixture.MentorAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
-	return store.runEmployeeOperation(id, "mentor_assignment", "mentor_status_changed", actor, now, func(view *fixture.EmployeeStore) (fixture.EmployeeOperationResult, error) {
-		return view.SetMentorStatus(id, input, actor, now)
-	}, map[string]any{"isMentor": input.IsMentor, "reason": input.Reason})
+	store.writeMu.Lock()
+	defer store.writeMu.Unlock()
+
+	ctx := context.Background()
+	tx, err := store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, fmt.Errorf("begin mentor assignment: %w", err)
+	}
+	defer tx.Rollback()
+
+	view, records, err := store.loadAllEmployeesForWrite(ctx, tx)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	target, exists := records[id]
+	if !exists {
+		return fixture.EmployeeOperationResult{}, &fixture.PracticeError{Code: "not_found", Message: fmt.Sprintf("employee %q not found", id)}
+	}
+	result, err := view.SetMentorStatus(id, input, actor, now)
+	if err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	afterMentor, ok := view.Get(id)
+	if !ok {
+		return fixture.EmployeeOperationResult{}, fmt.Errorf("mutated mentor %q disappeared", id)
+	}
+
+	metadata := map[string]any{
+		"isMentor": input.IsMentor, "menteeIds": input.MenteeIDs,
+		"mentorSupplementByn": 0, "reason": input.Reason,
+	}
+	if input.IsMentor {
+		metadata["mentorSupplementByn"] = fixture.MentorSupplementByn
+	}
+	if err := insertOperation(ctx, tx, store.tenantID, result.OperationID, "mentor_assignment", "employee", id, actor, now); err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+
+	changedMentees := 0
+	for employeeID, record := range records {
+		after, exists := view.Get(employeeID)
+		if !exists {
+			return fixture.EmployeeOperationResult{}, fmt.Errorf("employee %q disappeared during mentor assignment", employeeID)
+		}
+		if string(after) == string(record.payload) {
+			continue
+		}
+		if err := updateEmployee(ctx, tx, store.tenantID, employeeID, record.version, after, now); err != nil {
+			return fixture.EmployeeOperationResult{}, err
+		}
+		if employeeID == id {
+			continue
+		}
+		changedMentees++
+		if err := insertAuditEvent(ctx, tx, auditEvent{
+			EventID: fmt.Sprintf("%s-mentee-%d", result.OperationID, changedMentees), OperationID: result.OperationID,
+			TenantID: store.tenantID, EntityType: "employee", EntityID: employeeID,
+			Action: "employee_mentor_changed", Actor: actor, Before: record.payload, After: after,
+			Metadata: map[string]any{"mentorId": id, "isMentorActive": input.IsMentor}, OccurredAt: now,
+		}); err != nil {
+			return fixture.EmployeeOperationResult{}, err
+		}
+	}
+	metadata["changedMenteeCount"] = changedMentees
+	if err := insertAuditEvent(ctx, tx, auditEvent{
+		EventID: result.OperationID + "-employee", OperationID: result.OperationID,
+		TenantID: store.tenantID, EntityType: "employee", EntityID: id,
+		Action: "mentor_status_changed", Actor: actor, Before: target.payload, After: afterMentor,
+		Metadata: metadata, OccurredAt: now,
+	}); err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	if err := completeEmployeeOperation(ctx, tx, store.tenantID, result.OperationID, now); err != nil {
+		return fixture.EmployeeOperationResult{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return fixture.EmployeeOperationResult{}, fmt.Errorf("commit mentor assignment: %w", err)
+	}
+	return result, nil
 }
 
 func (store *Store) SetCuratorStatus(id string, input fixture.CuratorAssignmentInput, actor fixture.ReviewActor, now time.Time) (fixture.EmployeeOperationResult, error) {
@@ -352,7 +428,24 @@ func (store *Store) runEmployeeOperation(id, operationType, action string, actor
 	}
 	defer tx.Rollback()
 
-	view, before, databaseVersion, err := store.loadEmployeeForWrite(ctx, tx, id)
+	var view *fixture.EmployeeStore
+	var before json.RawMessage
+	var databaseVersion int
+	if operationType == "attestation_recording" && actor.Role == fixture.RoleEmployee {
+		var records map[string]employeeWriteRecord
+		view, records, err = store.loadAllEmployeesForWrite(ctx, tx)
+		if err == nil {
+			record, exists := records[id]
+			if !exists {
+				err = &fixture.PracticeError{Code: "not_found", Message: fmt.Sprintf("employee %q not found", id)}
+			} else {
+				before = record.payload
+				databaseVersion = record.version
+			}
+		}
+	} else {
+		view, before, databaseVersion, err = store.loadEmployeeForWrite(ctx, tx, id)
+	}
 	if err != nil {
 		return fixture.EmployeeOperationResult{}, err
 	}
@@ -405,4 +498,48 @@ func (store *Store) loadEmployeeForWrite(ctx context.Context, tx *sql.Tx, id str
 		return nil, nil, 0, err
 	}
 	return view, before, databaseVersion, nil
+}
+
+type employeeWriteRecord struct {
+	version int
+	payload json.RawMessage
+}
+
+// loadAllEmployeesForWrite builds the complete employee projection used by
+// operations whose validation or side effects span a mentor and their mentees.
+func (store *Store) loadAllEmployeesForWrite(ctx context.Context, tx *sql.Tx) (*fixture.EmployeeStore, map[string]employeeWriteRecord, error) {
+	rows, err := tx.QueryContext(ctx, `
+		SELECT id, version, payload::VARCHAR FROM employees
+		WHERE tenant_id = ? ORDER BY display_order, id`, store.tenantID)
+	if err != nil {
+		return nil, nil, fmt.Errorf("load employee projections: %w", err)
+	}
+	records := make(map[string]employeeWriteRecord)
+	payloads := make([]json.RawMessage, 0)
+	for rows.Next() {
+		var id, payload string
+		var version int
+		if err := rows.Scan(&id, &version, &payload); err != nil {
+			rows.Close()
+			return nil, nil, fmt.Errorf("scan employee projection: %w", err)
+		}
+		raw := json.RawMessage(payload)
+		records[id] = employeeWriteRecord{version: version, payload: raw}
+		payloads = append(payloads, raw)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, nil, fmt.Errorf("close employee projection rows: %w", err)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, nil, fmt.Errorf("iterate employee projections: %w", err)
+	}
+	encoded, err := json.Marshal(payloads)
+	if err != nil {
+		return nil, nil, fmt.Errorf("encode employee projections: %w", err)
+	}
+	view, err := fixture.NewEmployeeStore(encoded)
+	if err != nil {
+		return nil, nil, fmt.Errorf("build employee projections: %w", err)
+	}
+	return view, records, nil
 }

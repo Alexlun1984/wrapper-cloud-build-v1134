@@ -101,6 +101,13 @@ function assertAssignedReviewer(task, actor) {
   }
 }
 
+function isAssignedMentor(actor, employeeId) {
+  return actor?.role === UserRole.MASTER
+    || (actor?.role === UserRole.EMPLOYEE
+      && actor.isMentor === true
+      && actor.menteeIds?.includes(employeeId));
+}
+
 /** @param {any} employee */
 function assertEmployeeAccess(employee) {
   if (employee.archived || employee.access?.blocked || businessRules.employeeProfile.blockedStatuses.includes(employee.employmentStatus)) {
@@ -1202,12 +1209,46 @@ export class MockDevelopmentRepository {
     if (reason.length < businessRules.employeeProfile.minimumReasonLength) {
       throw new RepositoryError(ErrorCode.VALIDATION, "Укажите основание изменения не короче 10 символов.", 422);
     }
+    const previousMenteeIds = [...(employee.menteeIds ?? [])];
+    const menteeIds = input.isMentor ? [...new Set((input.menteeIds ?? []).map((id) => String(id).trim()).filter(Boolean))] : [];
+    if (menteeIds.includes(employeeId)) {
+      throw new RepositoryError(ErrorCode.VALIDATION, "Сотрудник не может быть закреплён сам за собой.", 422);
+    }
+    for (const menteeId of menteeIds) {
+      const mentee = this.state.employees.find((item) => item.id === menteeId);
+      if (!mentee || mentee.archived) {
+        throw new RepositoryError(ErrorCode.VALIDATION, `Сотрудник ${menteeId} не найден или архивирован.`, 422);
+      }
+      const anotherMentor = this.state.employees.find((item) => item.id !== employeeId && item.isMentor && item.menteeIds?.includes(menteeId));
+      if (anotherMentor) {
+        throw new RepositoryError("mentee_already_assigned", `Сотрудник ${menteeId} уже закреплён за другим наставником.`, 409);
+      }
+    }
     employee.isMentor = Boolean(input.isMentor);
-    employee.menteeIds = input.isMentor ? [...(input.menteeIds ?? [])] : [];
+    employee.menteeIds = menteeIds;
+    employee.mentorSupplementByn = input.isMentor ? 720 : 0;
     employee.mentorAssignedBy = actor.id;
     employee.mentorAssignedAt = now();
     employee.version += 1;
     employee.updatedAt = now();
+    const selectedMenteeIds = new Set(menteeIds);
+    for (const menteeId of new Set([...previousMenteeIds, ...menteeIds])) {
+      const mentee = this.state.employees.find((item) => item.id === menteeId);
+      if (!mentee) continue;
+      let changed = false;
+      if (selectedMenteeIds.has(menteeId)) {
+        changed = mentee.assignedMaster?.id !== employee.id
+          || mentee.assignedMaster?.role !== UserRole.EMPLOYEE
+          || mentee.assignedMaster?.displayName !== employee.displayName;
+        mentee.assignedMaster = { id: employee.id, role: UserRole.EMPLOYEE, displayName: employee.displayName };
+      } else if (mentee.assignedMaster?.id === employee.id) {
+        mentee.assignedMaster = null;
+        changed = true;
+      }
+      if (!changed) continue;
+      mentee.version += 1;
+      mentee.updatedAt = now();
+    }
     return envelope({
       operationId: `mentor-assignment-${employee.version}`, status: "completed",
       entityId: employee.id, version: employee.version,
@@ -1330,7 +1371,7 @@ export class MockDevelopmentRepository {
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
     assertEmployeeAccess(employee);
-    if (actor.role !== UserRole.MASTER) {
+    if (!isAssignedMentor(actor, employeeId)) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Назначать практику может только наставник.", 403);
     }
     employee.version ??= 1;
@@ -1761,7 +1802,7 @@ export class MockDevelopmentRepository {
     const employee = this.state.employees.find((item) => item.id === employeeId);
     if (!employee) throw new RepositoryError(ErrorCode.NOT_FOUND, "Сотрудник не найден.", 404, { employeeId });
     assertEmployeeAccess(employee);
-    if (actor.role !== businessRules.attestation.resultRecordedByRole) {
+    if (!isAssignedMentor(actor, employeeId)) {
       throw new RepositoryError(ErrorCode.FORBIDDEN, "Результат аттестации может сохранить только наставник.", 403, { role: actor.role });
     }
     assertVersion(employee.coefficient.attestation, input.expectedVersion);
